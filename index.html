@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legit Smitty</title>
+<meta name="description" content="Legit Smitty is Jake Smith, a Nashville songwriter and producer making indie twang and slow songs. New album: This Living Aint That Hard.">
+<meta property="og:title" content="Legit Smitty">
+<meta property="og:description" content="Indie twang and slow songs from Nashville. New album: This Living Aint That Hard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<script>
+  /* ============================================================
+     SETTINGS — the only part you need to edit.
+     Leave anything blank ("") and the site hides it or falls back.
+     ============================================================ */
+  window.SITE = {
+    // Spotify artist link: https://open.spotify.com/artist/THIS_PART
+    spotifyArtistId: "",
+    // Album link: https://open.spotify.com/album/THIS_PART
+    spotifyAlbumId: "",
+    // Indie Twang and Beyond: https://open.spotify.com/playlist/THIS_PART
+    spotifyPlaylistId: "",
+
+    appleMusic: "https://music.apple.com/us/artist/1194560504",
+    bandcamp: "",                 // e.g. https://legitsmitty.bandcamp.com
+    instagram: "https://www.instagram.com/legit.smitty/",
+    substack: "https://legitsmitty.substack.com/",
+    submitPage: "https://legitsmitty.github.io/indie-twang/",
+
+    // Put a photo in the images folder and write its name here,
+    // e.g. "images/smitty.jpg". Blank = no photo box.
+    photo: "",
+    photoCredit: "",
+
+    // Booking / press email. Blank = "DM me on Instagram" instead.
+    email: "",
+
+    // Shows. Blank list = the box is hidden.
+    // { date: "Jan 12", place: "The 5 Spot", city: "Nashville, TN", link: "" }
+    shows: []
+  };
+</script>
+
+<style>
+  :root{
+    --paper:#f7f6ef;
+    --rule:#a9c4d6;      /* binder-paper blue lines */
+    --margin:#d9675b;    /* the red margin line */
+    --ink:#22201c;
+    --ink-soft:#57524a;
+    --amber:#f0c04a;
+    --sky:#b9d3e0;
+    --sage:#c3d2a6;
+    --rose:#eab3a6;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;position:relative;overflow-x:hidden;
+    color:var(--ink);font-family:"Courier Prime",ui-monospace,monospace;font-size:17px;line-height:1.6;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(90deg, transparent 54px, var(--margin) 54px, var(--margin) 56px, transparent 56px),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);
+  }
+  a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:3px}
+  a:hover{color:#8f2f22}
+  :focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+
+  .page{max-width:1040px;margin:0 auto;padding:28px 20px 40px 76px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+
+  .box{
+    background:#fffdf7;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:18px 20px 20px;position:relative;z-index:1;flex:1 1 300px;
+  }
+  .box h2{font-family:"Rye",serif;font-weight:400;font-size:24px;line-height:1.1;margin:0 0 12px}
+  .box p{margin:0 0 .8em}
+  .box p:last-child{margin-bottom:0}
+
+  /* Header */
+  .hello{flex-basis:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--amber)}
+  .hello h1{font-family:"Rye",serif;font-weight:400;font-size:clamp(46px,8vw,92px);line-height:.95;margin:0}
+  .hello .sub{margin:8px 0 0;font-size:18px;max-width:30em}
+  .hint{font-size:14px;font-style:italic;color:var(--ink-soft);margin:0}
+
+  /* Buttons */
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{
+    font-family:"Rye",serif;font-size:16px;text-decoration:none;color:var(--ink);
+    padding:7px 14px 5px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--sky);
+    display:inline-block;transition:transform .08s, box-shadow .08s;
+  }
+  .btn:hover{color:var(--ink);transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+  .btn.amber{background:var(--amber)} .btn.sage{background:var(--sage)} .btn.rose{background:var(--rose)}
+  @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+
+  /* Album */
+  .listen{flex:2 1 520px}
+  .listen .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .album-title{font-style:italic;font-weight:700}
+  .songs{margin:6px 0 0;padding-left:1.6em}
+  .songs li{padding:2px 0}
+  .embed{border:2px solid var(--ink);background:var(--ink);min-height:100px;align-self:start}
+  .embed iframe{display:block;width:100%;border:0}
+  .embed .fallback{color:#fffdf7;padding:18px}
+  .embed .fallback a{color:var(--amber)}
+
+  /* Playlist */
+  .playlist{background:var(--sky)}
+
+  /* About */
+  .about{flex:1 1 100%;display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}
+  .about.no-photo{grid-template-columns:1fr}
+  .photo{margin:0;background:#fff;border:2px solid var(--ink);padding:10px 10px 6px;transform:rotate(-1.5deg)}
+  .photo img{display:block;width:100%;height:auto}
+  .photo figcaption{font-size:13px;text-align:right;color:var(--ink-soft);padding-top:4px}
+  .quote{font-family:"Rye",serif;font-size:21px;line-height:1.3;margin:16px 0 4px}
+  .press{list-style:none;padding:0;margin:14px 0 0;font-size:15px}
+  .press li::before{content:"✎ ";}
+
+  .shows table{width:100%;border-collapse:collapse}
+  .shows td{padding:6px 10px 6px 0;border-bottom:1px dashed var(--ink-soft)}
+  .shows td:first-child{font-weight:700;white-space:nowrap}
+
+  .work{background:var(--sage)}
+  .write{background:var(--rose)}
+
+  .links{flex-basis:100%;text-align:center;background:var(--amber)}
+  .links .btns{justify-content:center}
+  .links small{display:block;margin-top:16px;font-size:13px}
+
+  /* Stickers */
+  .sticker{
+    position:absolute;z-index:5;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    filter:drop-shadow(3px 4px 0 rgba(34,32,28,.35));
+  }
+  .sticker svg{display:block;pointer-events:none}
+  .sticker.dragging{cursor:grabbing;filter:drop-shadow(7px 10px 0 rgba(34,32,28,.3))}
+
+  @media (max-width:720px){
+    body{background-image:
+      linear-gradient(90deg, transparent 22px, var(--margin) 22px, var(--margin) 24px, transparent 24px),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);}
+    .page{padding:18px 14px 30px 36px}
+    .listen .cols,.about{grid-template-columns:1fr}
+    .sticker.desktop-only{display:none}
+    .sticker{transform:scale(.6);transform-origin:top right}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="box hello">
+    <div>
+      <h1>Legit Smitty</h1>
+      <p class="sub">Songs about loneliness, doubt and keeping on anyway, made at home in Nashville.</p>
+    </div>
+    <p class="hint">(go ahead, move the stuff around)</p>
+  </header>
+
+  <section class="box listen" aria-labelledby="listen-h">
+    <h2 id="listen-h">Listen</h2>
+    <div class="cols">
+      <div>
+        <p><span class="album-title">This Living Aint That Hard</span> is out everywhere now. It's indie twang with a slowcore heart, for folks who like MJ Lenderman, Mazzy Star and Wilco.</p>
+        <p>Start with these:</p>
+        <ol class="songs">
+          <li>Stand Still, Hold It.</li>
+          <li>Slow Down For a Minute</li>
+          <li>Goodwill Steeple</li>
+          <li>Picture In My Wallet</li>
+        </ol>
+        <div class="btns">
+          <a class="btn amber" id="spotify-btn" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a>
+          <a class="btn" data-key="appleMusic" href="#">Apple Music</a>
+          <a class="btn sage" data-key="bandcamp" href="#">Bandcamp</a>
+        </div>
+      </div>
+      <div class="embed" id="album-embed"></div>
+    </div>
+  </section>
+
+  <section class="box playlist" aria-labelledby="pl-h">
+    <h2 id="pl-h">Indie Twang and Beyond</h2>
+    <p>A playlist I keep for the slow drive home. Wilco, Mazzy Star, Phoebe Bridgers, the new folks coming up behind them, and a few of mine tucked in.</p>
+    <p>Got a song that belongs on it? Send it in. Every song gets a real listen.</p>
+    <div class="btns">
+      <a class="btn amber" id="playlist-btn" href="https://open.spotify.com/search/Indie%20Twang%20and%20Beyond">Follow it</a>
+      <a class="btn rose" data-key="submitPage" href="#">Submit a song</a>
+    </div>
+  </section>
+
+  <section class="box shows" id="shows" aria-labelledby="shows-h" hidden>
+    <h2 id="shows-h">Shows</h2>
+    <table><tbody id="show-rows"></tbody></table>
+  </section>
+
+  <section class="box about" id="about" aria-labelledby="about-h">
+    <figure class="photo" id="photo-box" hidden>
+      <img id="photo" alt="Legit Smitty">
+      <figcaption id="photo-credit"></figcaption>
+    </figure>
+    <div>
+      <h2 id="about-h">About</h2>
+      <p>Legit Smitty is Jake Smith, a songwriter, producer and recording artist from Lexington, South Carolina, who's been in Nashville since college at Belmont.</p>
+      <p>He writes, plays and produces most of it himself, and puts records out on his own label, Holy Moly Records. When he's not working on his own songs he's recording other artists or running sound around town.</p>
+      <p class="quote">“I don't think God cares if I keep making music.”</p>
+      <ul class="press" aria-label="Press">
+        <li><a href="https://atwoodmagazine.com/lsmf-legit-smitty-on-my-feet-song-review/">Atwood Magazine</a> on “On My Feet”</li>
+        <li><a href="https://utdailybeacon.com/85980/arts-and-culture/nashville-artist-legit-smitty-talks-relationships-solitude-shared-sympathies/">The Daily Beacon</a> on relationships and solitude</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="box write" aria-labelledby="w-h">
+    <h2 id="w-h">The Underground Binder Clip Society</h2>
+    <p>My Substack. Songs before they're out, writing about art and faith, and how the records get made.</p>
+    <div class="btns"><a class="btn amber" data-key="substack" href="#">Read it</a></div>
+  </section>
+
+  <section class="box work" aria-labelledby="r-h">
+    <h2 id="r-h">Record with me</h2>
+    <p>I record and produce other artists in Nashville. If you want your songs to sound like a person made them, get in touch.</p>
+    <div class="btns"><a class="btn amber contact-link" href="#">Ask about recording</a></div>
+  </section>
+
+  <footer class="box links" id="contact">
+    <h2>Say hey</h2>
+    <p id="contact-line">For booking, press or recording, <a class="contact-link" href="#">send me a message</a>.</p>
+    <div class="btns">
+      <a class="btn amber" data-key="instagram" href="#">Instagram</a>
+      <a class="btn rose" data-key="substack" href="#">Substack</a>
+      <a class="btn" id="spotify-foot" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a>
+      <a class="btn sage" data-key="bandcamp" href="#">Bandcamp</a>
+    </div>
+    <small>© <span id="yr"></span> Legit Smitty · Holy Moly Records · Nashville, TN</small>
+  </footer>
+</div>
+
+<!-- ============ Stickers you can drag around ============ -->
+<!-- data-x = % across the page, data-y = pixels down from the top -->
+
+<div class="sticker" data-x="80" data-y="40" data-my="230" aria-hidden="true">
+  <!-- cassette -->
+  <svg width="150" height="98" viewBox="0 0 150 98">
+    <rect x="2" y="2" width="146" height="94" rx="8" fill="#2f3a3f" stroke="#22201c" stroke-width="3"/>
+    <rect x="14" y="12" width="122" height="44" rx="3" fill="#f7f6ef"/>
+    <line x1="22" y1="24" x2="128" y2="24" stroke="#d9675b" stroke-width="2"/>
+    <text x="75" y="44" text-anchor="middle" font-family="Courier Prime,monospace" font-size="11" fill="#22201c">this living ain't</text>
+    <circle cx="48" cy="72" r="11" fill="#f7f6ef" stroke="#22201c" stroke-width="2"/>
+    <circle cx="102" cy="72" r="11" fill="#f7f6ef" stroke="#22201c" stroke-width="2"/>
+    <rect x="62" y="66" width="26" height="12" fill="#5b4a3a"/>
+    <path d="M34 96 L42 84 H108 L116 96" fill="none" stroke="#f7f6ef" stroke-width="2"/>
+  </svg>
+</div>
+
+<div class="sticker" data-x="2" data-y="300" data-my="870" aria-hidden="true">
+  <!-- binder clip -->
+  <svg width="78" height="104" viewBox="0 0 78 104">
+    <path d="M24 46 C10 30, 12 6, 30 6 C44 6, 44 26, 34 44" fill="none" stroke="#9aa1a5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M54 46 C68 30, 66 6, 48 6 C34 6, 34 26, 44 44" fill="none" stroke="#b9c0c4" stroke-width="5" stroke-linecap="round"/>
+    <path d="M8 50 H70 L62 100 H16 Z" fill="#22201c"/>
+    <path d="M14 56 H64" stroke="#57524a" stroke-width="3"/>
+  </svg>
+</div>
+
+<div class="sticker" data-x="60" data-y="520" data-my="1290" aria-hidden="true">
+  <!-- guitar pick -->
+  <svg width="74" height="84" viewBox="0 0 74 84">
+    <path d="M37 81 C20 64, 3 38, 4 20 C5 6, 20 3, 37 3 C54 3, 69 6, 70 20 C71 38, 54 64, 37 81 Z" fill="#f0c04a" stroke="#22201c" stroke-width="3"/>
+    <text x="37" y="32" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#22201c">holy</text>
+    <text x="37" y="47" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#22201c">moly</text>
+  </svg>
+</div>
+
+<div class="sticker desktop-only" data-x="88" data-y="760" aria-hidden="true">
+  <!-- church steeple -->
+  <svg width="90" height="130" viewBox="0 0 90 130">
+    <line x1="45" y1="4" x2="45" y2="22" stroke="#22201c" stroke-width="3"/>
+    <line x1="38" y1="11" x2="52" y2="11" stroke="#22201c" stroke-width="3"/>
+    <path d="M45 22 L70 64 H20 Z" fill="#eab3a6" stroke="#22201c" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="20" y="64" width="50" height="62" fill="#f7f6ef" stroke="#22201c" stroke-width="3"/>
+    <path d="M38 126 V100 a7 7 0 0 1 14 0 V126" fill="#b9d3e0" stroke="#22201c" stroke-width="3"/>
+    <circle cx="45" cy="80" r="6" fill="#f0c04a" stroke="#22201c" stroke-width="2"/>
+  </svg>
+</div>
+
+<div class="sticker desktop-only" data-x="3" data-y="900" aria-hidden="true">
+  <!-- wallet photo -->
+  <svg width="104" height="120" viewBox="0 0 104 120">
+    <g transform="rotate(-6 52 60)">
+      <rect x="8" y="8" width="88" height="104" fill="#fffdf7" stroke="#22201c" stroke-width="3"/>
+      <rect x="16" y="16" width="72" height="70" fill="#b9d3e0"/>
+      <circle cx="70" cy="32" r="8" fill="#f0c04a"/>
+      <path d="M16 86 L40 56 L56 74 L66 64 L88 86 Z" fill="#c3d2a6"/>
+      <text x="52" y="104" text-anchor="middle" font-family="Courier Prime,monospace" font-size="11" fill="#22201c">miss ya</text>
+    </g>
+  </svg>
+</div>
+
+<script>
+(function(){
+  var S = window.SITE;
+
+  // ---------- Links ----------
+  document.querySelectorAll("[data-key]").forEach(function(a){
+    var v = S[a.dataset.key];
+    if (v) a.href = v; else a.remove();
+  });
+  if (S.spotifyArtistId){
+    var u = "https://open.spotify.com/artist/" + S.spotifyArtistId;
+    document.getElementById("spotify-btn").href = u;
+    document.getElementById("spotify-foot").href = u;
+  }
+  if (S.spotifyPlaylistId){
+    document.getElementById("playlist-btn").href = "https://open.spotify.com/playlist/" + S.spotifyPlaylistId;
+  }
+  var box = document.getElementById("album-embed");
+  if (S.spotifyAlbumId){
+    box.innerHTML = '<iframe title="This Living Aint That Hard on Spotify" loading="lazy" height="352" src="https://open.spotify.com/embed/album/' +
+      S.spotifyAlbumId + '?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
+  } else {
+    box.innerHTML = '<div class="fallback"><p>Play <em>This Living Aint That Hard</em> on <a href="https://open.spotify.com/search/This%20Living%20Aint%20That%20Hard">Spotify</a>.</p></div>';
+  }
+
+  // ---------- Photo ----------
+  if (S.photo){
+    document.getElementById("photo").src = S.photo;
+    document.getElementById("photo-credit").textContent = S.photoCredit ? "photo: " + S.photoCredit : "";
+    document.getElementById("photo-box").hidden = false;
+  } else {
+    document.getElementById("about").classList.add("no-photo");
+  }
+
+  // ---------- Contact ----------
+  var contact = S.email ? "mailto:" + S.email : S.instagram;
+  document.querySelectorAll(".contact-link").forEach(function(a){ a.href = contact; });
+  if (!S.email){
+    document.getElementById("contact-line").innerHTML =
+      'For booking, press or recording, <a href="' + S.instagram + '">DM me on Instagram</a>.';
+  }
+
+  // ---------- Shows ----------
+  if (S.shows && S.shows.length){
+    document.getElementById("show-rows").innerHTML = S.shows.map(function(s){
+      var place = s.link ? '<a href="' + s.link + '">' + s.place + '</a>' : s.place;
+      return "<tr><td>" + s.date + "</td><td>" + place + "</td><td>" + s.city + "</td></tr>";
+    }).join("");
+    document.getElementById("shows").hidden = false;
+  }
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  // ---------- Draggable stickers ----------
+  var top = 10;
+  var stickers = document.querySelectorAll(".sticker");
+  function place(){
+    var w = document.documentElement.clientWidth;
+    stickers.forEach(function(el){
+      if (el.dataset.moved) return;
+      if (w <= 720){
+        // phones: smaller stickers tucked against the right edge
+        el.style.left = (w - el.offsetWidth - 2) + "px";
+        el.style.top = (el.dataset.my || el.dataset.y) + "px";
+        return;
+      }
+      var x = (parseFloat(el.dataset.x) / 100) * w;
+      x = Math.min(x, w - el.offsetWidth - 4);
+      el.style.left = Math.max(0, x) + "px";
+      el.style.top = el.dataset.y + "px";
+    });
+  }
+  place();
+  window.addEventListener("resize", place);
+
+  stickers.forEach(function(el){
+    var dx = 0, dy = 0;
+    el.addEventListener("pointerdown", function(e){
+      el.setPointerCapture(e.pointerId);
+      dx = e.pageX - el.offsetLeft;
+      dy = e.pageY - el.offsetTop;
+      el.style.zIndex = ++top;
+      el.classList.add("dragging");
+      el.dataset.moved = "1";
+    });
+    el.addEventListener("pointermove", function(e){
+      if (!el.classList.contains("dragging")) return;
+      var maxX = document.documentElement.clientWidth - el.offsetWidth;
+      el.style.left = Math.min(Math.max(0, e.pageX - dx), maxX) + "px";
+      el.style.top = Math.max(0, e.pageY - dy) + "px";
+    });
+    function drop(){ el.classList.remove("dragging"); }
+    el.addEventListener("pointerup", drop);
+    el.addEventListener("pointercancel", drop);
+  });
+})();
+</script>
+</body>
+</html>
