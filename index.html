@@ -56,7 +56,7 @@
 
 <style>
   :root{
-    --table:#5d5348;     /* what the paper sits on */
+    --table:#ffffff;     /* backdrop */
     --paper:#f2eee3;
     --ink:#24211d;
     --ink-soft:#5f574d;
@@ -82,7 +82,7 @@
   .sheet{
     position:relative;max-width:900px;margin:34px auto 60px;padding:84px 92px 96px;
     background:var(--paper);
-    box-shadow:0 2px 0 rgba(0,0,0,.08), 0 22px 40px rgba(0,0,0,.35);
+    box-shadow:0 1px 2px rgba(0,0,0,.08), 0 12px 30px rgba(0,0,0,.12);
   }
   .sheet::before{
     /* crumple creases: generated light-and-shadow texture */
@@ -162,16 +162,6 @@
     box-shadow:0 1px 1px rgba(0,0,0,.4);
   }
 
-  /* Dried glue */
-  .glue{
-    position:absolute;pointer-events:none;z-index:0;
-    border-radius:46% 54% 60% 40% / 50% 42% 58% 50%;
-    background:
-      radial-gradient(ellipse at 32% 28%,rgba(255,255,255,.7),rgba(255,255,255,0) 22%),
-      radial-gradient(ellipse at 70% 72%,rgba(255,255,255,.35),rgba(255,255,255,0) 18%),
-      rgba(222,204,140,.28);
-    box-shadow:inset 0 0 7px rgba(150,120,40,.28), 0 0 0 1px rgba(160,130,60,.08);
-  }
   .stubs li{position:relative}
   .stub{z-index:1}
 
@@ -209,43 +199,6 @@
   .deck .soon a{color:var(--amber)}
   .album-embed{margin-top:34px}
 
-  /* The fridge */
-  .fridge-wrap{display:flex;justify-content:center}
-  .fridge{position:relative;width:230px;height:340px;perspective:900px}
-  .fridge-inside{
-    position:absolute;inset:0;border-radius:18px;background:#eef3f1;
-    border:6px solid #d6d1c4;box-shadow:inset 0 0 18px rgba(0,0,0,.12);
-    padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;
-  }
-  .fridge-inside .light{position:absolute;top:8px;left:50%;width:40px;height:8px;margin-left:-20px;border-radius:4px;background:#fff7c9;box-shadow:0 0 18px 6px rgba(255,240,170,.7);opacity:0;transition:opacity .4s .2s}
-  .fridge.open .fridge-inside .light{opacity:1}
-  .shelf{border-bottom:4px solid #c7d8d0;padding:6px 0 4px;display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:82px}
-  .shelf:last-child{border-bottom:0}
-  .item{display:block;text-decoration:none;color:var(--ink);text-align:center;font-family:"Courier Prime",monospace;font-size:11.5px;line-height:1.2}
-  .item:hover{color:var(--red)}
-  .carton{width:70px;height:78px;background:#fff;border:1.5px solid var(--ink);position:relative;padding:20px 4px 4px;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%)}
-  .jar{width:66px;height:70px;background:rgba(214,190,140,.35);border:1.5px solid var(--ink);border-radius:8px 8px 14px 14px;padding:18px 4px 4px;position:relative}
-  .jar::before{content:"";position:absolute;top:-10px;left:6px;right:6px;height:10px;background:#8e8a80;border:1.5px solid var(--ink);border-radius:3px}
-  .box{width:96px;height:54px;background:#f4f0e6;border:1.5px solid var(--ink);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);padding:14px 10px 4px}
-  .fridge-door{
-    position:absolute;inset:0;z-index:2;border:0;border-radius:18px;cursor:pointer;
-    background:linear-gradient(100deg,#f1eee6,#e4e0d5 70%,#d6d1c4);
-    box-shadow:inset -6px 0 0 rgba(0,0,0,.06), 0 10px 18px rgba(0,0,0,.3);
-    transform-origin:left center;transition:transform .7s cubic-bezier(.3,.9,.3,1);
-    font:inherit;color:var(--ink);
-  }
-  .fridge.open .fridge-door{transform:rotateY(-118deg)}
-  @media (prefers-reduced-motion:reduce){.fridge-door{transition:none}}
-  .fridge-door .handle{position:absolute;right:14px;top:34%;width:10px;height:90px;border-radius:5px;background:linear-gradient(90deg,#e6ebe9,#9aa3a0)}
-  .fridge-door .split{position:absolute;left:0;right:0;top:30%;height:3px;background:rgba(0,0,0,.12)}
-  .fridge-door .note{
-    position:absolute;left:28px;top:46%;padding:6px 12px 5px;background:#fffdf7;
-    font-family:"Special Elite","Courier Prime",monospace;font-size:16px;line-height:1;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)
-  }
-  .fridge-door .mag{position:absolute;width:20px;height:20px;border-radius:50%;box-shadow:0 2px 2px rgba(0,0,0,.3)}
-  .fridge-door .logo{position:absolute;left:24px;top:14%;font-family:"Special Elite","Courier Prime",monospace;font-size:14px;opacity:.55}
-  .fridge-close{position:absolute;right:8px;top:6px;z-index:1;font:inherit;font-size:13px;background:none;border:0;cursor:pointer;color:var(--ink-soft);text-decoration:underline}
-
   /* Draggable stickers */
   .sticker{
     position:absolute;z-index:5;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
@@ -260,17 +213,12 @@
     .part{margin-top:64px}
     .sticker.desktop-only{display:none}
     .sticker{transform:scale(.6);transform-origin:top right}
-    .fridge{width:210px;height:320px}
   }
 </style>
 </head>
 <body>
 
 <main class="sheet" id="sheet">
-  <span class="glue" style="left:-18px;top:-14px;width:78px;height:52px"></span>
-  <span class="glue" style="right:-22px;top:40%;width:46px;height:84px"></span>
-  <span class="glue" style="left:-12px;bottom:-18px;width:96px;height:44px"></span>
-  <span class="glue" style="right:-10px;bottom:-12px;width:60px;height:40px"></span>
 
   <header>
     <h1 class="stamp">Legit Smitty</h1>
@@ -352,41 +300,12 @@
 
   <section class="part" aria-labelledby="more-h">
     <h2 class="hand" id="more-h">Other stuff</h2>
-    <div class="two">
-      <div>
         <p class="typed"><strong>The Underground Binder Clip Society</strong> is my Substack. Songs before they're out, writing about art and faith, and how the records get made.</p>
         <p class="typed"><strong>Record with me.</strong> I record and produce other artists in Nashville. If you want your songs to sound like a person made them, get in touch.</p>
         <ul class="stubs">
           <li><a class="stub red" data-key="substack" href="#">Read the Substack</a></li>
           <li><a class="stub sage contact-link" href="#">Ask about recording</a></li>
         </ul>
-      </div>
-      <div class="fridge-wrap">
-        <div class="fridge" id="fridge">
-          <div class="fridge-inside" id="fridge-inside" inert>
-            <span class="light"></span>
-            <button type="button" class="fridge-close" id="fridge-close">close</button>
-            <div class="shelf">
-              <a class="item carton" id="fridge-playlist" href="https://open.spotify.com/search/Indie%20Twang%20and%20Beyond">Indie Twang &amp; Beyond</a>
-              <a class="item jar" data-key="substack" href="#">songs before they're out</a>
-            </div>
-            <div class="shelf">
-              <a class="item box contact-link" href="#">book a session</a>
-            </div>
-            <div class="shelf">
-              <a class="item jar" data-key="submitPage" href="#">send me a song</a>
-              <a class="item carton" id="fridge-spotify" href="https://open.spotify.com/search/Legit%20Smitty">the new record</a>
-            </div>
-          </div>
-          <button type="button" class="fridge-door" id="fridge-door" aria-expanded="false" aria-controls="fridge-inside">
-            <span class="logo">Holy Moly</span>
-            <span class="split"></span>
-            <span class="handle"></span>
-            <span class="note">Open</span>
-          </button>
-        </div>
-      </div>
-    </div>
   </section>
 
   <footer class="part" id="contact" aria-labelledby="hey-h">
@@ -456,8 +375,6 @@
   }
   var artistUrl = S.spotifyArtistId ? "https://open.spotify.com/artist/" + S.spotifyArtistId : "https://open.spotify.com/search/Legit%20Smitty";
   document.getElementById("np-spotify").href = artistUrl;
-  document.getElementById("fridge-spotify").href = S.spotifyAlbumId ? "https://open.spotify.com/album/" + S.spotifyAlbumId : artistUrl;
-  if (S.spotifyPlaylistId) document.getElementById("fridge-playlist").href = "https://open.spotify.com/playlist/" + S.spotifyPlaylistId;
 
   // ---------- Music player ----------
   var audio = document.getElementById("audio"), deck = document.getElementById("deck");
@@ -503,17 +420,6 @@
   });
   seek.addEventListener("input", function(){ if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration; });
 
-  // ---------- Fridge ----------
-  var fridge = document.getElementById("fridge"), door = document.getElementById("fridge-door"),
-      inside = document.getElementById("fridge-inside");
-  function setFridge(open){
-    fridge.classList.toggle("open", open);
-    door.setAttribute("aria-expanded", open);
-    inside.inert = !open;
-    if (open) inside.querySelector("a").focus({preventScroll:true}); else door.focus({preventScroll:true});
-  }
-  door.addEventListener("click", function(){ setFridge(!fridge.classList.contains("open")); });
-  document.getElementById("fridge-close").addEventListener("click", function(){ setFridge(false); });
 
   // ---------- Photo ----------
   if (S.photo){
