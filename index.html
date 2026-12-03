@@ -9,7 +9,7 @@
 <meta property="og:description" content="Indie twang and slow songs from Nashville. New album: This Living Aint That Hard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rye&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
 <script>
   /* ============================================================
@@ -83,43 +83,32 @@
     position:relative;max-width:900px;margin:34px auto 60px;padding:84px 92px 96px;
     background:var(--paper);
     box-shadow:0 2px 0 rgba(0,0,0,.08), 0 22px 40px rgba(0,0,0,.35);
-    transform:rotate(-.4deg);
   }
   .sheet::before{
     /* crumple creases: generated light-and-shadow texture */
-    content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:multiply;
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.38;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.006 .009' numOctaves='5' seed='11'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='5'%3E%3CfeDistantLight azimuth='225' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
     background-size:900px 900px;
-  }
-  .sheet::after{
-    /* coffee ring */
-    content:"";position:absolute;right:120px;bottom:160px;width:150px;height:150px;border-radius:50%;
-    border:5px solid rgba(120,80,40,.13);box-shadow:inset 0 0 0 2px rgba(120,80,40,.06);
-    transform:scale(1,.94) rotate(20deg);pointer-events:none;
   }
   .sheet > *{position:relative}
 
   /* ---------- Type ---------- */
   .stamp{
-    font-family:"Rye",serif;font-weight:400;color:var(--red);margin:0;
-    font-size:clamp(54px,9vw,104px);line-height:.95;transform:rotate(-2deg);transform-origin:left;
-    opacity:.88;mix-blend-mode:multiply;
+    font-family:"Special Elite","Courier Prime",monospace;font-weight:400;color:var(--ink);margin:0;
+    font-size:clamp(44px,7vw,78px);line-height:1;letter-spacing:.01em;
   }
+  .stamp::after{content:"";display:block;width:64px;height:3px;background:var(--red);margin-top:22px}
   .typed{max-width:34em}
-  .hand{font-family:"Nanum Pen Script",cursive;color:var(--pencil);font-size:34px;line-height:1.05;font-weight:400}
-  h2.hand{margin:0 0 10px;font-size:44px}
-  .sub{margin:20px 0 0;font-size:19px}
-  .hint{display:inline-block;margin-top:18px;transform:rotate(-1.5deg);font-size:28px}
+  .hand{font-family:"Special Elite","Courier Prime",monospace;color:var(--ink);font-size:20px;line-height:1.3;font-weight:400}
+  h2.hand{margin:0 0 18px;font-size:27px}
+  .sub{margin:22px 0 0;font-size:19px}
+  .hint{margin-top:14px;font-family:"Courier Prime",monospace;font-style:italic;font-size:14px;color:var(--ink-soft)}
 
   .part{margin-top:86px}
   .part p{margin:0 0 1em}
 
   .two{display:grid;grid-template-columns:1fr 330px;gap:48px;align-items:start}
-  .songs{margin:4px 0 0;padding:0;list-style:none;font-size:31px;line-height:1.25}
-  .songs li{transform:rotate(-.6deg)}
-  .songs li:nth-child(2){transform:rotate(.4deg);margin-left:10px}
-  .songs li:nth-child(3){transform:rotate(-.2deg);margin-left:4px}
-  .songs li:nth-child(4){transform:rotate(.7deg);margin-left:14px}
+  .songs{margin:4px 0 0;padding-left:1.7em;font-family:"Courier Prime",monospace;font-size:17px;line-height:1.8}
 
   /* ---------- Things taped on ---------- */
   .taped{position:relative}
@@ -139,7 +128,7 @@
   .stubs{display:flex;flex-wrap:wrap;gap:18px 22px;margin:26px 0 0;padding:0;list-style:none}
   .stub{
     display:inline-block;position:relative;text-decoration:none;color:var(--ink);
-    font-family:"Rye",serif;font-size:17px;padding:10px 22px 8px;background:var(--amber);
+    font-family:"Courier Prime",monospace;font-weight:700;font-size:15px;letter-spacing:.02em;padding:9px 22px 8px;background:#e6dfcc;
     /* notched ticket edges */
     -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,
                  radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
@@ -148,25 +137,21 @@
     filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));
     transition:transform .12s;
   }
-  .stub.sky{background:var(--sky)} .stub.sage{background:var(--sage)} .stub.red{background:#e3a596}
-  .stubs li:nth-child(1) .stub{transform:rotate(-3deg)}
-  .stubs li:nth-child(2) .stub{transform:rotate(2deg)}
-  .stubs li:nth-child(3) .stub{transform:rotate(-1deg)}
-  .stubs li:nth-child(4) .stub{transform:rotate(3deg)}
-  .stub:hover{color:var(--ink);transform:rotate(0) translateY(-3px)!important}
+  .stub.sky,.stub.sage,.stub.red{background:#e6dfcc}
+  .stub:hover{color:var(--red);transform:translateY(-2px)}
   @media (prefers-reduced-motion:reduce){.stub{transition:none}}
 
   /* Polaroid */
-  .polaroid{margin:0;background:#fff;padding:12px 12px 8px;transform:rotate(-3deg);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+  .polaroid{margin:0;background:#fff;padding:12px 12px 8px;transform:rotate(-1deg);box-shadow:0 6px 14px rgba(0,0,0,.22)}
   .polaroid img{display:block;width:100%;height:auto}
-  .polaroid figcaption{font-family:"Nanum Pen Script",cursive;font-size:26px;color:var(--pencil);text-align:center;padding-top:4px}
+  .polaroid figcaption{font-family:"Special Elite","Courier Prime",monospace;font-size:15px;color:var(--pencil);text-align:center;padding-top:4px}
 
-  .quote{font-family:"Nanum Pen Script",cursive;color:var(--pencil);font-size:40px;line-height:1.1;margin:28px 0 0;transform:rotate(-1deg)}
+  .quote{font-family:"Special Elite","Courier Prime",monospace;color:var(--ink);font-size:22px;line-height:1.4;margin:28px 0 0;padding-left:18px;border-left:3px solid var(--red)}
   .press{list-style:none;padding:0;margin:22px 0 0;font-size:15px}
 
   .shows table{border-collapse:collapse;font-size:18px}
   .shows td{padding:4px 22px 4px 0;vertical-align:baseline}
-  .shows td:first-child{font-family:"Nanum Pen Script",cursive;color:var(--pencil);font-size:30px}
+  .shows td:first-child{font-family:"Special Elite","Courier Prime",monospace;font-size:19px}
 
   .sign{margin-top:70px;font-size:15px;color:var(--ink-soft)}
 
@@ -188,19 +173,12 @@
     box-shadow:inset 0 0 7px rgba(150,120,40,.28), 0 0 0 1px rgba(160,130,60,.08);
   }
   .stubs li{position:relative}
-  .stubs li::before{
-    content:"";position:absolute;inset:-6px -10px -8px -7px;z-index:0;pointer-events:none;
-    border-radius:44% 56% 52% 48% / 58% 44% 56% 42%;
-    background:radial-gradient(ellipse at 25% 30%,rgba(255,255,255,.6),rgba(255,255,255,0) 20%),rgba(222,204,140,.3);
-    box-shadow:inset 0 0 6px rgba(150,120,40,.25);
-  }
-  .stubs li:nth-child(even)::before{border-radius:60% 40% 46% 54% / 44% 58% 42% 56%;inset:-9px -6px -5px -11px}
   .stub{z-index:1}
 
   /* Music player: a tape deck stapled to the page */
   .deck{
-    position:relative;background:#2d3a40;color:var(--paper);padding:18px 18px 16px;border-radius:10px;
-    transform:rotate(1.2deg);box-shadow:0 8px 16px rgba(0,0,0,.3);
+    position:relative;background:#2a2b2a;color:var(--paper);padding:18px 18px 16px;border-radius:10px;
+    box-shadow:0 8px 16px rgba(0,0,0,.3);
   }
   .deck .staple.s1{top:-2px;left:28px;transform:rotate(-8deg)}
   .deck .staple.s2{top:-2px;right:28px;transform:rotate(6deg)}
@@ -216,7 +194,7 @@
   .deck input[type=range]{width:100%;accent-color:var(--amber);margin:4px 0 10px}
   .controls{display:flex;justify-content:center;gap:10px}
   .controls button{
-    font:inherit;font-family:"Rye",serif;font-size:16px;cursor:pointer;
+    font:inherit;font-family:"Courier Prime",monospace;font-weight:700;font-size:15px;cursor:pointer;
     background:#e9e4d6;color:var(--ink);border:0;border-radius:4px;padding:8px 14px 6px;
     box-shadow:0 4px 0 #9c9686;
   }
@@ -236,22 +214,22 @@
   .fridge{position:relative;width:230px;height:340px;perspective:900px}
   .fridge-inside{
     position:absolute;inset:0;border-radius:18px;background:#eef3f1;
-    border:6px solid #a9c7b8;box-shadow:inset 0 0 18px rgba(0,0,0,.12);
+    border:6px solid #d6d1c4;box-shadow:inset 0 0 18px rgba(0,0,0,.12);
     padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;
   }
   .fridge-inside .light{position:absolute;top:8px;left:50%;width:40px;height:8px;margin-left:-20px;border-radius:4px;background:#fff7c9;box-shadow:0 0 18px 6px rgba(255,240,170,.7);opacity:0;transition:opacity .4s .2s}
   .fridge.open .fridge-inside .light{opacity:1}
   .shelf{border-bottom:4px solid #c7d8d0;padding:6px 0 4px;display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:82px}
   .shelf:last-child{border-bottom:0}
-  .item{display:block;text-decoration:none;color:var(--ink);text-align:center;font-size:12px;line-height:1.15}
+  .item{display:block;text-decoration:none;color:var(--ink);text-align:center;font-family:"Courier Prime",monospace;font-size:11.5px;line-height:1.2}
   .item:hover{color:var(--red)}
-  .carton{width:70px;height:78px;background:#fff;border:2px solid var(--ink);position:relative;padding:20px 4px 4px;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%)}
-  .jar{width:66px;height:70px;background:rgba(239,191,76,.55);border:2px solid var(--ink);border-radius:8px 8px 14px 14px;padding:18px 4px 4px;position:relative}
-  .jar::before{content:"";position:absolute;top:-10px;left:6px;right:6px;height:10px;background:var(--red);border:2px solid var(--ink);border-radius:3px}
-  .box{width:96px;height:54px;background:#f4f0e6;border:2px solid var(--ink);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);padding:14px 10px 4px}
+  .carton{width:70px;height:78px;background:#fff;border:1.5px solid var(--ink);position:relative;padding:20px 4px 4px;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%)}
+  .jar{width:66px;height:70px;background:rgba(214,190,140,.35);border:1.5px solid var(--ink);border-radius:8px 8px 14px 14px;padding:18px 4px 4px;position:relative}
+  .jar::before{content:"";position:absolute;top:-10px;left:6px;right:6px;height:10px;background:#8e8a80;border:1.5px solid var(--ink);border-radius:3px}
+  .box{width:96px;height:54px;background:#f4f0e6;border:1.5px solid var(--ink);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);padding:14px 10px 4px}
   .fridge-door{
     position:absolute;inset:0;z-index:2;border:0;border-radius:18px;cursor:pointer;
-    background:linear-gradient(100deg,#bcd8ca,#a9c7b8 70%,#97b8a8);
+    background:linear-gradient(100deg,#f1eee6,#e4e0d5 70%,#d6d1c4);
     box-shadow:inset -6px 0 0 rgba(0,0,0,.06), 0 10px 18px rgba(0,0,0,.3);
     transform-origin:left center;transition:transform .7s cubic-bezier(.3,.9,.3,1);
     font:inherit;color:var(--ink);
@@ -261,11 +239,11 @@
   .fridge-door .handle{position:absolute;right:14px;top:34%;width:10px;height:90px;border-radius:5px;background:linear-gradient(90deg,#e6ebe9,#9aa3a0)}
   .fridge-door .split{position:absolute;left:0;right:0;top:30%;height:3px;background:rgba(0,0,0,.12)}
   .fridge-door .note{
-    position:absolute;left:28px;top:44%;width:120px;padding:10px 8px;background:#fff;transform:rotate(-4deg);
-    font-family:"Nanum Pen Script",cursive;font-size:24px;line-height:1;color:var(--pencil);box-shadow:0 2px 3px rgba(0,0,0,.18)
+    position:absolute;left:28px;top:46%;padding:6px 12px 5px;background:#fffdf7;
+    font-family:"Special Elite","Courier Prime",monospace;font-size:16px;line-height:1;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)
   }
   .fridge-door .mag{position:absolute;width:20px;height:20px;border-radius:50%;box-shadow:0 2px 2px rgba(0,0,0,.3)}
-  .fridge-door .logo{position:absolute;left:24px;top:14%;font-family:"Rye",serif;font-size:15px;opacity:.6}
+  .fridge-door .logo{position:absolute;left:24px;top:14%;font-family:"Special Elite","Courier Prime",monospace;font-size:14px;opacity:.55}
   .fridge-close{position:absolute;right:8px;top:6px;z-index:1;font:inherit;font-size:13px;background:none;border:0;cursor:pointer;color:var(--ink-soft);text-decoration:underline}
 
   /* Draggable stickers */
@@ -277,8 +255,7 @@
   .sticker.dragging{cursor:grabbing;filter:drop-shadow(8px 14px 6px rgba(0,0,0,.25))}
 
   @media (max-width:760px){
-    .sheet{margin:14px 10px 40px;padding:56px 26px 70px;transform:none}
-    .sheet::after{right:20px;bottom:60px;width:110px;height:110px}
+    .sheet{margin:14px 10px 40px;padding:56px 26px 70px}
     .two{grid-template-columns:1fr;gap:34px}
     .part{margin-top:64px}
     .sticker.desktop-only{display:none}
@@ -298,15 +275,15 @@
   <header>
     <h1 class="stamp">Legit Smitty</h1>
     <p class="typed sub">Songs about loneliness, doubt and keeping on anyway, made at home in Nashville.</p>
-    <p class="hand hint">go ahead, move the stuff around</p>
+    <p class="hint">(the clip and the tape move, if you want to rearrange)</p>
   </header>
 
   <section class="part" aria-labelledby="new-h">
-    <h2 class="hand" id="new-h">the new record</h2>
+    <h2 class="hand" id="new-h">The new record</h2>
     <div class="two">
       <div>
         <p class="typed"><em><strong>This Living Aint That Hard</strong></em> is out everywhere now. It's indie twang with a slowcore heart, for folks who like MJ Lenderman, Mazzy Star and Wilco.</p>
-        <p class="hand" style="font-size:30px;margin:26px 0 6px">start with these</p>
+        <p style="margin:26px 0 4px">Start with these:</p>
         <ol class="songs hand">
           <li>Stand Still, Hold It.</li>
           <li>Slow Down For a Minute</li>
@@ -349,12 +326,12 @@
   </section>
 
   <section class="part shows" id="shows" aria-labelledby="shows-h" hidden>
-    <h2 class="hand" id="shows-h">shows</h2>
+    <h2 class="hand" id="shows-h">Shows</h2>
     <table><tbody id="show-rows"></tbody></table>
   </section>
 
   <section class="part" id="about" aria-labelledby="about-h">
-    <h2 class="hand" id="about-h">about</h2>
+    <h2 class="hand" id="about-h">About</h2>
     <div class="two" id="about-grid">
       <div class="typed">
         <p>Legit Smitty is Jake Smith, a songwriter, producer and recording artist from Lexington, South Carolina, who's been in Nashville since college at Belmont.</p>
@@ -374,7 +351,7 @@
   </section>
 
   <section class="part" aria-labelledby="more-h">
-    <h2 class="hand" id="more-h">other stuff</h2>
+    <h2 class="hand" id="more-h">Other stuff</h2>
     <div class="two">
       <div>
         <p class="typed"><strong>The Underground Binder Clip Society</strong> is my Substack. Songs before they're out, writing about art and faith, and how the records get made.</p>
@@ -405,10 +382,7 @@
             <span class="logo">Holy Moly</span>
             <span class="split"></span>
             <span class="handle"></span>
-            <span class="mag" style="left:30px;top:36%;background:#b8432f"></span>
-            <span class="mag" style="left:150px;top:70%;background:#efbf4c"></span>
-            <span class="mag" style="left:60px;top:84%;background:#b5cfdc"></span>
-            <span class="note">open me, there's stuff in here</span>
+            <span class="note">Open</span>
           </button>
         </div>
       </div>
@@ -416,7 +390,7 @@
   </section>
 
   <footer class="part" id="contact" aria-labelledby="hey-h">
-    <h2 class="hand" id="hey-h">say hey</h2>
+    <h2 class="hand" id="hey-h">Say hey</h2>
     <p class="typed" id="contact-line">For booking, press or recording, <a class="contact-link" href="#">send me a message</a>.</p>
     <ul class="stubs">
       <li><a class="stub" data-key="instagram" href="#">Instagram</a></li>
@@ -428,7 +402,7 @@
   <!-- ============ Stickers you can drag around ============ -->
   <!-- data-x = % across the sheet, data-y = px down the sheet, data-my = px down on phones -->
 
-  <div class="sticker" data-x="70" data-y="-34" data-my="-26" aria-hidden="true">
+  <div class="sticker" data-x="8" data-y="-34" data-my="-26" aria-hidden="true">
     <!-- binder clip on the top edge -->
     <svg width="96" height="110" viewBox="0 0 96 110">
       <path d="M30 60 C12 40, 14 8, 38 8 C56 8, 56 34, 42 58" fill="none" stroke="#8f979b" stroke-width="6" stroke-linecap="round"/>
@@ -438,13 +412,13 @@
     </svg>
   </div>
 
-  <div class="sticker" data-x="68" data-y="215" data-my="190" aria-hidden="true">
+  <div class="sticker" data-x="77" data-y="70" data-my="190" aria-hidden="true">
     <!-- cassette -->
     <svg width="160" height="104" viewBox="0 0 150 98">
       <rect x="2" y="2" width="146" height="94" rx="8" fill="#2f3a3f" stroke="#24211d" stroke-width="3"/>
       <rect x="14" y="12" width="122" height="44" rx="3" fill="#f2eee3"/>
       <line x1="22" y1="24" x2="128" y2="24" stroke="#b8432f" stroke-width="2"/>
-      <text x="75" y="45" text-anchor="middle" font-family="Nanum Pen Script,cursive" font-size="17" fill="#3a4a5c">this living ain't</text>
+      <text x="75" y="45" text-anchor="middle" font-family="Special Elite,monospace" font-size="12" fill="#24211d">this living ain't</text>
       <circle cx="48" cy="72" r="11" fill="#f2eee3" stroke="#24211d" stroke-width="2"/>
       <circle cx="102" cy="72" r="11" fill="#f2eee3" stroke="#24211d" stroke-width="2"/>
       <rect x="62" y="66" width="26" height="12" fill="#5b4a3a"/>
@@ -452,39 +426,8 @@
     </svg>
   </div>
 
-  <div class="sticker" data-x="88" data-y="1000" data-my="1400" aria-hidden="true">
-    <!-- guitar pick -->
-    <svg width="74" height="84" viewBox="0 0 74 84">
-      <path d="M37 81 C20 64, 3 38, 4 20 C5 6, 20 3, 37 3 C54 3, 69 6, 70 20 C71 38, 54 64, 37 81 Z" fill="#efbf4c" stroke="#24211d" stroke-width="3"/>
-      <text x="37" y="32" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#24211d">holy</text>
-      <text x="37" y="47" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#24211d">moly</text>
-    </svg>
-  </div>
 
-  <div class="sticker desktop-only" data-x="-4" data-y="640" aria-hidden="true">
-    <!-- church steeple sticker -->
-    <svg width="90" height="130" viewBox="0 0 90 130">
-      <line x1="45" y1="4" x2="45" y2="22" stroke="#24211d" stroke-width="3"/>
-      <line x1="38" y1="11" x2="52" y2="11" stroke="#24211d" stroke-width="3"/>
-      <path d="M45 22 L70 64 H20 Z" fill="#e3a596" stroke="#24211d" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="20" y="64" width="50" height="62" fill="#fffdf7" stroke="#24211d" stroke-width="3"/>
-      <path d="M38 126 V100 a7 7 0 0 1 14 0 V126" fill="#b5cfdc" stroke="#24211d" stroke-width="3"/>
-      <circle cx="45" cy="80" r="6" fill="#efbf4c" stroke="#24211d" stroke-width="2"/>
-    </svg>
-  </div>
 
-  <div class="sticker desktop-only" data-x="80" data-y="1360" aria-hidden="true">
-    <!-- wallet photo -->
-    <svg width="110" height="126" viewBox="0 0 104 120">
-      <g transform="rotate(5 52 60)">
-        <rect x="8" y="8" width="88" height="104" fill="#fffdf7" stroke="#24211d" stroke-width="2"/>
-        <rect x="16" y="16" width="72" height="70" fill="#b5cfdc"/>
-        <circle cx="70" cy="32" r="8" fill="#efbf4c"/>
-        <path d="M16 86 L40 56 L56 74 L66 64 L88 86 Z" fill="#c2d1a3"/>
-        <text x="52" y="106" text-anchor="middle" font-family="Nanum Pen Script,cursive" font-size="18" fill="#3a4a5c">miss ya</text>
-      </g>
-    </svg>
-  </div>
 
 </main>
 
