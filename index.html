@@ -9,7 +9,7 @@
 <meta property="og:description" content="Indie twang and slow songs from Nashville. New album: This Living Aint That Hard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rye&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 
 <script>
   /* ============================================================
@@ -31,14 +31,24 @@
     submitPage: "https://legitsmitty.github.io/indie-twang/",
 
     // Put a photo in the images folder and write its name here,
-    // e.g. "images/smitty.jpg". Blank = no photo box.
+    // e.g. "images/smitty.jpg". Blank = no photo.
     photo: "",
-    photoCredit: "",
+    photoCaption: "",
 
     // Booking / press email. Blank = "DM me on Instagram" instead.
     email: "",
 
-    // Shows. Blank list = the box is hidden.
+    // The music player. Put MP3s in the audio folder and write each
+    // file name below, e.g. file: "audio/stand-still-hold-it.mp3".
+    // Songs with a blank file show in the list but won't play yet.
+    tracks: [
+      { title: "Stand Still, Hold It.", file: "" },
+      { title: "Slow Down For a Minute", file: "" },
+      { title: "Goodwill Steeple", file: "" },
+      { title: "Picture In My Wallet", file: "" }
+    ],
+
+    // Shows. Blank list = hidden.
     // { date: "Jan 12", place: "The 5 Spot", city: "Nashville, TN", link: "" }
     shows: []
   };
@@ -46,262 +56,437 @@
 
 <style>
   :root{
-    --paper:#f7f6ef;
-    --rule:#a9c4d6;      /* binder-paper blue lines */
-    --margin:#d9675b;    /* the red margin line */
-    --ink:#22201c;
-    --ink-soft:#57524a;
-    --amber:#f0c04a;
-    --sky:#b9d3e0;
-    --sage:#c3d2a6;
-    --rose:#eab3a6;
+    --table:#5d5348;     /* what the paper sits on */
+    --paper:#f2eee3;
+    --ink:#24211d;
+    --ink-soft:#5f574d;
+    --pencil:#3a4a5c;    /* handwriting ink, blue-black pen */
+    --red:#b8432f;
+    --amber:#efbf4c;
+    --sky:#b5cfdc;
+    --sage:#c2d1a3;
+    --tape:rgba(236,226,196,.72);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
-    margin:0;min-height:100vh;position:relative;overflow-x:hidden;
-    color:var(--ink);font-family:"Courier Prime",ui-monospace,monospace;font-size:17px;line-height:1.6;
-    background-color:var(--paper);
-    background-image:
-      linear-gradient(90deg, transparent 54px, var(--margin) 54px, var(--margin) 56px, transparent 56px),
-      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);
+    margin:0;position:relative;overflow-x:hidden;min-height:100vh;
+    background:var(--table);
+    color:var(--ink);font-family:"Courier Prime",ui-monospace,monospace;font-size:17px;line-height:1.65;
   }
   a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:3px}
-  a:hover{color:#8f2f22}
-  :focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+  a:hover{color:var(--red)}
+  :focus-visible{outline:3px dashed var(--red);outline-offset:3px}
 
-  .page{max-width:1040px;margin:0 auto;padding:28px 20px 40px 76px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
-
-  .box{
-    background:#fffdf7;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
-    padding:18px 20px 20px;position:relative;z-index:1;flex:1 1 300px;
+  /* ---------- The one sheet of crumpled paper ---------- */
+  .sheet{
+    position:relative;max-width:900px;margin:34px auto 60px;padding:84px 92px 96px;
+    background:var(--paper);
+    box-shadow:0 2px 0 rgba(0,0,0,.08), 0 22px 40px rgba(0,0,0,.35);
+    transform:rotate(-.4deg);
   }
-  .box h2{font-family:"Rye",serif;font-weight:400;font-size:24px;line-height:1.1;margin:0 0 12px}
-  .box p{margin:0 0 .8em}
-  .box p:last-child{margin-bottom:0}
-
-  /* Header */
-  .hello{flex-basis:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--amber)}
-  .hello h1{font-family:"Rye",serif;font-weight:400;font-size:clamp(46px,8vw,92px);line-height:.95;margin:0}
-  .hello .sub{margin:8px 0 0;font-size:18px;max-width:30em}
-  .hint{font-size:14px;font-style:italic;color:var(--ink-soft);margin:0}
-
-  /* Buttons */
-  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .btn{
-    font-family:"Rye",serif;font-size:16px;text-decoration:none;color:var(--ink);
-    padding:7px 14px 5px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--sky);
-    display:inline-block;transition:transform .08s, box-shadow .08s;
+  .sheet::before{
+    /* crumple creases: generated light-and-shadow texture */
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.006 .009' numOctaves='5' seed='11'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='5'%3E%3CfeDistantLight azimuth='225' elevation='42'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    background-size:900px 900px;
   }
-  .btn:hover{color:var(--ink);transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
-  .btn.amber{background:var(--amber)} .btn.sage{background:var(--sage)} .btn.rose{background:var(--rose)}
-  @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+  .sheet::after{
+    /* coffee ring */
+    content:"";position:absolute;right:120px;bottom:160px;width:150px;height:150px;border-radius:50%;
+    border:5px solid rgba(120,80,40,.13);box-shadow:inset 0 0 0 2px rgba(120,80,40,.06);
+    transform:scale(1,.94) rotate(20deg);pointer-events:none;
+  }
+  .sheet > *{position:relative}
 
-  /* Album */
-  .listen{flex:2 1 520px}
-  .listen .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  .album-title{font-style:italic;font-weight:700}
-  .songs{margin:6px 0 0;padding-left:1.6em}
-  .songs li{padding:2px 0}
-  .embed{border:2px solid var(--ink);background:var(--ink);min-height:100px;align-self:start}
-  .embed iframe{display:block;width:100%;border:0}
-  .embed .fallback{color:#fffdf7;padding:18px}
-  .embed .fallback a{color:var(--amber)}
+  /* ---------- Type ---------- */
+  .stamp{
+    font-family:"Rye",serif;font-weight:400;color:var(--red);margin:0;
+    font-size:clamp(54px,9vw,104px);line-height:.95;transform:rotate(-2deg);transform-origin:left;
+    opacity:.88;mix-blend-mode:multiply;
+  }
+  .typed{max-width:34em}
+  .hand{font-family:"Nanum Pen Script",cursive;color:var(--pencil);font-size:34px;line-height:1.05;font-weight:400}
+  h2.hand{margin:0 0 10px;font-size:44px}
+  .sub{margin:20px 0 0;font-size:19px}
+  .hint{display:inline-block;margin-top:18px;transform:rotate(-1.5deg);font-size:28px}
 
-  /* Playlist */
-  .playlist{background:var(--sky)}
+  .part{margin-top:86px}
+  .part p{margin:0 0 1em}
 
-  /* About */
-  .about{flex:1 1 100%;display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}
-  .about.no-photo{grid-template-columns:1fr}
-  .photo{margin:0;background:#fff;border:2px solid var(--ink);padding:10px 10px 6px;transform:rotate(-1.5deg)}
-  .photo img{display:block;width:100%;height:auto}
-  .photo figcaption{font-size:13px;text-align:right;color:var(--ink-soft);padding-top:4px}
-  .quote{font-family:"Rye",serif;font-size:21px;line-height:1.3;margin:16px 0 4px}
-  .press{list-style:none;padding:0;margin:14px 0 0;font-size:15px}
-  .press li::before{content:"✎ ";}
+  .two{display:grid;grid-template-columns:1fr 330px;gap:48px;align-items:start}
+  .songs{margin:4px 0 0;padding:0;list-style:none;font-size:31px;line-height:1.25}
+  .songs li{transform:rotate(-.6deg)}
+  .songs li:nth-child(2){transform:rotate(.4deg);margin-left:10px}
+  .songs li:nth-child(3){transform:rotate(-.2deg);margin-left:4px}
+  .songs li:nth-child(4){transform:rotate(.7deg);margin-left:14px}
 
-  .shows table{width:100%;border-collapse:collapse}
-  .shows td{padding:6px 10px 6px 0;border-bottom:1px dashed var(--ink-soft)}
-  .shows td:first-child{font-weight:700;white-space:nowrap}
+  /* ---------- Things taped on ---------- */
+  .taped{position:relative}
+  .taped::before,.taped::after{
+    content:"";position:absolute;width:86px;height:26px;background:var(--tape);
+    box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:2;
+  }
+  .taped::before{top:-12px;left:-22px;transform:rotate(-32deg)}
+  .taped::after{top:-12px;right:-22px;transform:rotate(30deg)}
 
-  .work{background:var(--sage)}
-  .write{background:var(--rose)}
+  .player{background:#1c1b19;padding:10px;transform:rotate(1.3deg);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+  .player iframe{display:block;width:100%;border:0;border-radius:10px}
+  .player .fallback{color:var(--paper);padding:20px;margin:0}
+  .player .fallback a{color:var(--amber)}
 
-  .links{flex-basis:100%;text-align:center;background:var(--amber)}
-  .links .btns{justify-content:center}
-  .links small{display:block;margin-top:16px;font-size:13px}
+  /* Ticket stubs = the links */
+  .stubs{display:flex;flex-wrap:wrap;gap:18px 22px;margin:26px 0 0;padding:0;list-style:none}
+  .stub{
+    display:inline-block;position:relative;text-decoration:none;color:var(--ink);
+    font-family:"Rye",serif;font-size:17px;padding:10px 22px 8px;background:var(--amber);
+    /* notched ticket edges */
+    -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,
+                 radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+            mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,
+                 radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));
+    transition:transform .12s;
+  }
+  .stub.sky{background:var(--sky)} .stub.sage{background:var(--sage)} .stub.red{background:#e3a596}
+  .stubs li:nth-child(1) .stub{transform:rotate(-3deg)}
+  .stubs li:nth-child(2) .stub{transform:rotate(2deg)}
+  .stubs li:nth-child(3) .stub{transform:rotate(-1deg)}
+  .stubs li:nth-child(4) .stub{transform:rotate(3deg)}
+  .stub:hover{color:var(--ink);transform:rotate(0) translateY(-3px)!important}
+  @media (prefers-reduced-motion:reduce){.stub{transition:none}}
 
-  /* Stickers */
+  /* Polaroid */
+  .polaroid{margin:0;background:#fff;padding:12px 12px 8px;transform:rotate(-3deg);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+  .polaroid img{display:block;width:100%;height:auto}
+  .polaroid figcaption{font-family:"Nanum Pen Script",cursive;font-size:26px;color:var(--pencil);text-align:center;padding-top:4px}
+
+  .quote{font-family:"Nanum Pen Script",cursive;color:var(--pencil);font-size:40px;line-height:1.1;margin:28px 0 0;transform:rotate(-1deg)}
+  .press{list-style:none;padding:0;margin:22px 0 0;font-size:15px}
+
+  .shows table{border-collapse:collapse;font-size:18px}
+  .shows td{padding:4px 22px 4px 0;vertical-align:baseline}
+  .shows td:first-child{font-family:"Nanum Pen Script",cursive;color:var(--pencil);font-size:30px}
+
+  .sign{margin-top:70px;font-size:15px;color:var(--ink-soft)}
+
+  /* Staples */
+  .staple{
+    position:absolute;z-index:3;width:30px;height:5px;border-radius:2px;
+    background:linear-gradient(#e1e5e7,#8a9194 60%,#6d7376);
+    box-shadow:0 1px 1px rgba(0,0,0,.4);
+  }
+
+  /* Dried glue */
+  .glue{
+    position:absolute;pointer-events:none;z-index:0;
+    border-radius:46% 54% 60% 40% / 50% 42% 58% 50%;
+    background:
+      radial-gradient(ellipse at 32% 28%,rgba(255,255,255,.7),rgba(255,255,255,0) 22%),
+      radial-gradient(ellipse at 70% 72%,rgba(255,255,255,.35),rgba(255,255,255,0) 18%),
+      rgba(222,204,140,.28);
+    box-shadow:inset 0 0 7px rgba(150,120,40,.28), 0 0 0 1px rgba(160,130,60,.08);
+  }
+  .stubs li{position:relative}
+  .stubs li::before{
+    content:"";position:absolute;inset:-6px -10px -8px -7px;z-index:0;pointer-events:none;
+    border-radius:44% 56% 52% 48% / 58% 44% 56% 42%;
+    background:radial-gradient(ellipse at 25% 30%,rgba(255,255,255,.6),rgba(255,255,255,0) 20%),rgba(222,204,140,.3);
+    box-shadow:inset 0 0 6px rgba(150,120,40,.25);
+  }
+  .stubs li:nth-child(even)::before{border-radius:60% 40% 46% 54% / 44% 58% 42% 56%;inset:-9px -6px -5px -11px}
+  .stub{z-index:1}
+
+  /* Music player: a tape deck stapled to the page */
+  .deck{
+    position:relative;background:#2d3a40;color:var(--paper);padding:18px 18px 16px;border-radius:10px;
+    transform:rotate(1.2deg);box-shadow:0 8px 16px rgba(0,0,0,.3);
+  }
+  .deck .staple.s1{top:-2px;left:28px;transform:rotate(-8deg)}
+  .deck .staple.s2{top:-2px;right:28px;transform:rotate(6deg)}
+  .screen{background:#c9d3a1;color:#26321f;border-radius:4px;padding:8px 12px;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);
+    display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.3}
+  .screen #np-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reels{display:flex;justify-content:center;gap:46px;margin:14px 0 10px;background:#1d2529;border-radius:6px;padding:10px}
+  .reel{width:46px;height:46px;border-radius:50%;background:
+      repeating-conic-gradient(#f2eee3 0 14deg,#3a4448 14deg 60deg);border:5px solid #f2eee3}
+  .deck.playing .reel{animation:spin 2.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.deck.playing .reel{animation:none}}
+  .deck input[type=range]{width:100%;accent-color:var(--amber);margin:4px 0 10px}
+  .controls{display:flex;justify-content:center;gap:10px}
+  .controls button{
+    font:inherit;font-family:"Rye",serif;font-size:16px;cursor:pointer;
+    background:#e9e4d6;color:var(--ink);border:0;border-radius:4px;padding:8px 14px 6px;
+    box-shadow:0 4px 0 #9c9686;
+  }
+  .controls button:active{transform:translateY(3px);box-shadow:0 1px 0 #9c9686}
+  .controls button:disabled{opacity:.45;cursor:default}
+  .controls button.play{background:var(--amber);box-shadow:0 4px 0 #a9842c;min-width:76px}
+  .tracklist{margin:14px 0 0;padding:0 0 0 1.6em;font-size:15px}
+  .tracklist button{font:inherit;color:var(--paper);background:none;border:0;padding:3px 0;cursor:pointer;text-align:left}
+  .tracklist button[disabled]{opacity:.5;cursor:default}
+  .tracklist li.on button{color:var(--amber);font-weight:700}
+  .deck .soon{margin:10px 0 0;font-size:14px;opacity:.85}
+  .deck .soon a{color:var(--amber)}
+  .album-embed{margin-top:34px}
+
+  /* The fridge */
+  .fridge-wrap{display:flex;justify-content:center}
+  .fridge{position:relative;width:230px;height:340px;perspective:900px}
+  .fridge-inside{
+    position:absolute;inset:0;border-radius:18px;background:#eef3f1;
+    border:6px solid #a9c7b8;box-shadow:inset 0 0 18px rgba(0,0,0,.12);
+    padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .fridge-inside .light{position:absolute;top:8px;left:50%;width:40px;height:8px;margin-left:-20px;border-radius:4px;background:#fff7c9;box-shadow:0 0 18px 6px rgba(255,240,170,.7);opacity:0;transition:opacity .4s .2s}
+  .fridge.open .fridge-inside .light{opacity:1}
+  .shelf{border-bottom:4px solid #c7d8d0;padding:6px 0 4px;display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:82px}
+  .shelf:last-child{border-bottom:0}
+  .item{display:block;text-decoration:none;color:var(--ink);text-align:center;font-size:12px;line-height:1.15}
+  .item:hover{color:var(--red)}
+  .carton{width:70px;height:78px;background:#fff;border:2px solid var(--ink);position:relative;padding:20px 4px 4px;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%)}
+  .jar{width:66px;height:70px;background:rgba(239,191,76,.55);border:2px solid var(--ink);border-radius:8px 8px 14px 14px;padding:18px 4px 4px;position:relative}
+  .jar::before{content:"";position:absolute;top:-10px;left:6px;right:6px;height:10px;background:var(--red);border:2px solid var(--ink);border-radius:3px}
+  .box{width:96px;height:54px;background:#f4f0e6;border:2px solid var(--ink);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);padding:14px 10px 4px}
+  .fridge-door{
+    position:absolute;inset:0;z-index:2;border:0;border-radius:18px;cursor:pointer;
+    background:linear-gradient(100deg,#bcd8ca,#a9c7b8 70%,#97b8a8);
+    box-shadow:inset -6px 0 0 rgba(0,0,0,.06), 0 10px 18px rgba(0,0,0,.3);
+    transform-origin:left center;transition:transform .7s cubic-bezier(.3,.9,.3,1);
+    font:inherit;color:var(--ink);
+  }
+  .fridge.open .fridge-door{transform:rotateY(-118deg)}
+  @media (prefers-reduced-motion:reduce){.fridge-door{transition:none}}
+  .fridge-door .handle{position:absolute;right:14px;top:34%;width:10px;height:90px;border-radius:5px;background:linear-gradient(90deg,#e6ebe9,#9aa3a0)}
+  .fridge-door .split{position:absolute;left:0;right:0;top:30%;height:3px;background:rgba(0,0,0,.12)}
+  .fridge-door .note{
+    position:absolute;left:28px;top:44%;width:120px;padding:10px 8px;background:#fff;transform:rotate(-4deg);
+    font-family:"Nanum Pen Script",cursive;font-size:24px;line-height:1;color:var(--pencil);box-shadow:0 2px 3px rgba(0,0,0,.18)
+  }
+  .fridge-door .mag{position:absolute;width:20px;height:20px;border-radius:50%;box-shadow:0 2px 2px rgba(0,0,0,.3)}
+  .fridge-door .logo{position:absolute;left:24px;top:14%;font-family:"Rye",serif;font-size:15px;opacity:.6}
+  .fridge-close{position:absolute;right:8px;top:6px;z-index:1;font:inherit;font-size:13px;background:none;border:0;cursor:pointer;color:var(--ink-soft);text-decoration:underline}
+
+  /* Draggable stickers */
   .sticker{
     position:absolute;z-index:5;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-    filter:drop-shadow(3px 4px 0 rgba(34,32,28,.35));
+    filter:drop-shadow(2px 4px 2px rgba(0,0,0,.28));
   }
   .sticker svg{display:block;pointer-events:none}
-  .sticker.dragging{cursor:grabbing;filter:drop-shadow(7px 10px 0 rgba(34,32,28,.3))}
+  .sticker.dragging{cursor:grabbing;filter:drop-shadow(8px 14px 6px rgba(0,0,0,.25))}
 
-  @media (max-width:720px){
-    body{background-image:
-      linear-gradient(90deg, transparent 22px, var(--margin) 22px, var(--margin) 24px, transparent 24px),
-      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);}
-    .page{padding:18px 14px 30px 36px}
-    .listen .cols,.about{grid-template-columns:1fr}
+  @media (max-width:760px){
+    .sheet{margin:14px 10px 40px;padding:56px 26px 70px;transform:none}
+    .sheet::after{right:20px;bottom:60px;width:110px;height:110px}
+    .two{grid-template-columns:1fr;gap:34px}
+    .part{margin-top:64px}
     .sticker.desktop-only{display:none}
     .sticker{transform:scale(.6);transform-origin:top right}
+    .fridge{width:210px;height:320px}
   }
 </style>
 </head>
 <body>
 
-<div class="page">
+<main class="sheet" id="sheet">
+  <span class="glue" style="left:-18px;top:-14px;width:78px;height:52px"></span>
+  <span class="glue" style="right:-22px;top:40%;width:46px;height:84px"></span>
+  <span class="glue" style="left:-12px;bottom:-18px;width:96px;height:44px"></span>
+  <span class="glue" style="right:-10px;bottom:-12px;width:60px;height:40px"></span>
 
-  <header class="box hello">
-    <div>
-      <h1>Legit Smitty</h1>
-      <p class="sub">Songs about loneliness, doubt and keeping on anyway, made at home in Nashville.</p>
-    </div>
-    <p class="hint">(go ahead, move the stuff around)</p>
+  <header>
+    <h1 class="stamp">Legit Smitty</h1>
+    <p class="typed sub">Songs about loneliness, doubt and keeping on anyway, made at home in Nashville.</p>
+    <p class="hand hint">go ahead, move the stuff around</p>
   </header>
 
-  <section class="box listen" aria-labelledby="listen-h">
-    <h2 id="listen-h">Listen</h2>
-    <div class="cols">
+  <section class="part" aria-labelledby="new-h">
+    <h2 class="hand" id="new-h">the new record</h2>
+    <div class="two">
       <div>
-        <p><span class="album-title">This Living Aint That Hard</span> is out everywhere now. It's indie twang with a slowcore heart, for folks who like MJ Lenderman, Mazzy Star and Wilco.</p>
-        <p>Start with these:</p>
-        <ol class="songs">
+        <p class="typed"><em><strong>This Living Aint That Hard</strong></em> is out everywhere now. It's indie twang with a slowcore heart, for folks who like MJ Lenderman, Mazzy Star and Wilco.</p>
+        <p class="hand" style="font-size:30px;margin:26px 0 6px">start with these</p>
+        <ol class="songs hand">
           <li>Stand Still, Hold It.</li>
           <li>Slow Down For a Minute</li>
           <li>Goodwill Steeple</li>
           <li>Picture In My Wallet</li>
         </ol>
-        <div class="btns">
-          <a class="btn amber" id="spotify-btn" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a>
-          <a class="btn" data-key="appleMusic" href="#">Apple Music</a>
-          <a class="btn sage" data-key="bandcamp" href="#">Bandcamp</a>
-        </div>
+        <ul class="stubs">
+          <li><a class="stub" id="spotify-btn" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a></li>
+          <li><a class="stub sky" data-key="appleMusic" href="#">Apple Music</a></li>
+          <li><a class="stub sage" data-key="bandcamp" href="#">Bandcamp</a></li>
+        </ul>
       </div>
-      <div class="embed" id="album-embed"></div>
+      <div>
+        <div class="deck" id="deck">
+          <span class="staple s1"></span><span class="staple s2"></span>
+          <div class="screen" aria-live="polite"><span id="np-title">pick a song</span><span id="np-time">0:00</span></div>
+          <div class="reels" aria-hidden="true"><span class="reel"></span><span class="reel"></span></div>
+          <input type="range" id="np-seek" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+          <div class="controls">
+            <button type="button" id="np-prev" aria-label="Previous song">&laquo;</button>
+            <button type="button" class="play" id="np-play">Play</button>
+            <button type="button" id="np-next" aria-label="Next song">&raquo;</button>
+          </div>
+          <ol class="tracklist" id="tracklist"></ol>
+          <p class="soon" id="np-soon" hidden>These are on their way to the player. For now, hear them on <a id="np-spotify" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a>.</p>
+          <audio id="audio" preload="none"></audio>
+        </div>
+        <div class="player taped album-embed" id="album-embed" hidden></div>
+      </div>
     </div>
   </section>
 
-  <section class="box playlist" aria-labelledby="pl-h">
-    <h2 id="pl-h">Indie Twang and Beyond</h2>
-    <p>A playlist I keep for the slow drive home. Wilco, Mazzy Star, Phoebe Bridgers, the new folks coming up behind them, and a few of mine tucked in.</p>
-    <p>Got a song that belongs on it? Send it in. Every song gets a real listen.</p>
-    <div class="btns">
-      <a class="btn amber" id="playlist-btn" href="https://open.spotify.com/search/Indie%20Twang%20and%20Beyond">Follow it</a>
-      <a class="btn rose" data-key="submitPage" href="#">Submit a song</a>
-    </div>
+  <section class="part" aria-labelledby="pl-h">
+    <h2 class="hand" id="pl-h">Indie Twang and Beyond</h2>
+    <p class="typed">A playlist I keep for the slow drive home. Wilco, Mazzy Star, Phoebe Bridgers, the new folks coming up behind them, and a few of mine tucked in. Got a song that belongs on it? Send it in. Every song gets a real listen.</p>
+    <ul class="stubs">
+      <li><a class="stub" id="playlist-btn" href="https://open.spotify.com/search/Indie%20Twang%20and%20Beyond">Follow the playlist</a></li>
+      <li><a class="stub red" data-key="submitPage" href="#">Submit a song</a></li>
+    </ul>
   </section>
 
-  <section class="box shows" id="shows" aria-labelledby="shows-h" hidden>
-    <h2 id="shows-h">Shows</h2>
+  <section class="part shows" id="shows" aria-labelledby="shows-h" hidden>
+    <h2 class="hand" id="shows-h">shows</h2>
     <table><tbody id="show-rows"></tbody></table>
   </section>
 
-  <section class="box about" id="about" aria-labelledby="about-h">
-    <figure class="photo" id="photo-box" hidden>
-      <img id="photo" alt="Legit Smitty">
-      <figcaption id="photo-credit"></figcaption>
-    </figure>
-    <div>
-      <h2 id="about-h">About</h2>
-      <p>Legit Smitty is Jake Smith, a songwriter, producer and recording artist from Lexington, South Carolina, who's been in Nashville since college at Belmont.</p>
-      <p>He writes, plays and produces most of it himself, and puts records out on his own label, Holy Moly Records. When he's not working on his own songs he's recording other artists or running sound around town.</p>
-      <p class="quote">“I don't think God cares if I keep making music.”</p>
-      <ul class="press" aria-label="Press">
-        <li><a href="https://atwoodmagazine.com/lsmf-legit-smitty-on-my-feet-song-review/">Atwood Magazine</a> on “On My Feet”</li>
-        <li><a href="https://utdailybeacon.com/85980/arts-and-culture/nashville-artist-legit-smitty-talks-relationships-solitude-shared-sympathies/">The Daily Beacon</a> on relationships and solitude</li>
-      </ul>
+  <section class="part" id="about" aria-labelledby="about-h">
+    <h2 class="hand" id="about-h">about</h2>
+    <div class="two" id="about-grid">
+      <div class="typed">
+        <p>Legit Smitty is Jake Smith, a songwriter, producer and recording artist from Lexington, South Carolina, who's been in Nashville since college at Belmont.</p>
+        <p>He writes, plays and produces most of it himself, and puts records out on his own label, Holy Moly Records. When he's not working on his own songs he's recording other artists or running sound around town.</p>
+        <p class="quote">“I don't think God cares if I keep making music.”</p>
+        <ul class="press" aria-label="Press">
+          <li>Read: <a href="https://atwoodmagazine.com/lsmf-legit-smitty-on-my-feet-song-review/">Atwood Magazine</a> on “On My Feet”</li>
+          <li>Read: <a href="https://utdailybeacon.com/85980/arts-and-culture/nashville-artist-legit-smitty-talks-relationships-solitude-shared-sympathies/">The Daily Beacon</a> on relationships and solitude</li>
+        </ul>
+      </div>
+      <figure class="polaroid" id="photo-box" hidden>
+        <span class="staple" style="top:4px;left:44%;transform:rotate(-5deg)"></span>
+        <img id="photo" alt="Legit Smitty">
+        <figcaption id="photo-caption"></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="box write" aria-labelledby="w-h">
-    <h2 id="w-h">The Underground Binder Clip Society</h2>
-    <p>My Substack. Songs before they're out, writing about art and faith, and how the records get made.</p>
-    <div class="btns"><a class="btn amber" data-key="substack" href="#">Read it</a></div>
-  </section>
-
-  <section class="box work" aria-labelledby="r-h">
-    <h2 id="r-h">Record with me</h2>
-    <p>I record and produce other artists in Nashville. If you want your songs to sound like a person made them, get in touch.</p>
-    <div class="btns"><a class="btn amber contact-link" href="#">Ask about recording</a></div>
-  </section>
-
-  <footer class="box links" id="contact">
-    <h2>Say hey</h2>
-    <p id="contact-line">For booking, press or recording, <a class="contact-link" href="#">send me a message</a>.</p>
-    <div class="btns">
-      <a class="btn amber" data-key="instagram" href="#">Instagram</a>
-      <a class="btn rose" data-key="substack" href="#">Substack</a>
-      <a class="btn" id="spotify-foot" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a>
-      <a class="btn sage" data-key="bandcamp" href="#">Bandcamp</a>
+  <section class="part" aria-labelledby="more-h">
+    <h2 class="hand" id="more-h">other stuff</h2>
+    <div class="two">
+      <div>
+        <p class="typed"><strong>The Underground Binder Clip Society</strong> is my Substack. Songs before they're out, writing about art and faith, and how the records get made.</p>
+        <p class="typed"><strong>Record with me.</strong> I record and produce other artists in Nashville. If you want your songs to sound like a person made them, get in touch.</p>
+        <ul class="stubs">
+          <li><a class="stub red" data-key="substack" href="#">Read the Substack</a></li>
+          <li><a class="stub sage contact-link" href="#">Ask about recording</a></li>
+        </ul>
+      </div>
+      <div class="fridge-wrap">
+        <div class="fridge" id="fridge">
+          <div class="fridge-inside" id="fridge-inside" inert>
+            <span class="light"></span>
+            <button type="button" class="fridge-close" id="fridge-close">close</button>
+            <div class="shelf">
+              <a class="item carton" id="fridge-playlist" href="https://open.spotify.com/search/Indie%20Twang%20and%20Beyond">Indie Twang &amp; Beyond</a>
+              <a class="item jar" data-key="substack" href="#">songs before they're out</a>
+            </div>
+            <div class="shelf">
+              <a class="item box contact-link" href="#">book a session</a>
+            </div>
+            <div class="shelf">
+              <a class="item jar" data-key="submitPage" href="#">send me a song</a>
+              <a class="item carton" id="fridge-spotify" href="https://open.spotify.com/search/Legit%20Smitty">the new record</a>
+            </div>
+          </div>
+          <button type="button" class="fridge-door" id="fridge-door" aria-expanded="false" aria-controls="fridge-inside">
+            <span class="logo">Holy Moly</span>
+            <span class="split"></span>
+            <span class="handle"></span>
+            <span class="mag" style="left:30px;top:36%;background:#b8432f"></span>
+            <span class="mag" style="left:150px;top:70%;background:#efbf4c"></span>
+            <span class="mag" style="left:60px;top:84%;background:#b5cfdc"></span>
+            <span class="note">open me, there's stuff in here</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <small>© <span id="yr"></span> Legit Smitty · Holy Moly Records · Nashville, TN</small>
+  </section>
+
+  <footer class="part" id="contact" aria-labelledby="hey-h">
+    <h2 class="hand" id="hey-h">say hey</h2>
+    <p class="typed" id="contact-line">For booking, press or recording, <a class="contact-link" href="#">send me a message</a>.</p>
+    <ul class="stubs">
+      <li><a class="stub" data-key="instagram" href="#">Instagram</a></li>
+      <li><a class="stub sky" id="spotify-foot" href="https://open.spotify.com/search/Legit%20Smitty">Spotify</a></li>
+    </ul>
+    <p class="sign">© <span id="yr"></span> Legit Smitty, Holy Moly Records, Nashville TN</p>
   </footer>
-</div>
 
-<!-- ============ Stickers you can drag around ============ -->
-<!-- data-x = % across the page, data-y = pixels down from the top -->
+  <!-- ============ Stickers you can drag around ============ -->
+  <!-- data-x = % across the sheet, data-y = px down the sheet, data-my = px down on phones -->
 
-<div class="sticker" data-x="80" data-y="40" data-my="230" aria-hidden="true">
-  <!-- cassette -->
-  <svg width="150" height="98" viewBox="0 0 150 98">
-    <rect x="2" y="2" width="146" height="94" rx="8" fill="#2f3a3f" stroke="#22201c" stroke-width="3"/>
-    <rect x="14" y="12" width="122" height="44" rx="3" fill="#f7f6ef"/>
-    <line x1="22" y1="24" x2="128" y2="24" stroke="#d9675b" stroke-width="2"/>
-    <text x="75" y="44" text-anchor="middle" font-family="Courier Prime,monospace" font-size="11" fill="#22201c">this living ain't</text>
-    <circle cx="48" cy="72" r="11" fill="#f7f6ef" stroke="#22201c" stroke-width="2"/>
-    <circle cx="102" cy="72" r="11" fill="#f7f6ef" stroke="#22201c" stroke-width="2"/>
-    <rect x="62" y="66" width="26" height="12" fill="#5b4a3a"/>
-    <path d="M34 96 L42 84 H108 L116 96" fill="none" stroke="#f7f6ef" stroke-width="2"/>
-  </svg>
-</div>
+  <div class="sticker" data-x="70" data-y="-34" data-my="-26" aria-hidden="true">
+    <!-- binder clip on the top edge -->
+    <svg width="96" height="110" viewBox="0 0 96 110">
+      <path d="M30 60 C12 40, 14 8, 38 8 C56 8, 56 34, 42 58" fill="none" stroke="#8f979b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M66 60 C84 40, 82 8, 58 8 C40 8, 40 34, 54 58" fill="none" stroke="#b5bcc0" stroke-width="6" stroke-linecap="round"/>
+      <path d="M8 62 H88 L78 106 H18 Z" fill="#24211d"/>
+      <path d="M14 70 H82" stroke="#57524a" stroke-width="3"/>
+    </svg>
+  </div>
 
-<div class="sticker" data-x="2" data-y="300" data-my="870" aria-hidden="true">
-  <!-- binder clip -->
-  <svg width="78" height="104" viewBox="0 0 78 104">
-    <path d="M24 46 C10 30, 12 6, 30 6 C44 6, 44 26, 34 44" fill="none" stroke="#9aa1a5" stroke-width="5" stroke-linecap="round"/>
-    <path d="M54 46 C68 30, 66 6, 48 6 C34 6, 34 26, 44 44" fill="none" stroke="#b9c0c4" stroke-width="5" stroke-linecap="round"/>
-    <path d="M8 50 H70 L62 100 H16 Z" fill="#22201c"/>
-    <path d="M14 56 H64" stroke="#57524a" stroke-width="3"/>
-  </svg>
-</div>
+  <div class="sticker" data-x="74" data-y="150" data-my="190" aria-hidden="true">
+    <!-- cassette -->
+    <svg width="160" height="104" viewBox="0 0 150 98">
+      <rect x="2" y="2" width="146" height="94" rx="8" fill="#2f3a3f" stroke="#24211d" stroke-width="3"/>
+      <rect x="14" y="12" width="122" height="44" rx="3" fill="#f2eee3"/>
+      <line x1="22" y1="24" x2="128" y2="24" stroke="#b8432f" stroke-width="2"/>
+      <text x="75" y="45" text-anchor="middle" font-family="Nanum Pen Script,cursive" font-size="17" fill="#3a4a5c">this living ain't</text>
+      <circle cx="48" cy="72" r="11" fill="#f2eee3" stroke="#24211d" stroke-width="2"/>
+      <circle cx="102" cy="72" r="11" fill="#f2eee3" stroke="#24211d" stroke-width="2"/>
+      <rect x="62" y="66" width="26" height="12" fill="#5b4a3a"/>
+      <path d="M34 96 L42 84 H108 L116 96" fill="none" stroke="#f2eee3" stroke-width="2"/>
+    </svg>
+  </div>
 
-<div class="sticker" data-x="60" data-y="520" data-my="1290" aria-hidden="true">
-  <!-- guitar pick -->
-  <svg width="74" height="84" viewBox="0 0 74 84">
-    <path d="M37 81 C20 64, 3 38, 4 20 C5 6, 20 3, 37 3 C54 3, 69 6, 70 20 C71 38, 54 64, 37 81 Z" fill="#f0c04a" stroke="#22201c" stroke-width="3"/>
-    <text x="37" y="32" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#22201c">holy</text>
-    <text x="37" y="47" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#22201c">moly</text>
-  </svg>
-</div>
+  <div class="sticker" data-x="88" data-y="1000" data-my="1400" aria-hidden="true">
+    <!-- guitar pick -->
+    <svg width="74" height="84" viewBox="0 0 74 84">
+      <path d="M37 81 C20 64, 3 38, 4 20 C5 6, 20 3, 37 3 C54 3, 69 6, 70 20 C71 38, 54 64, 37 81 Z" fill="#efbf4c" stroke="#24211d" stroke-width="3"/>
+      <text x="37" y="32" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#24211d">holy</text>
+      <text x="37" y="47" text-anchor="middle" font-family="Rye,serif" font-size="12" fill="#24211d">moly</text>
+    </svg>
+  </div>
 
-<div class="sticker desktop-only" data-x="88" data-y="760" aria-hidden="true">
-  <!-- church steeple -->
-  <svg width="90" height="130" viewBox="0 0 90 130">
-    <line x1="45" y1="4" x2="45" y2="22" stroke="#22201c" stroke-width="3"/>
-    <line x1="38" y1="11" x2="52" y2="11" stroke="#22201c" stroke-width="3"/>
-    <path d="M45 22 L70 64 H20 Z" fill="#eab3a6" stroke="#22201c" stroke-width="3" stroke-linejoin="round"/>
-    <rect x="20" y="64" width="50" height="62" fill="#f7f6ef" stroke="#22201c" stroke-width="3"/>
-    <path d="M38 126 V100 a7 7 0 0 1 14 0 V126" fill="#b9d3e0" stroke="#22201c" stroke-width="3"/>
-    <circle cx="45" cy="80" r="6" fill="#f0c04a" stroke="#22201c" stroke-width="2"/>
-  </svg>
-</div>
+  <div class="sticker desktop-only" data-x="-4" data-y="640" aria-hidden="true">
+    <!-- church steeple sticker -->
+    <svg width="90" height="130" viewBox="0 0 90 130">
+      <line x1="45" y1="4" x2="45" y2="22" stroke="#24211d" stroke-width="3"/>
+      <line x1="38" y1="11" x2="52" y2="11" stroke="#24211d" stroke-width="3"/>
+      <path d="M45 22 L70 64 H20 Z" fill="#e3a596" stroke="#24211d" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="20" y="64" width="50" height="62" fill="#fffdf7" stroke="#24211d" stroke-width="3"/>
+      <path d="M38 126 V100 a7 7 0 0 1 14 0 V126" fill="#b5cfdc" stroke="#24211d" stroke-width="3"/>
+      <circle cx="45" cy="80" r="6" fill="#efbf4c" stroke="#24211d" stroke-width="2"/>
+    </svg>
+  </div>
 
-<div class="sticker desktop-only" data-x="3" data-y="900" aria-hidden="true">
-  <!-- wallet photo -->
-  <svg width="104" height="120" viewBox="0 0 104 120">
-    <g transform="rotate(-6 52 60)">
-      <rect x="8" y="8" width="88" height="104" fill="#fffdf7" stroke="#22201c" stroke-width="3"/>
-      <rect x="16" y="16" width="72" height="70" fill="#b9d3e0"/>
-      <circle cx="70" cy="32" r="8" fill="#f0c04a"/>
-      <path d="M16 86 L40 56 L56 74 L66 64 L88 86 Z" fill="#c3d2a6"/>
-      <text x="52" y="104" text-anchor="middle" font-family="Courier Prime,monospace" font-size="11" fill="#22201c">miss ya</text>
-    </g>
-  </svg>
-</div>
+  <div class="sticker desktop-only" data-x="80" data-y="1360" aria-hidden="true">
+    <!-- wallet photo -->
+    <svg width="110" height="126" viewBox="0 0 104 120">
+      <g transform="rotate(5 52 60)">
+        <rect x="8" y="8" width="88" height="104" fill="#fffdf7" stroke="#24211d" stroke-width="2"/>
+        <rect x="16" y="16" width="72" height="70" fill="#b5cfdc"/>
+        <circle cx="70" cy="32" r="8" fill="#efbf4c"/>
+        <path d="M16 86 L40 56 L56 74 L66 64 L88 86 Z" fill="#c2d1a3"/>
+        <text x="52" y="106" text-anchor="middle" font-family="Nanum Pen Script,cursive" font-size="18" fill="#3a4a5c">miss ya</text>
+      </g>
+    </svg>
+  </div>
+
+</main>
 
 <script>
 (function(){
@@ -310,7 +495,7 @@
   // ---------- Links ----------
   document.querySelectorAll("[data-key]").forEach(function(a){
     var v = S[a.dataset.key];
-    if (v) a.href = v; else a.remove();
+    if (v) a.href = v; else (a.closest("li") || a).remove();
   });
   if (S.spotifyArtistId){
     var u = "https://open.spotify.com/artist/" + S.spotifyArtistId;
@@ -324,17 +509,76 @@
   if (S.spotifyAlbumId){
     box.innerHTML = '<iframe title="This Living Aint That Hard on Spotify" loading="lazy" height="352" src="https://open.spotify.com/embed/album/' +
       S.spotifyAlbumId + '?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
-  } else {
-    box.innerHTML = '<div class="fallback"><p>Play <em>This Living Aint That Hard</em> on <a href="https://open.spotify.com/search/This%20Living%20Aint%20That%20Hard">Spotify</a>.</p></div>';
+    box.hidden = false;
   }
+  var artistUrl = S.spotifyArtistId ? "https://open.spotify.com/artist/" + S.spotifyArtistId : "https://open.spotify.com/search/Legit%20Smitty";
+  document.getElementById("np-spotify").href = artistUrl;
+  document.getElementById("fridge-spotify").href = S.spotifyAlbumId ? "https://open.spotify.com/album/" + S.spotifyAlbumId : artistUrl;
+  if (S.spotifyPlaylistId) document.getElementById("fridge-playlist").href = "https://open.spotify.com/playlist/" + S.spotifyPlaylistId;
+
+  // ---------- Music player ----------
+  var audio = document.getElementById("audio"), deck = document.getElementById("deck");
+  var playBtn = document.getElementById("np-play"), seek = document.getElementById("np-seek");
+  var titleEl = document.getElementById("np-title"), timeEl = document.getElementById("np-time");
+  var list = document.getElementById("tracklist");
+  var tracks = S.tracks || [], cur = -1;
+  var playable = tracks.map(function(t,i){ return t.file ? i : -1; }).filter(function(i){ return i >= 0; });
+  tracks.forEach(function(t,i){
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.textContent = t.title; if (!t.file) b.disabled = true;
+    b.addEventListener("click", function(){ load(i, true); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  function fmt(s){ s = Math.floor(s || 0); return Math.floor(s/60) + ":" + ("0" + s % 60).slice(-2); }
+  function load(i, go){
+    cur = i; audio.src = tracks[i].file; titleEl.textContent = tracks[i].title;
+    [].forEach.call(list.children, function(li,k){ li.classList.toggle("on", k === i); });
+    if (go) audio.play();
+  }
+  function step(d){
+    if (!playable.length) return;
+    var p = playable.indexOf(cur);
+    load(playable[(p + d + playable.length) % playable.length], true);
+  }
+  if (!playable.length){
+    ["np-play","np-prev","np-next"].forEach(function(id){ document.getElementById(id).disabled = true; });
+    seek.disabled = true; titleEl.textContent = "tape's on its way";
+    document.getElementById("np-soon").hidden = false;
+  }
+  playBtn.addEventListener("click", function(){
+    if (cur < 0) { load(playable[0], true); return; }
+    audio.paused ? audio.play() : audio.pause();
+  });
+  document.getElementById("np-prev").addEventListener("click", function(){ step(-1); });
+  document.getElementById("np-next").addEventListener("click", function(){ step(1); });
+  audio.addEventListener("play", function(){ deck.classList.add("playing"); playBtn.textContent = "Pause"; });
+  audio.addEventListener("pause", function(){ deck.classList.remove("playing"); playBtn.textContent = "Play"; });
+  audio.addEventListener("ended", function(){ step(1); });
+  audio.addEventListener("timeupdate", function(){
+    timeEl.textContent = fmt(audio.currentTime);
+    if (audio.duration) seek.value = audio.currentTime / audio.duration * 100;
+  });
+  seek.addEventListener("input", function(){ if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration; });
+
+  // ---------- Fridge ----------
+  var fridge = document.getElementById("fridge"), door = document.getElementById("fridge-door"),
+      inside = document.getElementById("fridge-inside");
+  function setFridge(open){
+    fridge.classList.toggle("open", open);
+    door.setAttribute("aria-expanded", open);
+    inside.inert = !open;
+    if (open) inside.querySelector("a").focus({preventScroll:true}); else door.focus({preventScroll:true});
+  }
+  door.addEventListener("click", function(){ setFridge(!fridge.classList.contains("open")); });
+  document.getElementById("fridge-close").addEventListener("click", function(){ setFridge(false); });
 
   // ---------- Photo ----------
   if (S.photo){
     document.getElementById("photo").src = S.photo;
-    document.getElementById("photo-credit").textContent = S.photoCredit ? "photo: " + S.photoCredit : "";
+    document.getElementById("photo-caption").textContent = S.photoCaption || "";
     document.getElementById("photo-box").hidden = false;
   } else {
-    document.getElementById("about").classList.add("no-photo");
+    document.getElementById("about-grid").style.gridTemplateColumns = "1fr";
   }
 
   // ---------- Contact ----------
@@ -355,43 +599,40 @@
   }
   document.getElementById("yr").textContent = new Date().getFullYear();
 
-  // ---------- Draggable stickers ----------
-  var top = 10;
-  var stickers = document.querySelectorAll(".sticker");
+  // ---------- Draggable stickers (positioned on the sheet) ----------
+  var sheet = document.getElementById("sheet");
+  var stickers = sheet.querySelectorAll(".sticker");
+  var z = 10;
   function place(){
-    var w = document.documentElement.clientWidth;
+    var w = sheet.clientWidth, phone = window.innerWidth <= 760;
     stickers.forEach(function(el){
       if (el.dataset.moved) return;
-      if (w <= 720){
-        // phones: smaller stickers tucked against the right edge
-        el.style.left = (w - el.offsetWidth - 2) + "px";
+      if (phone){
+        el.style.left = (w - el.offsetWidth + 8) + "px";
         el.style.top = (el.dataset.my || el.dataset.y) + "px";
-        return;
+      } else {
+        el.style.left = (parseFloat(el.dataset.x) / 100 * w) + "px";
+        el.style.top = el.dataset.y + "px";
       }
-      var x = (parseFloat(el.dataset.x) / 100) * w;
-      x = Math.min(x, w - el.offsetWidth - 4);
-      el.style.left = Math.max(0, x) + "px";
-      el.style.top = el.dataset.y + "px";
     });
   }
   place();
   window.addEventListener("resize", place);
+  document.fonts && document.fonts.ready.then(place);
 
   stickers.forEach(function(el){
-    var dx = 0, dy = 0;
+    var sx, sy, ox, oy;
     el.addEventListener("pointerdown", function(e){
       el.setPointerCapture(e.pointerId);
-      dx = e.pageX - el.offsetLeft;
-      dy = e.pageY - el.offsetTop;
-      el.style.zIndex = ++top;
+      sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop;
+      el.style.zIndex = ++z;
       el.classList.add("dragging");
       el.dataset.moved = "1";
     });
     el.addEventListener("pointermove", function(e){
       if (!el.classList.contains("dragging")) return;
-      var maxX = document.documentElement.clientWidth - el.offsetWidth;
-      el.style.left = Math.min(Math.max(0, e.pageX - dx), maxX) + "px";
-      el.style.top = Math.max(0, e.pageY - dy) + "px";
+      el.style.left = (ox + e.clientX - sx) + "px";
+      el.style.top = (oy + e.clientY - sy) + "px";
     });
     function drop(){ el.classList.remove("dragging"); }
     el.addEventListener("pointerup", drop);
