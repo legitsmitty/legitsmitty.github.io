@@ -6,6 +6,9 @@
 <title>Legit Smitty</title>
 <meta name="description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
 <link rel="stylesheet" href="/xp.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   .desk{min-height:calc(100vh - 34px);display:flex;gap:24px;padding:14px 14px 48px}
 
@@ -55,6 +58,20 @@
   #plwin{max-width:360px}
   .game{background:#000;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
   .game iframe{display:block;width:100%;aspect-ratio:4/5;border:0;background:#000}
+  /* New record pop-up */
+  .promo{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px 12px 50px;background:rgba(10,6,24,.45)}
+  .promo[hidden]{display:none}
+  .promo-win{width:min(440px,100%);animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+  .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;border-bottom:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
+  .promo-body img{display:block;width:100%;height:auto}
+  .promo-txt{display:block;margin-top:12px;font:14px/1.4 "Press Start 2P",monospace;color:#ffd23f;text-shadow:2px 2px 0 #7a2e00;letter-spacing:1px;animation:blink 1s steps(2,start) infinite}
+  .promo-sub{display:block;margin-top:8px;font:9px "Press Start 2P",monospace;color:#c4b5fd}
+  .promo-body:hover .promo-txt,.promo-body:focus-visible .promo-txt{color:#fff}
+  .promo-body:focus-visible{outline:2px dashed #ffd23f;outline-offset:-6px}
+  @keyframes blink{to{visibility:hidden}}
+  @media (max-width:420px){.promo-txt{font-size:11px}}
+  @media (prefers-reduced-motion:reduce){.promo-win,.promo-txt{animation:none}}
   /* Start menu */
   .smenu{position:fixed;left:0;bottom:34px;z-index:120;width:240px;border:1px solid #0831d9;border-radius:8px 8px 0 0;overflow:hidden;
     background:#fff;color:#000;box-shadow:3px 0 12px rgba(0,0,0,.4)}
@@ -165,6 +182,21 @@
   <div class="xp-status"><span>Space to start and launch</span><span class="wide">Z and / are the flippers</span></div>
 </div>
 
+<div class="promo" id="promo" hidden role="dialog" aria-label="New record out now">
+  <div class="xp promo-win">
+    <div class="xp-title" style="cursor:default">
+      <span class="ico" aria-hidden="true" style="border-radius:50%;background:radial-gradient(circle,#111 0 30%,#9b7bd8 31% 40%,#111 41%)"></span>
+      <span class="t">New Record</span>
+      <span class="xp-btns"><button type="button" class="xp-b x" id="promox" aria-label="Close">×</button></span>
+    </div>
+    <a class="promo-body" href="https://shop.spotify.com/en/artist/1jzrVsvcSp4J1n5OctWBEu/product/legit-smitty-this-living-aint-that-hard-vinyl" target="_blank" rel="noopener">
+      <img src="/img/new-record.jpg" alt="This Living Ain't That Hard on vinyl" width="900" height="900">
+      <span class="promo-txt">NEW RECORD OUT NOW</span>
+      <span class="promo-sub">click to buy the vinyl</span>
+    </a>
+  </div>
+</div>
+
 <div class="smenu" id="smenu" hidden>
   <div class="hd">Legit Smitty</div>
   <ul>
@@ -259,14 +291,15 @@
   function app(winId, taskId, btnIds, o){
     var w = document.getElementById(winId), t = document.getElementById(taskId);
     drag(w);
-    function open(){
+    function open(auto){
+      auto = auto === true;
       var first = w.hidden;
       w.hidden = false; w.classList.remove("min"); t.hidden = false; t.setAttribute("aria-pressed","true");
       if (first){
         var vw = document.documentElement.clientWidth, vh = window.innerHeight;
         w.style.width = Math.min(o.width, vw - 16) + "px";
-        if (o.onOpen) o.onOpen(w);
-        w.moveTo((vw - w.offsetWidth) / 2 + (vw > 700 ? 50 : 0), Math.max(8, (vh - 34 - w.offsetHeight) / 2 - 20));
+        if (o.onOpen) o.onOpen(w, auto);
+        if (o.place) o.place(w); else w.moveTo((vw - w.offsetWidth) / 2 + (vw > 700 ? 50 : 0), Math.max(8, (vh - 34 - w.offsetHeight) / 2 - 20));
         openWins.push(w);
       }
       front(w);
@@ -282,18 +315,47 @@
     w.querySelector('[data-act="min"]').addEventListener("click", minimize);
     w.querySelector('[data-act="close"]').addEventListener("click", close);
     t.addEventListener("click", function(){ w.classList.contains("min") ? open() : minimize(); });
+    return open;
   }
   app("plwin", "pltask", ["plbtn"], {width: 360});
   // Pinball: load the game when the window opens, unload it on close
   var game = document.getElementById("pbframe");
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
-  app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/");
-      if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); },
-    onClose: function(){ game.removeAttribute("src"); }
+  var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
+    onOpen: function(w, auto){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/");
+      if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
+    onClose: function(){ game.removeAttribute("src"); },
+    // wide screens: pinball on the right, media player moved left so they don't overlap
+    place: function(w){
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      if (vw < 1000){ w.moveTo((vw - w.offsetWidth) / 2, Math.max(8, (vh - 34 - w.offsetHeight) / 2 - 10)); return; }
+      w.moveTo(vw - w.offsetWidth - 24, Math.max(8, (vh - 34 - w.offsetHeight) / 2));
+      var pr = xp.getBoundingClientRect(), gr = w.getBoundingClientRect();
+      if (pr.right > gr.left - 12 && !xp.classList.contains("min")){
+        var nx = Math.max(250, gr.left - pr.width - 30);
+        xp.style.width = pr.width + "px"; xp.parentNode.style.minHeight = xp.parentNode.offsetHeight + "px";
+        xp.classList.add("floating"); xp.moveTo(nx, Math.max(12, (vh - 34 - pr.height) / 2));
+      }
+    }
   });
-  game.addEventListener("load", function(){ try { game.contentWindow.focus(); } catch(e){} });
+  game.addEventListener("load", function(){ if (pbWanted) { try { game.contentWindow.focus(); } catch(e){} } });
+  var pbWanted = false;
+  ["pbbtn","pbmenu"].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener("click", function(){ pbWanted = true; }); });
+  // Pinball is open by default
+  openPinball(true);
+})();
+
+// New record pop-up: shows once per visit, the whole card links to the vinyl
+(function(){
+  var p = document.getElementById("promo"), seen = false;
+  try { seen = sessionStorage.getItem("smittyPromo") === "1"; } catch(e){}
+  function close(){ p.hidden = true; try { sessionStorage.setItem("smittyPromo", "1"); } catch(e){} }
+  if (!seen) p.hidden = false;
+  document.getElementById("promox").addEventListener("click", close);
+  p.addEventListener("click", function(e){ if (e.target === p) close(); });
+  p.querySelector(".promo-body").addEventListener("click", close);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !p.hidden) close(); });
 })();
 
 // Start menu + clock
@@ -310,6 +372,6 @@
 })();
 
 </script>
-<script src="/wall.js?v=3"></script>
+<script src="/wall.js?v=4"></script>
 </body>
 </html>

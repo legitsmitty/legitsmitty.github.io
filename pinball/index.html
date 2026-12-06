@@ -122,10 +122,10 @@ var targets = [
 // ---------- props: beer can, cigarette pack, a lit cigarette, dirt bike ----------
 function rect(x, y, w, h){ return [[x,y],[x+w,y]].concat([[x+w,y+h],[x,y+h],[x,y]]); }
 var props = [
-  {name:"can",  segs:rect(24,52,8,12), circles:[], pts:250, say:["CHEERS!","CRACK ONE","PSSHHT"], snd:"can", flash:0, cool:0, kick:120},
-  {name:"pack", segs:rect(124,50,12,14), circles:[], pts:250, say:["SMOKE BREAK","LOOSIES","BUM ONE?"], snd:"pack", flash:0, cool:0, kick:90},
+  {name:"can",  segs:rect(20,46,12,17), circles:[], pts:250, say:["CHEERS!","CRACK ONE","PSSHHT"], snd:"can", flash:0, cool:0, kick:120},
+  {name:"pack", segs:rect(120,44,14,22), circles:[], pts:250, say:["SMOKE BREAK","LOOSIES","BUM ONE?"], snd:"pack", flash:0, cool:0, kick:90},
   {name:"cig",  segs:[[102,160],[124,151]], r:2, circles:[], pts:150, say:["HOT ASH","DONT INHALE"], snd:"cig", flash:0, cool:0, kick:60, tip:[102,160]},
-  {name:"bike", segs:[[29,146],[50,144]], r:2.5, circles:[{x:27,y:155,r:5.5},{x:51,y:155,r:5.5}], pts:300, say:["BRAAAP!","WHEELIE!","SEND IT"], snd:"bike", flash:0, cool:0, kick:200, spin:0}
+  {name:"tire", segs:[], circles:[{x:38,y:150,r:9}], pts:300, say:["BRAAAP!","SPIN OUT","RUBBER SIDE DOWN"], snd:"bike", flash:0, cool:0, kick:220, spin:0}
 ];
 props.forEach(function(p){ if (p.r === undefined) p.r = 1; });
 
@@ -169,7 +169,7 @@ function propHit(p, h){
   p.cool = .25; p.flash = .2;
   if (p.kick){ ball.vx += h.nx * p.kick * .6; ball.vy += h.ny * p.kick * .6; }
   add(p.pts); say(p.say[Math.floor(Math.random()*p.say.length)], 1.2); sfx(p.snd);
-  if (p.name === "bike") p.spin = 1;
+  if (p.name === "tire") p.spin = 1.2;
   slingStreak = 0;
 }
 function sfx(k){
@@ -305,10 +305,36 @@ function showBoard(){
   }).join("") : '<li class="empty">No scores yet. Be the first.</li>';
   boardEl.hidden = false; document.getElementById("again").focus();
 }
+// Keep the board clean: no cussing, slurs, links, emails, phone numbers or keyboard mashing
+var BAD = ["fuck","fuk","fck","shit","sh1t","bitch","btch","cunt","dick","cock","pussy","asshole","bastard","whore","slut","fag","faggot",
+  "nigger","nigga","retard","twat","wank","bollock","prick","piss","douche","jizz","cum","porn","penis","vagina","boob","tits","anal","rape",
+  "nazi","hitler","kike","spic","chink","tranny","dyke","motherfucker","goddamn","damn","hell","ass","crap","sex","nude","nudes","onlyfans"];
+var SHORT = {ass:1, cum:1, sex:1, hell:1, damn:1, tits:1, anal:1, piss:1, crap:1, dick:1, cock:1, boob:1, fag:1, spic:1, rape:1, nude:1};
+function squash(t){
+  return t.toLowerCase().replace(/[0@]/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/[4]/g,"a").replace(/[5$]/g,"s").replace(/7/g,"t").replace(/(.)\1+/g,"$1");
+}
+function dirty(t){
+  var sq = squash(t), joined = sq.replace(/[^a-z]/g,""), words = sq.split(/[^a-z]+/);
+  for (var i = 0; i < BAD.length; i++){
+    var w = squash(BAD[i]);
+    if (SHORT[BAD[i]]){ if (words.indexOf(w) >= 0 || words.indexOf(w + "s") >= 0) return true; }
+    else if (joined.indexOf(w) >= 0) return true;
+  }
+  return false;
+}
+function spammy(t){
+  return /(https?:\/\/|www\.|\.(com|net|org|io|co|xyz|ru|ly|gg|me)\b|@[a-z0-9_]{2,}|[a-z0-9._%+-]+@[a-z0-9.-]+)/i.test(t) ||
+    /(\d[\s().-]*){7,}/.test(t) || /(.)\1{5,}/.test(t) || /\b(free|promo|discount|crypto|bitcoin|giveaway|followers|subscribe|dm me|click)\b/i.test(t);
+}
+var ferr = document.createElement("div"); ferr.style.cssText = "color:#ff6b6b;font-size:8px;margin-top:8px;min-height:10px";
+document.getElementById("fnote").insertAdjacentElement("afterend", ferr);
 document.getElementById("form").addEventListener("submit", function(e){
   e.preventDefault();
   var name = document.getElementById("fname").value.trim().slice(0,14) || "ANON";
   var note = document.getElementById("fnote").value.trim().slice(0,80);
+  if (dirty(name) || dirty(note)){ ferr.textContent = "KEEP IT CLEAN, Y'ALL. TRY AGAIN."; beep(150,.2,"square",.05); return; }
+  if (spammy(name) || spammy(note)){ ferr.textContent = "NO LINKS, NUMBERS OR SPAM."; beep(150,.2,"square",.05); return; }
+  ferr.textContent = "";
   scores.push({name:name, note:note, score:score, date:new Date().toISOString().slice(0,10)});
   scores.sort(function(a,b){ return b.score - a.score; }); scores = scores.slice(0,10); Board.save(scores);
   enterEl.hidden = true; say("SAVED!", 1.5); jingle(); showBoard();
@@ -383,10 +409,50 @@ function sprite(rows, pal, x, y, flash){
     px(x + i, y + j, 1, 1, flash && ch !== "k" ? "#ffffff" : pal[ch]);
   }
 }
-var CAN = [".kkkkkk.","kssssssk","kddddddk","krrrrrrk","krwwwwrk","krwrrwrk","krwwwwrk","krrrrrrk","krrrrrrk","kddddddk","kssssssk",".kkkkkk."];
-var CAN_PAL = {k:"#1a1420", s:"#e5e7eb", d:"#8a8f99", r:"#d6312b", w:"#fff4d6"};
-var PACK = ["...ff.ff.....","...ww.ww.....","kkkkkkkkkkkkk","kwwwwwwwwwwwk","kwrrrrrrrrrwk","kwrrrrrrrrrwk","kwwwwwwwwwwwk","kwwkkkkkkwwwk","kwwwwwwwwwwwk","kwwkkkkwwwwwk","kwwwwwwwwwwwk","kwwwwwwwwwwwk","kwwwwwwwwwwwk","kkkkkkkkkkkkk"];
-var PACK_PAL = {k:"#1a1420", w:"#f3f0e8", r:"#c62828", f:"#d9a25a"};
+var CAN = [
+".kkkkkkkkkk.",
+"kssssssssssk",
+"kdsssssssssk",
+"kddddddddddk",
+"krhrrrrrrrrk",
+"krhrrrrrrrrk",
+"krhwwwwwwwrk",
+"krhwbbbbbwrk",
+"krhwwwwwwwrk",
+"krhrrrrrrrrk",
+"krhryyyyyrrk",
+"krhrrrrrrrrk",
+"krhrwrwrwrrk",
+"krhrrrrrrrrk",
+"krhrrrrrrrrk",
+"kddddddddddk",
+"kssssssssssk",
+".kkkkkkkkkk."];
+var CAN_PAL = {k:"#1a1420", s:"#e5e7eb", d:"#8a8f99", r:"#c8231c", h:"#ff6a55", w:"#f6efe0", b:"#1d4ed8", y:"#f2c94c"};
+var PACK = [
+"..ff.ff.ff....",
+"..ff.ff.ff....",
+"..ww.ww.ww....",
+"kkkkkkkkkkkkkk",
+"kggggggggggggk",
+"krrrrrrrrrrrrk",
+"krrrrrrrrrrrok",
+"krrrrrrrrrrrok",
+"krrrrrrrrrrrok",
+"kggggggggggggk",
+"kwwwwwwwwwwwck",
+"kwwwwkkkkwwwck",
+"kwwwkyrrykwwck",
+"kwwwkyyyykwwck",
+"kwwwwkkkkwwwck",
+"kwwwwwwwwwwwck",
+"kwwkkkkkkkkwck",
+"kwwwwwwwwwwwck",
+"kwwwkkkkkkwwck",
+"kwwwwwwwwwwwck",
+"kcccccccccccck",
+"kkkkkkkkkkkkkk"];
+var PACK_PAL = {k:"#1a1420", w:"#f7f4ec", c:"#cfc9bb", r:"#d12a22", o:"#9e1b15", g:"#e6c25a", y:"#e6c25a", f:"#d79a4e"};
 // arched lettering: high arch for LEGIT, low (smile) arch for SMITTY
 function arcText(str, cx, cy, r, step, smile, col, shadow){
   ctx.font = "16px 'Press Start 2P', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -400,26 +466,20 @@ function arcText(str, cx, cy, r, step, smile, col, shadow){
   }
   ctx.textBaseline = "top";
 }
-function drawBike(p){
-  var f = p.flash > 0, rot = now * (p.spin > 0 ? 14 : 0);
-  p.circles.forEach(function(c){
-    ctx.fillStyle = "#151018"; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
-    ctx.strokeStyle = f ? "#fff" : "#9ca3af"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(c.x, c.y, c.r - 1.8, 0, 7); ctx.stroke();
-    for (var s = 0; s < 3; s++){ var a = rot + s * 2.09; line([c.x, c.y], [c.x + Math.cos(a)*(c.r-2), c.y + Math.sin(a)*(c.r-2)], 1, "#6b7280"); }
-    px(c.x - .5, c.y - .5, 1, 1, "#e5e7eb");
-  });
-  var red = f ? "#ffffff" : "#e11d2e";
-  line([27,155], [37,147], 2, "#9ca3af");          // swingarm
-  line([51,155], [47,141], 2, "#d1d5db");          // forks
-  line([35,146], [47,145], 3, red);                // tank / body
-  line([29,145], [37,144], 2, "#111");             // seat
-  line([24,148], [30,145], 2, red);                // rear fender
-  line([49,145], [57,148], 2, red);                // front fender
-  line([46,141], [50,140], 1.5, "#111");           // bars
-  px(38, 148, 5, 3, "#4b5563");                    // engine
-  px(36, 149, 6, 1, "#111");
-  if (p.spin > 0) for (var d = 0; d < 4; d++) px(16 - d*2 + Math.random()*3, 156 + Math.random()*4, 2, 2, "#c08040");
-  ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
+function drawTire(p){
+  var c = p.circles[0], f = p.flash > 0, rot = now * (p.spin > 0 ? 16 : .4);
+  // knobby dirt tire: tread blocks around a black carcass, silver rim and spokes
+  for (var k = 0; k < 14; k++){
+    var a = rot + k * Math.PI * 2 / 14;
+    ctx.save(); ctx.translate(c.x + Math.cos(a) * (c.r - .5), c.y + Math.sin(a) * (c.r - .5)); ctx.rotate(a);
+    ctx.fillStyle = "#0d0b10"; ctx.fillRect(-1.2, -1.4, 2.6, 2.8); ctx.restore();
+  }
+  ctx.fillStyle = "#1c1a22"; ctx.beginPath(); ctx.arc(c.x, c.y, c.r - 1, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#3a3742"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(c.x, c.y, c.r - 2.2, 0, 7); ctx.stroke();
+  ctx.strokeStyle = f ? "#ffffff" : "#c7ccd4"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(c.x, c.y, c.r - 3.6, 0, 7); ctx.stroke();
+  for (var s = 0; s < 6; s++){ var b = -rot + s * Math.PI / 3; line([c.x, c.y], [c.x + Math.cos(b) * (c.r - 4), c.y + Math.sin(b) * (c.r - 4)], .8, "#9aa1ab"); }
+  px(c.x - 1, c.y - 1, 2, 2, f ? "#ffd23f" : "#e5e7eb");
+  if (p.spin > 0) for (var d = 0; d < 5; d++) px(c.x - 12 - d*2 + Math.random()*3, c.y + 4 + Math.random()*5, 2, 2, "#c08040");
 }
 function drawCig(p){
   var a = p.segs[0], b = p.segs[1], f = p.flash > 0;
@@ -441,7 +501,7 @@ function draw(){
   px(64, 250, 32, 50, "rgba(160,96,40,.25)"); for (var d = 0; d < 6; d++) px(79, 252 + d*8, 2, 4, "rgba(255,210,63,.35)");
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   // arched titles
-  arcText("LEGIT", 80, 152, 92, .19, false, C.gold, "#7a2e00");
+  arcText("LEGIT", 80, 152, 92, .17, false, C.gold, "#7a2e00");
   arcText("SMITTY", 80, 92, 88, .185, true, "#e9d5ff", "#7c3aed");
   walls.forEach(function(w){ if (!w.off) line(w.a, w.b, w.r*2 + 1, C.line); });
   slings.forEach(function(s, k){
@@ -458,10 +518,10 @@ function draw(){
   });
   // props
   props.forEach(function(p){
-    if (p.name === "can") sprite(CAN, CAN_PAL, 24, 52, p.flash > 0);
-    else if (p.name === "pack") sprite(PACK, PACK_PAL, 124, 50, p.flash > 0);
+    if (p.name === "can") sprite(CAN, CAN_PAL, 20, 46, p.flash > 0);
+    else if (p.name === "pack") sprite(PACK, PACK_PAL, 120, 44, p.flash > 0);
     else if (p.name === "cig") drawCig(p);
-    else if (p.name === "bike") drawBike(p);
+    else if (p.name === "tire") drawTire(p);
   });
   bumpers.forEach(function(b){
     var f = b.flash > 0;
