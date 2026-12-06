@@ -1,0 +1,56 @@
+/* Shared XP-style desktop: wallpaper, windows, taskbar */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:#fff;overflow-x:hidden;
+  font-family:Tahoma,"Segoe UI",Verdana,sans-serif;font-size:12px;
+  /* Original rolling-hill wallpaper (CSS only) */
+  background:
+    radial-gradient(ellipse 16% 4% at 18% 9%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 10% 3% at 26% 12%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 30% 3% at 52% 15%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 18% 5% at 84% 8%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 14% 5% at 72% 36%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 9% 4% at 63% 40%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 22% 3% at 80% 46%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 12% 2.5% at 20% 32%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 85% 48% at 38% 100%,#8fd14a 0%,#6cb72e 35%,#4f9a1f 70%,#3f8a1c 99.4%,rgba(63,138,28,0) 100%),
+    radial-gradient(ellipse 70% 30% at 92% 100%,#5ea829 0%,#3f8a1c 99.3%,rgba(63,138,28,0) 100%),
+    linear-gradient(#1452d4 0%,#2f6fe0 30%,#5d9bef 55%,#a9cff6 66%,#cfe4f8 72%);
+  background-attachment:fixed;background-color:#4b8ff0;
+}
+a{color:inherit}
+
+/* Window chrome */
+.xp{width:100%;max-width:420px;font-size:12px;line-height:1.3;color:#000;
+  border:1px solid #0831d9;border-radius:8px 8px 0 0;background:#0831d9;box-shadow:3px 4px 14px rgba(0,0,0,.35);text-align:left}
+.xp-title{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;
+  display:flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 8px;color:#fff;font-weight:700;font-size:13px;
+  text-shadow:1px 1px 0 #0f1089;border-radius:7px 7px 0 0;
+  background:linear-gradient(#0997ff,#0053ee 8%,#0050ee 40%,#06f 88%,#06f 93%,#005bff 95%,#003dd7 96%,#003dd7)}
+.xp-title .ico{width:16px;height:16px;flex:none}
+.xp-title .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-btns{display:flex;gap:2px}
+.xp-b{width:21px;height:21px;border:1px solid #fff;border-radius:3px;color:#fff;font:700 13px/1 Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none;
+  background:linear-gradient(135deg,#3c8cf8,#1659e1 60%,#1048c7)}
+.xp-b:hover{filter:brightness(1.15)}
+.xp-b.x{background:linear-gradient(135deg,#e8826a,#d9502c 60%,#c03a18)}
+.xp-menu{display:flex;gap:14px;padding:3px 8px;background:#ece9d8;color:#000;border-bottom:1px solid #aca899}
+.xp-status{display:flex;justify-content:space-between;padding:3px 8px;background:#ece9d8;color:#444;border:3px solid #0831d9;border-top:1px solid #aca899}
+.xp.floating{position:fixed;z-index:50;margin:0}
+.xp.dragging iframe{pointer-events:none}
+
+/* Taskbar */
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:34px;z-index:100;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(#3168d5,#4993e6 6%,#2157d7 12%,#2663e0 90%,#1941a5);border-top:1px solid #0c59b9}
+.start{height:34px;display:flex;align-items:center;gap:6px;padding:0 18px 0 10px;border:0;cursor:pointer;
+  font:italic 700 18px/1 "Trebuchet MS",Tahoma,sans-serif;color:#fff;text-shadow:1px 1px 2px rgba(0,0,0,.5);text-decoration:none;
+  border-radius:0 12px 12px 0;background:linear-gradient(#3c9a3c,#59c25a 10%,#3ea83f 50%,#2f8f30 90%,#1f6a20);box-shadow:inset -2px 0 3px rgba(0,0,0,.25)}
+.start:hover{filter:brightness(1.1)}
+.start .dot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#ffd23c 13% 45%,#e08a00 46%);flex:none}
+.tasks{flex:1;display:flex;gap:4px;min-width:0}
+.task{max-width:180px;flex:0 1 180px;height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:3px;cursor:pointer;
+  font:12px Tahoma,sans-serif;color:#fff;border:1px solid rgba(0,0,0,.3);background:linear-gradient(#3c81f3,#2a6ae4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task[aria-pressed="true"]{background:linear-gradient(#1e4fbd,#2459cf);box-shadow:inset 1px 1px 3px rgba(0,0,0,.4)}
+.tray{height:100%;display:flex;align-items:center;padding:0 14px;color:#fff;font-size:12px;
+  background:linear-gradient(#0c96f0,#13a4f2 10%,#0f8be3 90%);border-left:1px solid #0b5fb3;box-shadow:inset 1px 0 1px rgba(255,255,255,.3)}

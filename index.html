@@ -8,156 +8,159 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
-
-
-
+<link rel="stylesheet" href="/xp.css">
 <style>
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;background:#fff;color:#222;
-    font-family:"Special Elite","Courier New",ui-monospace,monospace;
-    font-size:18px;line-height:1.6;
-    display:flex;flex-direction:column;
-  }
-  main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;text-align:center}
-  .wrap{max-width:440px}
-  h1{font-weight:400;font-size:clamp(38px,9vw,60px);letter-spacing:.01em;line-height:1.05;margin:0 0 30px;color:#1b1b1b;filter:url(#ink);text-shadow:.6px .4px 0 rgba(0,0,0,.35),-.4px -.2px 0 rgba(0,0,0,.2)}
-  p{margin:0 0 34px;color:#444}
-  .btn{
-    display:inline-block;font:inherit;font-weight:400;font-size:20px;letter-spacing:.04em;
-    color:#fff;background:#222;text-decoration:none;
-    border:1.5px solid #222;padding:13px 34px;cursor:pointer;
-    transition:background .15s ease,color .15s ease;
-  }
-  .btn:hover{background:#fff;color:#222}
-  .btn:focus-visible{outline:2px dashed #222;outline-offset:4px}
-  .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-  .thanks{margin:26px 0 0;font-size:15px;color:#777}
-  footer{text-align:center;padding:0 24px 28px;font-size:15px}
-  footer a{color:#777;text-underline-offset:3px;margin:0 10px}
-  footer a:hover{color:#222}
-  @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+  .desk{min-height:calc(100vh - 34px);display:flex;gap:24px;padding:14px 14px 48px}
+
+  /* Desktop icons */
+  .icons ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;
+    grid-template-rows:repeat(auto-fill,84px);grid-auto-columns:84px;height:calc(100vh - 34px - 28px);gap:2px 6px}
+  .icon{position:relative;display:flex;justify-content:center}
+  .icon > a,.icon > button{width:80px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;
+    text-decoration:none;color:#fff;background:none;border:0;cursor:pointer;font:12px/1.2 Tahoma,"Segoe UI",sans-serif;text-align:center}
+  .icon > a svg,.icon > button svg{width:44px;height:38px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+  .icon .lbl{padding:1px 3px;text-shadow:1px 1px 1px #000,0 0 2px #000;border:1px dotted transparent}
+  .icon > a:hover .lbl,.icon > a:focus-visible .lbl,.icon > button:hover .lbl,.icon > button:focus-visible .lbl,.icon > button[aria-expanded="true"] .lbl{
+    background:#316ac5;text-shadow:none;border-color:#c1d2ee}
+  .icon > a:hover svg,.icon > a:focus-visible svg,.icon > button:hover svg,.icon > button:focus-visible svg,.icon > button[aria-expanded="true"] svg{
+    filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35)) brightness(.8) sepia(.4) hue-rotate(185deg) saturate(2.5)}
+  .icon > a:focus-visible,.icon > button:focus-visible{outline:none}
+
+  /* Right side: name + player */
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;min-width:0}
+  h1{font-family:"Special Elite","Courier New",monospace;font-weight:400;font-size:clamp(40px,8vw,72px);line-height:1.05;margin:0;color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 12px rgba(0,0,60,.35)}
   .scan span{display:inline-block;white-space:pre}
-  .jar{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0}
-  .chips{display:flex;gap:10px;justify-content:center}
-  .chip{font:inherit;font-size:18px;background:#fff;color:#222;border:1.5px solid #222;padding:8px 16px;cursor:pointer;transition:background .12s ease,color .12s ease}
-  .chip:hover{background:#f1f1f1}
-  .chip[aria-pressed="true"]{background:#222;color:#fff}
-  .chip:focus-visible,.amt input:focus-visible{outline:2px dashed #222;outline-offset:3px}
-  .amt{display:flex;align-items:center;border:1.5px solid #222;padding:6px 12px;width:150px}
-  .amt .cur{font-size:22px;margin-right:6px}
-  .amt input{font:inherit;font-size:22px;border:0;width:100%;outline:none;background:transparent;color:#222;-moz-appearance:textfield}
-  .amt input::-webkit-outer-spin-button,.amt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .err{min-height:1.2em;margin:-6px 0 0;font-size:14px;color:#a33}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  button.btn{font:inherit;font-size:20px;letter-spacing:.04em}
-  nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:20px}
-  nav a{color:#222;text-decoration:none;border-bottom:1.5px solid transparent;padding-bottom:1px}
-  nav a:hover,nav a:focus-visible{border-bottom-color:#222;outline:none}
-  nav .sep{height:6px}
-  /* Playlists doodle web */
-  .pl{position:relative;transition:transform .35s ease,margin .3s ease}
-  .pl.open{margin:30px 0 34px}
-  .plbtn{font:inherit;font-size:20px;color:#222;background:none;border:0;padding:0 0 1px;cursor:pointer;border-bottom:1.5px solid transparent}
-  .plbtn:hover,.plbtn:focus-visible,.plbtn[aria-expanded="true"]{border-bottom-color:#222;outline:none}
-  .web{position:absolute;width:230px;height:120px;z-index:2;opacity:1;transition:opacity .2s ease;pointer-events:none}
-  .web[hidden]{display:block;visibility:hidden}
-  .web.closing{opacity:0}
-  .web-svg{position:absolute;inset:0;overflow:visible;filter:url(#ink1)}
-  .web-svg path{fill:none;stroke:#222;stroke-linecap:round;stroke-linejoin:round}
-  .leaf{position:absolute;left:66px;font-size:18px;white-space:nowrap;opacity:0;transform:translateY(3px);transition:opacity .25s ease,transform .25s ease;pointer-events:auto}
-  .leaf1{top:2px;transform:rotate(-3deg) translateY(3px)}
-  .leaf2{top:84px;transform:rotate(2deg) translateY(3px)}
-  .web.drawn .leaf{opacity:1}
-  .web.drawn .leaf1{transform:rotate(-3deg)}
-  .web.drawn .leaf2{transform:rotate(2deg)}
-  /* Windows XP media player */
-  .xp-foot{display:flex;justify-content:center;padding:0 16px 32px}
-  .xp{width:100%;max-width:420px;font-family:Tahoma,"Segoe UI",Verdana,sans-serif;font-size:12px;line-height:1.3;
-      border:1px solid #0831d9;border-radius:8px 8px 0 0;background:#0831d9;box-shadow:2px 3px 10px rgba(0,0,0,.25);text-align:left}
-  .xp-title{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 8px;color:#fff;font-weight:700;font-size:13px;
-      text-shadow:1px 1px 0 #0f1089;border-radius:7px 7px 0 0;
-      background:linear-gradient(#0997ff,#0053ee 8%,#0050ee 40%,#06f 88%,#06f 93%,#005bff 95%,#003dd7 96%,#003dd7)}
-  .xp-title .ico{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#ffb020 13% 45%,#e06000 46%);flex:none}
-  .xp-title .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .xp-btns{display:flex;gap:2px}
-  .xp-b{width:21px;height:21px;border:1px solid #fff;border-radius:3px;color:#fff;font:700 13px/1 Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
-      background:linear-gradient(135deg,#3c8cf8,#1659e1 60%,#1048c7)}
-  .xp-b:hover{filter:brightness(1.15)}
-  .xp-b.x{background:linear-gradient(135deg,#e8826a,#d9502c 60%,#c03a18)}
-  .xp-menu{display:flex;gap:14px;padding:3px 8px;background:#ece9d8;color:#000;border-bottom:1px solid #aca899}
+
+  /* Media player body */
   .xp-body{background:linear-gradient(#2c4f8f,#16305f);padding:10px;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
   .xp-now{display:flex;align-items:flex-end;gap:3px;height:38px;padding:4px 8px;margin-bottom:10px;border-radius:4px;
-      background:#000;border:1px solid #5a7fc4;box-shadow:inset 0 0 8px rgba(0,128,255,.35)}
+    background:#000;border:1px solid #5a7fc4;box-shadow:inset 0 0 8px rgba(0,128,255,.35)}
   .xp-now .lbl{color:#7cf27c;font-family:"Courier New",monospace;font-size:11px;margin-right:auto;align-self:center;letter-spacing:.04em}
   .xp-now i{display:block;width:4px;background:linear-gradient(#b4ff6a,#25c93c);border-radius:1px;height:20%;animation:eq 1s ease-in-out infinite alternate}
   .xp-now i:nth-child(3n){animation-duration:.7s}.xp-now i:nth-child(4n){animation-duration:1.25s}.xp-now i:nth-child(5n){animation-duration:.55s}
   @keyframes eq{0%{height:15%}50%{height:85%}100%{height:35%}}
   .xp-embed{border-radius:12px;overflow:hidden;background:#000}
   .xp-embed iframe{display:block;width:100%;height:152px;border:0}
-  .xp-status{display:flex;justify-content:space-between;padding:3px 8px;background:#ece9d8;color:#444;border:3px solid #0831d9;border-top:1px solid #aca899}
-  .xp.min .xp-menu,.xp.min .xp-body,.xp.min .xp-status{display:none}
-  .xp.min{border-radius:8px}
-  .xp.floating{position:fixed;z-index:50;margin:0}
-  .xp.dragging iframe{pointer-events:none}
+  .xp.min{display:none}
+
+  /* Playlists doodle web */
+  .web{position:absolute;width:230px;height:120px;z-index:20;transition:opacity .2s ease;pointer-events:none}
+  .web[hidden]{display:block;visibility:hidden}
+  .web.closing{opacity:0}
+  .web-svg{position:absolute;inset:0;overflow:visible;filter:url(#ink1) drop-shadow(1px 1px 1px rgba(0,0,0,.6))}
+  .web-svg path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+  .leaf{position:absolute;left:66px;font:13px Tahoma,sans-serif;color:#fff;text-decoration:none;white-space:nowrap;padding:2px 7px;border-radius:3px;
+    background:rgba(10,30,90,.55);text-shadow:1px 1px 1px #000;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:auto}
+  .leaf:hover,.leaf:focus-visible{background:#316ac5;outline:none}
+  .leaf1{top:3px;transform:rotate(-3deg) translateY(3px)}
+  .leaf2{top:86px;transform:rotate(2deg) translateY(3px)}
+  .web.down .leaf{left:auto}
+  .web.drawn .leaf{opacity:1}
+  .web.drawn .leaf1{transform:rotate(-3deg)}
+  .web.drawn .leaf2{transform:rotate(2deg)}
+
+  /* Start menu */
+  .smenu{position:fixed;left:0;bottom:34px;z-index:120;width:240px;border:1px solid #0831d9;border-radius:8px 8px 0 0;overflow:hidden;
+    background:#fff;color:#000;box-shadow:3px 0 12px rgba(0,0,0,.4)}
+  .smenu[hidden]{display:none}
+  .smenu .hd{padding:10px 12px;font:700 15px Tahoma,sans-serif;color:#fff;text-shadow:1px 1px 1px rgba(0,0,0,.5);
+    background:linear-gradient(#1868ce,#0e60cb 12%,#0f61cb 90%,#1360c2)}
+  .smenu ul{list-style:none;margin:0;padding:6px 0}
+  .smenu a{display:flex;align-items:center;gap:8px;padding:5px 12px;text-decoration:none;color:#000}
+  .smenu a:hover,.smenu a:focus-visible{background:#316ac5;color:#fff;outline:none}
+  .smenu svg{width:22px;height:19px;flex:none}
+  .smenu .ft{padding:6px 12px;background:linear-gradient(#4282d6,#3b75cc);color:#fff;text-align:right}
+
+  @media (max-width:700px){
+    .desk{flex-direction:column;align-items:center;gap:18px;padding:14px 8px 120px}
+    .stage{order:-1;gap:18px;width:100%}
+    .icons ul{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(4,84px);grid-auto-rows:84px;height:auto;justify-content:center}
+  }
   @media (prefers-reduced-motion:reduce){.xp-now i{animation:none;height:50%}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="fgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f2c12e"/></linearGradient>
+    <linearGradient id="fgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cf4a"/><stop offset="1" stop-color="#d9a116"/></linearGradient>
+    <symbol id="folder" viewBox="0 0 48 40">
+      <path d="M2 5.5a2 2 0 0 1 2-2h13l4 4.5h23a2 2 0 0 1 2 2V36a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="url(#fgB)" stroke="#b07f00" stroke-width="1"/>
+      <path d="M2 13.5a2 2 0 0 1 2-2h40a2 2 0 0 1 2 2V36a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="url(#fgF)" stroke="#b07f00" stroke-width="1"/>
+      <path d="M4 14h40" stroke="#fff6cf" stroke-width="1.2" opacity=".8"/>
+    </symbol>
+  </defs>
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
-  <filter id="ink0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
   <filter id="ink1"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
-  <filter id="ink2"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
-  <filter id="ink3"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="58" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
 </svg>
-<main>
-  <div class="wrap">
+
+<main class="desk">
+  <nav class="icons" aria-label="Links">
+    <ul>
+      <li class="icon"><a href="/tips/"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Tip jar</span></a></li>
+      <li class="icon"><a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Spotify</span></a></li>
+      <li class="icon"><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Apple Music</span></a></li>
+      <li class="icon"><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Bandcamp</span></a></li>
+      <li class="icon"><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Substack</span></a></li>
+      <li class="icon pl" id="pl">
+        <button type="button" id="plbtn" aria-expanded="false" aria-controls="plweb"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Playlists</span></button>
+        <div class="web" id="plweb" hidden>
+          <svg class="web-svg" id="websvg" width="230" height="120" viewBox="0 0 230 120" aria-hidden="true"></svg>
+          <a class="leaf leaf1" href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener">submit a song</a>
+          <a class="leaf leaf2" href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener">listen</a>
+        </div>
+      </li>
+      <li class="icon"><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Required Reading</span></a></li>
+      <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Instagram</span></a></li>
+    </ul>
+  </nav>
+
+  <section class="stage">
     <h1 class="scan" id="name">Legit Smitty</h1>
-    <nav aria-label="Links">
-      <ul>
-        <li><a href="/tips/">Tip jar</a></li>
-        <li class="sep" aria-hidden="true"></li>
-        <li><a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener">Spotify</a></li>
-        <li><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener">Apple Music</a></li>
-        <li><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></li>
-        <li><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener">Substack</a></li>
-        <li class="sep" aria-hidden="true"></li>
-        <li class="pl" id="pl">
-          <button type="button" class="plbtn" id="plbtn" aria-expanded="false" aria-controls="plweb">Playlists</button>
-          <div class="web" id="plweb" hidden>
-            <svg class="web-svg" id="websvg" width="230" height="120" viewBox="0 0 230 120" aria-hidden="true"></svg>
-            <a class="leaf leaf1" href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener">submit a song</a>
-            <a class="leaf leaf2" href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener">listen</a>
-          </div>
-        </li>
-        <li><a href="/required-reading/">Required Reading</a></li>
-        <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener">Instagram</a></li>
-      </ul>
-    </nav>
-  </div>
-</main>
-<footer class="xp-foot">
-  <div class="xp" id="xp">
-    <div class="xp-title">
-      <span class="ico" aria-hidden="true"></span>
-      <span class="t">Windows Media Player — Indie Twang &amp; Beyond</span>
-      <span class="xp-btns">
-        <button type="button" class="xp-b" id="xpmin" aria-label="Minimize player" aria-expanded="true">_</button>
-        <button type="button" class="xp-b x" id="xpx" aria-label="Minimize player">×</button>
-      </span>
-    </div>
-    <div class="xp-menu" aria-hidden="true"><span>File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span></div>
-    <div class="xp-body">
-      <div class="xp-now" aria-hidden="true"><span class="lbl">NOW PLAYING</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="xp-embed">
-        <div id="spot"><iframe title="Indie Twang and Beyond on Spotify" src="https://open.spotify.com/embed/playlist/4sffuIrWqpitvPckm5y5F0?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+    <div class="xp" id="xp">
+      <div class="xp-title">
+        <span class="ico" aria-hidden="true" style="border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#ffb020 13% 45%,#e06000 46%)"></span>
+        <span class="t">Media Player — Indie Twang &amp; Beyond</span>
+        <span class="xp-btns">
+          <button type="button" class="xp-b" id="xpmin" aria-label="Minimize player">_</button>
+          <button type="button" class="xp-b x" id="xpx" aria-label="Close player">×</button>
+        </span>
       </div>
+      <div class="xp-menu" aria-hidden="true"><span>File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span></div>
+      <div class="xp-body">
+        <div class="xp-now" aria-hidden="true"><span class="lbl">NOW PLAYING</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="xp-embed">
+          <div id="spot"><iframe title="Indie Twang and Beyond on Spotify" src="https://open.spotify.com/embed/playlist/4sffuIrWqpitvPckm5y5F0?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+        </div>
+      </div>
+      <div class="xp-status"><span>Ready</span><span>Drag the title bar to move</span></div>
     </div>
-    <div class="xp-status"><span>Ready</span><span>Drag the title bar to move</span></div>
-  </div>
-</footer>
+  </section>
+</main>
+
+<div class="smenu" id="smenu" hidden>
+  <div class="hd">Legit Smitty</div>
+  <ul>
+    <li><a href="/tips/"><svg aria-hidden="true"><use href="#folder"/></svg>Tip jar</a></li>
+    <li><a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Spotify</a></li>
+    <li><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Apple Music</a></li>
+    <li><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Bandcamp</a></li>
+    <li><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Substack</a></li>
+    <li><a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Indie Twang &amp; Beyond</a></li>
+    <li><a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Submit a song</a></li>
+    <li><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg>Required Reading</a></li>
+    <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Instagram</a></li>
+  </ul>
+  <div class="ft">Nashville, TN</div>
+</div>
+
+<div class="taskbar">
+  <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true"></span>start</button>
+  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button></div>
+  <div class="tray"><span id="clock"></span></div>
+</div>
+
 <script>
 // Start Indie Twang & Beyond on the visitor's first click or tap anywhere on the page
 // (browsers don't allow music to start on page load)
@@ -176,24 +179,26 @@
     API.createController(el, {uri: "spotify:playlist:4sffuIrWqpitvPckm5y5F0", width: "100%", height: 152}, function(c){
       ctrl = c;
       c.addListener("ready", function(){ ready = true; go(); });
-      // If they hit play inside the player themselves, don't fire again
       c.addListener("playback_update", function(e){ if (e && e.data && !e.data.isPaused) done = true; });
     });
   };
 })();
 </script>
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+
 <script>
+// Media player window: minimize/close to the taskbar, drag by the title bar
 (function(){
-  var xp = document.getElementById("xp"), b1 = document.getElementById("xpmin"), b2 = document.getElementById("xpx");
-  if (!xp) return;
-  function toggle(){ var m = xp.classList.toggle("min"); b1.setAttribute("aria-expanded", m ? "false" : "true"); }
-  b1.addEventListener("click", toggle); b2.addEventListener("click", toggle);
-  // Drag the window around by its title bar
+  var xp = document.getElementById("xp"), task = document.getElementById("task");
+  function setMin(m){ xp.classList.toggle("min", m); task.setAttribute("aria-pressed", m ? "false" : "true"); }
+  document.getElementById("xpmin").addEventListener("click", function(){ setMin(true); });
+  document.getElementById("xpx").addEventListener("click", function(){ setMin(true); });
+  task.addEventListener("click", function(){ setMin(!xp.classList.contains("min")); });
+
   var bar = xp.querySelector(".xp-title"), dx = 0, dy = 0, dragging = false;
   function clamp(x, y){
     var w = xp.offsetWidth, vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    return [Math.min(Math.max(x, 4 - w + 80), vw - 80), Math.min(Math.max(y, 0), vh - 30)];
+    return [Math.min(Math.max(x, 80 - w), vw - 80), Math.min(Math.max(y, 0), vh - 34 - 30)];
   }
   function moveTo(x, y){ var c = clamp(x, y); xp.style.left = c[0] + "px"; xp.style.top = c[1] + "px"; }
   bar.addEventListener("pointerdown", function(e){
@@ -212,39 +217,36 @@
   bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
   window.addEventListener("resize", function(){ if (xp.classList.contains("floating")) moveTo(xp.offsetLeft, xp.offsetTop); });
 })();
-</script>
-<script>
+
+// Start menu + clock
 (function(){
-  // Split text into letters and cycle through a few "scans" with slightly different offsets
-  var FRAMES = 4, STEP = 320;
-  function rnd(a,b){ return a + Math.random()*(b-a); }
-  function setup(el, rot, mv){
-    var text = el.textContent; el.textContent = "";
-    var spans = [];
-    for (var i=0;i<text.length;i++){ var s=document.createElement("span"); s.textContent=text[i]; el.appendChild(s); spans.push(s); }
-    el.setAttribute("aria-label", text);
-    var frames = [];
-    for (var f=0; f<FRAMES; f++){
-      frames.push(spans.map(function(){ return "translate("+rnd(-mv,mv).toFixed(2)+"px,"+rnd(-mv,mv).toFixed(2)+"px) rotate("+rnd(-rot,rot).toFixed(2)+"deg)"; }));
-    }
-    return {el:el, spans:spans, frames:frames};
-  }
-  var items = [];
-  var name = document.getElementById("name");
-  if (name) items.push(setup(name, 4, 1.6));
-  var tip = document.getElementById("tip");
-  function apply(f){
-    items.forEach(function(it){
-      it.spans.forEach(function(s,i){ s.style.transform = it.frames[f][i]; });
-    });
-    if (name) name.style.filter = "url(#ink"+f+")";
-  }
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var f = 0; apply(0);
-  if (!reduce) setInterval(function(){ f = (f+1) % FRAMES; apply(f); }, STEP);
+  var btn = document.getElementById("start"), menu = document.getElementById("smenu");
+  function set(o){ menu.hidden = !o; btn.setAttribute("aria-expanded", o ? "true" : "false"); }
+  btn.addEventListener("click", function(e){ e.stopPropagation(); set(menu.hidden); });
+  document.addEventListener("click", function(e){ if (!menu.hidden && !menu.contains(e.target)) set(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") set(false); });
+  var clock = document.getElementById("clock");
+  function tick(){ clock.textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }
+  tick(); setInterval(tick, 15000);
 })();
 
-// Playlists: doodle a scribbly pen web out to the right
+// Name: hand-drawn jitter
+(function(){
+  var FRAMES = 4, STEP = 320, name = document.getElementById("name");
+  if (!name) return;
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  var text = name.textContent; name.textContent = ""; name.setAttribute("aria-label", text);
+  var spans = [];
+  for (var i=0;i<text.length;i++){ var s=document.createElement("span"); s.textContent=text[i]; s.setAttribute("aria-hidden","true"); name.appendChild(s); spans.push(s); }
+  var frames = [];
+  for (var f=0; f<FRAMES; f++) frames.push(spans.map(function(){ return "translate("+rnd(-1.6,1.6).toFixed(2)+"px,"+rnd(-1.6,1.6).toFixed(2)+"px) rotate("+rnd(-4,4).toFixed(2)+"deg)"; }));
+  function apply(f){ spans.forEach(function(s,i){ s.style.transform = frames[f][i]; }); }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var k = 0; apply(0);
+  if (!reduce) setInterval(function(){ k = (k+1) % FRAMES; apply(k); }, STEP);
+})();
+
+// Playlists: doodle a scribbly pen line out to the right
 (function(){
   var li = document.getElementById("pl"), btn = document.getElementById("plbtn"),
       web = document.getElementById("plweb"), svg = document.getElementById("websvg");
@@ -254,7 +256,6 @@
   var open = false, timers = [];
   function rnd(a,b){ return a + Math.random()*(b-a); }
   function qpt(p0,c,p1,t){ var u=1-t; return [u*u*p0[0]+2*u*t*c[0]+t*t*p1[0], u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]; }
-  // Wobbly hand-drawn line along a quadratic curve
   function scribble(p0,c,p1,wob){
     var n = 14, d = "";
     for (var i=0;i<=n;i++){
@@ -271,62 +272,69 @@
   }
   function draw(){
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var s = [0,60], e1 = [60,16+rnd(-2,2)], e2 = [60,100+rnd(-2,2)];
-    var c1 = [rnd(22,32), rnd(30,40)], c2 = [rnd(22,32), rnd(80,90)];
-    var groups = [[]];
-    // Two main branches, each traced twice like a pen going back over it
+    var s, e1, e2, c1, c2;
+    if (down()){ // phones: branch downward, left and right
+      s = [115,0]; e1 = [48+rnd(-2,2),58]; e2 = [182+rnd(-2,2),58];
+      c1 = [rnd(85,95), rnd(28,38)]; c2 = [rnd(135,145), rnd(28,38)];
+    } else {
+      s = [0,60]; e1 = [60,16+rnd(-2,2)]; e2 = [60,100+rnd(-2,2)];
+      c1 = [rnd(22,32), rnd(30,40)]; c2 = [rnd(22,32), rnd(80,90)];
+    }
+    var paths = [];
     [[c1,e1],[c2,e2]].forEach(function(b){
-      groups[0].push(addPath(scribble(s,b[0],b[1],1.1),1.7));
-      groups[0].push(addPath(scribble([s[0]+1,s[1]+rnd(-1,1)],b[0],b[1],1.4),1,.55));
+      paths.push(addPath(scribble(s,b[0],b[1],1.1),1.8));
+      paths.push(addPath(scribble([s[0]+1,s[1]+rnd(-1,1)],b[0],b[1],1.4),1.1,.6));
     });
-    var delay = 0;
-    [[groups[0],380]].forEach(function(g){
-      g[0].forEach(function(p){
-        var L = p.getTotalLength();
-        p.style.strokeDasharray = L; p.style.strokeDashoffset = reduce ? 0 : L;
-        if (!reduce){
-          p.getBoundingClientRect();
-          p.style.transition = "stroke-dashoffset " + g[1] + "ms ease-out " + delay + "ms";
-          p.style.strokeDashoffset = 0;
-        }
-      });
-      delay += g[1] - 60;
+    paths.forEach(function(p){
+      var L = p.getTotalLength();
+      p.style.strokeDasharray = L; p.style.strokeDashoffset = reduce ? 0 : L;
+      if (!reduce){ p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 380ms ease-out"; p.style.strokeDashoffset = 0; }
     });
     timers.push(setTimeout(function(){ web.classList.add("drawn"); }, reduce ? 0 : 340));
   }
+  function down(){ return document.documentElement.clientWidth <= 700; }
+  var l1 = web.querySelector(".leaf1"), l2 = web.querySelector(".leaf2");
   function place(){
-    li.style.transform = "";
-    web.style.left = (btn.offsetLeft + btn.offsetWidth + 6) + "px";
-    web.style.top = (btn.offsetTop + btn.offsetHeight/2 - 60) + "px";
-    // Small screens: slide the item left so the web fits
-    // Measured from layout offsets, so an in-progress slide doesn't skew it
-    var base = li.offsetLeft + web.offsetLeft, leaves = web.querySelectorAll(".leaf"), right = 0;
-    for (var i=0;i<leaves.length;i++) right = Math.max(right, base + leaves[i].offsetLeft + leaves[i].offsetWidth + 8);
-    var need = right - (document.documentElement.clientWidth - 12);
-    var room = li.offsetLeft + btn.offsetLeft - 12;
-    if (need > 0) li.style.transform = "translateX(" + (-Math.min(need, room)) + "px)";
+    var left;
+    if (down()){
+      web.classList.add("down");
+      left = btn.offsetLeft + btn.offsetWidth/2 - 115;
+      web.style.top = (btn.offsetTop + btn.offsetHeight + 2) + "px";
+      l1.style.top = l2.style.top = "60px";
+      l1.style.left = (48 - l1.offsetWidth/2) + "px"; l2.style.left = (182 - l2.offsetWidth/2) + "px";
+    } else {
+      web.classList.remove("down");
+      l1.style.top = l2.style.top = l1.style.left = l2.style.left = "";
+      left = btn.offsetLeft + btn.offsetWidth - 6;
+      web.style.top = (btn.offsetTop + 23 - 60) + "px"; // line starts at the folder
+    }
+    web.style.left = left + "px";
+    // Keep the labels on screen
+    var leaves = web.querySelectorAll(".leaf"), right = 0;
+    for (var i=0;i<leaves.length;i++) right = Math.max(right, leaves[i].getBoundingClientRect().right);
+    var need = right - (document.documentElement.clientWidth - 8);
+    if (need > 0) web.style.left = (left - need) + "px";
+    var lmin = Math.min(l1.getBoundingClientRect().left, l2.getBoundingClientRect().left);
+    if (lmin < 8) web.style.left = (parseFloat(web.style.left) + 8 - lmin) + "px";
   }
   function clear(){ timers.forEach(clearTimeout); timers = []; }
   function show(){
     clear(); open = true;
     web.hidden = false; web.classList.remove("closing","drawn");
     btn.setAttribute("aria-expanded","true");
-    li.classList.add("open");
     place(); draw();
-    timers.push(setTimeout(place, 320));
   }
   function hide(){
     if (!open) return;
     clear(); open = false;
     btn.setAttribute("aria-expanded","false");
     web.classList.add("closing");
-    li.classList.remove("open");
-    timers.push(setTimeout(function(){ web.hidden = true; web.classList.remove("closing","drawn"); li.style.transform = ""; }, 220));
+    timers.push(setTimeout(function(){ web.hidden = true; web.classList.remove("closing","drawn"); }, 220));
   }
   btn.addEventListener("click", function(){ open ? hide() : show(); });
   document.addEventListener("click", function(e){ if (open && !li.contains(e.target)) hide(); });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && open){ hide(); btn.focus(); } });
-  window.addEventListener("resize", function(){ if (open) place(); });
+  window.addEventListener("resize", function(){ if (open){ place(); draw(); } });
 })();
 </script>
 </body>
