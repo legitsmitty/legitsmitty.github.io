@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Legit Smitty Pinball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="240" height="300" tabindex="0" aria-label="Legit Smitty Pinball. Z or left shift: left flipper. Slash or right shift: right flipper. Space: launch."></canvas>
+<script>
+(function(){
+"use strict";
+var W = 240, H = 300, TW = 160;           // canvas size, table width (panel on the right)
+var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+// ---------- sizing: fill the window, integer scale when it fits ----------
+function fit(){
+  var s = Math.min(innerWidth / W, innerHeight / H);
+  if (s >= 1) s = Math.max(1, Math.floor(s * 4) / 4);
+  cv.style.width = Math.floor(W * s) + "px"; cv.style.height = Math.floor(H * s) + "px";
+}
+addEventListener("resize", fit); fit();
+
+// ---------- sound ----------
+var ac = null, muted = false;
+function audio(){ if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (ac && ac.state === "suspended") ac.resume(); }
+function beep(f, d, type, vol, slide){
+  if (!ac || muted) return;
+  var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type || "square"; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(vol || .06, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+
+// ---------- table geometry (table pixels) ----------
+var R = 3.5; // ball radius
+var walls = [];
+function poly(pts, e){ for (var i = 0; i < pts.length - 1; i++) walls.push({a:pts[i], b:pts[i+1], r:1, e:e || .45}); }
+// outer shell: left wall, rounded top, right wall down the shooter lane
+poly([[4,226],[4,44],[7,30],[13,19],[23,10],[37,5],[52,4],[118,4],[132,6],[143,11],[151,20],[155,32],[156,48],[156,300]]);
+poly([[143,300],[143,80]]);                 // shooter lane inner wall
+poly([[143,292],[156,292]]);                // plunger floor
+poly([[4,226],[53,264]], .25);               // left inlane guide
+poly([[143,226],[107,264]], .25);            // right inlane guide
+// top lane posts
+[45,67,89,111].forEach(function(x){ walls.push({a:[x,18], b:[x,32], r:1.5, e:.4}); });
+// gate that closes the shooter lane once the ball is in play
+var gate = {a:[143,80], b:[156,70], r:1, e:.3, off:true}; walls.push(gate);
+
+// slingshots: two plain walls + a kicking face
+var slings = [
+  {a:[18,194], b:[37,236], n:null, flash:0},
+  {a:[138,194], b:[121,236], n:null, flash:0}
+];
+poly([[18,194],[18,224],[37,236]], .3);
+poly([[138,194],[138,224],[121,236]], .3);
+slings.forEach(function(s){ // normal points toward the middle of the table
+  var dx = s.b[0]-s.a[0], dy = s.b[1]-s.a[1], l = Math.hypot(dx,dy), nx = dy/l, ny = -dx/l;
+  if ((80 - s.a[0]) * nx < 0){ nx = -nx; ny = -ny; } s.n = [nx, ny];
+});
+
+var bumpers = [{x:52,y:92,r:9,flash:0},{x:102,y:86,r:9,flash:0},{x:77,y:126,r:9,flash:0}];
+var lanes = [{x:56,on:false},{x:78,on:false},{x:100,on:false}];
+// S M I T T Y standing targets
+var targets = [
+  {x:9, y:110, ch:"S"},{x:9, y:128, ch:"M"},{x:9, y:146, ch:"I"},
+  {x:137,y:110, ch:"T"},{x:137,y:128, ch:"T"},{x:137,y:146, ch:"Y"}
+].map(function(t){ t.on = false; t.flash = 0; return t; });
+
+function mkFlipper(px, py, len, rest, up){ return {px:px, py:py, len:len, rest:rest, up:up, a:rest, w:0, held:false}; }
+var fl = [mkFlipper(53,264,22, .45, -.45), mkFlipper(107,264,22, Math.PI-.45, Math.PI+.45)];
+
+// ---------- state ----------
+var ball = null, score = 0, balls = 3, mult = 1, hi = 0, state = "attract";
+var plunge = 0, plunging = false, launchedAt = 0, saved = false, msg = "", msgT = 0, now = 0, tiltShake = 0;
+try { hi = +localStorage.getItem("smittyPinballHi") || 0; } catch(e){}
+function say(m, t){ msg = m; msgT = t || 2; }
+function add(p){ score += p * mult; }
+function newBall(){ ball = {x:149.5, y:288, vx:0, vy:0}; gate.off = true; saved = false; plunge = 0; }
+function start(){ score = 0; balls = 3; mult = 1; lanes.forEach(function(l){ l.on = false; }); targets.forEach(function(t){ t.on = false; });
+  state = "play"; newBall(); say("GOOD LUCK", 2); beep(523,.08); setTimeout(function(){ beep(784,.12); }, 90); }
+
+// ---------- physics ----------
+function hitSeg(ax, ay, bx, by, rad, e){
+  var dx = bx-ax, dy = by-ay, l2 = dx*dx+dy*dy, t = ((ball.x-ax)*dx + (ball.y-ay)*dy) / l2;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  var px = ax+t*dx, py = ay+t*dy, nx = ball.x-px, ny = ball.y-py, d = Math.hypot(nx,ny), m = R + rad;
+  if (d >= m || d === 0) return null;
+  nx /= d; ny /= d; ball.x = px + nx*m; ball.y = py + ny*m;
+  var vn = ball.vx*nx + ball.vy*ny;
+  if (vn < 0){ ball.vx -= (1+e)*vn*nx; ball.vy -= (1+e)*vn*ny; }
+  return {nx:nx, ny:ny, vn:vn, px:px, py:py, t:t};
+}
+function step(dt){
+  // flippers
+  fl.forEach(function(f){
+    var target = f.held ? f.up : f.rest, old = f.a, sp = 22 * dt;
+    if (Math.abs(target - f.a) <= sp) f.a = target; else f.a += target > f.a ? sp : -sp;
+    f.w = (f.a - old) / dt;
+  });
+  if (!ball) return;
+  ball.vy += 420 * dt;                 // table slope
+  var sp = Math.hypot(ball.vx, ball.vy);
+  if (sp > 720){ ball.vx *= 720/sp; ball.vy *= 720/sp; }
+  var oy = ball.y;
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+
+  walls.forEach(function(w){ if (!w.off) hitSeg(w.a[0], w.a[1], w.b[0], w.b[1], w.r, w.e); });
+  if (gate.off && ball.x < 138 && ball.y < 120) gate.off = false;
+
+  slings.forEach(function(s){
+    var h = hitSeg(s.a[0], s.a[1], s.b[0], s.b[1], 1, .3);
+    if (h && h.vn < -25 && h.nx*s.n[0] + h.ny*s.n[1] > .5){
+      ball.vx += s.n[0]*170; ball.vy += s.n[1]*170; s.flash = .12; add(50); beep(330,.05,"square",.05);
+    }
+  });
+  bumpers.forEach(function(b){
+    var nx = ball.x-b.x, ny = ball.y-b.y, d = Math.hypot(nx,ny), m = R + b.r;
+    if (d < m && d > 0){
+      nx /= d; ny /= d; ball.x = b.x + nx*m; ball.y = b.y + ny*m;
+      var vn = ball.vx*nx + ball.vy*ny, kick = Math.max(230, -vn * .9);
+      ball.vx += (kick - vn) * nx; ball.vy += (kick - vn) * ny;
+      b.flash = .15; add(100); beep(660 + Math.random()*120, .06, "square", .05);
+    }
+  });
+  targets.forEach(function(t){
+    var h = hitSeg(t.x, t.y, t.x, t.y+10, 1.5, .5);
+    if (h && h.vn < -15){
+      t.flash = .2;
+      if (!t.on){ t.on = true; add(1000); beep(988,.07,"triangle",.07);
+        if (targets.every(function(q){ return q.on; })){ add(10000); say("LEGIT!", 2.5); jingle();
+          targets.forEach(function(q){ q.on = false; }); }
+      } else { add(100); beep(494,.04,"triangle",.05); }
+    }
+  });
+  // top rollover lanes
+  lanes.forEach(function(l){
+    if (Math.abs(ball.x - l.x) < 7 && ((oy >= 26 && ball.y < 26) || (oy < 26 && ball.y >= 26)) && !l.on){
+      l.on = true; add(500); beep(784,.06,"triangle",.06);
+      if (lanes.every(function(q){ return q.on; })){
+        if (mult < 5) mult++; say("MULTIPLIER X" + mult, 2); jingle(); lanes.forEach(function(q){ q.on = false; });
+      }
+    }
+  });
+  // flippers: tapered capsules, pass on their surface speed
+  fl.forEach(function(f){
+    var tx = f.px + Math.cos(f.a)*f.len, ty = f.py + Math.sin(f.a)*f.len;
+    var dx = tx-f.px, dy = ty-f.py, l2 = dx*dx+dy*dy, t = ((ball.x-f.px)*dx + (ball.y-f.py)*dy) / l2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    var px = f.px+t*dx, py = f.py+t*dy, nx = ball.x-px, ny = ball.y-py, d = Math.hypot(nx,ny), m = R + 3.8 - 1.6*t;
+    if (d < m && d > 0){
+      nx /= d; ny /= d; ball.x = px + nx*m; ball.y = py + ny*m;
+      var svx = -f.w * (py - f.py), svy = f.w * (px - f.px);
+      var rvx = ball.vx - svx, rvy = ball.vy - svy, vn = rvx*nx + rvy*ny;
+      if (vn < 0){ ball.vx = svx + rvx - 1.3*vn*nx; ball.vy = svy + rvy - 1.3*vn*ny; }
+    }
+  });
+  // drained
+  if (ball.y > 306){
+    if (!saved && now - launchedAt < 5 && launchedAt > 0){ saved = true; say("BALL SAVED", 2); newBall(); saved = true; launchedAt = -1; beep(523,.1,"triangle",.06); return; }
+    ball = null; beep(196,.35,"sawtooth",.05,98);
+    balls--;
+    if (balls > 0){ say("BALL " + (4 - balls), 2); setTimeout(function(){ if (state === "play") newBall(); }, 900); }
+    else { state = "over"; say("GAME OVER", 99);
+      if (score > hi){ hi = score; try { localStorage.setItem("smittyPinballHi", hi); } catch(e){} say("NEW HIGH SCORE", 99); }
+    }
+  }
+}
+function jingle(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ beep(f,.1,"square",.05); }, i*80); }); }
+function launch(){
+  if (!ball || !(ball.x > 143 && ball.y > 250)) return;
+  ball.vy = -(260 + plunge * 420); plunge = 0; launchedAt = saved ? -1 : now; beep(147,.15,"sawtooth",.05,392);
+}
+
+// ---------- input ----------
+function flip(i, on){
+  if (fl[i].held === on) return; fl[i].held = on;
+  if (on){ beep(220,.04,"square",.035);
+    if (state === "play"){ // flippers rotate the lit top lanes
+      var o = lanes.map(function(l){ return l.on; }); if (i === 0) o.push(o.shift()); else o.unshift(o.pop());
+      lanes.forEach(function(l,k){ l.on = o[k]; });
+    }
+  }
+}
+function plungeKey(on){
+  if (on){ if (state !== "play"){ start(); return; } if (ball && ball.x > 143 && ball.y > 250) plunging = true; }
+  else if (plunging){ plunging = false; launch(); }
+}
+var KL = {z:1, Z:1, ShiftLeft:1, ArrowLeft:1}, KR = {"/":1, "?":1, ShiftRight:1, ArrowRight:1};
+addEventListener("keydown", function(e){
+  audio();
+  var k = e.key, c = e.code;
+  if (KL[k] || KL[c]) { flip(0, true); e.preventDefault(); }
+  else if (KR[k] || KR[c]) { flip(1, true); e.preventDefault(); }
+  else if (k === " " || k === "Enter" || c === "ArrowDown"){ if (!e.repeat) plungeKey(true); e.preventDefault(); }
+  else if (k === "t" || k === "T"){ muted = !muted; say(muted ? "SOUND OFF" : "SOUND ON", 1.2); }
+});
+addEventListener("keyup", function(e){
+  var k = e.key, c = e.code;
+  if (KL[k] || KL[c]) flip(0, false);
+  else if (KR[k] || KR[c]) flip(1, false);
+  else if (k === " " || k === "Enter" || c === "ArrowDown") plungeKey(false);
+});
+// touch / mouse: left half = left flipper, right half = right flipper, ball in the shooter lane = hold to pull the plunger
+var ptrs = {};
+cv.addEventListener("pointerdown", function(e){
+  audio(); cv.focus(); e.preventDefault();
+  var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+  if (state !== "play"){ start(); return; }
+  if (ball && ball.x > 143 && ball.y > 250 && !plunging){ plunging = true; ptrs[e.pointerId] = "p"; return; }
+  var side = x < TW / 2 ? 0 : 1; ptrs[e.pointerId] = side; flip(side, true);
+});
+function up(e){ var p = ptrs[e.pointerId]; if (p === undefined) return; delete ptrs[e.pointerId];
+  if (p === "p"){ plunging = false; launch(); } else flip(p, false); }
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+addEventListener("blur", function(){ flip(0,false); flip(1,false); });
+
+// ---------- drawing ----------
+var art = new Image(); art.src = "/img/pinball-icon.png";
+var stars = []; (function(){ var s = 7; function r(){ s = (s*16807) % 2147483647; return s / 2147483647; }
+  for (var i = 0; i < 70; i++) stars.push([Math.floor(r()*TW), Math.floor(r()*H), r() < .2]); })();
+var C = {line:"#b18cff", lineDark:"#5b2fb8", bump:"#7c3aed", bumpHi:"#e9d5ff", orange:"#ff8a1f", gold:"#ffd23f", dim:"#3b1d73", text:"#e9d5ff"};
+function line(a, b, w, col){ ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+function px(x, y, w, h, col){ ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function txt(s, x, y, col, align){ ctx.fillStyle = col; ctx.textAlign = align || "left"; ctx.fillText(s, x, y); }
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle = "#05030f"; ctx.fillRect(0,0,W,H);
+  var sh = tiltShake > 0 ? (Math.random()*2-1) : 0; ctx.translate(Math.round(sh), 0);
+  // playfield: night sky with pixel nebula bands
+  var g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0a0520"); g.addColorStop(.55,"#1a0b3d"); g.addColorStop(1,"#2a0f4f");
+  ctx.fillStyle = g; ctx.fillRect(0,0,TW,H);
+  for (var i = 0; i < 9; i++) px(10 + i*14, 170 + Math.sin(i)*12, 18, 3, "rgba(124,58,237,.18)");
+  stars.forEach(function(s){ var tw = s[2] && Math.floor(now*3 + s[0]) % 3 === 0; px(s[0], s[1], 1, 1, tw ? "#ffffff" : "#6f5aa8"); });
+  // dirt road down the middle to the drain
+  px(64, 250, 32, 50, "rgba(160,96,40,.25)"); for (var d = 0; d < 6; d++) px(79, 252 + d*8, 2, 4, "rgba(255,210,63,.35)");
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  // walls
+  walls.forEach(function(w){ if (!w.off) line(w.a, w.b, w.r*2 + 1, C.line); });
+  // slingshots
+  slings.forEach(function(s, k){
+    ctx.fillStyle = s.flash > 0 ? "#ffffff" : C.lineDark; ctx.beginPath();
+    var p = k === 0 ? [[18,194],[18,224],[37,236]] : [[138,194],[138,224],[121,236]];
+    ctx.moveTo(p[0][0],p[0][1]); ctx.lineTo(p[1][0],p[1][1]); ctx.lineTo(p[2][0],p[2][1]); ctx.closePath(); ctx.fill();
+    line(s.a, s.b, 2, s.flash > 0 ? "#fff" : C.orange);
+  });
+  // top lanes
+  lanes.forEach(function(l){ px(l.x-3, 34, 6, 4, l.on ? C.gold : C.dim); px(l.x-2, 35, 4, 2, l.on ? "#fff7c2" : "#2a1457"); });
+  // targets
+  ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
+  targets.forEach(function(t){
+    px(t.x-1.5, t.y, 3, 11, t.flash > 0 ? "#fff" : t.on ? C.gold : "#8b5cf6");
+    var lx = t.x < 80 ? t.x + 5 : t.x - 12; txt(t.ch, lx, t.y + 2, t.on ? C.gold : "#6d4bb5");
+  });
+  // bumpers
+  bumpers.forEach(function(b){
+    var f = b.flash > 0;
+    ctx.fillStyle = f ? "#ffffff" : C.bump; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+    ctx.fillStyle = f ? C.gold : "#4c1d95"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r-3, 0, 7); ctx.fill();
+    ctx.fillStyle = f ? "#fff" : C.bumpHi; ctx.beginPath(); ctx.arc(b.x-1, b.y-1, 2.5, 0, 7); ctx.fill();
+  });
+  // multiplier lamps
+  for (var m = 1; m <= 5; m++){ px(56 + (m-1)*10, 206, 7, 7, m <= mult ? C.orange : C.dim); }
+  txt("X", 46, 205, "#6d4bb5");
+  // plunger
+  var py = 292 + plunge*8; px(146, py, 8, 2, "#c0c0c8"); for (var k = 0; k < 4; k++) px(148, py + 2 + k*2, 4, 1, "#8a8a95");
+  // flippers
+  fl.forEach(function(f){
+    var tip = [f.px + Math.cos(f.a)*f.len, f.py + Math.sin(f.a)*f.len];
+    line([f.px,f.py], tip, 6, "#7a2e00"); line([f.px,f.py], tip, 4, C.orange);
+    px(f.px-1, f.py-1, 2, 2, C.gold);
+  });
+  // ball: chrome sphere
+  if (ball){
+    var bx = Math.round(ball.x), by = Math.round(ball.y);
+    ctx.fillStyle = "#6b7280"; ctx.beginPath(); ctx.arc(bx, by, R, 0, 7); ctx.fill();
+    ctx.fillStyle = "#d1d5db"; ctx.beginPath(); ctx.arc(bx-.6, by-.6, R-1.2, 0, 7); ctx.fill();
+    px(bx-2, by-2, 2, 2, "#ffffff");
+  }
+  // message across the table
+  if (msgT > 0 && msg && Math.floor(now*4) % 2 === 0){
+    px(0, 160, TW, 13, "rgba(0,0,0,.6)"); txt(msg, TW/2, 163, C.gold, "center");
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  drawPanel();
+}
+function drawPanel(){
+  var x0 = TW;
+  var g = ctx.createLinearGradient(x0,0,W,0); g.addColorStop(0,"#1b0b40"); g.addColorStop(1,"#120728");
+  ctx.fillStyle = g; ctx.fillRect(x0,0,W-x0,H);
+  px(x0, 0, 2, H, "#7c3aed");
+  if (art.complete && art.naturalWidth) ctx.drawImage(art, x0 + 8, 6, 64, 64);
+  ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
+  txt("LEGIT", x0 + 40, 76, C.text, "center"); txt("SMITTY", x0 + 40, 86, C.text, "center");
+  // score box (LED style)
+  function box(label, val, y){
+    txt(label, x0 + 6, y, "#a78bfa");
+    px(x0 + 5, y + 10, 70, 14, "#000"); px(x0 + 5, y + 10, 70, 1, "#5b2fb8"); px(x0 + 5, y + 23, 70, 1, "#5b2fb8");
+    txt(String(val), x0 + 73, y + 13, "#ff9b3d", "right");
+  }
+  box("SCORE", score, 104);
+  box("HIGH", hi, 134);
+  txt("BALL", x0 + 6, 166, "#a78bfa"); txt(state === "play" ? String(Math.max(1, 4 - balls)) : "-", x0 + 73, 166, "#ff9b3d", "right");
+  txt("MULT", x0 + 6, 180, "#a78bfa"); txt("x" + mult, x0 + 73, 180, "#ff9b3d", "right");
+  // plunger power meter
+  txt("POWER", x0 + 6, 198, "#a78bfa");
+  px(x0 + 5, 209, 70, 6, "#000"); px(x0 + 6, 210, Math.round(68 * plunge), 4, plunge > .85 ? "#ff4d4d" : C.gold);
+  var y = 226;
+  if (state !== "play"){
+    if (Math.floor(now*2) % 2 === 0){ txt("PRESS", x0 + 40, y, C.gold, "center"); txt("SPACE", x0 + 40, y + 10, C.gold, "center"); }
+  } else { txt("Z  /", x0 + 40, y, "#6d4bb5", "center"); txt("FLIP", x0 + 40, y + 10, "#6d4bb5", "center"); }
+  txt("SPACE", x0 + 40, 258, "#6d4bb5", "center"); txt("LAUNCH", x0 + 40, 268, "#6d4bb5", "center");
+  txt("T SOUND", x0 + 40, 284, "#4c2d8a", "center");
+}
+
+// ---------- loop ----------
+var last = performance.now();
+function frame(t){
+  var dt = Math.min(.05, (t - last) / 1000); last = t; now += dt;
+  if (plunging && plunge < 1) plunge = Math.min(1, plunge + dt * 1.1);
+  var n = 12, h = dt / n; for (var i = 0; i < n; i++) step(h);
+  bumpers.forEach(function(b){ b.flash -= dt; }); slings.forEach(function(s){ s.flash -= dt; }); targets.forEach(function(q){ q.flash -= dt; });
+  if (msgT > 0 && msgT < 90) msgT -= dt; tiltShake -= dt;
+  draw(); requestAnimationFrame(frame);
+}
+(document.fonts && document.fonts.load ? document.fonts.load("8px 'Press Start 2P'") : Promise.resolve()).then(function(){}, function(){});
+requestAnimationFrame(frame);
+cv.focus();
+window.smittyPinball = { debug: function(){ return {state:state, ball:ball && {x:+ball.x.toFixed(1), y:+ball.y.toFixed(1), vx:+ball.vx.toFixed(1), vy:+ball.vy.toFixed(1)}, score:score, balls:balls, gate:!gate.off}; } };
+})();
+</script>
+</body>
+</html>

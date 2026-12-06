@@ -53,6 +53,8 @@
   .explorer a:hover .lbl,.explorer a:focus-visible .lbl{background:#316ac5;color:#fff;border-color:#c1d2ee}
   .explorer a:focus-visible{outline:none}
   #plwin{max-width:360px}
+  .game{background:#000;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
+  .game iframe{display:block;width:100%;aspect-ratio:4/5;border:0;background:#000}
   /* Start menu */
   .smenu{position:fixed;left:0;bottom:34px;z-index:120;width:240px;border:1px solid #0831d9;border-radius:8px 8px 0 0;overflow:hidden;
     background:#fff;color:#000;box-shadow:3px 0 12px rgba(0,0,0,.4)}
@@ -98,7 +100,7 @@
       <li class="icon"><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Bandcamp</span></a></li>
       <li class="icon"><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Substack</span></a></li>
       <li class="icon"><button type="button" id="plbtn" aria-controls="plwin"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Playlists</span></button></li>
-      <li class="icon"><a href="https://ksylvestre.itch.io/space-cadet-pinball" target="_blank" rel="noopener" id="pbbtn"><img class="appico" src="/img/pinball-icon.png" alt=""><span class="lbl">Pinball</span></a></li>
+      <li class="icon"><button type="button" id="pbbtn" aria-controls="pbwin"><img class="appico" src="/img/pinball-icon.png" alt=""><span class="lbl">Pinball</span></button></li>
       <li class="icon"><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Instagram</span></a></li>
     </ul>
@@ -145,6 +147,20 @@
   <div class="xp-status"><span>2 objects</span><span>Indie Twang &amp; Beyond</span></div>
 </div>
 
+<div class="xp floating" id="pbwin" hidden role="dialog" aria-label="Pinball">
+  <div class="xp-title">
+    <img class="ico" src="/img/pinball-icon-32.png" alt="" style="border-radius:2px">
+    <span class="t">Legit Smitty Pinball</span>
+    <span class="xp-btns">
+      <button type="button" class="xp-b" data-act="min" aria-label="Minimize Pinball">_</button>
+      <button type="button" class="xp-b x" data-act="close" aria-label="Close Pinball">×</button>
+    </span>
+  </div>
+  <div class="xp-menu" aria-hidden="true"><span>Game</span><span>Options</span><span>Help</span></div>
+  <div class="game"><iframe id="pbframe" title="Legit Smitty Pinball"></iframe></div>
+  <div class="xp-status"><span>Space to start and launch</span><span class="wide">Z and / are the flippers</span></div>
+</div>
+
 <div class="smenu" id="smenu" hidden>
   <div class="hd">Legit Smitty</div>
   <ul>
@@ -156,7 +172,7 @@
     <li><a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Indie Twang &amp; Beyond</a></li>
     <li><a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Submit a song</a></li>
     <li><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg>Required Reading</a></li>
-    <li><a href="https://ksylvestre.itch.io/space-cadet-pinball" target="_blank" rel="noopener" id="pbmenu"><img src="/img/pinball-icon-32.png" alt="" style="width:22px;height:22px;border-radius:2px">Pinball</a></li>
+    <li><a href="/pinball/" id="pbmenu"><img src="/img/pinball-icon-32.png" alt="" style="width:22px;height:22px;border-radius:2px">Pinball</a></li>
     <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Instagram</a></li>
   </ul>
   <div class="ft">Nashville, TN</div>
@@ -164,7 +180,7 @@
 
 <div class="taskbar">
   <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true"></span>legit smitty</button>
-  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button></div>
+  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button></div>
   <div class="tray"><span id="clock"></span></div>
 </div>
 
@@ -264,6 +280,16 @@
     t.addEventListener("click", function(){ w.classList.contains("min") ? open() : minimize(); });
   }
   app("plwin", "pltask", ["plbtn"], {width: 360});
+  // Pinball: load the game when the window opens, unload it on close
+  var game = document.getElementById("pbframe");
+  function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
+  app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
+    onOpen: function(w){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/");
+      if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); },
+    onClose: function(){ game.removeAttribute("src"); }
+  });
+  game.addEventListener("load", function(){ try { game.contentWindow.focus(); } catch(e){} });
 })();
 
 // Start menu + clock
