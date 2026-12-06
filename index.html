@@ -16,6 +16,8 @@
   .icon > a,.icon > button{width:80px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;
     text-decoration:none;color:#fff;background:none;border:0;cursor:pointer;font:12px/1.2 Tahoma,"Segoe UI",sans-serif;text-align:center}
   .icon > a svg,.icon > button svg{width:44px;height:38px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+  .icon .appico{width:40px;height:40px;border-radius:4px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+  .icon > button[aria-controls="pbwin"]:hover .appico,.icon > button[aria-controls="pbwin"]:focus-visible .appico{filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35)) brightness(.75) sepia(.3) hue-rotate(185deg)}
   .icon .lbl{padding:1px 3px;text-shadow:1px 1px 1px #000,0 0 2px #000;border:1px dotted transparent}
   .icon > a:hover .lbl,.icon > a:focus-visible .lbl,.icon > button:hover .lbl,.icon > button:focus-visible .lbl,.icon > button[aria-expanded="true"] .lbl{
     background:#316ac5;text-shadow:none;border-color:#c1d2ee}
@@ -85,14 +87,6 @@
       <path d="M2 13.5a2 2 0 0 1 2-2h40a2 2 0 0 1 2 2V36a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="url(#fgF)" stroke="#b07f00" stroke-width="1"/>
       <path d="M4 14h40" stroke="#fff6cf" stroke-width="1.2" opacity=".8"/>
     </symbol>
-    <radialGradient id="ballG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#c9d1db"/><stop offset="1" stop-color="#5c6773"/></radialGradient>
-    <linearGradient id="tableG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a8f"/><stop offset="1" stop-color="#140d4a"/></linearGradient>
-    <symbol id="pinball" viewBox="0 0 48 40">
-      <rect x="6" y="1" width="36" height="38" rx="4" fill="url(#tableG)" stroke="#0b0730"/>
-      <circle cx="15" cy="10" r="3.2" fill="#ffcf3a" stroke="#a37b00"/><circle cx="33" cy="12" r="3.2" fill="#ff5a5a" stroke="#9a1c1c"/>
-      <path d="M11 31l12 4" stroke="#ff7a2e" stroke-width="3.4" stroke-linecap="round"/><path d="M37 31l-9 4" stroke="#ff7a2e" stroke-width="3.4" stroke-linecap="round"/>
-      <circle cx="25" cy="22" r="5.2" fill="url(#ballG)" stroke="#3b4550" stroke-width=".8"/>
-    </symbol>
   </defs>
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
   <filter id="ink1"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
@@ -107,7 +101,7 @@
       <li class="icon"><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Bandcamp</span></a></li>
       <li class="icon"><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Substack</span></a></li>
       <li class="icon"><button type="button" id="plbtn" aria-controls="plwin"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Playlists</span></button></li>
-      <li class="icon"><button type="button" id="pbbtn" aria-controls="pbwin"><svg aria-hidden="true"><use href="#pinball"/></svg><span class="lbl">Pinball</span></button></li>
+      <li class="icon"><button type="button" id="pbbtn" aria-controls="pbwin"><img class="appico" src="/img/pinball-icon.png" alt=""><span class="lbl">Pinball</span></button></li>
       <li class="icon"><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Instagram</span></a></li>
     </ul>
@@ -156,7 +150,7 @@
 
 <div class="xp floating" id="pbwin" hidden role="dialog" aria-label="Pinball">
   <div class="xp-title">
-    <svg class="ico" aria-hidden="true"><use href="#pinball"/></svg>
+    <img class="ico" src="/img/pinball-icon-32.png" alt="" style="border-radius:2px">
     <span class="t">Pinball</span>
     <span class="xp-btns">
       <button type="button" class="xp-b" data-act="min" aria-label="Minimize Pinball">_</button>
@@ -179,7 +173,7 @@
     <li><a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Indie Twang &amp; Beyond</a></li>
     <li><a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Submit a song</a></li>
     <li><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg>Required Reading</a></li>
-    <li><a href="#" id="pbmenu"><svg aria-hidden="true"><use href="#pinball"/></svg>Pinball</a></li>
+    <li><a href="#" id="pbmenu"><img src="/img/pinball-icon-32.png" alt="" style="width:22px;height:22px;border-radius:2px">Pinball</a></li>
     <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Instagram</a></li>
   </ul>
   <div class="ft">Nashville, TN</div>
