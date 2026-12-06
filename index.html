@@ -152,12 +152,37 @@
     <div class="xp-body">
       <div class="xp-now" aria-hidden="true"><span class="lbl">NOW PLAYING</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="xp-embed">
-        <iframe title="Indie Twang and Beyond on Spotify" src="https://open.spotify.com/embed/playlist/4sffuIrWqpitvPckm5y5F0?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div id="spot"><iframe title="Indie Twang and Beyond on Spotify" src="https://open.spotify.com/embed/playlist/4sffuIrWqpitvPckm5y5F0?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
       </div>
     </div>
     <div class="xp-status"><span>Ready</span><span>Drag the title bar to move</span></div>
   </div>
 </footer>
+<script>
+// Start Indie Twang & Beyond on the visitor's first click or tap anywhere on the page
+// (browsers don't allow music to start on page load)
+(function(){
+  var ctrl = null, ready = false, want = false, done = false;
+  function go(){ if (ctrl && ready && want && !done){ done = true; ctrl.play(); } }
+  function first(){
+    want = true; go();
+    document.removeEventListener("pointerdown", first, true);
+    document.removeEventListener("keydown", first, true);
+  }
+  document.addEventListener("pointerdown", first, true);
+  document.addEventListener("keydown", first, true);
+  window.onSpotifyIframeApiReady = function(API){
+    var el = document.getElementById("spot");
+    API.createController(el, {uri: "spotify:playlist:4sffuIrWqpitvPckm5y5F0", width: "100%", height: 152}, function(c){
+      ctrl = c;
+      c.addListener("ready", function(){ ready = true; go(); });
+      // If they hit play inside the player themselves, don't fire again
+      c.addListener("playback_update", function(e){ if (e && e.data && !e.data.isPaused) done = true; });
+    });
+  };
+})();
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <script>
 (function(){
   var xp = document.getElementById("xp"), b1 = document.getElementById("xpmin"), b2 = document.getElementById("xpx");
@@ -248,20 +273,14 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var s = [0,60], e1 = [60,16+rnd(-2,2)], e2 = [60,100+rnd(-2,2)];
     var c1 = [rnd(22,32), rnd(30,40)], c2 = [rnd(22,32), rnd(80,90)];
-    var groups = [[],[],[]];
+    var groups = [[]];
     // Two main branches, each traced twice like a pen going back over it
     [[c1,e1],[c2,e2]].forEach(function(b){
       groups[0].push(addPath(scribble(s,b[0],b[1],1.1),1.7));
       groups[0].push(addPath(scribble([s[0]+1,s[1]+rnd(-1,1)],b[0],b[1],1.4),1,.55));
     });
-    // Web strands between the branches
-    [[.5,14],[.85,24]].forEach(function(st,k){
-      var a = qpt(s,c1,e1,st[0]), b = qpt(s,c2,e2,st[0]);
-      var mid = [Math.max(a[0],b[0]) + st[1] + rnd(-3,3), (a[1]+b[1])/2 + rnd(-3,3)];
-      groups[1+k].push(addPath(scribble(a,mid,b,.9),1.2,.8));
-    });
     var delay = 0;
-    [[groups[0],380],[groups[1],220],[groups[2],240]].forEach(function(g){
+    [[groups[0],380]].forEach(function(g){
       g[0].forEach(function(p){
         var L = p.getTotalLength();
         p.style.strokeDasharray = L; p.style.strokeDashoffset = reduce ? 0 : L;
