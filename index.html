@@ -66,7 +66,7 @@
   .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;border-bottom:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
   .promo-body img{display:block;width:100%;height:auto}
   .promo-txt{display:block;margin-top:12px;font:14px/1.4 "Press Start 2P",monospace;color:#ffd23f;text-shadow:2px 2px 0 #7a2e00;letter-spacing:1px;animation:blink 1s steps(2,start) infinite}
-  .promo-sub{display:block;margin-top:8px;font:9px "Press Start 2P",monospace;color:#c4b5fd}
+  .promo-sub{display:block;margin-top:10px;font:10px "Press Start 2P",monospace;color:#ff9b3d}
   .promo-body:hover .promo-txt,.promo-body:focus-visible .promo-txt{color:#fff}
   .promo-body:focus-visible{outline:2px dashed #ffd23f;outline-offset:-6px}
   @keyframes blink{to{visibility:hidden}}
@@ -192,7 +192,7 @@
     <a class="promo-body" href="https://shop.spotify.com/en/artist/1jzrVsvcSp4J1n5OctWBEu/product/legit-smitty-this-living-aint-that-hard-vinyl" target="_blank" rel="noopener">
       <img src="/img/new-record.jpg" alt="This Living Ain't That Hard on vinyl" width="900" height="900">
       <span class="promo-txt">NEW RECORD OUT NOW</span>
-      <span class="promo-sub">click to buy the vinyl</span>
+      <span class="promo-sub">GET YOUR COPY NOW!!!</span>
     </a>
   </div>
 </div>
@@ -346,12 +346,11 @@
   openPinball(true);
 })();
 
-// New record pop-up: shows once per visit, the whole card links to the vinyl
+// New record pop-up: shows on every page load for now, the whole card links to the vinyl
 (function(){
-  var p = document.getElementById("promo"), seen = false;
-  try { seen = sessionStorage.getItem("smittyPromo") === "1"; } catch(e){}
-  function close(){ p.hidden = true; try { sessionStorage.setItem("smittyPromo", "1"); } catch(e){} }
-  if (!seen) p.hidden = false;
+  var p = document.getElementById("promo");
+  function close(){ p.hidden = true; }
+  p.hidden = false;
   document.getElementById("promox").addEventListener("click", close);
   p.addEventListener("click", function(e){ if (e.target === p) close(); });
   p.querySelector(".promo-body").addEventListener("click", close);
