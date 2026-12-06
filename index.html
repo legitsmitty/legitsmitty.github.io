@@ -59,6 +59,13 @@
   #plwin{max-width:360px}
   .game{background:#000;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
   .game iframe{display:block;width:100%;aspect-ratio:4/5;border:0;background:#000}
+  .menu-btn{font:inherit;color:#000;background:none;border:0;padding:0 2px;cursor:pointer}
+  .menu-btn:hover,.menu-btn:focus-visible{background:#316ac5;color:#fff;outline:none}
+  /* maximized pinball fills the desktop above the taskbar */
+  #pbwin.max{left:0 !important;top:0 !important;width:100vw !important;max-width:none;height:calc(100vh - 34px);border-radius:0;display:flex;flex-direction:column}
+  #pbwin.max .xp-title{border-radius:0;cursor:default}
+  #pbwin.max .game{flex:1;min-height:0}
+  #pbwin.max .game iframe{aspect-ratio:auto;height:100%}
   /* New record pop-up */
   .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
   .promo-body img{display:block;width:100%;height:auto}
@@ -180,11 +187,12 @@
     <span class="t">Legit Smitty Pinball</span>
     <span class="xp-btns">
       <button type="button" class="xp-b" data-act="min" aria-label="Minimize Pinball">_</button>
+      <button type="button" class="xp-b" id="pbmax" aria-label="Maximize Pinball" title="Make it bigger">□</button>
       <button type="button" class="xp-b x" data-act="close" aria-label="Close Pinball">×</button>
     </span>
   </div>
-  <div class="xp-menu" aria-hidden="true"><span>Game</span><span>Options</span><span>Help</span></div>
-  <div class="game"><iframe id="pbframe" title="Legit Smitty Pinball"></iframe></div>
+  <div class="xp-menu"><span aria-hidden="true">Game</span><button type="button" class="menu-btn" id="pbbig">Bigger</button><button type="button" class="menu-btn" id="pbfull">Full Screen</button><span aria-hidden="true">Help</span></div>
+  <div class="game"><iframe id="pbframe" title="Legit Smitty Pinball" allow="fullscreen" allowfullscreen></iframe></div>
   <div class="xp-status"><span>Space to start and launch</span><span class="wide">Z and / are the flippers</span></div>
 </div>
 
@@ -332,7 +340,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=9");
+    onOpen: function(w, auto){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=10");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(){ game.removeAttribute("src"); },
     // wide screens: pinball on the right, media player moved left so they don't overlap
@@ -351,6 +359,28 @@
   game.addEventListener("load", function(){ if (pbWanted) { try { game.contentWindow.focus(); } catch(e){} } });
   var pbWanted = false;
   ["pbbtn","pbmenu"].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener("click", function(){ pbWanted = true; }); });
+  // Bigger: maximize to fill the desktop (button, menu, or double-click the title bar). Full Screen: whole screen.
+  (function(){
+    var w = document.getElementById("pbwin"), btn = document.getElementById("pbmax"), keep = null;
+    function toggle(){
+      var on = !w.classList.contains("max");
+      if (on) keep = {l: w.style.left, t: w.style.top, w: w.style.width};
+      w.classList.toggle("max", on);
+      if (!on && keep){ w.style.left = keep.l; w.style.top = keep.t; w.style.width = keep.w; }
+      btn.textContent = on ? "❐" : "□"; btn.setAttribute("aria-label", on ? "Restore Pinball" : "Maximize Pinball");
+      w.style.zIndex = 99; try { game.contentWindow.focus(); } catch(e){}
+    }
+    btn.addEventListener("click", toggle);
+    document.getElementById("pbbig").addEventListener("click", toggle);
+    w.querySelector(".xp-title").addEventListener("dblclick", function(e){ if (!e.target.closest(".xp-b")) toggle(); });
+    document.getElementById("pbfull").addEventListener("click", function(){
+      var f = game.requestFullscreen || game.webkitRequestFullscreen;
+      if (f) f.call(game); else toggle();
+      setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 300);
+    });
+    // don't drag a maximized window
+    w.querySelector(".xp-title").addEventListener("pointerdown", function(e){ if (w.classList.contains("max")) e.stopImmediatePropagation(); }, true);
+  })();
   // Pinball is open by default
   openPinball(true);
   // New Record window: opens on every visit for now, in front

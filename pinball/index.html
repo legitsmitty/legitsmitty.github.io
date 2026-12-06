@@ -376,6 +376,11 @@ addEventListener("keydown", function(e){
   else if (k === " " || k === "Enter" || c === "ArrowDown"){ if (!e.repeat) plungeKey(true); e.preventDefault(); }
   else if (k === "t" || k === "T"){ muted = !muted; say(muted ? "SOUND OFF" : "SOUND ON", 1.2); }
   else if ((k === "h" || k === "H") && state !== "play") showBoard();
+  else if (k === "f" || k === "F"){
+    var d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement){ (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+    else if (el.requestFullscreen || el.webkitRequestFullscreen){ (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
+  }
 });
 addEventListener("keyup", function(e){
   if (typing(e)) return;
@@ -613,7 +618,7 @@ function drawPanel(){
   } else {
     txt("Z  /", x0 + 40, y, "#6d4bb5", "center"); txt("FLIP", x0 + 40, y + 10, "#6d4bb5", "center");
     txt("SPACE", x0 + 40, 254, "#6d4bb5", "center"); txt("LAUNCH", x0 + 40, 264, "#6d4bb5", "center");
-    txt("T SOUND", x0 + 40, 284, "#4c2d8a", "center");
+    txt("T SOUND  F FULL", x0 + 40, 284, "#4c2d8a", "center");
   }
 }
 
