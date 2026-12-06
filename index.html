@@ -364,7 +364,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=12");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=13");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(){ game.removeAttribute("src"); },
     // wide screens: pinball on the right, media player moved left so they don't overlap
@@ -436,6 +436,18 @@
     }
   });
   openRecord(true);
+
+  // Phones: stack the windows in the page, top to bottom: New Record, Media Player (playlist), Pinball
+  (function stack(){
+    if (document.documentElement.clientWidth >= 700) return;
+    var stage = document.querySelector(".stage"), pb = document.getElementById("pbwin"), rec = document.getElementById("recwin");
+    [rec, pb].forEach(function(w){
+      w.classList.remove("floating"); w.style.left = ""; w.style.top = ""; w.style.zIndex = "";
+      w.style.width = "100%"; w.style.maxWidth = w === pb ? "486px" : "420px";
+    });
+    stage.insertBefore(rec, xp);
+    stage.insertBefore(pb, xp.nextSibling);
+  })();
 
   // Default layout on wide screens: Pinball on the left, Media Player top right,
   // New Record stacked under the player (slightly indented)
