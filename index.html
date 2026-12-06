@@ -42,24 +42,19 @@
   @keyframes eq{0%{height:15%}50%{height:85%}100%{height:35%}}
   .xp-embed{border-radius:12px;overflow:hidden;background:#000}
   .xp-embed iframe{display:block;width:100%;height:152px;border:0}
-  .xp.min{display:none}
 
-  /* Playlists doodle web */
-  .web{position:absolute;width:230px;height:120px;z-index:20;transition:opacity .2s ease;pointer-events:none}
-  .web[hidden]{display:block;visibility:hidden}
-  .web.closing{opacity:0}
-  .web-svg{position:absolute;inset:0;overflow:visible;filter:url(#ink1) drop-shadow(1px 1px 1px rgba(0,0,0,.6))}
-  .web-svg path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
-  .leaf{position:absolute;left:66px;font:13px Tahoma,sans-serif;color:#fff;text-decoration:none;white-space:nowrap;padding:2px 7px;border-radius:3px;
-    background:rgba(10,30,90,.55);text-shadow:1px 1px 1px #000;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:auto}
-  .leaf:hover,.leaf:focus-visible{background:#316ac5;outline:none}
-  .leaf1{top:3px;transform:rotate(-3deg) translateY(3px)}
-  .leaf2{top:86px;transform:rotate(2deg) translateY(3px)}
-  .web.down .leaf{left:auto}
-  .web.drawn .leaf{opacity:1}
-  .web.drawn .leaf1{transform:rotate(-3deg)}
-  .web.drawn .leaf2{transform:rotate(2deg)}
-
+  /* Explorer-style window */
+  .xp.min,.xp[hidden]{display:none}
+  .xp-addr{display:flex;align-items:center;gap:6px;padding:3px 8px;background:#ece9d8;color:#000;border-bottom:1px solid #aca899}
+  .xp-addr span{flex:1;background:#fff;border:1px solid #7f9db9;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .explorer{background:#fff;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:16px 12px;min-height:150px;
+    display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+  .explorer a{width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;color:#000;text-decoration:none;text-align:center;font-size:12px}
+  .explorer svg{width:44px;height:38px}
+  .explorer a .lbl{padding:1px 3px;border:1px dotted transparent}
+  .explorer a:hover .lbl,.explorer a:focus-visible .lbl{background:#316ac5;color:#fff;border-color:#c1d2ee}
+  .explorer a:focus-visible{outline:none}
+  #plwin{max-width:360px}
   /* Start menu */
   .smenu{position:fixed;left:0;bottom:34px;z-index:120;width:240px;border:1px solid #0831d9;border-radius:8px 8px 0 0;overflow:hidden;
     background:#fff;color:#000;box-shadow:3px 0 12px rgba(0,0,0,.4)}
@@ -103,14 +98,7 @@
       <li class="icon"><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Apple Music</span></a></li>
       <li class="icon"><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Bandcamp</span></a></li>
       <li class="icon"><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Substack</span></a></li>
-      <li class="icon pl" id="pl">
-        <button type="button" id="plbtn" aria-expanded="false" aria-controls="plweb"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Playlists</span></button>
-        <div class="web" id="plweb" hidden>
-          <svg class="web-svg" id="websvg" width="230" height="120" viewBox="0 0 230 120" aria-hidden="true"></svg>
-          <a class="leaf leaf1" href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener">submit a song</a>
-          <a class="leaf leaf2" href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener">listen</a>
-        </div>
-      </li>
+      <li class="icon"><button type="button" id="plbtn" aria-controls="plwin"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Playlists</span></button></li>
       <li class="icon"><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Instagram</span></a></li>
     </ul>
@@ -139,6 +127,24 @@
   </section>
 </main>
 
+<div class="xp floating" id="plwin" hidden role="dialog" aria-label="Playlists">
+  <div class="xp-title">
+    <svg class="ico" aria-hidden="true"><use href="#folder"/></svg>
+    <span class="t">Playlists</span>
+    <span class="xp-btns">
+      <button type="button" class="xp-b" data-act="min" aria-label="Minimize Playlists">_</button>
+      <button type="button" class="xp-b x" data-act="close" aria-label="Close Playlists">×</button>
+    </span>
+  </div>
+  <div class="xp-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span></div>
+  <div class="xp-addr"><b>Address</b><span>C:\Smitty\Playlists</span></div>
+  <div class="explorer">
+    <a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Listen</span></a>
+    <a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Submit a song</span></a>
+  </div>
+  <div class="xp-status"><span>2 objects</span><span>Indie Twang &amp; Beyond</span></div>
+</div>
+
 <div class="smenu" id="smenu" hidden>
   <div class="hd">Legit Smitty</div>
   <ul>
@@ -157,7 +163,7 @@
 
 <div class="taskbar">
   <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true"></span>smitty</button>
-  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button></div>
+  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button></div>
   <div class="tray"><span id="clock"></span></div>
 </div>
 
@@ -187,35 +193,64 @@
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 
 <script>
-// Media player window: minimize/close to the taskbar, drag by the title bar
+// Windows: drag by title bar, click to bring to front, minimize/close to the taskbar
 (function(){
+  var z = 60;
+  function front(w){ if (w.classList.contains("floating")) w.style.zIndex = ++z; }
+  function drag(w){
+    var bar = w.querySelector(".xp-title"), dx = 0, dy = 0, on = false;
+    function clamp(x, y){
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      return [Math.min(Math.max(x, 80 - w.offsetWidth), vw - 80), Math.min(Math.max(y, 0), vh - 34 - 30)];
+    }
+    function moveTo(x, y){ var c = clamp(x, y); w.style.left = c[0] + "px"; w.style.top = c[1] + "px"; }
+    w.moveTo = moveTo;
+    w.addEventListener("pointerdown", function(){ front(w); });
+    bar.addEventListener("pointerdown", function(e){
+      if (e.button !== 0 || e.target.closest(".xp-b")) return;
+      var r = w.getBoundingClientRect();
+      if (!w.classList.contains("floating")){
+        w.style.width = r.width + "px";
+        w.parentNode.style.minHeight = w.parentNode.offsetHeight + "px"; // keep the page from jumping
+        w.classList.add("floating"); moveTo(r.left, r.top); front(w);
+      }
+      dx = e.clientX - r.left; dy = e.clientY - r.top; on = true;
+      w.classList.add("dragging"); bar.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    bar.addEventListener("pointermove", function(e){ if (on) moveTo(e.clientX - dx, e.clientY - dy); });
+    function end(){ on = false; w.classList.remove("dragging"); }
+    bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
+    window.addEventListener("resize", function(){ if (w.classList.contains("floating") && !w.hidden) moveTo(w.offsetLeft, w.offsetTop); });
+  }
+
+  // Media player: minimize or close both send it to the taskbar (music keeps playing)
   var xp = document.getElementById("xp"), task = document.getElementById("task");
-  function setMin(m){ xp.classList.toggle("min", m); task.setAttribute("aria-pressed", m ? "false" : "true"); }
+  function setMin(m){ xp.classList.toggle("min", m); task.setAttribute("aria-pressed", m ? "false" : "true"); if (!m) front(xp); }
   document.getElementById("xpmin").addEventListener("click", function(){ setMin(true); });
   document.getElementById("xpx").addEventListener("click", function(){ setMin(true); });
   task.addEventListener("click", function(){ setMin(!xp.classList.contains("min")); });
+  drag(xp);
 
-  var bar = xp.querySelector(".xp-title"), dx = 0, dy = 0, dragging = false;
-  function clamp(x, y){
-    var w = xp.offsetWidth, vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    return [Math.min(Math.max(x, 80 - w), vw - 80), Math.min(Math.max(y, 0), vh - 34 - 30)];
-  }
-  function moveTo(x, y){ var c = clamp(x, y); xp.style.left = c[0] + "px"; xp.style.top = c[1] + "px"; }
-  bar.addEventListener("pointerdown", function(e){
-    if (e.button !== 0 || e.target.closest(".xp-b")) return;
-    var r = xp.getBoundingClientRect();
-    if (!xp.classList.contains("floating")){
-      xp.style.width = r.width + "px";
-      xp.parentNode.style.minHeight = xp.parentNode.offsetHeight + "px"; // keep the page from jumping
-      xp.classList.add("floating"); moveTo(r.left, r.top);
+  // Playlists window
+  var pw = document.getElementById("plwin"), pt = document.getElementById("pltask"), pb = document.getElementById("plbtn");
+  drag(pw);
+  function openPl(){
+    var first = pw.hidden;
+    pw.hidden = false; pw.classList.remove("min"); pt.hidden = false; pt.setAttribute("aria-pressed","true");
+    if (first){
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      pw.style.width = Math.min(360, vw - 16) + "px";
+      pw.moveTo((vw - pw.offsetWidth) / 2 + (vw > 700 ? 60 : 0), Math.max(12, (vh - 34 - pw.offsetHeight) / 2 - 40));
     }
-    dx = e.clientX - r.left; dy = e.clientY - r.top; dragging = true;
-    xp.classList.add("dragging"); bar.setPointerCapture(e.pointerId); e.preventDefault();
+    front(pw); var a = pw.querySelector(".explorer a"); if (a) a.focus({preventScroll:true});
+  }
+  pb.addEventListener("click", openPl);
+  pw.querySelector('[data-act="min"]').addEventListener("click", function(){ pw.classList.add("min"); pt.setAttribute("aria-pressed","false"); });
+  pw.querySelector('[data-act="close"]').addEventListener("click", function(){ pw.hidden = true; pt.hidden = true; pb.focus(); });
+  pt.addEventListener("click", function(){
+    if (pw.classList.contains("min")) openPl(); else { pw.classList.add("min"); pt.setAttribute("aria-pressed","false"); }
   });
-  bar.addEventListener("pointermove", function(e){ if (dragging) moveTo(e.clientX - dx, e.clientY - dy); });
-  function end(){ dragging = false; xp.classList.remove("dragging"); }
-  bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
-  window.addEventListener("resize", function(){ if (xp.classList.contains("floating")) moveTo(xp.offsetLeft, xp.offsetTop); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !pw.hidden && !pw.classList.contains("min")){ pw.hidden = true; pt.hidden = true; } });
 })();
 
 // Start menu + clock
@@ -246,96 +281,6 @@
   if (!reduce) setInterval(function(){ k = (k+1) % FRAMES; apply(k); }, STEP);
 })();
 
-// Playlists: doodle a scribbly pen line out to the right
-(function(){
-  var li = document.getElementById("pl"), btn = document.getElementById("plbtn"),
-      web = document.getElementById("plweb"), svg = document.getElementById("websvg");
-  if (!li || !btn || !web || !svg) return;
-  var NS = "http://www.w3.org/2000/svg";
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var open = false, timers = [];
-  function rnd(a,b){ return a + Math.random()*(b-a); }
-  function qpt(p0,c,p1,t){ var u=1-t; return [u*u*p0[0]+2*u*t*c[0]+t*t*p1[0], u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]; }
-  function scribble(p0,c,p1,wob){
-    var n = 14, d = "";
-    for (var i=0;i<=n;i++){
-      var p = qpt(p0,c,p1,i/n), j = (i===0||i===n) ? 0 : wob;
-      d += (i ? " L" : "M") + (p[0]+rnd(-j,j)).toFixed(1) + " " + (p[1]+rnd(-j,j)).toFixed(1);
-    }
-    return d;
-  }
-  function addPath(d, w, op){
-    var p = document.createElementNS(NS,"path");
-    p.setAttribute("d", d); p.setAttribute("stroke-width", w);
-    if (op) p.setAttribute("stroke-opacity", op);
-    svg.appendChild(p); return p;
-  }
-  function draw(){
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var s, e1, e2, c1, c2;
-    if (down()){ // phones: branch downward, left and right
-      s = [115,0]; e1 = [48+rnd(-2,2),58]; e2 = [182+rnd(-2,2),58];
-      c1 = [rnd(85,95), rnd(28,38)]; c2 = [rnd(135,145), rnd(28,38)];
-    } else {
-      s = [0,60]; e1 = [60,16+rnd(-2,2)]; e2 = [60,100+rnd(-2,2)];
-      c1 = [rnd(22,32), rnd(30,40)]; c2 = [rnd(22,32), rnd(80,90)];
-    }
-    var paths = [];
-    [[c1,e1],[c2,e2]].forEach(function(b){
-      paths.push(addPath(scribble(s,b[0],b[1],1.1),1.8));
-      paths.push(addPath(scribble([s[0]+1,s[1]+rnd(-1,1)],b[0],b[1],1.4),1.1,.6));
-    });
-    paths.forEach(function(p){
-      var L = p.getTotalLength();
-      p.style.strokeDasharray = L; p.style.strokeDashoffset = reduce ? 0 : L;
-      if (!reduce){ p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 380ms ease-out"; p.style.strokeDashoffset = 0; }
-    });
-    timers.push(setTimeout(function(){ web.classList.add("drawn"); }, reduce ? 0 : 340));
-  }
-  function down(){ return document.documentElement.clientWidth <= 700; }
-  var l1 = web.querySelector(".leaf1"), l2 = web.querySelector(".leaf2");
-  function place(){
-    var left;
-    if (down()){
-      web.classList.add("down");
-      left = btn.offsetLeft + btn.offsetWidth/2 - 115;
-      web.style.top = (btn.offsetTop + btn.offsetHeight + 2) + "px";
-      l1.style.top = l2.style.top = "60px";
-      l1.style.left = (48 - l1.offsetWidth/2) + "px"; l2.style.left = (182 - l2.offsetWidth/2) + "px";
-    } else {
-      web.classList.remove("down");
-      l1.style.top = l2.style.top = l1.style.left = l2.style.left = "";
-      left = btn.offsetLeft + btn.offsetWidth - 6;
-      web.style.top = (btn.offsetTop + 23 - 60) + "px"; // line starts at the folder
-    }
-    web.style.left = left + "px";
-    // Keep the labels on screen
-    var leaves = web.querySelectorAll(".leaf"), right = 0;
-    for (var i=0;i<leaves.length;i++) right = Math.max(right, leaves[i].getBoundingClientRect().right);
-    var need = right - (document.documentElement.clientWidth - 8);
-    if (need > 0) web.style.left = (left - need) + "px";
-    var lmin = Math.min(l1.getBoundingClientRect().left, l2.getBoundingClientRect().left);
-    if (lmin < 8) web.style.left = (parseFloat(web.style.left) + 8 - lmin) + "px";
-  }
-  function clear(){ timers.forEach(clearTimeout); timers = []; }
-  function show(){
-    clear(); open = true;
-    web.hidden = false; web.classList.remove("closing","drawn");
-    btn.setAttribute("aria-expanded","true");
-    place(); draw();
-  }
-  function hide(){
-    if (!open) return;
-    clear(); open = false;
-    btn.setAttribute("aria-expanded","false");
-    web.classList.add("closing");
-    timers.push(setTimeout(function(){ web.hidden = true; web.classList.remove("closing","drawn"); }, 220));
-  }
-  btn.addEventListener("click", function(){ open ? hide() : show(); });
-  document.addEventListener("click", function(e){ if (open && !li.contains(e.target)) hide(); });
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && open){ hide(); btn.focus(); } });
-  window.addEventListener("resize", function(){ if (open){ place(); draw(); } });
-})();
 </script>
 </body>
 </html>
