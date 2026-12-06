@@ -64,7 +64,18 @@
   .menu-btn{font:inherit;color:#000;background:none;border:0;padding:0 2px;cursor:pointer}
   .menu-btn:hover,.menu-btn:focus-visible{background:#316ac5;color:#fff;outline:none}
   /* maximized pinball fills the desktop above the taskbar */
-  #pbwin.max{left:0 !important;top:0 !important;width:100vw !important;max-width:none;height:calc(100vh - 34px);border-radius:0;display:flex;flex-direction:column}
+  /* drag the bottom-right corner to size pinball however you want */
+  #pbwin.sized{display:flex;flex-direction:column;max-width:none}
+  #pbwin.sized .game{flex:1;min-height:0}
+  #pbwin.sized .game iframe{aspect-ratio:auto;height:100%}
+  #pbwin.resizing .game iframe{pointer-events:none}
+  #pbwin.resizing,#pbwin.resizing *{cursor:nwse-resize !important;user-select:none}
+  .xp-grip{position:absolute;right:3px;bottom:3px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;z-index:2;
+    background:radial-gradient(circle,#8d8a7c 1.2px,transparent 1.6px) 0 0/6px 6px;
+    clip-path:polygon(100% 0,100% 100%,0 100%)}
+  #pbwin.max .xp-grip{display:none}
+  #pbwin .xp-status{padding-right:24px}
+  #pbwin.max{left:0 !important;top:0 !important;width:100vw !important;max-width:none;height:calc(100vh - 34px) !important;border-radius:0;display:flex;flex-direction:column}
   #pbwin.max .xp-title{border-radius:0;cursor:default}
   #pbwin.max .game{flex:1;min-height:0}
   #pbwin.max .game iframe{aspect-ratio:auto;height:100%}
@@ -205,6 +216,7 @@
   <div class="xp-menu"><span aria-hidden="true">Game</span><button type="button" class="menu-btn" id="pbbig">Bigger</button><button type="button" class="menu-btn" id="pbfull">Full Screen</button><span aria-hidden="true">Help</span></div>
   <div class="game"><iframe id="pbframe" title="Legit Smitty Pinball" allow="fullscreen" allowfullscreen></iframe></div>
   <div class="xp-status"><span>Space to start and launch</span><span class="wide">Z and / are the flippers</span></div>
+  <div class="xp-grip" id="pbgrip" title="Drag to resize" aria-hidden="true"></div>
 </div>
 
 <div class="xp floating" id="recwin" hidden role="dialog" aria-label="New Record">
@@ -351,7 +363,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=10");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=10");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(){ game.removeAttribute("src"); },
     // wide screens: pinball on the right, media player moved left so they don't overlap
@@ -375,9 +387,9 @@
     var w = document.getElementById("pbwin"), btn = document.getElementById("pbmax"), keep = null;
     function toggle(){
       var on = !w.classList.contains("max");
-      if (on) keep = {l: w.style.left, t: w.style.top, w: w.style.width};
+      if (on) keep = {l: w.style.left, t: w.style.top, w: w.style.width, h: w.style.height};
       w.classList.toggle("max", on);
-      if (!on && keep){ w.style.left = keep.l; w.style.top = keep.t; w.style.width = keep.w; }
+      if (!on && keep){ w.style.left = keep.l; w.style.top = keep.t; w.style.width = keep.w; w.style.height = keep.h; }
       btn.textContent = on ? "❐" : "□"; btn.setAttribute("aria-label", on ? "Restore Pinball" : "Maximize Pinball");
       w.style.zIndex = 99; try { game.contentWindow.focus(); } catch(e){}
     }
@@ -389,6 +401,25 @@
       if (f) f.call(game); else toggle();
       setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 300);
     });
+    // Resize: drag the bottom-right corner grip
+    var grip = document.getElementById("pbgrip"), rs = null;
+    grip.addEventListener("pointerdown", function(e){
+      if (e.button !== 0 || w.classList.contains("max")) return;
+      var r = w.getBoundingClientRect();
+      rs = {x: e.clientX, y: e.clientY, w: r.width, h: r.height, l: r.left, t: r.top};
+      w.style.width = r.width + "px"; w.style.height = r.height + "px";
+      w.classList.add("sized", "resizing");
+      grip.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    grip.addEventListener("pointermove", function(e){
+      if (!rs) return;
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var nw = Math.max(260, Math.min(rs.w + e.clientX - rs.x, vw - rs.l - 4));
+      var nh = Math.max(280, Math.min(rs.h + e.clientY - rs.y, vh - 34 - rs.t - 2));
+      w.style.width = nw + "px"; w.style.height = nh + "px";
+    });
+    function stopResize(){ if (!rs) return; rs = null; w.classList.remove("resizing"); try { game.contentWindow.focus(); } catch(e){} }
+    grip.addEventListener("pointerup", stopResize); grip.addEventListener("pointercancel", stopResize);
     // don't drag a maximized window
     w.querySelector(".xp-title").addEventListener("pointerdown", function(e){ if (w.classList.contains("max")) e.stopImmediatePropagation(); }, true);
   })();
