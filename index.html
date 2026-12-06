@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legit Smitty</title>
+<meta name="description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+
+
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#fff;color:#222;
+    font-family:"Special Elite","Courier New",ui-monospace,monospace;
+    font-size:18px;line-height:1.6;
+    display:flex;flex-direction:column;
+  }
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;text-align:center}
+  .wrap{max-width:440px}
+  h1{font-weight:400;font-size:clamp(38px,9vw,60px);letter-spacing:.01em;line-height:1.05;margin:0 0 30px;color:#1b1b1b;filter:url(#ink);text-shadow:.6px .4px 0 rgba(0,0,0,.35),-.4px -.2px 0 rgba(0,0,0,.2)}
+  p{margin:0 0 34px;color:#444}
+  .btn{
+    display:inline-block;font:inherit;font-weight:400;font-size:20px;letter-spacing:.04em;
+    color:#fff;background:#222;text-decoration:none;
+    border:1.5px solid #222;padding:13px 34px;cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .btn:hover{background:#fff;color:#222}
+  .btn:focus-visible{outline:2px dashed #222;outline-offset:4px}
+  .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+  .thanks{margin:26px 0 0;font-size:15px;color:#777}
+  footer{text-align:center;padding:0 24px 28px;font-size:15px}
+  footer a{color:#777;text-underline-offset:3px;margin:0 10px}
+  footer a:hover{color:#222}
+  @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+  .scan span{display:inline-block;white-space:pre}
+  .jar{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0}
+  .chips{display:flex;gap:10px;justify-content:center}
+  .chip{font:inherit;font-size:18px;background:#fff;color:#222;border:1.5px solid #222;padding:8px 16px;cursor:pointer;transition:background .12s ease,color .12s ease}
+  .chip:hover{background:#f1f1f1}
+  .chip[aria-pressed="true"]{background:#222;color:#fff}
+  .chip:focus-visible,.amt input:focus-visible{outline:2px dashed #222;outline-offset:3px}
+  .amt{display:flex;align-items:center;border:1.5px solid #222;padding:6px 12px;width:150px}
+  .amt .cur{font-size:22px;margin-right:6px}
+  .amt input{font:inherit;font-size:22px;border:0;width:100%;outline:none;background:transparent;color:#222;-moz-appearance:textfield}
+  .amt input::-webkit-outer-spin-button,.amt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .err{min-height:1.2em;margin:-6px 0 0;font-size:14px;color:#a33}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  button.btn{font:inherit;font-size:20px;letter-spacing:.04em}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:20px}
+  nav a{color:#222;text-decoration:none;border-bottom:1.5px solid transparent;padding-bottom:1px}
+  nav a:hover,nav a:focus-visible{border-bottom-color:#222;outline:none}
+  nav .sep{height:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+  <filter id="ink0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+  <filter id="ink1"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+  <filter id="ink2"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+  <filter id="ink3"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="58" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+</svg>
+<main>
+  <div class="wrap">
+    <h1 class="scan" id="name">Legit Smitty</h1>
+    <nav aria-label="Links">
+      <ul>
+        <li><a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener">Spotify</a></li>
+        <li><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener">Apple Music</a></li>
+        <li><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></li>
+        <li class="sep" aria-hidden="true"></li>
+        <li><a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener">Indie Twang &amp; Beyond</a></li>
+        <li><a href="/indie-twang/">Submit a song</a></li>
+        <li class="sep" aria-hidden="true"></li>
+        <li><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="/tips/">Tip jar</a></li>
+      </ul>
+    </nav>
+  </div>
+</main>
+<script>
+(function(){
+  // Split text into letters and cycle through a few "scans" with slightly different offsets
+  var FRAMES = 4, STEP = 320;
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  function setup(el, rot, mv){
+    var text = el.textContent; el.textContent = "";
+    var spans = [];
+    for (var i=0;i<text.length;i++){ var s=document.createElement("span"); s.textContent=text[i]; el.appendChild(s); spans.push(s); }
+    el.setAttribute("aria-label", text);
+    var frames = [];
+    for (var f=0; f<FRAMES; f++){
+      frames.push(spans.map(function(){ return "translate("+rnd(-mv,mv).toFixed(2)+"px,"+rnd(-mv,mv).toFixed(2)+"px) rotate("+rnd(-rot,rot).toFixed(2)+"deg)"; }));
+    }
+    return {el:el, spans:spans, frames:frames};
+  }
+  var items = [];
+  var name = document.getElementById("name");
+  if (name) items.push(setup(name, 4, 1.6));
+  var tip = document.getElementById("tip");
+  function apply(f){
+    items.forEach(function(it){
+      it.spans.forEach(function(s,i){ s.style.transform = it.frames[f][i]; });
+    });
+    if (name) name.style.filter = "url(#ink"+f+")";
+  }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var f = 0; apply(0);
+  if (!reduce) setInterval(function(){ f = (f+1) % FRAMES; apply(f); }, STEP);
+})();
+</script>
+</body>
+</html>
