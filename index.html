@@ -59,11 +59,7 @@
   .game{background:#000;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
   .game iframe{display:block;width:100%;aspect-ratio:4/5;border:0;background:#000}
   /* New record pop-up */
-  .promo{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px 12px 50px;background:rgba(10,6,24,.45)}
-  .promo[hidden]{display:none}
-  .promo-win{width:min(440px,100%);animation:pop .25s ease-out}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
-  .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;border-bottom:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
+  .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
   .promo-body img{display:block;width:100%;height:auto}
   .promo-txt{display:block;margin-top:12px;font:14px/1.4 "Press Start 2P",monospace;color:#ffd23f;text-shadow:2px 2px 0 #7a2e00;letter-spacing:1px;animation:blink 1s steps(2,start) infinite}
   .promo-sub{display:block;margin-top:10px;font:10px "Press Start 2P",monospace;color:#ff9b3d}
@@ -71,7 +67,7 @@
   .promo-body:focus-visible{outline:2px dashed #ffd23f;outline-offset:-6px}
   @keyframes blink{to{visibility:hidden}}
   @media (max-width:420px){.promo-txt{font-size:11px}}
-  @media (prefers-reduced-motion:reduce){.promo-win,.promo-txt{animation:none}}
+  @media (prefers-reduced-motion:reduce){.promo-txt{animation:none}}
   /* Start menu */
   .smenu{position:fixed;left:0;bottom:34px;z-index:120;width:240px;border:1px solid #0831d9;border-radius:8px 8px 0 0;overflow:hidden;
     background:#fff;color:#000;box-shadow:3px 0 12px rgba(0,0,0,.4)}
@@ -107,6 +103,14 @@
       <path d="M2 13.5a2 2 0 0 1 2-2h40a2 2 0 0 1 2 2V36a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="url(#fgF)" stroke="#b07f00" stroke-width="1"/>
       <path d="M4 14h40" stroke="#fff6cf" stroke-width="1.2" opacity=".8"/>
     </symbol>
+    <symbol id="vinyl" viewBox="0 0 48 40">
+      <circle cx="24" cy="20" r="18" fill="#111" stroke="#000"/>
+      <circle cx="24" cy="20" r="14" fill="none" stroke="#2b2b2b" stroke-width="1"/>
+      <circle cx="24" cy="20" r="10.5" fill="none" stroke="#2b2b2b" stroke-width="1"/>
+      <path d="M11 12a15 15 0 0 1 8-6" stroke="#6b6b6b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <circle cx="24" cy="20" r="6.5" fill="#9b7bd8"/>
+      <circle cx="24" cy="20" r="1.4" fill="#111"/>
+    </symbol>
   </defs>
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
   <filter id="ink1"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
@@ -122,6 +126,7 @@
       <li class="icon"><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Substack</span></a></li>
       <li class="icon"><button type="button" id="plbtn" aria-controls="plwin"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Playlists</span></button></li>
       <li class="icon"><button type="button" id="pbbtn" aria-controls="pbwin"><img class="appico" src="/img/pinball-icon.png" alt=""><span class="lbl">Pinball</span></button></li>
+      <li class="icon"><button type="button" id="recbtn" aria-controls="recwin"><svg aria-hidden="true"><use href="#vinyl"/></svg><span class="lbl">New Record</span></button></li>
       <li class="icon"><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Instagram</span></a></li>
     </ul>
@@ -182,19 +187,21 @@
   <div class="xp-status"><span>Space to start and launch</span><span class="wide">Z and / are the flippers</span></div>
 </div>
 
-<div class="promo" id="promo" hidden role="dialog" aria-label="New record out now">
-  <div class="xp promo-win">
-    <div class="xp-title" style="cursor:default">
-      <span class="ico" aria-hidden="true" style="border-radius:50%;background:radial-gradient(circle,#111 0 30%,#9b7bd8 31% 40%,#111 41%)"></span>
-      <span class="t">New Record</span>
-      <span class="xp-btns"><button type="button" class="xp-b x" id="promox" aria-label="Close">×</button></span>
-    </div>
-    <a class="promo-body" href="https://shop.spotify.com/en/artist/1jzrVsvcSp4J1n5OctWBEu/product/legit-smitty-this-living-aint-that-hard-vinyl" target="_blank" rel="noopener">
-      <img src="/img/new-record.jpg" alt="This Living Ain't That Hard on vinyl" width="900" height="900">
-      <span class="promo-txt">NEW RECORD OUT NOW</span>
-      <span class="promo-sub">GET YOUR COPY NOW!!!</span>
-    </a>
+<div class="xp floating" id="recwin" hidden role="dialog" aria-label="New Record">
+  <div class="xp-title">
+    <svg class="ico" aria-hidden="true"><use href="#vinyl"/></svg>
+    <span class="t">New Record</span>
+    <span class="xp-btns">
+      <button type="button" class="xp-b" data-act="min" aria-label="Minimize New Record">_</button>
+      <button type="button" class="xp-b x" data-act="close" aria-label="Close New Record">×</button>
+    </span>
   </div>
+  <a class="promo-body" href="https://shop.spotify.com/en/artist/1jzrVsvcSp4J1n5OctWBEu/product/legit-smitty-this-living-aint-that-hard-vinyl" target="_blank" rel="noopener">
+    <img src="/img/new-record.jpg" alt="This Living Ain't That Hard on vinyl" width="900" height="900">
+    <span class="promo-txt">NEW RECORD OUT NOW</span>
+    <span class="promo-sub">GET YOUR COPY NOW!!!</span>
+  </a>
+  <div class="xp-status"><span>This Living Ain't That Hard</span><span class="wide">Vinyl</span></div>
 </div>
 
 <div class="smenu" id="smenu" hidden>
@@ -208,6 +215,7 @@
     <li><a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Indie Twang &amp; Beyond</a></li>
     <li><a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Submit a song</a></li>
     <li><a href="/required-reading/"><svg aria-hidden="true"><use href="#folder"/></svg>Required Reading</a></li>
+    <li><a href="#" id="recmenu"><svg aria-hidden="true"><use href="#vinyl"/></svg>New Record</a></li>
     <li><a href="/pinball/" id="pbmenu"><img src="/img/pinball-icon-32.png" alt="" style="width:22px;height:22px;border-radius:2px">Pinball</a></li>
     <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg>Instagram</a></li>
   </ul>
@@ -216,7 +224,7 @@
 
 <div class="taskbar">
   <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true"></span>legit smitty</button>
-  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button></div>
+  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button><button type="button" class="task" id="rectask" hidden aria-pressed="true">New Record</button></div>
   <div class="tray"><span id="clock"></span></div>
 </div>
 
@@ -344,17 +352,16 @@
   ["pbbtn","pbmenu"].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener("click", function(){ pbWanted = true; }); });
   // Pinball is open by default
   openPinball(true);
-})();
-
-// New record pop-up: shows on every page load for now, the whole card links to the vinyl
-(function(){
-  var p = document.getElementById("promo");
-  function close(){ p.hidden = true; }
-  p.hidden = false;
-  document.getElementById("promox").addEventListener("click", close);
-  p.addEventListener("click", function(e){ if (e.target === p) close(); });
-  p.querySelector(".promo-body").addEventListener("click", close);
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !p.hidden) close(); });
+  // New Record window: opens on every visit for now, in front
+  var openRecord = app("recwin", "rectask", ["recbtn", "recmenu"], {width: 400,
+    place: function(w){
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      w.style.width = Math.min(400, vw - 16, Math.floor((vh - 34 - 130) * 0.92)) + "px";
+      var x = vw >= 1000 ? Math.max(250, (vw - w.offsetWidth) / 2 - 60) : (vw - w.offsetWidth) / 2;
+      w.moveTo(x, Math.max(8, (vh - 34 - w.offsetHeight) / 2 - 10));
+    }
+  });
+  openRecord(true);
 })();
 
 // Start menu + clock
