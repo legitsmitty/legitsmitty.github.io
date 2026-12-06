@@ -543,7 +543,7 @@ function draw(){
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   // arched titles
   arcText("LEGIT", 80, 152, 92, .17, false, C.gold, "#7a2e00");
-  arcText("SMITTY", 80, 92, 88, .185, true, "#e9d5ff", "#7c3aed");
+  arcText("SMITTY", 80, 92, 88, .185, true, C.gold, "#7a2e00");
   walls.forEach(function(w){ if (!w.off) line(w.a, w.b, w.r*2 + 1, C.line); });
   slings.forEach(function(s, k){
     ctx.fillStyle = s.flash > 0 ? "#ffffff" : C.lineDark; ctx.beginPath();
