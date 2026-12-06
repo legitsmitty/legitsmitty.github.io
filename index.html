@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legit Smitty</title>
 <meta name="description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
-<link rel="stylesheet" href="/xp.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/xp.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -136,7 +137,7 @@
     <h1 class="sr">Legit Smitty</h1>
     <div class="xp" id="xp">
       <div class="xp-title">
-        <span class="ico" aria-hidden="true" style="border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#ffb020 13% 45%,#e06000 46%)"></span>
+        <span class="ico" aria-hidden="true" style="font-size:14px;line-height:16px;text-align:center">❤️</span>
         <span class="t">Media Player — Indie Twang &amp; Beyond</span>
         <span class="xp-btns">
           <button type="button" class="xp-b" id="xpmin" aria-label="Minimize player">_</button>
@@ -145,7 +146,7 @@
       </div>
       <div class="xp-menu" aria-hidden="true"><span>File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span></div>
       <div class="xp-body">
-        <div class="xp-now" aria-hidden="true"><span class="lbl">NOW PLAYING</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="xp-now" aria-hidden="true"><span class="lbl">NOW PLAYING AT HAPPY MEDIUM, TN</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="xp-embed">
           <div id="spot"><iframe title="Indie Twang and Beyond on Spotify" src="https://open.spotify.com/embed/playlist/4sffuIrWqpitvPckm5y5F0?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
         </div>
@@ -223,7 +224,7 @@
 </div>
 
 <div class="taskbar">
-  <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true"></span>legit smitty</button>
+  <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true">❤️</span>legit smitty</button>
   <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button><button type="button" class="task" id="rectask" hidden aria-pressed="true">New Record</button></div>
   <div class="tray"><span id="clock"></span></div>
 </div>
@@ -331,7 +332,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=6");
+    onOpen: function(w, auto){ w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=8");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(){ game.removeAttribute("src"); },
     // wide screens: pinball on the right, media player moved left so they don't overlap

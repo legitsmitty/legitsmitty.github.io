@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Legit Smitty Pinball</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -112,7 +113,7 @@ slings.forEach(function(s){
   if ((80 - s.a[0]) * nx < 0){ nx = -nx; ny = -ny; } s.n = [nx, ny];
 });
 
-var bumpers = [{x:52,y:92,r:9,flash:0},{x:102,y:86,r:9,flash:0},{x:77,y:126,r:9,flash:0}];
+var bumpers = [{x:52,y:92,r:9,flash:0,kind:"heart"},{x:102,y:86,r:8,flash:0,kind:"lighter"},{x:77,y:126,r:9,flash:0,kind:"heart"}];
 var lanes = [{x:56,on:false},{x:78,on:false},{x:100,on:false}];
 var targets = [
   {x:9, y:110, ch:"S"},{x:9, y:128, ch:"M"},{x:9, y:146, ch:"I"},
@@ -120,10 +121,14 @@ var targets = [
 ].map(function(t){ t.on = false; t.flash = 0; return t; });
 
 // ---------- props: beer can, cigarette pack, a lit cigarette, dirt bike ----------
+// two halves of one broken heart (22x20 heart; the left half sits top-left, the right half top-right)
+var HEART_L = [[11,4],[9,1],[5,0],[1,2],[0,7],[2,12],[7,17],[11,20],[12,16],[10,12],[12,8],[11,4]];
+var HEART_R = HEART_L.map(function(p){ return [22 - p[0], p[1]]; });
+function shift(pts, dx, dy){ return pts.map(function(p){ return [p[0] + dx, p[1] + dy]; }); }
 function rect(x, y, w, h){ return [[x,y],[x+w,y]].concat([[x+w,y+h],[x,y+h],[x,y]]); }
 var props = [
-  {name:"can",  segs:rect(20,46,12,17), circles:[], pts:250, say:["CHEERS!","CRACK ONE","PSSHHT"], snd:"can", flash:0, cool:0, kick:120},
-  {name:"pack", segs:rect(120,44,14,22), circles:[], pts:250, say:["SMOKE BREAK","LOOSIES","BUM ONE?"], snd:"pack", flash:0, cool:0, kick:90},
+  {name:"heartL", segs:shift(HEART_L, 16, 44), circles:[], pts:250, say:["HEARTBREAK","OUCH","MISS YOU"], snd:"heart", flash:0, cool:0, kick:130},
+  {name:"heartR", segs:shift(HEART_R, 111, 44), circles:[], pts:250, say:["BROKEN","LET IT GO","STILL HURTS"], snd:"heart", flash:0, cool:0, kick:130},
   {name:"cig",  segs:[[102,160],[124,151]], r:2, circles:[], pts:150, say:["HOT ASH","DONT INHALE"], snd:"cig", flash:0, cool:0, kick:60, tip:[102,160]},
   {name:"tire", segs:[], circles:[{x:38,y:150,r:9}], pts:300, say:["BRAAAP!","SPIN OUT","RUBBER SIDE DOWN"], snd:"bike", flash:0, cool:0, kick:220, spin:0}
 ];
@@ -176,6 +181,7 @@ function sfx(k){
   if (k === "can"){ noise(.18, .06); beep(1400,.05,"triangle",.03,900); }
   else if (k === "pack"){ beep(300,.05,"square",.04); beep(200,.06,"triangle",.04); }
   else if (k === "cig"){ noise(.25, .035); }
+  else if (k === "heart"){ beep(659,.12,"triangle",.05,523); setTimeout(function(){ beep(494,.2,"triangle",.045,392); }, 110); }
   else if (k === "bike"){ beep(70,.35,"sawtooth",.07,180); setTimeout(function(){ beep(110,.25,"sawtooth",.05,60); }, 140); }
 }
 function step(dt){
@@ -212,7 +218,9 @@ function step(dt){
       nx /= d; ny /= d; ball.x = b.x + nx*m; ball.y = b.y + ny*m;
       var vn = ball.vx*nx + ball.vy*ny, kick = Math.max(230, -vn * .9);
       ball.vx += (kick - vn) * nx; ball.vy += (kick - vn) * ny;
-      b.flash = .15; add(100); beep(660 + Math.random()*120, .06, "square", .05); slingStreak = 0;
+      b.flash = b.kind === "lighter" ? .35 : .15; add(100); slingStreak = 0;
+      if (b.kind === "lighter"){ beep(1800,.03,"square",.04); noise(.12,.04); say(["FLICK","GOT A LIGHT?","SPARK IT"][Math.floor(Math.random()*3)], 1); }
+      else beep(660 + Math.random()*120, .06, "square", .05);
     }
   });
   props.forEach(function(p){
@@ -408,50 +416,84 @@ function sprite(rows, pal, x, y, flash){
     px(x + i, y + j, 1, 1, flash && ch !== "k" ? "#ffffff" : pal[ch]);
   }
 }
-var CAN = [
-".kkkkkkkkkk.",
-"kssssssssssk",
-"kdsssssssssk",
-"kddddddddddk",
-"krhrrrrrrrrk",
-"krhrrrrrrrrk",
-"krhwwwwwwwrk",
-"krhwbbbbbwrk",
-"krhwwwwwwwrk",
-"krhrrrrrrrrk",
-"krhryyyyyrrk",
-"krhrrrrrrrrk",
-"krhrwrwrwrrk",
-"krhrrrrrrrrk",
-"krhrrrrrrrrk",
-"kddddddddddk",
-"kssssssssssk",
-".kkkkkkkkkk."];
-var CAN_PAL = {k:"#1a1420", s:"#e5e7eb", d:"#8a8f99", r:"#c8231c", h:"#ff6a55", w:"#f6efe0", b:"#1d4ed8", y:"#f2c94c"};
-var PACK = [
-"..ff.ff.ff....",
-"..ff.ff.ff....",
-"..ww.ww.ww....",
-"kkkkkkkkkkkkkk",
-"kggggggggggggk",
-"krrrrrrrrrrrrk",
-"krrrrrrrrrrrok",
-"krrrrrrrrrrrok",
-"krrrrrrrrrrrok",
-"kggggggggggggk",
-"kwwwwwwwwwwwck",
-"kwwwwkkkkwwwck",
-"kwwwkyrrykwwck",
-"kwwwkyyyykwwck",
-"kwwwwkkkkwwwck",
-"kwwwwwwwwwwwck",
-"kwwkkkkkkkkwck",
-"kwwwwwwwwwwwck",
-"kwwwkkkkkkwwck",
-"kwwwwwwwwwwwck",
-"kcccccccccccck",
-"kkkkkkkkkkkkkk"];
-var PACK_PAL = {k:"#1a1420", w:"#f7f4ec", c:"#cfc9bb", r:"#d12a22", o:"#9e1b15", g:"#e6c25a", y:"#e6c25a", f:"#d79a4e"};
+// Broken heart pixels: a heart shape split down a zig-zag crack
+var HEART = (function(){
+  var W = 22, H = 20, inside = [], crack = [];
+  for (var y = 0; y < H; y++){
+    inside.push([]); crack.push(11 + [0, 1, 0, -1][(y >> 1) % 4]);
+    for (var x = 0; x < W; x++){
+      var u = (x + .5 - 11) / 10.5 * 1.22, v = -((y + .5) - 7.5) / 9 * 1.22;
+      var q = u*u + v*v - 1; inside[y].push(q*q*q - u*u*v*v*v <= 0);
+    }
+  }
+  function half(left){
+    var px = [];
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+      if (!inside[y][x]) continue;
+      var mine = left ? x < crack[y] : x > crack[y];
+      if (!mine) continue;
+      var edge = !inside[y-1] || !inside[y-1][x] || !inside[y+1] || !inside[y+1][x] || !inside[y][x-1] || !inside[y][x+1] ||
+        (left ? x === crack[y] - 1 : x === crack[y] + 1);
+      var hi = (x + y < 9 && left) || (!left && (W - x) + y < 9);
+      px.push([x, y, edge ? "k" : hi ? "h" : y > 13 ? "d" : "r"]);
+    }
+    return px;
+  }
+  return {L: half(true), R: half(false)};
+})();
+var HEART_PAL = {k:"#3b0a14", r:"#e0245e", h:"#ff9ab8", d:"#a3123f"};
+var MINI = (function(){
+  var W = 18, H = 16, out = [];
+  for (var y = 0; y < H; y++){
+    var c = 9 + [0, 1, 0, -1][(y >> 1) % 4];
+    for (var x = 0; x < W; x++){
+      var u = (x + .5 - 9) / 8.5 * 1.22, v = -((y + .5) - 6) / 7.3 * 1.22, q = u*u + v*v - 1;
+      if (q*q*q - u*u*v*v*v > 0 || x === c) continue;
+      var left = x < c;
+      var u2 = (x - .5 - 9) / 8.5 * 1.22, u3 = (x + 1.5 - 9) / 8.5 * 1.22, v2 = -((y - .5) - 6) / 7.3 * 1.22, v3 = -((y + 1.5) - 6) / 7.3 * 1.22;
+      function ins(a, b){ var qq = a*a + b*b - 1; return qq*qq*qq - a*a*b*b*b <= 0; }
+      var edge = !ins(u2, v) || !ins(u3, v) || !ins(u, v2) || !ins(u, v3) || x === c - 1 || x === c + 1;
+      var hi = left ? x + y < 7 : (W - x) + y < 7;
+      out.push([x, y + (left ? 0 : 1), edge ? "k" : hi ? "h" : y > 10 ? "d" : "r"]);
+    }
+  }
+  return out;
+})();
+var LIGHTER = [
+".kkkkkkkkk.",
+"kssssssssdk",
+"kshsssssddk",
+"kshsssssddk",
+"kkkkkkkkkkk",
+"kshsssssddk",
+"kshsssssddk",
+"kshsssssddk",
+"kshsssssddk",
+"kshsssssddk",
+"kshsssssddk",
+"kshsssssddk",
+"kshsssssddk",
+".kkkkkkkkk."];
+var LIGHTER_PAL = {k:"#20202a", s:"#c9ced6", h:"#f4f6f8", d:"#8b919b"};
+function drawBumper(b){
+  var f = b.flash > 0;
+  // soft glow ring so it still reads as a bumper
+  ctx.fillStyle = f ? "rgba(255,210,63,.35)" : "rgba(124,58,237,.18)"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 1.5, 0, 7); ctx.fill();
+  if (b.kind === "lighter"){
+    var ox = Math.round(b.x - 5.5), oy = Math.round(b.y - 6);
+    if (f){ // lid flips open and it lights
+      sprite(LIGHTER.slice(4), LIGHTER_PAL, ox, oy + 4, false);
+      sprite(LIGHTER.slice(0, 4), LIGHTER_PAL, ox + 8, oy - 1, false);
+      px(ox + 2, oy + 2, 2, 2, "#ffffff"); px(ox + 3, oy - 2, 3, 5, "#ff8a1f"); px(ox + 4, oy - 5, 2, 4, "#ffd23f"); px(ox + 4, oy - 1, 1, 2, "#fff7c2");
+    } else sprite(LIGHTER, LIGHTER_PAL, ox, oy, false);
+  } else {
+    var mx = Math.round(b.x - 9), my = Math.round(b.y - 8);
+    MINI.forEach(function(p){ px(mx + p[0], my + p[1], 1, 1, f && p[2] !== "k" ? "#ffffff" : HEART_PAL[p[2]]); });
+  }
+}
+function drawHeart(pixels, ox, oy, flash, wob){
+  pixels.forEach(function(p){ px(ox + p[0], oy + p[1] + wob, 1, 1, flash && p[2] !== "k" ? "#ffffff" : HEART_PAL[p[2]]); });
+}
 // arched lettering: high arch for LEGIT, low (smile) arch for SMITTY
 function arcText(str, cx, cy, r, step, smile, col, shadow){
   ctx.font = "16px 'Press Start 2P', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -517,17 +559,12 @@ function draw(){
   });
   // props
   props.forEach(function(p){
-    if (p.name === "can") sprite(CAN, CAN_PAL, 20, 46, p.flash > 0);
-    else if (p.name === "pack") sprite(PACK, PACK_PAL, 120, 44, p.flash > 0);
+    if (p.name === "heartL") drawHeart(HEART.L, 16, 44, p.flash > 0, p.flash > 0 ? -1 : 0);
+    else if (p.name === "heartR") drawHeart(HEART.R, 111, 44, p.flash > 0, p.flash > 0 ? -1 : 0);
     else if (p.name === "cig") drawCig(p);
     else if (p.name === "tire") drawTire(p);
   });
-  bumpers.forEach(function(b){
-    var f = b.flash > 0;
-    ctx.fillStyle = f ? "#ffffff" : C.bump; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
-    ctx.fillStyle = f ? C.gold : "#4c1d95"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r-3, 0, 7); ctx.fill();
-    ctx.fillStyle = f ? "#fff" : C.bumpHi; ctx.beginPath(); ctx.arc(b.x-1, b.y-1, 2.5, 0, 7); ctx.fill();
-  });
+  bumpers.forEach(drawBumper);
   for (var m = 1; m <= 5; m++){ px(56 + (m-1)*10, 206, 7, 7, m <= mult ? C.orange : C.dim); }
   txt("X", 46, 205, "#6d4bb5");
   var py = 292 + plunge*8; px(146, py, 8, 2, "#c0c0c8"); for (var k = 0; k < 4; k++) px(148, py + 2 + k*2, 4, 1, "#8a8a95");
