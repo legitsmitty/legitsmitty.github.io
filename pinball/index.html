@@ -254,7 +254,6 @@ function step(dt){
     }
   });
   if (ball.y > 306){
-    if (!saved && launchedAt > 0 && now - launchedAt < 5){ say("BALL SAVED", 2); newBall(); saved = true; launchedAt = -1; beep(523,.1,"triangle",.06); return; }
     ball = null; beep(196,.35,"sawtooth",.05,98);
     balls--;
     if (balls > 0){ say("BALL " + (4 - balls), 2); setTimeout(function(){ if (state === "play") newBall(); }, 900); }
