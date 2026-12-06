@@ -158,8 +158,8 @@
     </span>
   </div>
   <div class="xp-menu" aria-hidden="true"><span>Game</span><span>Options</span><span>Help</span></div>
-  <div class="game"><iframe id="pbframe" title="Pinball" allowfullscreen></iframe></div>
-  <div class="xp-status"><span>Click the table, then press F2 to start</span><span class="wide">Z and / are the flippers</span></div>
+  <div class="game"><iframe id="pbframe" title="Pinball" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe></div>
+  <div class="xp-status"><span>Click the table to start, Space launches</span><span class="wide">Z and / are the flippers</span></div>
 </div>
 
 <div class="smenu" id="smenu" hidden>
@@ -282,7 +282,7 @@
   }
   app("plwin", "pltask", ["plbtn"], {width: 360});
   // Pinball: only load the game when the window opens, and unload it on close so its sound stops
-  var game = document.getElementById("pbframe"), GAME = "https://lrusso.github.io/3DPinballSpaceCadet/3DPinballSpaceCadet.htm";
+  var game = document.getElementById("pbframe"), GAME = "https://html-classic.itch.zone/html/15972366/index.html";
   app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 806,
     onOpen: function(){ if (!game.getAttribute("src")) game.setAttribute("src", GAME); if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ game.focus(); }, 300); },
     onClose: function(){ game.removeAttribute("src"); }
