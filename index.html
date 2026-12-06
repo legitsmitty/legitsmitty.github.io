@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legit Smitty</title>
 <meta name="description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/xp.css">
 <style>
   .desk{min-height:calc(100vh - 34px);display:flex;gap:24px;padding:14px 14px 48px}
@@ -28,9 +25,8 @@
 
   /* Right side: name + player */
   .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;min-width:0}
-  h1{font-family:"Special Elite","Courier New",monospace;font-weight:400;font-size:clamp(40px,8vw,72px);line-height:1.05;margin:0;color:#fff;
-    text-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 12px rgba(0,0,60,.35)}
-  .scan span{display:inline-block;white-space:pre}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .task[hidden]{display:none}
 
   /* Media player body */
   .xp-body{background:linear-gradient(#2c4f8f,#16305f);padding:10px;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
@@ -105,7 +101,7 @@
   </nav>
 
   <section class="stage">
-    <h1 class="scan" id="name">Legit Smitty</h1>
+    <h1 class="sr">Legit Smitty</h1>
     <div class="xp" id="xp">
       <div class="xp-title">
         <span class="ico" aria-hidden="true" style="border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#ffb020 13% 45%,#e06000 46%)"></span>
@@ -263,22 +259,6 @@
   var clock = document.getElementById("clock");
   function tick(){ clock.textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }
   tick(); setInterval(tick, 15000);
-})();
-
-// Name: hand-drawn jitter
-(function(){
-  var FRAMES = 4, STEP = 320, name = document.getElementById("name");
-  if (!name) return;
-  function rnd(a,b){ return a + Math.random()*(b-a); }
-  var text = name.textContent; name.textContent = ""; name.setAttribute("aria-label", text);
-  var spans = [];
-  for (var i=0;i<text.length;i++){ var s=document.createElement("span"); s.textContent=text[i]; s.setAttribute("aria-hidden","true"); name.appendChild(s); spans.push(s); }
-  var frames = [];
-  for (var f=0; f<FRAMES; f++) frames.push(spans.map(function(){ return "translate("+rnd(-1.6,1.6).toFixed(2)+"px,"+rnd(-1.6,1.6).toFixed(2)+"px) rotate("+rnd(-4,4).toFixed(2)+"deg)"; }));
-  function apply(f){ spans.forEach(function(s,i){ s.style.transform = frames[f][i]; }); }
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var k = 0; apply(0);
-  if (!reduce) setInterval(function(){ k = (k+1) % FRAMES; apply(k); }, STEP);
 })();
 
 </script>
