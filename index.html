@@ -436,6 +436,36 @@
     }
   });
   openRecord(true);
+
+  // Default layout on wide screens: Pinball on the left, Media Player top right,
+  // New Record stacked under the player (slightly indented)
+  (function arrange(){
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight, deskH = vh - 34;
+    if (vw < 1000) return;
+    var pb = document.getElementById("pbwin"), rec = document.getElementById("recwin");
+    var icons = document.querySelector(".icons");
+    var left = icons ? Math.ceil(icons.getBoundingClientRect().right) + 16 : 120, right = vw - 16;
+    // media player floats at full width
+    if (!xp.classList.contains("floating")){
+      xp.style.width = "420px"; xp.parentNode.style.minHeight = xp.parentNode.offsetHeight + "px";
+      xp.classList.add("floating");
+    } else xp.style.width = "420px";
+    var playH = xp.offsetHeight, gapY = 12, indent = 20;
+    // shrink the record window so the stack fits the screen height
+    var chrome = rec.offsetHeight - rec.offsetWidth;
+    var rw = Math.min(400, deskH - 16 - playH - gapY - chrome);
+    if (rw < 260) return; // too short a screen: keep the old placement
+    rec.style.width = rw + "px";
+    var colW = Math.max(420, indent + rw), colH = playH + gapY + rec.offsetHeight;
+    var pw = pb.offsetWidth, ph = pb.offsetHeight;
+    var gap = Math.min(130, right - left - pw - colW);
+    if (gap < 16) return; // not enough room side by side
+    var x0 = left + (right - left - pw - gap - colW) / 2;
+    pb.moveTo(x0, Math.max(8, (deskH - ph) / 2));
+    var cx = x0 + pw + gap, cy = Math.max(8, (deskH - colH) / 2);
+    xp.moveTo(cx, cy);
+    rec.moveTo(cx + indent, cy + playH + gapY);
+  })();
 })();
 
 // Start menu + clock
