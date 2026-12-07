@@ -154,10 +154,10 @@ var HEART_R = HEART_L.map(function(p){ return [22 - p[0], p[1]]; });
 function shift(pts, dx, dy){ return pts.map(function(p){ return [p[0] + dx, p[1] + dy]; }); }
 function rect(x, y, w, h){ return [[x,y],[x+w,y]].concat([[x+w,y+h],[x,y+h],[x,y]]); }
 var props = [
-  {name:"heartL", segs:shift(HEART_L, 16, 44), circles:[], pts:250, say:["HEARTBREAK","OUCH","MISS YOU"], snd:"heart", flash:0, cool:0, kick:130},
-  {name:"heartR", segs:shift(HEART_R, 111, 44), circles:[], pts:250, say:["BROKEN","LET IT GO","STILL HURTS"], snd:"heart", flash:0, cool:0, kick:130},
-  {name:"cig",  segs:[[102,160],[124,151]], r:2, circles:[], pts:150, say:["HOT ASH","DONT INHALE"], snd:"cig", flash:0, cool:0, kick:60, tip:[102,160]},
-  {name:"tire", segs:[], circles:[{x:38,y:150,r:9}], pts:300, say:["BRAAAP!","SPIN OUT","RUBBER SIDE DOWN"], snd:"bike", flash:0, cool:0, kick:220, spin:0}
+  {name:"heartL", segs:shift(HEART_L, 16, 44), circles:[], pts:250, say:["THAT WAS LEGITNESSS","HELPPP MEEEE","KISS ME BABYYYY"], snd:"heart", flash:0, cool:0, kick:130},
+  {name:"heartR", segs:shift(HEART_R, 111, 44), circles:[], pts:250, say:["OOVOO GIFT CARD!!!","FART COMP 10+ HRS","GOD IS REAAALLLLLL"], snd:"heart", flash:0, cool:0, kick:130},
+  {name:"cig",  segs:[[102,160],[124,151]], r:2, circles:[], pts:150, say:["LIGHT IT UP","SMOKE EM DOWN","STOP SMOKING TODAY"], snd:"cig", flash:0, cool:0, kick:60, tip:[102,160]},
+  {name:"tire", segs:[], circles:[{x:38,y:150,r:9}], pts:300, say:["BRAAAP!","BURNIN RUBBER","LET ER RIP"], snd:"bike", flash:0, cool:0, kick:220, spin:0}
 ];
 props.forEach(function(p){ if (p.r === undefined) p.r = 1; });
 
