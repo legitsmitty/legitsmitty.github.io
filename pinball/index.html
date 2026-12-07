@@ -763,12 +763,7 @@ function draw(){
   lanes.forEach(function(l){ px(l.x-3, 34, 6, 4, l.on ? C.gold : C.dim); px(l.x-2, 35, 4, 2, l.on ? "#fff7c2" : "#2a1457"); });
   ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
   targets.forEach(function(t){
-    var fx = Math.round(t.x - 1.5), lit = t.flash > 0 || t.on || Math.floor(now*3 + t.y) % 2 === 0;
-    px(fx - 1, t.y - 1, 5, 13, "#1a1420");
-    px(fx, t.y + 1, 3, 6, t.flash > 0 ? "#ffffff" : "#f3f0e8");   // paper
-    px(fx, t.y + 7, 3, 4, "#d9a25a"); px(fx + 1, t.y + 8, 1, 1, "#b57a3a"); px(fx, t.y + 10, 1, 1, "#b57a3a"); // filter
-    px(fx, t.y, 3, 1, "#3a3540"); px(fx, t.y - 1, 3, 1, lit ? "#ff5a1f" : "#b13a12"); px(fx + 1, t.y - 1, 1, 1, lit ? "#ffe08a" : "#ff8a1f");
-    if (t.on) px(fx, t.y + 6, 3, 1, C.gold);
+    px(t.x-1.5, t.y, 3, 11, t.flash > 0 ? "#fff" : t.on ? C.gold : "#8b5cf6");
     var lx = t.x < 80 ? t.x + 5 : t.x - 12; txt(t.ch, lx, t.y + 2, t.on ? C.gold : "#6d4bb5");
   });
   // props
@@ -787,8 +782,19 @@ function draw(){
   if (muzzleT > 0){ px(147, gy - 7, 4, 6, "#ffd23f"); px(146, gy - 4, 6, 3, "#ff8a1f"); px(148, gy - 9, 2, 3, "#fff7c2"); }
   fl.forEach(function(f){
     var tip = [f.px + Math.cos(f.a)*f.len, f.py + Math.sin(f.a)*f.len];
-    line([f.px,f.py], tip, 6, "#7a2e00"); line([f.px,f.py], tip, 4, C.orange);
-    px(f.px-1, f.py-1, 2, 2, C.gold);
+    // a lit cigarette: filter at the pivot, paper, glowing ember at the tip
+    var ca = Math.cos(f.a), sa = Math.sin(f.a), at = function(d){ return [f.px + ca*d, f.py + sa*d]; };
+    ctx.lineCap = "butt";
+    line(at(-1.5), at(f.len + 1.5), 7, "#1a1420");
+    line(at(-1), at(f.len*.32), 5, "#d9a25a");
+    for (var d = 2; d < f.len*.3; d += 3){ var q = at(d); px(q[0] - .5, q[1] - .5, 1, 1, "#b57a3a"); }
+    line(at(f.len*.32), at(f.len - 1), 5, "#f3f0e8");
+    line(at(f.len*.32), at(f.len*.32 + 1), 5, "#c9a227");
+    var glow = f.held || Math.floor(now*3) % 2 === 0;
+    line(at(f.len - 1), at(f.len), 5, "#3a3540");
+    line(at(f.len), at(f.len + 1.5), 5, glow ? "#ff5a1f" : "#b13a12");
+    var e = at(f.len + .8); px(e[0] - .5, e[1] - .5, 1, 1, glow ? "#ffe08a" : "#ff8a1f");
+    ctx.lineCap = "round";
   });
   drawBoom();
   if (ball){
@@ -857,7 +863,7 @@ function frame(t){
   bumpers.forEach(function(b){ b.flash -= dt; }); fl.forEach(function(f){ if (f.cool > 0) f.cool -= dt; }); slings.forEach(function(s){ s.flash -= dt; s.cool -= dt; });
   targets.forEach(function(q){ q.flash -= dt; }); props.forEach(function(p){ p.flash -= dt; p.cool -= dt; if (p.spin > 0) p.spin -= dt; });
   if (Math.random() < .25) smoke.push({x:100 + Math.random()*2, y:157, l:1, vx:(Math.random()-.5)*6});
-  targets.forEach(function(t){ if (Math.random() < .07) smoke.push({x:t.x, y:t.y - 1, l:1, vx:(Math.random()-.5)*6}); });
+  fl.forEach(function(f){ if (Math.random() < .2) smoke.push({x:f.px + Math.cos(f.a)*(f.len+1), y:f.py + Math.sin(f.a)*(f.len+1) - 1, l:1, vx:(Math.random()-.5)*6}); });
   if (state === "play" && !overlayOpen()){
     bumpers.forEach(function(b){ if (b.broken && (b.back -= dt) <= 0){ freshBottle(b); beep(1800,.04,"triangle",.04); beep(2400,.05,"triangle",.03); } });
     fires.forEach(function(f){
