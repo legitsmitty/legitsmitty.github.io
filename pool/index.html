@@ -18,6 +18,18 @@
   .card h1{margin:0 0 10px;font-size:clamp(12px,3.4vmin,22px);color:#ffd23f;font-weight:400;line-height:1.4}
   .card p{margin:0 0 8px;font-size:clamp(7px,1.8vmin,11px);line-height:1.8}
   .card .big{color:#ff9b3d;font-size:clamp(16px,6vmin,40px);margin:6px 0 10px}
+  .card .how{text-align:left;margin:4px 0 10px;padding-left:2.4em;font-size:clamp(6px,1.6vmin,10px);line-height:1.9;color:#e9d5ff}
+  .card .how li{margin:0 0 4px}
+  .card ol.lb{list-style:none;margin:6px 0 10px;padding:0;text-align:left;font-size:clamp(7px,1.7vmin,10px);line-height:1.6;max-height:38vmin;overflow:auto}
+  .card ol.lb li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:2px dotted #3b1d73}
+  .card ol.lb li.me{color:#7cf27c}
+  .card ol.lb .sc{color:#ff9b3d;white-space:nowrap}
+  .card ol.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card input{font:inherit;font-size:clamp(8px,2vmin,12px);width:100%;box-sizing:border-box;color:#fff;background:#000;border:2px solid #5b2fb8;padding:8px;margin:4px 0 2px;outline:none;text-align:center;text-transform:uppercase}
+  .card input:focus{border-color:#ffd23f}
+  .card .err{color:#ff6b6b;font-size:clamp(6px,1.5vmin,9px);min-height:1.4em}
+  .card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .card button.alt{background:#5b2fb8;color:#e9d5ff;box-shadow:inset -3px -3px 0 #3b1d73}
   .card button{font:inherit;font-size:clamp(10px,2.6vmin,16px);color:#120728;background:#ffd23f;border:0;padding:12px 22px;margin-top:8px;cursor:pointer;box-shadow:inset -3px -3px 0 #b8860b}
   .card button:hover,.card button:focus-visible{background:#fff;outline:none}
 </style>
@@ -73,25 +85,88 @@ function rack(){
   }
   msgT = 0;
 }
+// ---------- shared leaderboard (Supabase) ----------
+var SB_URL = "https://xrodirstkmajihdfjmoe.supabase.co", SB_KEY = "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC";
+var HDR = {"apikey": SB_KEY, "Content-Type": "application/json"};
+function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function loadBoard(){
+  return fetch(SB_URL + "/rest/v1/pool_scores?select=name,score,shots&order=score.desc,shots.asc,created_at.asc&limit=10", {headers: HDR})
+    .then(function(r){ if (!r.ok) throw r.status; return r.json(); });
+}
+function boardHTML(rows, me){
+  if (!rows) return '<p style="color:#a78bfa">THE LEADERBOARD WON\'T LOAD RIGHT NOW.</p>';
+  if (!rows.length) return '<p style="color:#a78bfa">NO SCORES YET. BE THE FIRST.</p>';
+  var marked = false;
+  return '<ol class="lb">' + rows.map(function(r, i){
+    var mine = !marked && me && r.name === me.name && r.score === me.score; if (mine) marked = true;
+    return '<li' + (mine ? ' class="me"' : '') + '><span class="nm">' + (i + 1) + '. ' + esc(r.name) + '</span><span class="sc">' + r.score + ' <span style="color:#6d4bb5">(' + r.shots + ' SHOTS)</span></span></li>';
+  }).join("") + '</ol>';
+}
+function showBoard(me){
+  card.innerHTML = '<h1>LEADERBOARD</h1><p style="color:#a78bfa">MOST BALLS IN 60 SECONDS</p><div id="lbwrap"><p>LOADING...</p></div><div class="row"><button type="button" id="go">' + (state === "ready" ? "START" : "PLAY AGAIN") + '</button>' +
+    (state === "ready" ? '<button type="button" class="alt" id="back">BACK</button>' : '') + '</div>';
+  ov.hidden = false;
+  document.getElementById("go").addEventListener("click", start);
+  var bk = document.getElementById("back"); if (bk) bk.addEventListener("click", ready);
+  loadBoard().then(function(rows){ var w = document.getElementById("lbwrap"); if (w) w.innerHTML = boardHTML(rows, me); })
+    .catch(function(){ var w = document.getElementById("lbwrap"); if (w) w.innerHTML = boardHTML(null); });
+}
+var BAD = /(fuck|fuk|fck|shit|bitch|cunt|pussy|whore|slut|fag|nigg|retard|twat|porn|kike|chink|tranny|dick|cock|penis|vagina|nazi|hitler|rape)/;
+function nameProblem(n){
+  var sq = n.toLowerCase().replace(/[0@]/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/4/g,"a").replace(/[5$]/g,"s").replace(/7/g,"t").replace(/[^a-z]/g,"").replace(/(.)\1+/g,"$1");
+  if (BAD.test(sq)) return "KEEP IT CLEAN. TRY ANOTHER NAME.";
+  if (/(https?:\/\/|www\.|\.(com|net|org|io|co|xyz|me)\b|@)/i.test(n) || /(\d[\s().-]*){7,}/.test(n)) return "NO LINKS OR NUMBERS.";
+  return "";
+}
+
 function ready(){
   rack(); state = "ready"; timeLeft = GAME; aim = null;
-  card.innerHTML = '<h1>100 BALL POOL</h1><p>SINK AS MANY AS YOU CAN<br>IN 60 SECONDS.</p><p>DRAG BACK FROM THE WHITE BALL,<br>LET GO TO SHOOT.</p>' +
-    (best ? '<p style="color:#a78bfa">YOUR BEST: ' + best + ' BALLS</p>' : '') + '<button type="button" id="go">START</button>';
+  card.innerHTML = '<h1>100 BALL POOL</h1><p>SINK AS MANY BALLS AS YOU CAN IN 60 SECONDS.</p>' +
+    '<ol class="how"><li>PRESS ANYWHERE ON THE TABLE.</li><li>DRAG BACK AWAY FROM THE WHITE BALL TO AIM. PULL FARTHER TO HIT HARDER.</li>' +
+    '<li>LET GO TO SHOOT.</li><li>NO NEED TO WAIT. SHOOT AGAIN AS SOON AS THE WHITE BALL SLOWS DOWN.</li>' +
+    '<li>SCRATCH? THE WHITE BALL POPS RIGHT BACK.</li><li>WHEN THE CLOCK HITS 0, ANYTHING STILL ROLLING CAN STILL DROP.</li></ol>' +
+    '<p style="color:#6d4bb5">R STARTS OVER &middot; M MUTES</p>' +
+    (best ? '<p style="color:#a78bfa">YOUR BEST: ' + best + ' BALLS</p>' : '') + '<div class="row"><button type="button" id="go">START</button><button type="button" class="alt" id="lbbtn">LEADERBOARD</button></div>';
   ov.hidden = false; document.getElementById("go").addEventListener("click", start);
+  document.getElementById("lbbtn").addEventListener("click", function(){ showBoard(null); });
 }
-function start(){
-  audio(); rack(); state = "play"; timeLeft = GAME; lastBeep = 0; ov.hidden = true; cv.focus();
-  say("GO!", 1); tone(880, .15, "square", .05);
+var countT = 0, lastCount = 0;
+function start(){   // racks up, then counts down 5 seconds before the clock starts
+  audio(); rack(); state = "count"; countT = 5; lastCount = 6; timeLeft = GAME; lastBeep = 0; ov.hidden = true; cv.focus();
 }
+function go(){ state = "play"; say("GO!", .8); tone(1320, .25, "square", .06); }
 function finish(){
   state = "over"; aim = null;
   var newBest = sunk > best;
   if (newBest){ best = sunk; try { localStorage.setItem("smittyPool60", best); } catch(e){} }
-  card.innerHTML = '<h1>' + (sunk === 100 ? "ALL 100 DOWN!" : "TIME!") + '</h1><div class="big">' + sunk + '</div><p>' + (sunk === 1 ? "BALL" : "BALLS") + ' IN ' +
+  var head = '<h1>' + (sunk === 100 ? "ALL 100 DOWN!" : "TIME!") + '</h1><div class="big">' + sunk + '</div><p>' + (sunk === 1 ? "BALL" : "BALLS") + ' IN ' +
     (sunk === 100 ? (GAME - Math.ceil(timeLeft)) + ' SECONDS' : '60 SECONDS') + ' &middot; ' + shots + ' SHOTS</p>' +
-    '<p style="color:' + (newBest ? '#7cf27c' : '#a78bfa') + '">' + (newBest ? 'NEW BEST!' : 'YOUR BEST: ' + best) + '</p><button type="button" id="go">PLAY AGAIN</button>';
-  ov.hidden = false; var b = document.getElementById("go"); b.addEventListener("click", start); setTimeout(function(){ b.focus(); }, 50);
+    '<p style="color:' + (newBest ? '#7cf27c' : '#a78bfa') + '">' + (newBest ? 'NEW BEST!' : 'YOUR BEST: ' + best) + '</p>';
   [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .18, "square", .05); }, i * 120); });
+  if (sunk < 1){
+    card.innerHTML = head + '<div class="row"><button type="button" id="go">PLAY AGAIN</button><button type="button" class="alt" id="lbbtn">LEADERBOARD</button></div>';
+    ov.hidden = false; document.getElementById("go").addEventListener("click", start);
+    document.getElementById("lbbtn").addEventListener("click", function(){ showBoard(null); });
+    return;
+  }
+  var saved = ""; try { saved = localStorage.getItem("smittyPoolName") || localStorage.getItem("smittyUser") || ""; } catch(e){}
+  card.innerHTML = head + '<form id="sv" autocomplete="off"><input id="nm" maxlength="14" placeholder="YOUR NAME" aria-label="Your name" value="' + esc(saved.slice(0, 14)) + '">' +
+    '<div class="err" id="er"></div><div class="row"><button type="submit" id="save">SAVE SCORE</button><button type="button" class="alt" id="skip">SKIP</button></div></form>';
+  ov.hidden = false;
+  var nm = document.getElementById("nm"), er = document.getElementById("er"), sv = document.getElementById("sv"), sb = document.getElementById("save");
+  setTimeout(function(){ nm.focus(); nm.select(); }, 60);
+  document.getElementById("skip").addEventListener("click", function(){ showBoard(null); });
+  var me = {score: sunk, shots: shots};
+  sv.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = nm.value.trim().toUpperCase().slice(0, 14) || "ANON", bad = nameProblem(name);
+    if (bad){ er.textContent = bad; tone(150, .2, "square", .05); return; }
+    sb.disabled = true; er.textContent = "";
+    try { localStorage.setItem("smittyPoolName", name); } catch(e){}
+    fetch(SB_URL + "/rest/v1/rpc/submit_pool_score", {method: "POST", headers: HDR, body: JSON.stringify({p_name: name, p_score: me.score, p_shots: me.shots})})
+      .then(function(r){ if (!r.ok) return r.json().then(function(j){ throw (j && j.message) || r.status; }); me.name = name; showBoard(me); })
+      .catch(function(m){ sb.disabled = false; er.textContent = /clean/i.test(m) ? "KEEP IT CLEAN. TRY ANOTHER NAME." : /slow/i.test(m) ? "SLOW DOWN A SEC, THEN TRY AGAIN." : "COULDN'T SAVE. TRY AGAIN."; });
+  });
 }
 function say(t, s){ msg = t; msgT = s; }
 
@@ -186,6 +261,7 @@ cv.addEventListener("pointerup", function(){
 cv.addEventListener("pointercancel", function(){ aim = null; });
 addEventListener("keydown", function(e){
   audio();
+  if (e.target && e.target.tagName === "INPUT") return;
   if (e.key === "r" || e.key === "R"){ ready(); }
   if ((e.key === " " || e.key === "Enter") && (state === "ready" || state === "over") && e.target.tagName !== "BUTTON"){ e.preventDefault(); start(); }
   if (e.key === "m" || e.key === "M"){ muted = !muted; say(muted ? "MUTED" : "SOUND ON", 1); }
@@ -244,6 +320,12 @@ function draw(){
   if (tl >= 60) clock = "1:00";
   text(clock, CX, 18, 12, tl <= 10 && state !== "ready" ? "#e11d48" : "#fff", "center");
   text(best ? "BEST " + best : "R RESTART", 352, 354, 6, "#a78bfa", "right");
+  if (state === "count"){
+    ctx.fillStyle = "rgba(5,3,15,.45)"; ctx.fillRect(0, 0, S * SC, S * SC);
+    var n = Math.ceil(countT), f = countT - Math.floor(countT), big = 40 + 30 * f;
+    text(String(n), CX, CY + big / 2, big, n <= 2 ? "#e11d48" : "#ffd23f", "center");
+    text("GET READY", CX, CY - 46, 8, "#e9d5ff", "center");
+  }
   if (msgT > 0) text(msg, CX, CY + 4, msg.length > 16 ? 9 : 12, "#fff", "center");
   if (state === "ending") text("TIME! WAITING ON THE ROLL...", CX, 344, 6, "#ffd23f", "center");
   else if (state === "play" && !aim && cueReady() && shots === 0 && msgT <= 0) text("DRAG BACK, LET GO", CX, 344, 6, "#e9d5ff", "center");
@@ -262,6 +344,11 @@ function frame(now){
     if (sp < 6){ b.vx = b.vy = 0; } else any = true; });
   if (moving && !any) moving = false;
   if (!cue.on && !won){ respotT -= dt; if (respotT <= 0) respot(); }   // back on the table half a second after a scratch
+  if (state === "count"){
+    countT -= dt; var c = Math.ceil(countT);
+    if (c !== lastCount && c > 0){ lastCount = c; tone(660, .1, "square", .05); }
+    if (countT <= 0) go();
+  }
   if (state === "play"){
     timeLeft = Math.max(0, timeLeft - dt);
     var sec = Math.ceil(timeLeft);
