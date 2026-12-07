@@ -149,6 +149,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <canvas id="tokCan" width="32" height="48" aria-hidden="true"></canvas>
   </section>
   <p class="msg box" id="hint" aria-live="polite"></p>
+  <section class="box" id="prog" style="padding:14px" hidden></section>
 </main>
 
 <!-- ===================== PANELS ===================== -->
@@ -179,6 +180,36 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b red x" id="panX" type="button" aria-label="Close">X</button>
     <h2 class="t" id="panT"></h2>
     <div id="panB"></div>
+  </section>
+</div>
+
+<style>
+.pb{display:inline-flex;gap:2px;padding:2px;background:#0b0618;box-shadow:0 0 0 2px var(--dim);vertical-align:middle}
+.pb i{width:14px;height:10px;display:block}
+.pb.w i{width:22px;height:12px}
+.pbl{font:8px "Press Start 2P",monospace;margin-left:6px;min-width:6.5em;display:inline-block}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.pgr{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-items:center;width:100%;text-align:left;background:#1d0f3d;border:0;color:#fff;padding:8px 10px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--dim);font:20px/1.1 "VT323",monospace}
+.pgr:hover,.pgr:focus-visible{box-shadow:inset 0 0 0 2px var(--gold)}
+.pgr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgr .n{font:9px "Press Start 2P",monospace;color:var(--mut);grid-row:span 2}
+.pgr .bw{display:flex;align-items:center}
+.wizp{width:min(860px,100%);padding:22px clamp(14px,3vw,28px)}
+.wzbar{height:10px;background:#2a1452;box-shadow:inset 0 0 0 2px var(--dim);margin:6px 0 14px}.wzbar i{display:block;height:100%;background:var(--gold);transition:width .3s steps(4)}
+.b.big{font-size:22px;min-width:64px;min-height:64px}
+.drop{display:grid;gap:8px;justify-items:center;text-align:center;padding:26px 16px;cursor:pointer;background:#1d0f3d;box-shadow:inset 0 0 0 4px var(--dim);color:var(--lav)}
+.drop.hot,.drop:hover,.drop:focus-within{box-shadow:inset 0 0 0 4px var(--gold)}
+.pick1{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.pick1 .pick{min-height:90px}
+.pick1 .pick.on{background:#2fbf4f;box-shadow:inset -5px -5px 0 #1e7d36,inset 5px 5px 0 #8cf29a,0 0 0 3px var(--gold);color:var(--ink)}
+</style>
+<div class="ov" id="wiz" hidden>
+  <section class="pan box wizp" role="dialog" aria-modal="true" aria-labelledby="wzT">
+    <p class="lbl" id="wzStep" style="margin:0"></p>
+    <div class="wzbar" aria-hidden="true"><i id="wzBar" style="width:20%"></i></div>
+    <h2 class="t" id="wzT"></h2>
+    <div id="wzB"></div>
+    <div class="row" id="wzNav" style="margin-top:18px"></div>
   </section>
 </div>
 
@@ -441,7 +472,7 @@ function placeMarks(){
       const cx=Math.min(Math.max(off+l.x*s+o.dx*(w*.45),w/2+4),box.clientWidth-w/2-4);
       const y=o.sd>0?top+(l.y+8)*s:top+(l.y-8)*s-h;
       const r=[cx-w/2,y,w,h];
-      const sc=hit(r,sprites.filter((_,i)=>i!==k))*5+hit(r,placed)*5+hit(r,spaces)+Math.abs(o.dx)*.5+(o.sd===opts[0].sd?0:.3);
+      const sc=hit(r,sprites.filter((_,i)=>i!==k))*5+hit(r,placed)*5+hit(r,spaces)+(r[1]<0||r[1]+r[3]>box.clientHeight-4?8:0)+Math.abs(o.dx)*.5+(o.sd===opts[0].sd?0:.3);
       if(!best||sc<best.sc)best={sc,r};
     }
     placed.push(best.r);el.style.left=best.r[0]+'px';el.style.top=best.r[1]+'px';el.style.transform='none';
@@ -466,9 +497,10 @@ function renderHud(){
   const d=dayDiff(today(),rel);$('#days').textContent=d>=0?d:'OUT';
   if(pr.k>=9){$('#hint').innerHTML='<b>YOU REACHED THE EDGE OF THE STARS.</b> The record is out.';return}
   const x=album.sched[pr.k],due=addDays(rel,-7*x.weeks),left=dayDiff(today(),due);
-  $('#hint').innerHTML='Next landmark: <b>'+NAMES[pr.k+1]+'</b> ('+esc(x.name.toLowerCase())+'), '+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+'. Roll the dice for a quest, or tap a landmark.';
+  const fu=songs[album.firstUp],fuTxt=fu&&fu.inAlbum&&lvlOf(fu)<2?'First up: <b>'+esc(fu.title)+'</b>. ':'';
+  $('#hint').innerHTML=fuTxt+'Next landmark: <b>'+NAMES[pr.k+1]+'</b> ('+esc(x.name.toLowerCase())+'), '+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+'. Roll the dice for a quest, or tap a landmark.';
 }
-function render(){renderHud();drawMap();placeMarks();drawChar();if(!$('#ov').hidden)refreshPanel();checkClue()}
+function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar();if(!$('#ov').hidden)refreshPanel();checkClue()}
 
 /* ---------- panels ---------- */
 let curPanel=null,lastFocus=null;
@@ -484,7 +516,7 @@ function pCal(b){
   const rel=parse(album.release),now=today(),pr=progress();
   b.innerHTML='<p>Pick the day the record comes out. Every deadline counts back from it.</p><div class="row"><label for="rel" class="lbl">RELEASE DAY</label><input id="rel" type="date" style="width:auto" value="'+esc(album.release)+'"></div><ul class="lst sched">'+
   album.sched.map((x,i)=>{const due=rel?addDays(rel,-7*x.weeks):null,au=auto(x.id),ok=x.done||au,late=due&&!ok&&due<now;
-    return '<li class="'+(ok?'done ':'')+(i===pr.k?'now':'')+'"><input type="checkbox" data-sd="'+i+'" '+(ok?'checked':'')+(au?' disabled':'')+' aria-label="Done: '+esc(x.name)+'" style="width:24px;height:24px;accent-color:#7cf27c"><span class="nm" style="white-space:normal"><span class="lbl" style="color:var(--gold)">'+NAMES[i+1]+'</span><br>'+esc(x.name)+(au?' <span style="color:var(--grn)">(reached)</span>':'')+'<br><label class="mut"><input class="wk" type="number" min="0" max="104" data-wk="'+i+'" value="'+(+x.weeks||0)+'" aria-label="Weeks before release for '+esc(x.name)+'"> weeks before</label></span><span class="'+(late?'late':'')+'" style="white-space:nowrap">'+(due?fmt(due):'--')+'</span></li>'}).join('')+'</ul><p class="mut">The song landmarks tick themselves once every track gets there. Tick the rest yourself.</p>';
+    return '<li class="'+(ok?'done ':'')+(i===pr.k?'now':'')+'"><input type="checkbox" data-sd="'+i+'" '+(ok?'checked':'')+(au?' disabled':'')+' aria-label="Done: '+esc(x.name)+'" style="width:24px;height:24px;accent-color:#7cf27c"><span class="nm" style="white-space:normal"><span class="lbl" style="color:var(--gold)">'+NAMES[i+1]+'</span><br>'+esc(x.name)+(au?' <span style="color:var(--grn)">(reached)</span>':'')+'<br><label class="mut"><input class="wk" type="number" min="0" max="104" data-wk="'+i+'" value="'+(+x.weeks||0)+'" aria-label="Weeks before release for '+esc(x.name)+'"> weeks before</label></span><span class="'+(late?'late':'')+'" style="white-space:nowrap">'+(due?fmt(due):'--')+'</span></li>'}).join('')+'</ul><p class="mut">The song landmarks tick themselves once every track gets there. Tick the rest yourself.</p><button class="b alt" type="button" id="reSetup">RUN SETUP AGAIN</button>';
 }
 function pPile(b){
   const L=list().sort((x,y)=>(x.created||0)-(y.created||0));
@@ -504,7 +536,7 @@ function pArena(b){
 }
 function pSongs(b){
   const T=tracks();
-  b.innerHTML=T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button><button class="chip" type="button" data-lead="'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
+  b.innerHTML=T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button>'+pbar(s)+'<button class="chip" type="button" data-lead=""'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
     '<span class="row" style="flex-basis:100%;padding-left:3em">'+STG.map(([k,l])=>'<button class="chip" type="button" data-st="'+esc(s.id)+'" data-k="'+k+'" aria-pressed="'+!!(s.p&&s.p[k])+'">'+l+'</button>').join('')+'</span></li>').join('')+'</ol>'
     :'<p class="mut">No tracklist yet. Battle your songs in the arena, then lock in your top ones.</p>';
 }
@@ -541,7 +573,7 @@ function pSong(b,first){
   else if(sec==='mood')body=moodHTML(s);
   else if(sec==='audio')body=audioTab(s);
   b.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-start;padding-right:50px"><div style="flex:1"><p class="lbl" style="margin:0">'+(n?'TRACK '+n:'IN THE PILE')+(s.lead?' · LEAD SINGLE':'')+'</p><label class="sr" for="fT">Song title</label><input id="fT" class="alb" data-f="title" type="text" maxlength="120" value="'+esc(s.title)+'" style="font-size:14px!important"></div>'+
-   '<div class="row">'+STG.map(([k,l])=>'<button class="chip" type="button" data-st="'+esc(s.id)+'" data-k="'+k+'" aria-pressed="'+!!(s.p&&s.p[k])+'">'+l+'</button>').join('')+'</div></div>'+
+   '<div><div class="row" style="justify-content:flex-end;margin-bottom:6px">'+pbar(s,true)+'</div><div class="row">'+STG.map(([k,l])=>'<button class="chip" type="button" data-st="'+esc(s.id)+'" data-k="'+k+'" aria-pressed="'+!!(s.p&&s.p[k])+'">'+l+'</button>').join('')+'</div></div></div>'+
    (quest?'<div class="box" style="margin:14px 4px;padding:12px;background:#2a1452"><p class="lbl" style="margin:0 0 4px;color:var(--gold)">ACTIVE QUEST</p><p style="margin:0 0 10px;color:#fff;font-size:24px">'+esc(quest.text)+'</p><div class="row"><button class="b grn" type="button" data-tdone="'+esc(quest.id)+'">QUEST COMPLETE</button><button class="b ghost" type="button" data-tdrop="'+esc(quest.id)+'">DROP IT</button></div></div>':'')+
    '<div style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;margin-top:12px" class="sg"><div><div class="row" style="gap:4px;margin-bottom:10px" role="tablist">'+SECT.map(([k,l])=>'<button class="chip" type="button" role="tab" data-tab="'+k+'" aria-selected="'+(k===sec)+'" aria-pressed="'+(k===sec)+'">'+l+(k==='mood'&&imgCount[s.id]?' ('+imgCount[s.id]+')':'')+'</button>').join('')+'</div>'+body+'</div>'+
    '<div><h3 class="lbl" style="color:var(--gold);margin:0 0 6px">QUEST LOG · '+doneN+'/'+tasks.length+'</h3><form id="tAdd" class="row" style="gap:4px"><label class="sr" for="tNew">New task</label><input id="tNew" type="text" maxlength="140" placeholder="add a task" style="flex:1"><button class="b" type="submit">+</button></form><ul class="lst">'+
@@ -592,7 +624,7 @@ const FACES=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function face(n){[...$('#die').children].forEach((d,i)=>d.style.visibility=FACES[n-1].includes(i)?'visible':'hidden')}
 function card(head,html,btns){$('#qcH').textContent=head;$('#qcP').innerHTML=html;$('#qcBtns').innerHTML=btns;$('#card').hidden=false;const f=$('#qcBtns button');if(f)f.focus()}
 function checkClue(){
-  if(!acct||$('#gameScr').hidden||!$('#card').hidden||!$('#ov').hidden)return;
+  if(!acct||$('#gameScr').hidden||!$('#card').hidden||!$('#ov').hidden||!$('#wiz').hidden)return;
   const pr=progress();
   if(pr.k>(album.seen??-1)){
     const from=album.seen??-1;album.seen=pr.k;saveAlbum();
@@ -615,7 +647,8 @@ function roll(){
     let opts=deck.filter(q=>!lastQuest||q.id!==lastQuest.q.id);if(!opts.length)opts=deck;
     const q=opts[Math.floor(Math.random()*opts.length)];
     const open=pool.filter(s=>!(s.tasks||[]).some(x=>!x.done&&x.qid===q.id));
-    const s=q.text.includes('{song}')?(open.length?open:pool)[Math.floor(Math.random()*(open.length?open:pool).length)]:pool[0];
+    const fu=songs[album.firstUp],favor=fu&&fu.inAlbum&&lvlOf(fu)<4&&Math.random()<.4;
+    const s=q.text.includes('{song}')?(favor?fu:(open.length?open:pool)[Math.floor(Math.random()*(open.length?open:pool).length)]):pool[0];
     const tn=tracks().indexOf(s)+1;
     const label=s?(tn?'TRACK '+tn+': ':'')+s.title:'';
     lastQuest={q,s:s&&s.id,text:q.text.replace(/\{song\}/g,label||'your record')};
@@ -638,6 +671,7 @@ document.addEventListener('click',e=>{
   else if(d.tplay){if(P.id===d.tplay&&P.buf)playPause();else loadTrack(d.tplay,true)}
   else if(d.vdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}removeVersion(openSong,d.vdel)}
   else if(t.id==='tbPlay')playPause();
+  else if(t.id==='reSetup'){closePanel();openWizard(true)}
   else if(t.id==='tbPrev')nextTrack(-1);
   else if(t.id==='tbNext')nextTrack(1);
   else if(d.cp!=null){const k=+d.cp;openPanel(k===0&&!parse(album.release)?'cal':CPCH[k])}
@@ -702,7 +736,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('paste',e=>{if(curPanel!=='song'||songTab!=='mood')return;const f=[...(e.clipboardData||{}).items||[]].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(f.length){e.preventDefault();addPics(f)}});
 document.addEventListener('dragover',e=>{if(curPanel==='song'&&songTab==='mood')e.preventDefault()});
 document.addEventListener('drop',e=>{if(curPanel!=='song'||songTab!=='mood')return;e.preventDefault();addPics([...e.dataTransfer.files])});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#card').hidden){$('#card').hidden=true;checkClue()}else if(!$('#ov').hidden)closePanel()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#wiz').hidden){if(wz&&wz.again){$('#wiz').hidden=true;render()}return}if(!$('#card').hidden){$('#card').hidden=true;checkClue()}else if(!$('#ov').hidden)closePanel()});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closePanel()});
 /* ===================== TAPE DECK: FLAC upload + player ===================== */
 const AUDIO_MAX=52428800;
@@ -898,6 +932,122 @@ function audioTab(s){
 
 $('#tbFillWrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
 
+/* ===================== REQUIRED SETUP WIZARD + PROGRESS BARS ===================== */
+const LV=['IDEA','WRITTEN','TRACKED','MIXED','MASTERED'],LVC=['#e4384b','#ff7a3d','#ffd23f','#b6e64a','#2fbf4f'];
+const lvlOf=s=>STG.filter(([k])=>s.p&&s.p[k]).length;
+function pbar(s,wide){const l=lvlOf(s);return '<span class="pb'+(wide?' w':'')+'" role="img" aria-label="'+LV[l]+', '+l+' of 4 stages">'+[0,1,2,3].map(i=>'<i style="background:'+(i<l?LVC[l]:l===0?'#4a1422':'#2a1452')+'"></i>').join('')+'</span><span class="pbl" style="color:'+LVC[l]+'">'+LV[l]+'</span>'}
+function setLevel(s,l){s.p={w:l>=1,t:l>=2,m:l>=3,x:l>=4}}
+function renderProgress(){
+  const T=tracks(),box=$('#prog');if(!box)return;
+  box.hidden=!T.length;if(!T.length)return;
+  const done=T.filter(s=>lvlOf(s)===4).length;
+  box.innerHTML='<h3 class="lbl" style="color:var(--gold);margin:0 0 8px">PROGRESS CHECK · '+done+'/'+T.length+' MASTERED</h3><div class="pg">'+T.map((s,i)=>'<button type="button" class="pgr" data-song="'+esc(s.id)+'"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+'</span><span class="bw">'+pbar(s)+(album.firstUp===s.id&&lvlOf(s)<2?'<span class="lbl" style="color:var(--gold);margin-left:8px">★ FIRST UP</span>':'')+'</span></button>').join('')+'</div>';
+}
+let wz=null;
+const cleanTitle=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/^\s*\d{1,2}\s*[-.)]?\s+/,'').replace(/\s{2,}/g,' ').trim().slice(0,120)||'Untitled';
+const AUDIO_RE=/\.(wav|wave|aif|aiff|mp3|m4a|flac|ogg|caf)$/i;
+function openWizard(again){
+  const n=tracks().length||Math.min(40,list().length)||10;
+  wz={step:0,n,again:!!again,stat:{},q:[],running:false,extra:[]};
+  $('#wiz').hidden=false;drawWiz();
+}
+function wzRows(){return tracks()}
+function drawWiz(){
+  const st=wz.step,B=$('#wzB'),T=wzRows();
+  $('#wzStep').textContent='SETUP · STEP '+(st+1)+' OF 5';
+  $('#wzBar').style.width=((st+1)/5*100)+'%';
+  let h='',title='',next=true;
+  if(st===0){title='HOW MANY SONGS WILL BE ON THE RECORD?';
+    h='<p>Count the ones you mean to finish, even if some are just ideas right now.</p><div class="row" style="justify-content:center;gap:14px;margin:20px 0"><button class="b big" type="button" data-wn="-1" aria-label="One fewer">-</button><label class="sr" for="wzN">Number of songs</label><input id="wzN" type="number" min="1" max="40" value="'+wz.n+'" style="width:120px;text-align:center;font-size:44px"><button class="b big" type="button" data-wn="1" aria-label="One more">+</button></div><p class="mut" style="text-align:center">An EP is usually 4 to 6. A record is usually 8 to 12.</p>'}
+  else if(st===1){title='DRAG IN THE SONGS YOU HAVE';
+    const missing=Math.max(0,wz.n-T.length);
+    h='<label class="drop" id="wzDrop"><input id="wzFiles" type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,.m4a,.flac,audio/*" class="sr"><span class="px" style="font-size:11px;color:var(--gold)">DROP YOUR BOUNCES HERE</span><span>WAVs, demos, voice memos. Click to pick files instead. Each file becomes a song and gets saved as lossless FLAC.</span></label>'+
+      '<ol class="lst" id="wzList">'+T.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><label class="sr" for="wt'+i+'">Song title</label><input id="wt'+i+'" type="text" data-wt="'+esc(s.id)+'" value="'+esc(s.title)+'" maxlength="120" style="flex:1"><span class="mut wst" id="ws_'+esc(s.id)+'" style="font-size:18px;min-width:9em;text-align:right">'+esc((wz.stat[s.id]||{}).m||(curVer(s)?'AUDIO SAVED':''))+'</span><button class="sx" type="button" data-wx="'+esc(s.id)+'" aria-label="Remove '+esc(s.title)+'">X</button></li>').join('')+
+      Array.from({length:missing},(_,j)=>'<li><span class="n">'+(T.length+j+1)+'</span><label class="sr" for="wn'+j+'">Name for song '+(T.length+j+1)+'</label><input id="wn'+j+'" type="text" data-wnew="'+j+'" value="'+esc(wz.extra[j]||'')+'" maxlength="120" placeholder="name it, or leave blank for now" style="flex:1"></li>').join('')+'</ol>'+
+      (T.length>wz.n?'<p class="err">That is '+T.length+' songs but you said '+wz.n+'. The ones past '+wz.n+' go to the song pile, where the Arena can sort them out.</p>':'')+
+      (list().some(s=>!s.inAlbum)?'<p class="lbl" style="margin-top:14px">ALREADY IN YOUR PILE</p><div class="row" style="gap:6px">'+list().filter(s=>!s.inAlbum).map(s=>'<button class="chip" type="button" data-wadd="'+esc(s.id)+'">+ '+esc(s.title)+'</button>').join('')+'</div>':'')}
+  else if(st===2){title='WHEN DO YOU WANT IT OUT?';
+    const rel=parse(album.release),d=rel?dayDiff(today(),rel):null;
+    h='<p>Pick a real date. Every deadline in the game counts back from it.</p><div class="row" style="gap:8px;margin:14px 0">'+[[8,'8 WEEKS'],[12,'12 WEEKS'],[16,'16 WEEKS'],[26,'6 MONTHS']].map(([w,l])=>'<button class="b alt" type="button" data-wd="'+w+'">'+l+'</button>').join('')+'</div><div class="row"><label for="wzDate" class="lbl">RELEASE DAY</label><input id="wzDate" type="date" style="width:auto" value="'+esc(album.release)+'"></div>'+
+      (rel?(d<=0?'<p class="err">That day has already come. Pick one in the future.</p>':'<p>That is <b style="color:var(--org)">'+d+' days</b> from today. '+(d<16*7?'That is tight, so the calendar gets squeezed to fit.':'Plenty of road.')+'</p>'):'');
+    next=!!rel&&d>0}
+  else if(st===3){title='WHICH SONG ARE YOU MOST STOKED TO RECORD FIRST?';
+    h='<p>Start with the one you can’t stop thinking about. It goes first in your quests.</p><div class="pick1">'+T.map(s=>'<button class="pick'+(album.firstUp===s.id?' on':'')+'" type="button" data-wf="'+esc(s.id)+'" aria-pressed="'+(album.firstUp===s.id)+'">'+esc(s.title)+'</button>').join('')+'</div>';
+    next=!!(album.firstUp&&songs[album.firstUp]&&songs[album.firstUp].inAlbum)}
+  else if(st===4){title='WHERE IS EACH SONG AT RIGHT NOW?';
+    h='<p>Be honest. Pick the last stage each song has really finished.</p><ol class="lst">'+T.map((s,i)=>{const l=lvlOf(s);return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+'</span>'+pbar(s,true)+'<span class="row" style="flex-basis:100%;padding-left:3em;gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-wl="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'">'+n+'</button>').join('')+'</span></li>'}).join('')+'</ol>'}
+  $('#wzT').textContent=title;B.innerHTML=h;
+  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st<4?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done">START THE QUEST</button>');
+  const f=B.querySelector('input,button');if(f&&st!==1)f.focus();
+}
+function wzAddFiles(files){
+  const T=tracks();let order=T.length,skipped=0;
+  [...files].forEach(f=>{if(!AUDIO_RE.test(f.name)&&!/^audio\//.test(f.type)){skipped++;return}
+    const id=uid();songs[id]={id,title:cleanTitle(f.name),w:0,l:0,inAlbum:true,order:order++,p:{},tasks:[],notes:{},created:Date.now()+order};saveSong(id);
+    wz.stat[id]={m:'QUEUED'};wz.q.push({id,file:f})});
+  if(skipped)toast(skipped+' FILE'+(skipped>1?'S':'')+' SKIPPED: NOT AUDIO');
+  worked();drawWiz();wzRun();
+}
+async function wzRun(){
+  if(wz.running)return;wz.running=true;
+  while(wz.q.length){const {id,file}=wz.q.shift();if(!songs[id])continue;
+    await new Promise(res=>{const t=setInterval(()=>{if(!upBusy){clearInterval(t);res()}},300)});
+    await uploadAudio(id,file,(m,k)=>{const short=/SAVED AS/.test(m)?'AUDIO SAVED':m.replace(/^READING .*$/,'READING...');wz.stat[id]={m:short,k};const el=document.getElementById('ws_'+id);if(el){el.textContent=short;el.style.color=k==='bad'?'#ff8a96':k==='done'?'var(--grn)':''}});
+  }
+  wz.running=false;
+}
+function wzCommitNames(){
+  let order=tracks().length;
+  wz.extra.forEach((t,j)=>{if(!t||!t.trim())return;const id=uid()+j;songs[id]={id,title:t.trim().slice(0,120),w:0,l:0,inAlbum:true,order:order++,p:{},tasks:[],notes:{},created:Date.now()+j};saveSong(id)});
+  wz.extra=[];
+  let T=tracks();
+  for(let k=T.length;k<wz.n;k++){const id=uid()+k;songs[id]={id,title:'Untitled '+(k+1),w:0,l:0,inAlbum:true,order:k,p:{},tasks:[],notes:{},created:Date.now()+k};saveSong(id)}
+  T=tracks();T.forEach((s,i)=>{const on=i<wz.n;if(s.inAlbum!==on||s.order!==i){s.inAlbum=on;s.order=on?i:0;saveSong(s.id)}});
+  album.size=wz.n;saveAlbum();
+}
+function squeeze(){
+  const rel=parse(album.release);if(!rel)return;const wks=dayDiff(today(),rel)/7;
+  const base=DEF.map(d=>d[2]);
+  album.sched.forEach((x,i)=>{x.weeks=wks<17?Math.max(0,Math.round(base[i]*Math.max(0,wks-1)/16)):base[i]});saveAlbum();
+}
+function wzFinish(){
+  album.setup=true;
+  const s=songs[album.firstUp];
+  if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=2?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',done:false,at:Date.now()});saveSong(s.id)}
+  saveAlbum();reward('first:setup','SETUP DONE');
+  $('#wiz').hidden=true;render();toast('FIRST UP: '+(s?s.title.toUpperCase():''));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('#wiz button');if(!t)return;const d=t.dataset;
+  if(d.wn){wz.n=Math.max(1,Math.min(40,wz.n+(+d.wn)));$('#wzN').value=wz.n}
+  else if(d.wx){const id=d.wx;wz.q=wz.q.filter(x=>x.id!==id);if(songs[id]){songs[id].inAlbum=false;saveSong(id)}if(album.firstUp===id)album.firstUp=null;drawWiz()}
+  else if(d.wadd){const s=songs[d.wadd];if(s){s.inAlbum=true;s.order=tracks().length;saveSong(s.id)}drawWiz()}
+  else if(d.wd){const r=addDays(today(),(+d.wd)*7);album.release=ymd(r);squeeze();drawWiz()}
+  else if(d.wf){album.firstUp=d.wf;saveAlbum();drawWiz()}
+  else if(d.wl){const s=songs[d.wl];setLevel(s,+d.k);saveSong(s.id);drawWiz()}
+  else if(d.wgo==='back'){wz.step--;drawWiz()}
+  else if(d.wgo==='cancel'){$('#wiz').hidden=true;render()}
+  else if(d.wgo==='next'){
+    if(wz.step===0){wz.n=Math.max(1,Math.min(40,parseInt($('#wzN').value)||1))}
+    if(wz.step===1)wzCommitNames();
+    if(wz.step===3&&!album.firstUp)return;
+    wz.step++;drawWiz();
+  }
+  else if(d.wgo==='done')wzFinish();
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!t.closest||!t.closest('#wiz'))return;
+  if(t.id==='wzN'){wz.n=Math.max(1,Math.min(40,parseInt(t.value)||1))}
+  else if(d.wt){const s=songs[d.wt];if(s){s.title=t.value.slice(0,120)||'Untitled';saveSong(s.id)}}
+  else if(d.wnew!=null){wz.extra[+d.wnew]=t.value}
+});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#wiz'))return;
+  if(t.id==='wzFiles'){wzAddFiles(t.files);t.value=''}
+  else if(t.id==='wzDate'){album.release=t.value;squeeze();drawWiz()}
+});
+['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{if(!$('#wiz').hidden&&wz&&wz.step===1){e.preventDefault();const z=$('#wzDrop');if(z)z.classList.add('hot')}}));
+document.addEventListener('dragleave',e=>{const z=$('#wzDrop');if(z&&e.target===z)z.classList.remove('hot')});
+document.addEventListener('drop',e=>{if($('#wiz').hidden||!wz||wz.step!==1)return;e.preventDefault();const z=$('#wzDrop');if(z)z.classList.remove('hot');wzAddFiles(e.dataTransfer.files)});
+
 /* ---------- title screen + login ---------- */
 (function cover(){const g=$('#coverArt').getContext('2d'),P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   P(8,6,32,38,'#1a1420');P(9,7,30,36,'#2f5a2a');P(10,8,28,34,'#3f7a36');P(12,10,24,1,'#ffd23f');P(12,39,24,1,'#ffd23f');P(12,10,1,30,'#ffd23f');P(35,10,1,30,'#ffd23f');
@@ -915,7 +1065,7 @@ $('#loginF').addEventListener('submit',e=>{
   rpc(mode==='up'?'account_signup':'account_login',args).then(j=>{if(j.error)throw new Error(j.error);setToken(j.token);try{localStorage.setItem('smittyUser',j.account.username);localStorage.setItem('smittySeen','1')}catch(x){}$('#lPass').value='';boot()})
    .catch(x=>{err.textContent=String(x.message).toUpperCase()+'.'}).then(()=>$('#lGo').disabled=false);
 });
-$('#pressStart').addEventListener('click',()=>{$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();$('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
 function boot(){
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
   if(!token()){$('#loading').hidden=true;$('#loginF').hidden=false;try{setMode(localStorage.getItem('smittyUser')||localStorage.getItem('smittySeen')?'in':'up')}catch(x){setMode('up')}return}
