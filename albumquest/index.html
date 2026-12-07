@@ -630,7 +630,7 @@ function sprite(g,k,x,y){
     case 6:P(-2,-6,5,1,'#e4384b');P(-3,-5,7,1,'#e4384b');P(-2,-4,5,9,'#f3e6c4');P(-2,-1,5,1,'#e4384b');P(-2,2,5,1,'#e4384b');P(0,-8,1,2,K);P(1,-8,2,1,'#ffd23f');P(-3,5,7,1,K);break;
     case 7:P(-6,2,13,2,'#7a4a2a');P(-5,4,11,1,'#5a3418');P(0,-6,1,8,K);P(1,-5,4,5,'#f3e6c4');P(-4,-4,4,4,'#e9dcb8');P(-7,5,15,1,'#3fa9ff');break;
     case 8:P(-3,-2,7,8,'#bfa57a');P(-4,-4,9,2,'#5b2fb8');P(-2,-6,5,2,'#5b2fb8');P(0,-7,1,1,'#ffd23f');P(-1,0,3,3,'#ffd23f');P(0,3,1,1,K);break;
-    case 9:P(-1,-7,3,1,'#e9d5ff');P(-2,-6,5,7,'#d8d2c4');P(-1,-4,3,2,'#3fa9ff');P(-4,0,2,3,'#e4384b');P(3,0,2,3,'#e4384b');P(-1,1,3,2,'#ff9b3d');P(0,3+(frame%2),1,2,'#ffd23f');break;
+    case 9:/* standing stone with a star on top */P(-3,4,7,1,K);P(-2,-3,5,7,'#6b6872');P(-1,-3,1,7,'#8a8692');P(2,-2,1,6,'#4a474e');P(-1,-4,3,1,'#6b6872');P(0,-8,1,3,'#ffd23f');P(-1,-7,3,1,'#ffd23f');if(frame%2){P(-2,-7,1,1,'#fff8c0');P(2,-7,1,1,'#fff8c0');P(0,-9,1,1,'#fff8c0')}P(-1,0,1,1,'#ffd23f');P(1,1,1,1,'#ffd23f');break;
   }
 }
 function placeMarks(){
@@ -1437,15 +1437,15 @@ const cleanTitle=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/^\s*\
 const AUDIO_RE=/\.(wav|wave|aif|aiff|mp3|m4a|flac|ogg|caf)$/i;
 function openWizard(again,step){wz={step:step||0,again:!!again,checkin:step===5,stat:{},q:[],running:false,picking:false};$('#wiz').hidden=false;wzLastStep=-1;drawWiz()}
 const ASK=[
- [['Finish writing the lyrics','lyrics'],['Find the chords','chords'],['Record a voice memo of it','vocals']],
- [['Record a rough demo','vocals'],['Pick the key and tempo','details'],['Make a reference playlist for it','prod']],
- [['Map out the arrangement','prod'],['Pick the instruments','inst'],['Set up the session to track','prod']],
- [['Track the rhythm guitar','inst'],['Track the lead vocal','vocals'],['Track the bass','inst'],['Record harmonies','vocals']],
- [['Comp the vocals','vocals'],['Clean up and edit the takes','prod'],['Do a rough mix','mix']],
- [['Balance the levels','mix'],['Dial in the vocal sound','mix'],['Print a mix and check it in the car','mix']],
- [['Write final mix notes','mix'],['Bounce the final mix','mix'],['Send it off to mastering','mix']],
- [['Check the master on three speakers','mix'],['Send notes on the master','mix'],['Get the final masters back','mix']],
- [['Register it with your PRO','details'],['Upload it to your distributor','details'],['Make content for it','mood']]];
+ [['Finish writing the lyrics','lyrics'],['Find the chords','chords'],['Nail down the melody','vocals'],['Write the chorus','lyrics'],['Write a bridge','lyrics'],['Pick a title','details'],['Figure out the song structure','prod']],
+ [['Record a rough demo','vocals'],['Pick the key and tempo','details'],['Make a reference playlist for it','prod'],['Tighten up the lyrics','lyrics'],['Try it in a different key','chords'],['Play it for someone you trust','details'],['Write down your arrangement ideas','prod']],
+ [['Map out the arrangement','prod'],['Pick the instruments','inst'],['Set up the session to track','prod'],['Make a click track and tempo map','prod'],['Write the guitar or keys parts','inst'],['Book any players you need','inst'],['Pick a vocal mic and chain','vocals']],
+ [['Track drums','inst'],['Track the bass','inst'],['Track the rhythm guitar','inst'],['Track the lead guitar parts','inst'],['Track keys or synths','inst'],['Track the lead vocal','vocals'],['Record harmonies','vocals'],['Add ear candy and overdubs','prod']],
+ [['Comp the vocals','vocals'],['Tune the vocals','vocals'],['Clean up and edit the takes','prod'],['Tighten the drum and bass timing','prod'],['Label and color the session','prod'],['Do a rough mix','mix'],['Bounce rough stems','mix']],
+ [['Balance the levels','mix'],['Dial in the vocal sound','mix'],['Set up reverbs and delays','mix'],['Glue the drums','mix'],['Automate the vocal rides','mix'],['Compare it with your reference tracks','mix'],['Print a mix and check it in the car','mix']],
+ [['Write final mix notes','mix'],['Check it on headphones and a phone speaker','mix'],['Bounce the final mix','mix'],['Print instrumental and a cappella versions','mix'],['Get sign-off from collaborators','details'],['Send it off to mastering','mix']],
+ [['Check the master on three speakers','mix'],['Check loudness against your references','mix'],['Send notes on the master','mix'],['Get the final masters back','mix'],['Get the WAVs and ISRC codes in order','details']],
+ [['Register it with your PRO','details'],['Register it with The MLC and SoundExchange','details'],['Upload it to your distributor','details'],['Pitch it to Spotify editorial','details'],['Write the credits and liner notes','details'],['Make content for it','mood'],['Make a lyric video or visualizer','mood']]];
 function assessRow(s,i){const l=lvlOf(s),open=(s.tasks||[]).filter(t=>!t.done);
   const sug=ASK[l].map(([tx,sec],k)=>{const key=l+':'+k,on=open.some(t=>t.asg===key);return '<button class="chip" type="button" data-asg="'+esc(s.id)+'" data-k="'+key+'" aria-pressed="'+on+'">'+(on?'✓ ':'+ ')+esc(tx)+'</button>'}).join('');
   const mine=open.filter(t=>!t.asg).map(t=>'<span class="chip" aria-pressed="true">✓ '+esc(t.text)+'</span>').join('');
@@ -1484,12 +1484,12 @@ function drawWiz0(){
     h='<p>Slide each one from 1 (meh) to 10 (can’t stop thinking about it). The higher it is, the more the dice roll it, and your top one goes first.</p><ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+(fu&&fu.id===s.id?' <span class="lbl" style="color:var(--gold)">★ FIRST UP</span>':'')+'</span>'+stokeHTML(s,'data-wst')+'</li>').join('')+'</ol>';
     next=T.length>0}
   else if(st===5){title='WHAT’S LEFT ON EACH SONG?';const nOpen=T.reduce((n,s)=>n+(s.tasks||[]).filter(t=>!t.done).length,0);
-    h='<p>Tap what still needs doing, or type your own. These go in the dice, so the more you add, the better your rolls.</p><ol class="lst">'+T.map((s,i)=>assessRow(s,i)).join('')+'</ol>';
-    next=nOpen>0;wz.nOpen=nOpen}
+    h='<p>Tap what still needs doing, or type your own. These go in the dice, so the more you add, the better your rolls. You can skip this and add them later.</p><ol class="lst">'+T.map((s,i)=>assessRow(s,i)).join('')+'</ol>';
+    next=true;wz.nOpen=nOpen}
   else if(st===4){title='WHERE IS EACH SONG AT RIGHT NOW?';
     h='<p>Where are we at with these puppies?</p><ol class="lst">'+T.map((s,i)=>{const l=lvlOf(s);return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+pbar(s,true)+'<span class="row" style="flex-basis:100%;padding-left:3em;gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-wl="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'">'+n+'</button>').join('')+'</span></li>'}).join('')+'</ol>'}
   $('#wzT').textContent=title;B.innerHTML=h;
-  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st===1&&!next?'<span class="mut" style="margin-right:8px">Add at least one song to the record</span>':'')+(st===5&&!next?'<span class="mut" style="margin-right:8px">Add at least one task so the dice have something to roll</span>':'')+(st<5?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done" '+(next?'':'disabled')+'>'+(wz.checkin?'DONE · GO ROLL':'START THE QUEST')+'</button>');
+  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st===1&&!next?'<span class="mut" style="margin-right:8px">Add at least one song to the record</span>':'')+(st===5&&!wz.nOpen?'<span class="mut" style="margin-right:8px">You can add these later from each song too</span>':'')+(st<5?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done" '+(next?'':'disabled')+'>'+(wz.checkin?'DONE · GO ROLL':'START THE QUEST')+'</button>');
 }
 function wzAddFiles(files){
   const T=tracks();let order=T.length,skipped=0;
@@ -1513,7 +1513,7 @@ function squeeze(){
   album.sched.forEach((x,i)=>{x.weeks=Math.max(0,Math.round(base[i]*Math.max(0,wks-1)/16))});saveAlbum();
 }
 function wzFinish(){
-  if(wz&&wz.checkin){$('#wiz').hidden=true;render();setTimeout(roll,250);return}
+  if(wz&&wz.checkin){$('#wiz').hidden=true;render();if(wz.nOpen)setTimeout(roll,250);return}
   album.setup=true;album.size=tracks().length;album.setupAt=album.setupAt||Date.now();album.arenaDay=album.arenaDay||ymd(today());
   const s=songs[album.firstUp];
   if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=4?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',sec:'vocals',done:false,at:Date.now()});saveSong(s.id)}
