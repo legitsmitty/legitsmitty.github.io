@@ -413,11 +413,12 @@
   <div class="ch-body">
     <form id="chlogin" autocomplete="on">
       <h2>MAKE YOUR CHARACTER</h2>
-      <input id="chuser" name="username" autocomplete="username" maxlength="14" placeholder="username" aria-label="Username">
+      <input id="chuser" name="username" autocomplete="username" maxlength="254" placeholder="username (or email to log in)" aria-label="Username or email">
+      <input id="chemail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="email" aria-label="Email" hidden>
       <input id="chpass" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="password" aria-label="Password">
       <div class="ch-btns"><button type="submit" class="ch-btn" id="chin">LOG IN</button><button type="button" class="ch-btn alt" id="chup">SIGN UP</button></div>
       <div class="ch-err" id="cherr" aria-live="polite"></div>
-      <div class="ch-note">NO EMAIL NEEDED. DON'T FORGET YOUR PASSWORD,<br>THERE'S NO RESET BUTTON.</div>
+      <div class="ch-note">AN EMAIL IS REQUIRED TO SIGN UP.<br>DON'T FORGET YOUR PASSWORD.</div>
       <div class="ch-note">SCORE BIG IN PINBALL TO UNLOCK CLOTHES.</div>
     </form>
     <div id="chmain" hidden>
@@ -426,12 +427,14 @@
           <canvas id="chcanvas" width="128" height="192" aria-label="Your character"></canvas>
           <div class="ch-name" id="chname"></div>
           <div class="ch-best" id="chbest"></div>
+          <div class="ch-best" id="chtok" style="color:#ffd23f"></div>
         </div>
         <div class="ch-closet">
           <div class="ch-tabs" id="chtabs" role="group" aria-label="Closet sections"></div>
           <div class="ch-items" id="chitems" role="group" aria-label="Items"></div>
         </div>
       </div>
+      <form class="ch-addmail" id="chaddmail" hidden><div class="ch-note" style="color:#ffd23f;margin:10px 0 6px">ADD YOUR EMAIL TO SAVE YOUR CHARACTER</div><div class="ch-btns"><input id="chnewmail" type="email" autocomplete="email" maxlength="254" placeholder="email" aria-label="Email" style="margin:0"><button type="submit" class="ch-btn" style="flex:none">ADD</button></div></form>
       <div class="ch-foot"><button type="button" class="ch-btn" id="chsave">SAVE OUTFIT</button><button type="button" class="ch-btn alt" id="chout">LOG OUT</button></div>
       <div class="ch-err" id="chmsg" aria-live="polite"></div>
     </div>
@@ -614,7 +617,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=28");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=29");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(w){ game.removeAttribute("src");
       // leaving "Bigger" mode on close, so it comes back at normal size
@@ -907,6 +910,7 @@
 <script src="/trail.js?v=1"></script>
 <script src="/guestbook.js?v=2"></script>
 <script src="/closet.js?v=1"></script>
-<script src="/character.js?v=1"></script>
+<script src="/buddy.js?v=1"></script>
+<script src="/character.js?v=3"></script>
 </body>
 </html>

@@ -27,6 +27,8 @@
     var x = icon.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 48, 64);
     x.drawImage(full, 8, 0, 48, 64, 0, 0, 48, 64);
   }
+  // tell the little corner buddy (buddy.js) what you're wearing
+  function emit(){ try { window.dispatchEvent(new CustomEvent("smitty-outfit", {detail: {outfit: acct ? saved : null, name: acct ? acct.username : null, tokens: acct ? acct.tokens || 0 : 0}})); } catch(e){} }
   function show(){
     var on = !!acct;
     loginForm.hidden = on; main.hidden = !on;
@@ -34,9 +36,11 @@
     if (on){
       $("chname").textContent = acct.username.toUpperCase();
       $("chbest").textContent = "BEST: " + acct.best_score.toLocaleString("en-US");
+      $("chtok").textContent = (acct.tokens || 0).toLocaleString("en-US") + " TOKENS";
       C.render(canvas, outfit, 4); renderTabs(); renderItems();
+      $("chaddmail").hidden = acct.has_email !== false;
     }
-    drawIcon();
+    drawIcon(); emit();
   }
   function renderTabs(){
     tabs.innerHTML = C.SLOTS.map(function(s){ return '<button type="button" class="ch-tab" data-s="' + s + '" aria-pressed="' + (s === slot) + '">' + C.LABELS[s].toUpperCase() + '</button>'; }).join("");
@@ -65,7 +69,7 @@
     this.disabled = true; setMsg("SAVING...");
     var btn = this;
     rpc("account_save_outfit", {p_token: t, p_outfit: outfit}).then(function(a){
-      acct = a; outfit = C.clean(a.outfit); saved = Object.assign({}, outfit); setMsg("LOOKIN' GOOD. SAVED!", true); drawIcon();
+      acct = a; outfit = C.clean(a.outfit); saved = Object.assign({}, outfit); setMsg("LOOKIN' GOOD. SAVED!", true); drawIcon(); emit();
     }).catch(function(e){ setMsg(String(e.message).toUpperCase() + "."); }).then(function(){ btn.disabled = false; });
   });
   $("chout").addEventListener("click", function(){
@@ -75,13 +79,20 @@
   });
 
   // log in / sign up
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i, emailEl = $("chemail");
   function enter(fn){
-    var u = $("chuser").value.trim(), p = $("chpass").value;
+    var u = $("chuser").value.trim(), p = $("chpass").value, args = {p_username: u, p_password: p};
     err.className = "ch-err";
-    if (!/^[A-Za-z0-9_]{3,14}$/.test(u)){ err.textContent = "NAME: 3-14 LETTERS, NUMBERS OR _"; return; }
+    if (fn === "account_signup"){
+      // first press of SIGN UP shows the email box
+      if (emailEl.hidden){ emailEl.hidden = false; $("chuser").placeholder = "username"; emailEl.focus(); err.className = "ch-err ok"; err.textContent = "ADD YOUR EMAIL, THEN HIT SIGN UP AGAIN."; return; }
+      if (!/^[A-Za-z0-9_]{3,14}$/.test(u)){ err.textContent = "NAME: 3-14 LETTERS, NUMBERS OR _"; return; }
+      if (!EMAIL.test(emailEl.value.trim())){ err.textContent = "ENTER A REAL EMAIL."; emailEl.focus(); return; }
+      args.p_email = emailEl.value.trim();
+    } else if (!u){ err.textContent = "ENTER YOUR USERNAME OR EMAIL."; return; }
     if (p.length < 6){ err.textContent = "PASSWORD: AT LEAST 6 CHARACTERS"; return; }
     $("chin").disabled = $("chup").disabled = true; err.textContent = fn === "account_signup" ? "MAKING YOUR CHARACTER..." : "LOGGING IN...";
-    rpc(fn, {p_username: u, p_password: p}).then(function(j){
+    rpc(fn, args).then(function(j){
       if (j.error) throw new Error(j.error);
       setToken(j.token); load(j.account); $("chpass").value = ""; err.textContent = "";
       setMsg(fn === "account_signup" ? "WELCOME! PICK YOUR FIT, THEN SAVE." : "WELCOME BACK.", true);
@@ -89,6 +100,14 @@
     }).catch(function(e){ err.textContent = String(e.message).toUpperCase() + "."; })
       .then(function(){ $("chin").disabled = $("chup").disabled = false; });
   }
+  // accounts made before email was required add one here
+  $("chaddmail").addEventListener("submit", function(e){
+    e.preventDefault();
+    var m = $("chnewmail").value.trim();
+    if (!EMAIL.test(m)){ setMsg("ENTER A REAL EMAIL."); return; }
+    rpc("account_set_email", {p_token: token(), p_email: m}).then(function(a){ acct.has_email = a.has_email; $("chaddmail").hidden = true; setMsg("EMAIL ADDED. NOW SAVE YOUR FIT.", true); })
+      .catch(function(e){ setMsg(String(e.message).toUpperCase() + "."); });
+  });
   loginForm.addEventListener("submit", function(e){ e.preventDefault(); enter("account_login"); });
   $("chup").addEventListener("click", function(){ enter("account_signup"); });
 

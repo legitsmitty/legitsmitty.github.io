@@ -288,6 +288,9 @@ var racers = [
   {spr:TRUCK, pal:{k:"#0c0c10", b:"#2563eb", w:"#9ad8ff", y:"#fff7c2", T:"#111111", g:"#1e3a8a", d:"#3b2a1a", R:"#ff3d1f"}, x:84, y:262, v:0, ph:2.1, lane:84}
 ];
 var ball = null, score = 0, balls = 3, mult = 1, state = "attract";
+// tokens: gold coins that pop up on the table every so often; grabbed ones bank to your My Character account
+var COIN_SPOTS = [[80,60],[45,62],[62,112],[94,106],[30,118],[116,96],[80,168],[58,186],[102,186]];
+var coins = [], tokensGot = 0, coinT = 5;
 var plunge = 0, plunging = false, launchedAt = 0, saved = false, msg = "", msgT = 0, now = 0, shake = 0;
 var muzzleT = 0, slingStreak = 0, slowT = 0, smoke = [], parts = [], rings = [], shakeAmt = 1, flashT = 0;
 // visual explosion: fireball particles, sparks, smoke, a shockwave ring, screen shake. Also sounds off.
@@ -333,6 +336,7 @@ function start(){
   if (overlayOpen()) return;
   score = 0; balls = 3; mult = 1; lanes.forEach(function(l){ l.on = false; }); targets.forEach(function(t){ t.on = false; });
   fires = []; bumpers.forEach(function(b){ if (b.kind === "bottle") freshBottle(b); });
+  coins = []; tokensGot = 0; coinT = 4 + Math.random() * 3;
   state = "play"; newBall(); say("GOOD LUCK", 2); beep(523,.08); setTimeout(function(){ beep(784,.12); }, 90);
 }
 
@@ -521,13 +525,15 @@ function overlayOpen(){ return !enterEl.hidden || !boardEl.hidden; }
 // Logged-in players (My Character window on the desktop): every finished game counts toward clothes unlocks
 function recordToAccount(s){
   var t = null; try { t = localStorage.getItem("smittyToken"); } catch(e){}
-  if (!t || !SB_URL || !(s > 0)) return;
-  fetch(SB_URL + "/rest/v1/rpc/account_record_score", {method:"POST", headers:Board.hdr(), body: JSON.stringify({p_token:t, p_score:s})})
+  if (!SB_URL || !(s > 0 || tokensGot > 0)) return;
+  if (!t){ if (tokensGot > 0) setTimeout(function(){ say("LOG IN TO BANK TOKENS", 3); }, 2200); return; }
+  fetch(SB_URL + "/rest/v1/rpc/account_record_score", {method:"POST", headers:Board.hdr(), body: JSON.stringify({p_token:t, p_score:s, p_tokens:tokensGot})})
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(j){
       if (!j) return;
       var n = (j.unlocked || []).length;
       if (n){ setTimeout(function(){ say(n === 1 ? "NEW CLOTHES UNLOCKED!" : n + " NEW CLOTHES UNLOCKED!", 3.5); jingle(); }, 1800); }
+      else if (j.tokens_added > 0){ setTimeout(function(){ say(j.tokens_added + " TOKEN" + (j.tokens_added > 1 ? "S" : "") + " BANKED", 2.5); }, 1800); }
       try { if (parent !== window) parent.postMessage({type:"smitty-unlocked", items:j.unlocked || []}, location.origin); } catch(e){}
     }).catch(function(){});
 }
@@ -1050,6 +1056,13 @@ function draw(){
   });
   drawGuy();
   drawFires();
+  coins.forEach(function(c){
+    if (c.life < 2.5 && Math.floor(now * 8) % 2) return;
+    var pop = Math.min(1, (now - c.born) * 4), w = Math.max(1, Math.round(Math.abs(Math.cos(now * 4 + c.x)) * 7 * pop)), h = Math.round(9 * pop);
+    var x = Math.round(c.x - w / 2), y = Math.round(c.y - h / 2);
+    px(x - 1, y, w + 2, h, "#1a1420"); px(x, y - 1, w, h + 2, "#1a1420");
+    px(x, y, w, h, "#ffd23f"); if (w > 3){ px(x + 1, y + 1, w - 2, h - 2, "#f0a81f"); px(x + Math.floor(w / 2) - .5, y + 2, 1, h - 4, "#fff7c2"); }
+  });
   bumpers.forEach(drawBumper);
   for (var m = 1; m <= 5; m++){ px(56 + (m-1)*10, 206, 7, 7, m <= mult ? C.orange : C.dim); }
   txt("X", 46, 205, "#6d4bb5");
@@ -1115,10 +1128,11 @@ function drawPanel(){
   }
   box("SCORE", score, 104);
   box("HIGH", Math.max(hiScore(), state === "play" ? 0 : 0), 134);
-  txt("BALL", x0 + 6, 166, "#a78bfa"); txt(state === "play" ? String(Math.max(1, 4 - balls)) : "-", x0 + 73, 166, "#ff9b3d", "right");
-  txt("MULT", x0 + 6, 180, "#a78bfa"); txt("x" + mult, x0 + 73, 180, "#ff9b3d", "right");
-  txt("POWER", x0 + 6, 198, "#a78bfa");
-  px(x0 + 5, 209, 70, 6, "#000"); px(x0 + 6, 210, Math.round(68 * plunge), 4, plunge > .85 ? "#ff4d4d" : C.gold);
+  txt("BALL", x0 + 6, 162, "#a78bfa"); txt(state === "play" ? String(Math.max(1, 4 - balls)) : "-", x0 + 73, 162, "#ff9b3d", "right");
+  txt("MULT", x0 + 6, 174, "#a78bfa"); txt("x" + mult, x0 + 73, 174, "#ff9b3d", "right");
+  txt("TOKEN", x0 + 6, 186, "#a78bfa"); txt(String(tokensGot), x0 + 73, 186, C.gold, "right");
+  txt("POWER", x0 + 6, 200, "#a78bfa");
+  px(x0 + 5, 211, 70, 6, "#000"); px(x0 + 6, 212, Math.round(68 * plunge), 4, plunge > .85 ? "#ff4d4d" : C.gold);
   var y = 226;
   if (state !== "play"){
     if (Math.floor(now*2) % 2 === 0){ txt("PRESS", x0 + 40, y, C.gold, "center"); txt("SPACE", x0 + 40, y + 10, C.gold, "center"); }
@@ -1176,6 +1190,20 @@ function frame(t){
       }
     });
     if (ball && ball.burn > 0){ ball.burn -= dt; if (Math.random() < .6) parts.push({x:ball.x + (Math.random()-.5)*4, y:ball.y, vx:(Math.random()-.5)*10, vy:-20 - Math.random()*30, l:1, decay:2.5, s:1, kind:"fire"}); }
+    if ((coinT -= dt) <= 0){
+      coinT = 7 + Math.random() * 9;
+      var free = COIN_SPOTS.filter(function(sp){ return !coins.some(function(c){ return c.x === sp[0] && c.y === sp[1]; }); });
+      if (coins.length < 2 && free.length){ var sp = free[Math.floor(Math.random() * free.length)]; coins.push({x:sp[0], y:sp[1], life:12, born:now}); beep(1568,.05,"triangle",.03); }
+    }
+    coins.forEach(function(c){ c.life -= dt; });
+    if (ball) coins.forEach(function(c){
+      if (c.life > 0 && Math.hypot(ball.x - c.x, ball.y - c.y) < R + 4){
+        c.life = 0; tokensGot++; add(250); say("+1 TOKEN", .9);
+        beep(988,.06,"square",.05); setTimeout(function(){ beep(1319,.12,"square",.05); }, 70);
+        for (var i = 0; i < 10; i++){ var a = Math.random()*Math.PI*2; parts.push({x:c.x, y:c.y, vx:Math.cos(a)*90, vy:Math.sin(a)*90, l:1, decay:2.5, s:1, kind:"spark"}); }
+      }
+    });
+    coins = coins.filter(function(c){ return c.life > 0; });
     if (gob.cool > 0) gob.cool -= dt;
     if (gob.st === "hold"){
       gob.t -= dt;
@@ -1205,6 +1233,8 @@ function frame(t){
 requestAnimationFrame(frame);
 cv.focus();
 window.smittyPinball = {
+  _coin: function(x, y){ coins.push({x:x, y:y, life:12, born:now}); },
+  _tokens: function(){ return tokensGot; },
   play: function(){ if (state !== "play") start(); cv.focus(); },
   debug: function(){ return {state:state, ball:ball && {x:+ball.x.toFixed(1), y:+ball.y.toFixed(1), vx:+ball.vx.toFixed(1), vy:+ball.vy.toFixed(1)}, score:score, balls:balls, streak:slingStreak}; },
   _place: function(x,y,vx,vy){ if (!ball) newBall(); ball.x=x; ball.y=y; ball.vx=vx; ball.vy=vy; gate.off=false; launchedAt=-1; },
