@@ -862,54 +862,100 @@ function drawTire(p){
   if (p.spin > 0) for (var d = 0; d < 5; d++) px(c.x - 12 - d*2 + Math.random()*3, c.y + 4 + Math.random()*5, 2, 2, "#c08040");
 }
 function ell(x, y, rx, ry, rot, col){ ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fill(); }
+var GUY_OPEN = [
+"........h...h...h.....",
+"........hh..hh..hhhh..",
+".....kkksskksskk...h.h",
+"....kssssddddsssk..hhh",
+"...kssssssssssdddk.hh.",
+"..kssssssskkkkssssk...",
+"kkssssssssssssssssk..h",
+"ksssssssssskkkskkkshhh",
+".kssssssssssssssssshh.",
+"..kkkkkkkkksssskksk...",
+"..kwwwwwwwksssssssk..h",
+"..kmwmmwmmksssssssshhh",
+"..kmmmmmmmksssssssshh.",
+"..kmmmmmmmkssssssddk..",
+"..kmmmmmmmkssssssddk.h",
+"..kmmmmmmmkssssssdddhh",
+"..kmmmmmmmkssssssddkh.",
+"tTttttmmmmksssssssk...",
+"ttttttmmmmkssssssssh..",
+"ttttwwwwwwkssssssssh..",
+"..kkkkkkkkksssssssk...",
+"..ksssssssssssssssk...",
+"...ksdddddsssssssk....",
+"....ksssssssssssk.....",
+".....ksssssssssk......",
+"......ksssddddk.......",
+"......ksssddddk.......",
+"......ksssddddk.......",
+"......ksssddddk.......",
+"......ksssddddk.......",
+".kkkkkRRrrrrrRRkkkkkk.",
+".kqqqqRRqqqqqRRqqqqqk.",
+".krrrrRRrrrrrRRrrrrrk.",
+".krrrrrrrrrrrrrrrrrrk.",
+".krrrrrrrrrrrrrrrrrrk.",
+".krrrrrrrrrrrrrrrrrrk.",
+".kkkkkkkkkkkkkkkkkkkk."];
+var GUY_CHOKE = [
+"........h...h...h.....",
+"........hh..hh..hhhh..",
+".....kkkppkkppkk...h.h",
+"....kpppppppppppk..hhh",
+"...kpppppppppppppk.hh.",
+"..kpppppppppppppppk...",
+"kkppppppppppppppppk..h",
+"kpppppppppppppppppphhh",
+".kppppppppppppppppphh.",
+"..kpppppppppppppppk...",
+".kppppppppppppppppk..h",
+"kpppppppppppppppppphhh",
+"kpppppppppppppppppphh.",
+"kPPPpppppppppppppPPk..",
+"kkkPpppppppppppppPPk.h",
+"kkkPppPPPppppppppPPPhh",
+"kPPPppPPPppppppppPPkh.",
+"kpppppppppppppppppk...",
+"kpppppppppppppppppph..",
+".kppppppppppppppppph..",
+"..kpppppppppppppppk...",
+"..kpppppppppppppppk...",
+"...kpPPPPPpppppppk....",
+"....kpppppppppppk.....",
+".....kpppppppppk......",
+"......kpppPPPPk.......",
+"......kpppPPPPk.......",
+"......kpppPPPPk.......",
+"......kpppPPPPk.......",
+"......kpppPPPPk.......",
+".kkkkkRRrrrrrRRkkkkkk.",
+".kqqqqRRqqqqqRRqqqqqk.",
+".krrrrRRrrrrrRRrrrrrk.",
+".krrrrrrrrrrrrrrrrrrk.",
+".krrrrrrrrrrrrrrrrrrk.",
+".krrrrrrrrrrrrrrrrrrk.",
+".kkkkkkkkkkkkkkkkkkkk."];
+var GUY_PAL = {k:"#1a1420", s:"#f2c29b", d:"#d79a72", h:"#2b2530", w:"#f4efe2", m:"#4a0b18", t:"#e0385a", T:"#ff7a90", r:"#d62839", q:"#ff5a6a", R:"#a3122a"};
 function drawGuy(){
   var hold = gob.st === "hold", k = hold ? 1 - gob.t / 1.5 : 0;           // k: how long he's been choking
-  var sx = hold ? Math.round((Math.random()-.5) * 2) : 0, sy = hold ? Math.round((Math.random()-.5) * 1.5) : 0;
-  ctx.save(); ctx.translate(sx, sy);
-  var X = HX, Y = HY, OUT = "#1a1420";
-  var skin = hold ? (Math.floor(now*8) % 2 ? "#e9858a" : "#d9707e") : "#f2c29b", shade = hold ? "#b8526a" : "#d79a72";
-  // red shirt, collar and thick neck
-  px(X - 8, Y + 13, 19, 7, OUT); px(X - 7, Y + 14, 17, 6, "#d62839"); px(X - 7, Y + 14, 17, 1, "#ff5a6a");
-  px(X - 4, Y + 13, 3, 3, "#a3122a"); px(X + 4, Y + 13, 3, 3, "#a3122a");
-  px(X - 3, Y + 6, 9, 9, OUT); px(X - 2, Y + 6, 7, 9, shade); px(X - 2, Y + 9, 2, 5, skin);
-  // wild hair sticking out the back of his head
-  ctx.lineCap = "round";
-  [[-1.25,4],[-.9,5],[-.55,5],[-.2,5],[.15,4],[.5,4],[.85,3]].forEach(function(h, i){
-    var a = h[0] + Math.sin(now*(hold ? 30 : 3) + i) * (hold ? .15 : .05), r0 = 7, r1 = 8 + h[1];
-    line([X + 3 + Math.cos(a)*r0, Y - 1 + Math.sin(a)*r0], [X + 3 + Math.cos(a)*r1, Y - 1 + Math.sin(a)*r1], 1.5, "#2b2530");
+  var ox = HX - 11, oy = HY - 17;                                       // sprite top-left (mouth lands on MX, MY)
+  if (hold){ ox += Math.round((Math.random()-.5) * 2); oy += Math.round((Math.random()-.5) * 2); }
+  if (!hold){ sprite(GUY_OPEN, GUY_PAL, ox, oy, false); return; }
+  var red = Math.floor(now*8) % 2;
+  GUY_PAL.p = red ? "#e9858a" : "#d9707e"; GUY_PAL.P = "#b8526a";
+  sprite(GUY_CHOKE, GUY_PAL, ox, oy, false);
+  // square eyeballs popping out of his head, bigger the longer he chokes
+  var b = 3 + Math.round(k * 3 + (Math.floor(now*14) % 2));
+  [[ox + 12, oy + 7], [ox + 16, oy + 10]].forEach(function(e){
+    var x = e[0] - Math.floor(b/2), y = e[1] - Math.floor(b/2);
+    px(x - 1, y - 1, b + 2, b + 2, "#1a1420"); px(x, y, b, b, "#ffffff");
+    px(x + Math.floor(b/2) - 1, y + Math.floor(b/2) - 1, 2, 2, "#1a1420");
+    if (b > 4){ px(x, y + b - 1, 1, 1, "#e0385a"); px(x + b - 1, y, 1, 1, "#e0385a"); }
   });
-  ctx.lineCap = "butt";
-  // head, thrown back
-  ell(X, Y, 9.4, 10.6, -.5, OUT); ell(X, Y, 8.4, 9.6, -.5, skin);
-  ell(X + 7, Y + 2, 2, 2.6, -.3, OUT); ell(X + 7, Y + 2, 1.2, 1.8, -.3, shade);     // ear
-  // nose poking up off the front of his face
-  ell(X - 4, Y - 10, 2.6, 2, -.6, OUT); ell(X - 4, Y - 10, 1.8, 1.3, -.6, skin); px(X - 5, Y - 10, 1, 1, shade);
-  if (!hold){
-    // mouth wide open: teeth, dark throat, tongue hanging out
-    var o = gob.st === "spit" ? .8 : 1 + Math.sin(now*4)*.04;
-    ell(MX, MY, 5.2*o, 5.8*o, -.5, OUT);
-    ell(MX, MY, 4.5*o, 5.1*o, -.5, "#f4efe2");
-    ell(MX + .3, MY + .3, 3.4*o, 4*o, -.5, "#4a0b18");
-    ell(MX - 1.2, MY + 2.6, 2.6, 1.6, -.5, "#e0385a"); px(MX - 2, MY + 2, 1, 1, "#ff7a90");
-    // eyes squeezed shut from yelling, brows shoved up, forehead wrinkles
-    line([X - 1, Y - 10], [X + 2, Y - 9], 1.2, OUT); line([X + 3, Y - 6.5], [X + 5.5, Y - 4.5], 1.2, OUT);
-    line([X - 1.5, Y - 12.5], [X + 2.5, Y - 11.5], 1.2, OUT); line([X + 4.5, Y - 9], [X + 7, Y - 6.5], 1.2, OUT);
-    px(X + 3, Y - 12, 2, 1, shade); px(X + 5, Y - 10.5, 2, 1, shade);
-    ell(X - 1, Y + 6, 2, 1.2, -.5, shade);                                          // chin
-  } else {
-    // mouth clamped shut on the ball, cheeks puffed out
-    ell(MX + .5, MY + .5, 4.6, 3.6, -.5, shade); ell(MX - .5, MY - .5, 3.4, 2.4, -.5, skin);
-    line([MX - 2.5, MY + 3], [MX + 3.5, MY - .5], 1.2, OUT);
-    // eyeballs bulging out of his head
-    var b = 2 + k * 1.6 + Math.sin(now*25) * .3;
-    [[X, Y - 10], [X + 4.5, Y - 6]].forEach(function(e){
-      ell(e[0], e[1], b + .8, b + .8, 0, OUT); ell(e[0], e[1], b, b, 0, "#ffffff");
-      px(e[0] + b*.4, e[1] + .3, 1, 1, "#e0385a"); px(e[0] - b*.7, e[1] - .3, 1, 1, "#e0385a");
-      px(e[0] - 1, e[1] - 1, 2, 2, OUT);
-    });
-    if (Math.floor(now*6) % 2) px(X + 9, Y - 6, 1, 2, "#9ad8ff");                  // sweat
-  }
-  ctx.restore();
+  if (Math.floor(now*6) % 2) px(ox + 20, oy + 9, 1, 2, "#9ad8ff");          // sweat
 }
 function drawTNT(p){
   var a = p.segs[0], b = p.segs[1], f = p.flash > 0, dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
