@@ -23,6 +23,10 @@
   .box label{display:block;color:#a78bfa;margin:8px 0 4px}
   .box input,.box textarea{width:100%;box-sizing:border-box;font:inherit;font-size:10px;color:#fff;background:#000;border:2px solid #5b2fb8;padding:7px;outline:none;resize:none}
   .box input:focus,.box textarea:focus{border-color:#ffd23f}
+  .box .opt{color:#6d4bb5}
+  .box label.chk{display:flex;gap:8px;align-items:flex-start;color:#e9d5ff;font-size:8px;line-height:1.6;margin-top:10px;cursor:pointer}
+  .box label.chk input{width:auto;flex:none;margin:1px 0 0;accent-color:#ffd23f}
+  .box .fine{color:#6d4bb5;font-size:7px;line-height:1.6;margin-top:6px}
   .box .row{display:flex;gap:8px;margin-top:12px}
   .box button{flex:1;font:inherit;font-size:10px;color:#120728;background:#ffd23f;border:0;padding:9px 6px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b}
   .box button.alt{background:#5b2fb8;color:#e9d5ff;box-shadow:inset -2px -2px 0 #3b1d73}
@@ -47,7 +51,13 @@
     <label for="fname">YOUR NAME</label>
     <input id="fname" maxlength="14" required>
     <label for="fnote">LEAVE A NOTE</label>
-    <textarea id="fnote" maxlength="80" rows="3"></textarea>
+    <textarea id="fnote" maxlength="80" rows="2"></textarea>
+    <label for="femail">EMAIL <span class="opt">(OPTIONAL)</span></label>
+    <input id="femail" type="email" maxlength="120" autocomplete="email" inputmode="email">
+    <label for="fphone">PHONE <span class="opt">(OPTIONAL)</span></label>
+    <input id="fphone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel">
+    <label class="chk"><input type="checkbox" id="foptin"> <span>TELL ME WHEN SOMEBODY BEATS MY SCORE, AND ADD ME TO THE LEGIT SMITTY MAILING LIST.</span></label>
+    <div class="fine">Not shown on the board. Unsubscribe anytime. Texts: msg &amp; data rates may apply, reply STOP to quit.</div>
     <div class="row"><button type="submit">SAVE</button><button type="button" class="alt" id="fskip">SKIP</button></div>
   </form>
 </div>
@@ -511,7 +521,7 @@ var Board = {
   push: function(e){
     if (!this.shared()) return Promise.resolve(false);
     return fetch(SB_URL + "/rest/v1/rpc/submit_pinball_score", {method:"POST", headers:this.hdr(),
-      body: JSON.stringify({p_name:e.name, p_note:e.note, p_score:e.score})})
+      body: JSON.stringify({p_name:e.name, p_note:e.note, p_score:e.score, p_email:e.opt ? e.email || null : null, p_phone:e.opt ? e.phone || null : null, p_opt_in:!!e.opt})})
       .then(function(r){ return r.ok; }).catch(function(){ return false; });
   }
 };
@@ -544,7 +554,10 @@ function gameOver(){
       document.getElementById("fscore").textContent = score;
       document.getElementById("ftitle").textContent = score > hiScore() ? "NEW HIGH SCORE!" : "ADD YOUR SCORE";
       enterEl.hidden = false; flip(0,false); flip(1,false);
-      var n = document.getElementById("fname"); n.value = ""; try { n.value = (localStorage.getItem("smittyUser") || "").slice(0, 14); } catch(e){} document.getElementById("fnote").value = ""; n.focus();
+      var n = document.getElementById("fname"); n.value = ""; try { n.value = (localStorage.getItem("smittyUser") || "").slice(0, 14); } catch(e){} document.getElementById("fnote").value = ""; ferr.textContent = "";
+      try { var me = JSON.parse(localStorage.getItem("smittyPinballMe")) || {}; } catch(e){ me = {}; }
+      document.getElementById("femail").value = me.email || ""; document.getElementById("fphone").value = me.phone || ""; document.getElementById("foptin").checked = !!me.opt;
+      n.focus();
     }, 1200);
   }
 }
@@ -579,16 +592,24 @@ function spammy(t){
     /(\d[\s().-]*){7,}/.test(t) || /(.)\1{5,}/.test(t) || /\b(free|promo|discount|crypto|bitcoin|giveaway|followers|subscribe|dm me|click)\b/i.test(t);
 }
 var ferr = document.createElement("div"); ferr.style.cssText = "color:#ff6b6b;font-size:8px;margin-top:8px;min-height:10px";
-document.getElementById("fnote").insertAdjacentElement("afterend", ferr);
+document.getElementById("form").querySelector(".row").insertAdjacentElement("beforebegin", ferr);
 document.getElementById("form").addEventListener("submit", function(e){
   e.preventDefault();
   var name = document.getElementById("fname").value.trim().slice(0,14) || "ANON";
   var note = document.getElementById("fnote").value.trim().slice(0,80);
   if (dirty(name) || dirty(note)){ ferr.textContent = "KEEP IT CLEAN, Y'ALL. TRY AGAIN."; beep(150,.2,"square",.05); return; }
   if (spammy(name) || spammy(note)){ ferr.textContent = "NO LINKS, NUMBERS OR SPAM."; beep(150,.2,"square",.05); return; }
+  var email = document.getElementById("femail").value.trim().slice(0,120);
+  var phone = document.getElementById("fphone").value.trim().slice(0,20), opt = document.getElementById("foptin").checked;
+  if (email && !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)){ ferr.textContent = "THAT EMAIL LOOKS OFF."; beep(150,.2,"square",.05); return; }
+  var digits = phone.replace(/[^0-9]/g, "");
+  if (phone && (digits.length < 10 || digits.length > 15)){ ferr.textContent = "THAT PHONE NUMBER LOOKS OFF."; beep(150,.2,"square",.05); return; }
+  if ((email || phone) && !opt){ ferr.textContent = "CHECK THE BOX SO WE CAN HOLLER AT YOU."; beep(150,.2,"square",.05); return; }
+  if (opt && !email && !phone){ ferr.textContent = "ADD AN EMAIL OR PHONE, OR UNCHECK THE BOX."; beep(150,.2,"square",.05); return; }
+  try { localStorage.setItem("smittyPinballMe", JSON.stringify(opt ? {email:email, phone:phone, opt:true} : {})); } catch(e){}
   ferr.textContent = "";
-  var entry = {name:name, note:note, score:score, date:new Date().toISOString().slice(0,10)};
-  scores.push(entry);
+  var entry = {name:name, note:note, score:score, date:new Date().toISOString().slice(0,10), email:email, phone:phone, opt:opt};
+  scores.push({name:name, note:note, score:score, date:entry.date});
   scores.sort(function(a,b){ return b.score - a.score; }); Board.save(scores);
   enterEl.hidden = true; say("SAVED!", 1.5); jingle();
   Board.push(entry).then(function(){ showBoard(); try { if (parent !== window) parent.postMessage("pinball-scores", location.origin); } catch(e){} });

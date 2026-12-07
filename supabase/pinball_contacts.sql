@@ -1,0 +1,7 @@
+-- Pinball high score alerts + Legit Smitty mailing list (already applied to the smitty-pinball project).
+-- pinball_contacts: private (no website access). Filled only when a player checks the opt-in box.
+--   beaten_at / beaten_by_*: set the first time someone passes that player's score (the "you got beat" queue)
+--   notified_at: set once the message has been sent
+-- mailing_list: view of opted-in emails/phones, one per person. Read it in Supabase > Table Editor or SQL Editor.
+-- submit_pinball_score(p_name, p_note, p_score, p_email, p_phone, p_opt_in): new 6-argument version.
+-- The old 3-argument submit_pinball_score still works and just calls the new one with no contact info.
