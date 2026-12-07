@@ -198,6 +198,8 @@
   .ch-tabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
   .ch-tab{font:7px "Press Start 2P",monospace;color:#e9d5ff;background:#2a1457;border:0;padding:5px 5px;cursor:pointer}
   .ch-tab[aria-pressed="true"]{background:#ffd23f;color:#120728}
+  .ch-mode{justify-content:center;margin-bottom:10px}
+  .ch-mode .ch-tab{font-size:8px;padding:6px 12px}
   .ch-items{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:200px;overflow:auto}
   .ch-item{font:7px/1.5 "Press Start 2P",monospace;color:#fff;background:#2a1457;border:0;padding:7px 5px;cursor:pointer;text-align:left;box-shadow:inset 0 0 0 1px #5b2fb8}
   .ch-item[aria-pressed="true"]{background:#5b2fb8;box-shadow:inset 0 0 0 2px #ffd23f}
@@ -431,13 +433,14 @@
   </div>
   <div class="ch-body">
     <form id="chlogin" autocomplete="on">
-      <h2>MAKE YOUR CHARACTER</h2>
-      <input id="chuser" name="username" autocomplete="username" maxlength="254" placeholder="username (or email to log in)" aria-label="Username or email">
-      <input id="chemail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="email" aria-label="Email" hidden>
-      <input id="chpass" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="password" aria-label="Password">
-      <div class="ch-btns"><button type="submit" class="ch-btn" id="chin">LOG IN</button><button type="button" class="ch-btn alt" id="chup">SIGN UP</button></div>
+      <h2 id="chhead">MAKE YOUR CHARACTER</h2>
+      <div class="ch-tabs ch-mode" role="tablist" aria-label="Sign up or log in"><button type="button" class="ch-tab" id="chmodeup" role="tab" aria-pressed="true">SIGN UP</button><button type="button" class="ch-tab" id="chmodein" role="tab" aria-pressed="false">LOG IN</button></div>
+      <input id="chuser" name="username" autocomplete="username" maxlength="254" placeholder="username" aria-label="Username">
+      <input id="chemail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="email" aria-label="Email" required>
+      <input id="chpass" name="password" type="password" autocomplete="new-password" maxlength="72" placeholder="password (6+ characters)" aria-label="Password">
+      <div class="ch-btns"><button type="submit" class="ch-btn" id="chgo">SIGN UP</button></div>
       <div class="ch-err" id="cherr" aria-live="polite"></div>
-      <div class="ch-note">AN EMAIL IS REQUIRED TO SIGN UP.<br>DON'T FORGET YOUR PASSWORD.</div>
+      <div class="ch-note" id="chnote">AN EMAIL IS REQUIRED TO SIGN UP.<br>DON'T FORGET YOUR PASSWORD.</div>
       <div class="ch-note">GRAB TOKENS IN PINBALL TO BUY CLOTHES.</div>
     </form>
     <div id="chmain" hidden>
@@ -966,6 +969,6 @@
 <script src="/guestbook.js?v=2"></script>
 <script src="/closet.js?v=2"></script>
 <script src="/buddy.js?v=2"></script>
-<script src="/character.js?v=5"></script>
+<script src="/character.js?v=6"></script>
 </body>
 </html>
