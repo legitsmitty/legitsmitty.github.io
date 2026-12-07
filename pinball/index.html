@@ -544,7 +544,8 @@ function recordToAccount(s){
       if (!j) return;
       var n = (j.unlocked || []).length;
       if (n){ setTimeout(function(){ say(n === 1 ? "NEW CLOTHES UNLOCKED!" : n + " NEW CLOTHES UNLOCKED!", 3.5); jingle(); }, 1800); }
-      else if (j.tokens_added > 0){ setTimeout(function(){ say(j.tokens_added + " TOKEN" + (j.tokens_added > 1 ? "S" : "") + " BANKED", 2.5); }, 1800); }
+      else if (j.tokens_added > 0){ setTimeout(function(){ say(j.tokens_added + " TOKEN" + (j.tokens_added > 1 ? "S" : "") + " BANKED" + (j.daily_cap ? " (DAILY MAX)" : ""), 2.5); }, 1800); }
+      else if (tokensGot > 0 && j.daily_cap){ setTimeout(function(){ say("DAILY TOKEN MAX HIT. COME BACK TOMORROW", 3); }, 1800); }
       try { if (parent !== window) parent.postMessage({type:"smitty-unlocked", items:j.unlocked || []}, location.origin); } catch(e){}
     }).catch(function(){});
 }
