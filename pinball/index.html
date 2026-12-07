@@ -196,7 +196,7 @@ function rect(x, y, w, h){ return [[x,y],[x+w,y]].concat([[x+w,y+h],[x,y+h],[x,y
 var props = [
   {name:"heartL", segs:shift(HEART_L, 16, 44), circles:[], pts:250, say:["THAT WAS LEGITNESSS","HELPPP MEEEE","KISS ME BABYYYY"], snd:"heart", flash:0, cool:0, kick:130},
   {name:"heartR", segs:shift(HEART_R, 111, 44), circles:[], pts:250, say:["OOVOO GIFT CARD!!!","FART COMP 10+ HRS","GOD IS REAAALLLLLL"], snd:"heart", flash:0, cool:0, kick:130},
-  {name:"cig",  segs:[[102,160],[124,151]], r:2, circles:[], pts:150, say:["LIGHT IT UP","SMOKE EM DOWN","STOP SMOKING TODAY"], snd:"cig", flash:0, cool:0, kick:60, tip:[102,160]},
+  {name:"tnt",  segs:[[102,151],[123,160]], r:3, circles:[], pts:500, say:["KABOOM!","TNT!!!","FIRE IN THE HOLE"], snd:"tnt", flash:0, cool:0, kick:140, tip:[123,160]},
   {name:"tire", segs:[], circles:[{x:38,y:150,r:9}], pts:300, say:["BRAAAP!","BURNIN RUBBER","LET ER RIP"], snd:"bike", flash:0, cool:0, kick:220, spin:0}
 ];
 props.forEach(function(p){ if (p.r === undefined) p.r = 1; });
@@ -205,6 +205,41 @@ function mkFlipper(px, py, len, rest, up){ return {px:px, py:py, len:len, rest:r
 var fl = [mkFlipper(53,264,22, .45, -.45), mkFlipper(107,264,22, Math.PI-.45, Math.PI+.45)];
 
 // ---------- state ----------
+// a car and a truck racing up the road, forever
+var CAR = [
+".kkkkk.",
+"kyrrryk",
+"krrrrrk",
+"krwwwrk",
+"TrwwwrT",
+"krrrrrk",
+"krrrrrk",
+"krwwwrk",
+"TrrrrrT",
+"krrrrrk",
+"kRrrrRk",
+".kkkkk."];
+var TRUCK = [
+".kkkkkk.",
+"kybbbbyk",
+"kbbbbbbk",
+"kbwwwwbk",
+"TbwwwwbT",
+"kbbbbbbk",
+"kbwwwwbk",
+"kkkkkkkk",
+"kgddddgk",
+"TgddddgT",
+"kgddddgk",
+"kgddddgk",
+"TgddddgT",
+"kggggggk",
+"kRbbbbRk",
+".kkkkkk."];
+var racers = [
+  {spr:CAR, pal:{k:"#0c0c10", r:"#e11d48", w:"#9ad8ff", y:"#fff7c2", T:"#111111", R:"#ff3d1f"}, x:68, y:240, v:0, ph:0, lane:68},
+  {spr:TRUCK, pal:{k:"#0c0c10", b:"#2563eb", w:"#9ad8ff", y:"#fff7c2", T:"#111111", g:"#1e3a8a", d:"#3b2a1a", R:"#ff3d1f"}, x:84, y:262, v:0, ph:2.1, lane:84}
+];
 var ball = null, score = 0, balls = 3, mult = 1, state = "attract";
 var plunge = 0, plunging = false, launchedAt = 0, saved = false, msg = "", msgT = 0, now = 0, shake = 0;
 var muzzleT = 0, slingStreak = 0, slowT = 0, smoke = [], parts = [], rings = [], shakeAmt = 1, flashT = 0;
@@ -276,7 +311,7 @@ function propHit(p, h){
   if (p.cool > 0 || h.vn > -25) return;
   p.cool = .25; p.flash = .2;
   if (p.kick){ ball.vx += h.nx * p.kick * .6; ball.vy += h.ny * p.kick * .6; }
-  add(p.pts); say(p.say[Math.floor(Math.random()*p.say.length)], 1.2); sfx(p.snd); boom(ball.x, ball.y, p.name === "tire" ? 1.6 : 1.05);
+  add(p.pts); say(p.say[Math.floor(Math.random()*p.say.length)], 1.2); sfx(p.snd); boom(ball.x, ball.y, p.name === "tire" ? 1.6 : p.name === "tnt" ? 1.8 : 1.05);
   if (p.name === "tire") p.spin = 1.2;
   slingStreak = 0;
 }
@@ -286,6 +321,7 @@ function sfx(k){
   if (k === "can"){ noise(.18, .06); beep(1400,.05,"triangle",.03,900); }
   else if (k === "pack"){ beep(300,.05,"square",.04); beep(200,.06,"triangle",.04); }
   else if (k === "cig"){ noise(.25, .035); }
+  else if (k === "tnt"){ kaboom(1.6); barrage(2, .8, 90); }
   else if (k === "heart"){ beep(659,.12,"triangle",.05,523); setTimeout(function(){ beep(494,.2,"triangle",.045,392); }, 110); }
   else if (k === "bike"){ beep(70,.35,"sawtooth",.07,180); setTimeout(function(){ beep(110,.25,"sawtooth",.05,60); }, 140); }
 }
@@ -765,6 +801,23 @@ function drawTire(p){
   px(c.x - 1, c.y - 1, 2, 2, f ? "#ffd23f" : "#e5e7eb");
   if (p.spin > 0) for (var d = 0; d < 5; d++) px(c.x - 12 - d*2 + Math.random()*3, c.y + 4 + Math.random()*5, 2, 2, "#c08040");
 }
+function drawTNT(p){
+  var a = p.segs[0], b = p.segs[1], f = p.flash > 0, dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
+  function at(t){ return [a[0] + dx*t, a[1] + dy*t]; }
+  ctx.lineCap = "butt";
+  line([a[0]-ux, a[1]-uy], [b[0]+ux, b[1]+uy], 7, "#1a1420");
+  line(a, b, 5, f ? "#ffffff" : "#c8102e");
+  line(at(0), at(1), 1.5, f ? "#ffffff" : "#e8475a");                 // shine
+  [.22, .78].forEach(function(t){ line(at(t - .04), at(t + .04), 5, "#f4efe2"); });   // paper bands
+  line(at(.43), at(.57), 5, "#1a1420"); line(at(.45), at(.55), 3, "#ffd23f");          // little TNT tag
+  ctx.lineCap = "round";
+  // fuse with a burning spark
+  ctx.strokeStyle = "#5a4636"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b[0]+ux, b[1]+uy);
+  ctx.quadraticCurveTo(b[0]+5, b[1]-2, 127.5, 162); ctx.stroke();
+  var fl2 = Math.floor(now*12) % 2 === 0;
+  px(126, 161, 3, 3, fl2 ? "#ffd23f" : "#ff8a1f"); px(127, 162, 1, 1, "#ffffff");
+  smoke.forEach(function(s){ px(s.x, s.y, 1, 1, "rgba(220,220,235," + (s.l * .5).toFixed(2) + ")"); });
+}
 function drawCig(p){
   var a = p.segs[0], b = p.segs[1], f = p.flash > 0;
   line(a, b, 4, "#1a1420"); line(a, b, 3, "#f3f0e8");
@@ -782,7 +835,9 @@ function draw(){
   ctx.fillStyle = g; ctx.fillRect(0,0,TW,H);
   for (var i = 0; i < 9; i++) px(10 + i*14, 196 + Math.sin(i)*6, 18, 3, "rgba(124,58,237,.18)");
   stars.forEach(function(s){ var tw = s[2] && Math.floor(now*3 + s[0]) % 3 === 0; px(s[0], s[1], 1, 1, tw ? "#ffffff" : "#6f5aa8"); });
-  px(64, 250, 32, 50, "rgba(160,96,40,.25)"); for (var d = 0; d < 6; d++) px(79, 252 + d*8, 2, 4, "rgba(255,210,63,.35)");
+  px(64, 0, 32, 300, "rgba(160,96,40,.25)"); px(64, 0, 1, 300, "rgba(255,255,255,.12)"); px(95, 0, 1, 300, "rgba(255,255,255,.12)");
+  for (var d = 0; d < 38; d++) px(79, 2 + d*8, 2, 4, "rgba(255,210,63,.35)");
+  racers.forEach(function(r){ sprite(r.spr, r.pal, Math.round(r.x), Math.round(r.y), false); });
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   // arched titles
   arcText("LEGIT", 80, 152, 92, .17, false, C.gold, "#7a2e00");
@@ -804,7 +859,7 @@ function draw(){
   props.forEach(function(p){
     if (p.name === "heartL") drawHeart(HEART.L, 16, 44, p.flash > 0, p.flash > 0 ? -1 : 0);
     else if (p.name === "heartR") drawHeart(HEART.R, 111, 44, p.flash > 0, p.flash > 0 ? -1 : 0);
-    else if (p.name === "cig") drawCig(p);
+    else if (p.name === "tnt") drawTNT(p);
     else if (p.name === "tire") drawTire(p);
   });
   drawFires();
@@ -896,7 +951,8 @@ function frame(t){
   if (!overlayOpen()){ var n = 12, h = dt / n; for (var i = 0; i < n; i++) step(h); unstick(dt); }
   bumpers.forEach(function(b){ b.flash -= dt; }); fl.forEach(function(f){ if (f.cool > 0) f.cool -= dt; }); slings.forEach(function(s){ s.flash -= dt; s.cool -= dt; });
   targets.forEach(function(q){ q.flash -= dt; }); props.forEach(function(p){ p.flash -= dt; p.cool -= dt; if (p.spin > 0) p.spin -= dt; });
-  if (Math.random() < .25) smoke.push({x:100 + Math.random()*2, y:157, l:1, vx:(Math.random()-.5)*6});
+  if (Math.random() < .5) parts.push({x:127 + Math.random(), y:162, vx:(Math.random()-.5)*50, vy:-20 - Math.random()*50, l:1, decay:4 + Math.random()*3, s:1, kind:"spark"});
+  if (Math.random() < .12) smoke.push({x:127, y:161, l:1, vx:(Math.random()-.5)*6});
   fl.forEach(function(f){ if (Math.random() < .2) smoke.push({x:f.px + Math.cos(f.a)*(f.len+1), y:f.py + Math.sin(f.a)*(f.len+1) - 1, l:1, vx:(Math.random()-.5)*6}); });
   if (state === "play" && !overlayOpen()){
     bumpers.forEach(function(b){ if (b.broken && (b.back -= dt) <= 0){ freshBottle(b); beep(1800,.04,"triangle",.04); beep(2400,.05,"triangle",.03); } });
@@ -924,6 +980,13 @@ function frame(t){
     q.vy += (q.kind === "smoke" ? -15 : q.kind === "spark" || q.kind === "glass" ? 200 : q.kind === "drop" ? 160 : 40) * dt; q.l -= q.decay*dt; });
   parts = parts.filter(function(q){ return q.l > 0; });
   rings.forEach(function(r){ r.r += (r.max - r.r) * 9 * dt; r.l -= 3*dt; }); rings = rings.filter(function(r){ return r.l > 0; });
+  racers.forEach(function(r){
+    r.v = 46 + 16*Math.sin(now*.6 + r.ph) + 6*Math.sin(now*1.7 + r.ph*2);
+    r.y -= r.v * dt;
+    if (r.y < -20){ r.y = 304 + Math.random()*10; }
+    r.x = r.lane + Math.sin(now*1.3 + r.ph) * .8;
+    if (Math.random() < .15) parts.push({x:r.x + 3, y:r.y + r.spr.length, vx:(Math.random()-.5)*6, vy:10, l:.6, decay:1.2, s:1, kind:"smoke"});
+  });
   if (flashT > 0) flashT -= dt; if (muzzleT > 0) muzzleT -= dt;
   if (msgT > 0 && msgT < 90) msgT -= dt; shake -= dt; if (shake <= 0) shakeAmt = 1;
   draw(); requestAnimationFrame(frame);
