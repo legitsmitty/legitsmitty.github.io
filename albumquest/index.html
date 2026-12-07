@@ -703,12 +703,13 @@ function renderHud(){
   $('#tok').textContent=acct?(acct.tokens||0):0;
   const st=album.streak||{};$('#streak').textContent='STREAK '+(st.last===ymd(today())||st.last===ymd(addDays(today(),-1))?st.n:0);
   const rel=parse(album.release),pr=progress();
-  if(!rel){$('#days').textContent='--';$('#hint').innerHTML='Tap <b>START</b> on the map, or open the <b>CALENDAR</b>, and pick your release day.';return}
+  if(!rel){$('#days').textContent='--';$('#hint').innerHTML='Pick your release day in the <b>CALENDAR</b>. Every deadline counts back from it.';return}
   const d=dayDiff(today(),rel);$('#days').textContent=d>=0?d:'OUT';
-  if(pr.k>=9){$('#hint').innerHTML='<b>YOU REACHED THE EDGE OF THE STARS.</b> The record is out.';return}
+  if(pr.k>=9){$('#hint').innerHTML='<b>RELEASE DAY.</b> The record is out. Go enjoy it.';return}
   const x=album.sched[pr.k],due=addDays(rel,-7*x.weeks),left=dayDiff(today(),due);
   const fu=songs[album.firstUp],fuTxt=fu&&fu.inAlbum&&lvlOf(fu)<4?'First up: <b>'+esc(fu.title)+'</b>. ':'';
-  const ph=phase();$('#hint').innerHTML='<b style="color:var(--gold)">CHAPTER '+ph.ch+': '+ph.name+'.</b> '+esc(ph.tip)+' '+fuTxt+'Next landmark: <b>'+NAMES[pr.k+1]+'</b> ('+esc(x.name.toLowerCase())+'), '+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+'. Roll the dice for a quest, or tap a landmark.';
+  const ph=phase(),T=tracks(),there=T.filter(s=>lvlOf(s)>=ph.gate).length,stageGoal={write:1,demo:2,track:4,mix:6,master:8}[x.id];
+  $('#hint').innerHTML='<b style="color:var(--gold)">CHAPTER '+ph.ch+' · '+ph.name+'.</b> Up next: <b>'+esc(x.name.toLowerCase())+'</b> by <b>'+fmt(due)+'</b> ('+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+')'+(stageGoal&&T.length?'. <b>'+T.filter(s=>lvlOf(s)>=stageGoal).length+' of '+T.length+'</b> songs are '+LV[stageGoal].toLowerCase():'')+'. '+esc(ph.tip)+' '+fuTxt;
 }
 function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar();if(!$('#ov').hidden)refreshPanel();checkClue()}
 
