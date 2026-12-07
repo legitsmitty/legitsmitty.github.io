@@ -1,30 +1,32 @@
-// Legit Smitty character closet: the item catalog (with the pinball score each one unlocks at)
-// and a layered pixel renderer. Shared by the My Character window. Item ids and unlock scores
-// must match the list in supabase/accounts.sql (the server checks unlocks when an outfit is saved).
+// Legit Smitty character closet: the item catalog (with each item's token price; 0 = free)
+// and a layered pixel renderer. Shared by the My Character window and the corner buddy. Item ids and
+// prices must match closet_items() in Supabase (the server checks ownership when an outfit is saved).
 (function(){
   var K = "#1a1420";                                // outline
-  var SLOTS = ["skin", "hairColor", "hair", "hat", "top", "bottom", "shoes", "face", "held"];
-  var LABELS = {skin:"Skin", hairColor:"Hair Color", hair:"Hair", hat:"Hats", top:"Tops", bottom:"Bottoms", shoes:"Shoes", face:"Face", held:"In Hand"};
+  var SLOTS = ["skin", "hairColor", "hair", "hat", "top", "bottom", "shoes", "face", "held", "habit"];
+  var LABELS = {skin:"Skin", hairColor:"Hair Color", hair:"Hair", hat:"Hats", top:"Tops", bottom:"Bottoms", shoes:"Shoes", face:"Face", held:"In Hand", habit:"Habit"};
 
-  // [id, name, unlock score]
+  // [id, name, price in tokens]
   var CATALOG = {
     skin:      [["s1","Light",0],["s2","Fair",0],["s3","Tan",0],["s4","Brown",0],["s5","Deep",0]],
     hairColor: [["brown","Brown",0],["black","Black",0],["blonde","Blonde",0],["ginger","Ginger",0],["gray","Gray",0]],
-    hair:      [["shaggy","Shaggy",0],["buzz","Buzz",0],["bald","Bald",0],["long","Long",0],["mullet","Mullet",10000],["wild","Screamin' Hair",100000]],
-    hat:       [["none","No Hat",0],["beanie","Beanie",0],["trucker","Trucker Hat",0],["cowboy","Cowboy Hat",25000],["lstrucker","Legit Smitty Trucker",50000],["partyhat","Party Hat",150000]],
-    top:       [["tee","White Tee",0],["hoodie","Hoodie",0],["flannel","Flannel",10000],["pearlsnap","Pearl Snap",25000],["albumtee","Album Tee",50000],["redshirt","Screamin' Red Shirt",75000],["rhinestone","Rhinestone Jacket",400000]],
-    bottom:    [["jeans","Jeans",0],["shorts","Shorts",0],["blackjeans","Black Jeans",10000],["overalls","Overalls",50000],["rhinepants","Rhinestone Pants",400000]],
-    shoes:     [["sneakers","Sneakers",0],["boots","Cowboy Boots",25000],["muddy","Muddy Boots",100000]],
-    face:      [["none","Nothing",0],["glasses","Glasses",0],["shades","Sunglasses",10000],["stache","Mustache",25000],["bandana","Bandana",25000]],
-    held:      [["none","Nothing",0],["mic","Microphone",0],["guitar","Guitar",50000],["jug","Moonshine Jug",100000],["cig","Lit Cigarette",150000],["tnt","Dynamite",250000]]
+    hair:      [["shaggy","Shaggy",0],["buzz","Buzz",0],["bald","Bald",0],["long","Long",0],["mullet","Mullet",1],["wild","Screamin' Hair",4]],
+    hat:       [["none","No Hat",0],["beanie","Beanie",0],["trucker","Trucker Hat",0],["cowboy","Cowboy Hat",2],["lstrucker","Legit Smitty Trucker",3],["partyhat","Party Hat",5]],
+    top:       [["tee","White Tee",0],["hoodie","Hoodie",0],["flannel","Flannel",1],["pearlsnap","Pearl Snap",2],["albumtee","Album Tee",3],["redshirt","Screamin' Red Shirt",4],["rhinestone","Rhinestone Jacket",5]],
+    bottom:    [["jeans","Jeans",0],["shorts","Shorts",0],["blackjeans","Black Jeans",1],["overalls","Overalls",3],["rhinepants","Rhinestone Pants",5]],
+    shoes:     [["sneakers","Sneakers",0],["boots","Cowboy Boots",2],["muddy","Muddy Boots",4]],
+    face:      [["none","Nothing",0],["glasses","Glasses",0],["shades","Sunglasses",1],["stache","Mustache",2],["bandana","Bandana",2]],
+    held:      [["none","Nothing",0],["mic","Microphone",0],["guitar","Guitar",3],["jug","Moonshine Jug",4],["cig","Lit Cigarette",5],["tnt","Dynamite",5]],
+    // what your corner buddy does when he's killing time
+    habit:     [["mix","A Little of Everything",0],["smoke","Smoking",0],["gum","Bubble Gum",0],["sleepy","Sleepy",0]]
   };
-  var DEFAULT = {skin:"s2", hairColor:"brown", hair:"shaggy", hat:"trucker", top:"tee", bottom:"jeans", shoes:"sneakers", face:"none", held:"none"};
+  var DEFAULT = {skin:"s2", hairColor:"brown", hair:"shaggy", hat:"trucker", top:"tee", bottom:"jeans", shoes:"sneakers", face:"none", held:"none", habit:"mix"};
 
   var SKIN = {s1:["#ffe0c4","#e9bd99"], s2:["#f2c29b","#d79a72"], s3:["#d9a06e","#b97f4f"], s4:["#a8693f","#86502c"], s5:["#6b4026","#52301c"]};
   var HAIR = {brown:["#6b4423","#4a2d16"], black:["#2b2530","#16121a"], blonde:["#e8c15a","#b8922f"], ginger:["#c8642a","#9a4719"], gray:["#b5b0ba","#86818c"]};
 
-  function unlockOf(slot, id){ var l = CATALOG[slot] || []; for (var i = 0; i < l.length; i++) if (l[i][0] === id) return l[i][2]; return null; }
-  function clean(o){ var r = {}; SLOTS.forEach(function(s){ r[s] = (o && unlockOf(s, o[s]) !== null) ? o[s] : DEFAULT[s]; }); return r; }
+  function priceOf(slot, id){ var l = CATALOG[slot] || []; for (var i = 0; i < l.length; i++) if (l[i][0] === id) return l[i][2]; return null; }
+  function clean(o){ var r = {}; SLOTS.forEach(function(s){ r[s] = (o && priceOf(s, o[s]) !== null) ? o[s] : DEFAULT[s]; }); return r; }
 
   // ---- pixel grid renderer: 32 x 48 art pixels, then an outline pass ----
   var W = 32, H = 48;
@@ -121,5 +123,5 @@
     for (i = 0; i < W * H; i++) if (out[i]){ ctx.fillStyle = out[i]; ctx.fillRect((i % W) * scale, Math.floor(i / W) * scale, scale, scale); }
   }
 
-  window.SmittyCloset = {CATALOG: CATALOG, SLOTS: SLOTS, LABELS: LABELS, DEFAULT: DEFAULT, unlockOf: unlockOf, clean: clean, render: render, SKIN: SKIN, HAIR: HAIR};
+  window.SmittyCloset = {CATALOG: CATALOG, SLOTS: SLOTS, LABELS: LABELS, DEFAULT: DEFAULT, priceOf: priceOf, clean: clean, render: render, SKIN: SKIN, HAIR: HAIR};
 })();

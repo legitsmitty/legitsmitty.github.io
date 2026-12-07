@@ -47,8 +47,10 @@
   var DUR = {smoke: 6.5, gum: 5, snore: 7};
   var ACTS = ["smoke", "gum", "snore"], act = "idle", t = 0, dur = 2.5, last = 0, puffs = [], splat = [];
   function next(){
-    if (act === "idle"){ act = ACTS[Math.floor(Math.random() * ACTS.length)]; dur = DUR[act]; }
-    else { act = "idle"; dur = 1.5 + Math.random() * 2; }
+    // the Habit picked in My Character: one thing, or a little of everything
+    var h = {smoke: "smoke", gum: "gum", sleepy: "snore"}[outfit.habit];
+    if (act === "idle"){ act = h || ACTS[Math.floor(Math.random() * ACTS.length)]; dur = DUR[act]; }
+    else { act = "idle"; dur = h ? .8 + Math.random() : 1.5 + Math.random() * 2; }
     t = 0; puffs = []; splat = [];
   }
   function frame(now){
