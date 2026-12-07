@@ -1175,6 +1175,7 @@ function frame(t){
 requestAnimationFrame(frame);
 cv.focus();
 window.smittyPinball = {
+  play: function(){ if (state !== "play") start(); cv.focus(); },
   debug: function(){ return {state:state, ball:ball && {x:+ball.x.toFixed(1), y:+ball.y.toFixed(1), vx:+ball.vx.toFixed(1), vy:+ball.vy.toFixed(1)}, score:score, balls:balls, streak:slingStreak}; },
   _place: function(x,y,vx,vy){ if (!ball) newBall(); ball.x=x; ball.y=y; ball.vx=vx; ball.vy=vy; gate.off=false; launchedAt=-1; },
   _end: function(s){ score = s; balls = 1; ball = {x:80,y:305,vx:0,vy:50}; launchedAt = -1; saved = true; }

@@ -441,7 +441,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=24");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=25");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(){ game.removeAttribute("src"); },
     // wide screens: pinball on the right, media player moved left so they don't overlap
@@ -537,7 +537,12 @@
     }
     load(); setInterval(function(){ if (!document.hidden) load(); }, 30000);
     window.addEventListener("message", function(e){ if (e.origin === location.origin && e.data === "pinball-scores") load(); });
-    document.getElementById("hsplay").addEventListener("click", function(){ pbWanted = true; openPinball(); try { game.contentWindow.focus(); } catch(e){} });
+    document.getElementById("hsplay").addEventListener("click", function(){
+      pbWanted = true; openPinball(); if (window.smittyMusic) window.smittyMusic.pause();
+      // start a game right away (or as soon as the game finishes loading)
+      function go(){ try { game.contentWindow.smittyPinball.play(); game.contentWindow.focus(); return true; } catch(e){ return false; } }
+      if (!go()) game.addEventListener("load", function once(){ game.removeEventListener("load", once); setTimeout(go, 50); });
+    });
   })();
   openScores(true);
 
