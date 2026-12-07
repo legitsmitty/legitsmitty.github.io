@@ -438,13 +438,13 @@ function launch(){
 
 // ---------- high scores ----------
 // Board storage. Shared online board (Supabase) when SB_URL/SB_KEY are set; this browser's copy is the fallback.
-var SB_URL = "", SB_KEY = "";   // Supabase project URL and public anon key
+var SB_URL = "https://xrodirstkmajihdfjmoe.supabase.co", SB_KEY = "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC";   // Supabase project URL and publishable (public) key
 var Board = {
   key: "smittyPinballScores",
   shared: function(){ return !!(SB_URL && SB_KEY); },
   load: function(){ try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch(e){ return []; } },
   save: function(list){ try { localStorage.setItem(this.key, JSON.stringify(list)); } catch(e){} },
-  hdr: function(){ return {"apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY, "Content-Type":"application/json"}; },
+  hdr: function(){ return {"apikey":SB_KEY, "Content-Type":"application/json"}; },
   pull: function(){
     if (!this.shared()) return Promise.resolve(null);
     var self = this;
