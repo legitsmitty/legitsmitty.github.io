@@ -77,10 +77,21 @@ addEventListener("resize", fit); fit();
 // ---------- sound ----------
 var ac = null, muted = false;
 var master = null, NOISE = null;
+// volume knob (0-1), set from the knob on the site's Pinball window; remembered between visits
+var volNode = null, VOL = 0.8;
+try { var sv = parseFloat(localStorage.getItem("smittyPinballVol")); if (sv >= 0 && sv <= 1) VOL = sv; } catch(e){}
+function vol2gain(v){ return v * v; }
+window.setVolume = function(v){
+  VOL = Math.max(0, Math.min(1, +v || 0));
+  try { localStorage.setItem("smittyPinballVol", String(VOL)); } catch(e){}
+  if (volNode && ac) volNode.gain.setTargetAtTime(vol2gain(VOL), ac.currentTime, .03);
+};
+window.getVolume = function(){ return VOL; };
 function audio(){
   if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
   if (ac && !master){
-    master = ac.createDynamicsCompressor(); master.threshold.value = -18; master.ratio.value = 8; master.connect(ac.destination);
+    master = ac.createDynamicsCompressor(); master.threshold.value = -18; master.ratio.value = 8;
+    volNode = ac.createGain(); volNode.gain.value = vol2gain(VOL); master.connect(volNode); volNode.connect(ac.destination);
     var n = ac.sampleRate * 2; NOISE = ac.createBuffer(1, n, ac.sampleRate); var ch = NOISE.getChannelData(0);
     for (var i = 0; i < n; i++) ch[i] = Math.random()*2 - 1;
   }

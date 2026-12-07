@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legit Smitty</title>
 <meta name="description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Legit Smitty">
+<meta property="og:title" content="Legit Smitty">
+<meta property="og:description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
+<meta property="og:url" content="https://legitsmitty.github.io/">
+<meta property="og:image" content="https://legitsmitty.github.io/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Legit Smitty site: a retro computer desktop with a pinball game and a media player">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Legit Smitty">
+<meta name="twitter:description" content="Legit Smitty — songwriter, producer and recording artist in Nashville, TN.">
+<meta name="twitter:image" content="https://legitsmitty.github.io/img/share.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/xp.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +92,13 @@
   #pbwin.max .xp-title{border-radius:0;cursor:default}
   #pbwin.max .game{flex:1;min-height:0}
   #pbwin.max .game iframe{aspect-ratio:auto;height:100%}
+  /* volume knob in the Pinball menu bar */
+  .xp-menu .vol{margin-left:auto;display:flex;align-items:center;gap:5px;padding-right:2px}
+  .vol-l{font-size:11px;color:#444}
+  .knob{position:relative;width:18px;height:18px;border-radius:50%;cursor:ns-resize;touch-action:none;
+    background:radial-gradient(circle at 35% 30%,#fff,#d8d4c4 45%,#8d8a7c);border:1px solid #6b685c;box-shadow:0 1px 1px rgba(0,0,0,.35)}
+  .knob i{position:absolute;left:50%;top:2px;width:2px;height:6px;margin-left:-1px;background:#0831d9;border-radius:1px;transform-origin:1px 7px}
+  .knob:focus-visible{outline:1px dotted #000;outline-offset:2px}
   /* New record pop-up */
   .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
   .promo-body img{display:block;width:100%;height:auto}
@@ -216,7 +236,7 @@
       <button type="button" class="xp-b x" data-act="close" aria-label="Close Pinball">×</button>
     </span>
   </div>
-  <div class="xp-menu"><span aria-hidden="true">Game</span><button type="button" class="menu-btn" id="pbbig">Bigger</button><button type="button" class="menu-btn" id="pbfull">Full Screen</button><span aria-hidden="true">Help</span></div>
+  <div class="xp-menu"><span aria-hidden="true">Game</span><button type="button" class="menu-btn" id="pbbig">Bigger</button><button type="button" class="menu-btn" id="pbfull">Full Screen</button><span aria-hidden="true">Help</span><span class="vol"><span class="vol-l" aria-hidden="true">Vol</span><span class="knob" id="pbvol" role="slider" tabindex="0" aria-label="Pinball volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" title="Volume: drag up or down, or scroll"><i></i></span></span></div>
   <div class="game"><iframe id="pbframe" title="Legit Smitty Pinball" allow="fullscreen" allowfullscreen></iframe></div>
   <div class="xp-status"><span>Space to start and launch</span><span class="wide">Z and / are the flippers</span></div>
   <div class="xp-grip" id="pbgrip" title="Drag to resize" aria-hidden="true"></div>
@@ -363,10 +383,33 @@
   app("plwin", "pltask", ["plbtn"], {width: 360});
   // Pinball: load the game when the window opens, unload it on close
   var game = document.getElementById("pbframe");
+  // Pinball volume knob: drag up/down, scroll, or arrow keys. Remembered between visits.
+  (function(){
+    var k = document.getElementById("pbvol"), ind = k.querySelector("i"), v = 0.8;
+    try { var sv = parseFloat(localStorage.getItem("smittyPinballVol")); if (sv >= 0 && sv <= 1) v = sv; } catch(e){}
+    function send(){ try { if (game.contentWindow && game.contentWindow.setVolume) game.contentWindow.setVolume(v); } catch(e){} }
+    function set(n){ v = Math.max(0, Math.min(1, Math.round(n * 100) / 100));
+      ind.style.transform = "rotate(" + (-135 + 270 * v) + "deg)";
+      k.setAttribute("aria-valuenow", Math.round(v * 100)); k.title = "Volume " + Math.round(v * 100) + "%";
+      try { localStorage.setItem("smittyPinballVol", String(v)); } catch(e){}
+      send(); }
+    set(v);
+    game.addEventListener("load", send);
+    var y0 = 0, v0 = 0, on = false;
+    k.addEventListener("pointerdown", function(e){ on = true; y0 = e.clientY; v0 = v; k.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
+    k.addEventListener("pointermove", function(e){ if (on) set(v0 + (y0 - e.clientY) / 120); });
+    k.addEventListener("pointerup", function(){ on = false; });
+    k.addEventListener("pointercancel", function(){ on = false; });
+    k.addEventListener("wheel", function(e){ e.preventDefault(); set(v + (e.deltaY < 0 ? .05 : -.05)); }, {passive: false});
+    k.addEventListener("keydown", function(e){
+      var d = {ArrowUp: .05, ArrowRight: .05, ArrowDown: -.05, ArrowLeft: -.05}[e.key];
+      if (e.key === "Home") d = -1; if (e.key === "End") d = 1;
+      if (d){ e.preventDefault(); e.stopPropagation(); set(v + d); } });
+  })();
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=22");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=23");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(){ game.removeAttribute("src"); },
     // wide screens: pinball on the right, media player moved left so they don't overlap
