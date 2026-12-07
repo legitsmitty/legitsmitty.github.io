@@ -148,6 +148,15 @@
   .slot-tip{display:block;width:100%;margin-top:6px;font:9px "Press Start 2P",monospace;color:#120728;background:#ffd23f;border:0;padding:9px 6px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b;text-decoration:none}
   .slot-tip:hover,.slot-tip:focus-visible{background:#fff;outline:none}
   .slot-tip[hidden]{display:none}
+  .bundles{margin-top:12px;padding-top:10px;border-top:2px dotted #3b1d73}
+  .bundles h3{margin:0 0 8px;font:400 10px "Press Start 2P",monospace;color:#7cf27c;letter-spacing:1px}
+  .bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .bgrid button{font:6px/1.5 "Press Start 2P",monospace;color:#e9d5ff;background:#2a1457;border:0;padding:6px 2px;cursor:pointer;box-shadow:inset -2px -2px 0 #170a33,inset 2px 2px 0 #5b2fb8}
+  .bgrid button b{display:block;font-weight:400;font-size:11px;color:#ffd23f}
+  .bgrid button i{display:block;font-style:normal;font-size:8px;color:#7cf27c;margin-top:3px}
+  .bgrid button:hover,.bgrid button:focus-visible{background:#5b2fb8;outline:none}
+  .bgrid button:disabled{opacity:.5;cursor:wait}
+  .bmsg{margin:8px 0 0;font-size:7px;color:#a78bfa;line-height:1.7}
   .slot-prize{min-height:0;margin:0 0 6px;color:#7cf27c;font-size:8px;line-height:1.7}
   .slot-prize:empty{display:none}
   .slot-own{display:inline-block;margin-top:10px;color:#a78bfa;font-size:7px;text-underline-offset:3px}
@@ -496,6 +505,16 @@
     <p class="slot-prize" id="slotprize" aria-live="polite"></p>
     <a class="slot-tip" id="slottip" hidden target="_blank" rel="noopener" href="/tips/">TIP $0.00</a>
     <a class="slot-own" href="/tips/" target="_blank" rel="noopener">or pick your own amount</a>
+    <div class="bundles">
+      <h3>TOKEN BUNDLES</h3>
+      <div class="bgrid" id="bgrid">
+        <button type="button" data-b="b1"><b>25</b> TOKENS<i>$1</i></button>
+        <button type="button" data-b="b3"><b>100</b> TOKENS<i>$3</i></button>
+        <button type="button" data-b="b5"><b>200</b> TOKENS<i>$5</i></button>
+        <button type="button" data-b="b10"><b>500</b> TOKENS<i>$10</i></button>
+      </div>
+      <p class="bmsg" id="bmsg" aria-live="polite">TOKENS LAND ON YOUR MY CHARACTER ACCOUNT AFTER YOU PAY</p>
+    </div>
   </div>
   <div class="xp-status"><span>Feeling lucky?</span><span class="wide">Legit Smitty Tip Jar</span></div>
 </div>
@@ -882,6 +901,41 @@
         }).catch(function(){});
     }
     lever.addEventListener("click", pull);
+
+    // ---- token bundles + tips that earn tokens ----
+    // The server hands out a one-time ref for the logged-in account; Stripe carries it back to the
+    // stripe-webhook function, which adds the tokens only after the payment goes through.
+    var SB = "https://xrodirstkmajihdfjmoe.supabase.co", KEY = "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC";
+    var bmsg = document.getElementById("bmsg");
+    function session(){ try { return localStorage.getItem("smittyToken"); } catch(e){ return null; } }
+    function getRef(bundle){
+      return fetch(SB + "/rest/v1/rpc/account_donation_ref", {method: "POST", headers: {"apikey": KEY, "Content-Type": "application/json"},
+        body: JSON.stringify({p_token: session(), p_bundle: bundle || null})}).then(function(r){ if (!r.ok) throw r.status; return r.json(); });
+    }
+    function checkout(cents, bundle, btn){
+      var w = window.open("about:blank", "_blank");   // open now so popup blockers allow it
+      if (btn) btn.disabled = true;
+      getRef(bundle).then(function(j){
+        var url = STRIPE + "?prefilled_amount=" + cents + "&client_reference_id=" + encodeURIComponent(j.ref);
+        if (w) w.location.href = url; else location.href = url;
+        bmsg.style.color = ""; bmsg.textContent = "FINISH UP IN THE STRIPE TAB. TOKENS SHOW UP A MINUTE AFTER YOU PAY.";
+      }).catch(function(){
+        if (w) w.close();
+        bmsg.style.color = "#ff6b6b"; bmsg.textContent = "COULDN'T START THAT. LOG IN TO MY CHARACTER AND TRY AGAIN.";
+      }).then(function(){ if (btn) btn.disabled = false; });
+    }
+    var PRICES = {b1: 100, b3: 300, b5: 500, b10: 1000};
+    document.getElementById("bgrid").addEventListener("click", function(e){
+      var b = e.target.closest("button[data-b]"); if (!b) return;
+      if (!session()){ bmsg.style.color = "#ffd23f"; bmsg.textContent = "LOG IN TO MY CHARACTER FIRST SO THE TOKENS HAVE SOMEWHERE TO GO"; return; }
+      checkout(PRICES[b.dataset.b], b.dataset.b, b);
+    });
+    // slot machine tips earn tokens too (25 per dollar) when you're logged in
+    tip.addEventListener("click", function(e){
+      if (!session()) return;   // not logged in: plain tip link
+      e.preventDefault();
+      var m = /prefilled_amount=(\d+)/.exec(tip.href); checkout(m ? +m[1] : 50, null, null);
+    });
   })();
 
   // Phones: stack the windows in the page, top to bottom: New Record, Media Player (playlist), Pinball
