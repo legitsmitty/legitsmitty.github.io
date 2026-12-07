@@ -117,53 +117,20 @@ function kaboom(size){
   og.gain.setValueAtTime(Math.min(.64, .2*size), t); og.gain.exponentialRampToValueAtTime(.0001, t + d);
   o.connect(og); og.connect(out()); o.start(t); o.stop(t + d + .05);
 }
-// Wilhelm-style scream (synthesized): a yelp that jumps up, hangs there wobbling, then falls off.
-// Takes turns with the four "help" screams (sfx/help-1..4.mp3): a shuffled rotation through all five.
+// Scream when the guy swallows the ball: the four uploaded "help" screams (sfx/help-1..4.mp3),
+// in a shuffled rotation so each one plays before any repeats.
 var screamBag = [];
 function scream(){
   if (!ac || muted) return;
   var helps = SFX.help || [];
+  if (!helps.length) return;
   if (!screamBag.length){
-    for (var i = -1; i < helps.length; i++) screamBag.push(i);          // -1 is the Wilhelm-style one
+    for (var i = 0; i < helps.length; i++) screamBag.push(i);
     for (var j = screamBag.length - 1; j > 0; j--){ var k = Math.floor(Math.random() * (j + 1)), tmp = screamBag[j]; screamBag[j] = screamBag[k]; screamBag[k] = tmp; }
   }
-  var pick = screamBag.pop();
-  if (pick >= 0 && helps[pick]){
-    var src = ac.createBufferSource(), g = ac.createGain(); src.buffer = helps[pick]; g.gain.value = .9;
-    src.connect(g); g.connect(out()); src.start(); return;
-  }
-  var t = ac.currentTime, D = 1.05, r = .94 + Math.random() * .12;
-  var bus = ac.createGain(); bus.gain.setValueAtTime(.0001, t);
-  bus.gain.exponentialRampToValueAtTime(.5, t + .04);              // AAAH
-  bus.gain.setValueAtTime(.5, t + .42);
-  bus.gain.exponentialRampToValueAtTime(.22, t + .5);               // little break in the voice
-  bus.gain.exponentialRampToValueAtTime(.42, t + .56);              // ...aaahh
-  bus.gain.exponentialRampToValueAtTime(.0001, t + D);
-  bus.connect(out());
-  // vocal tract: a few resonances for an open "ah", plus a shrill edge
-  [[820, 5, 1], [1250, 6, .7], [2700, 4, .45]].forEach(function(f){
-    var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f[0] * r; bp.Q.value = f[1];
-    var g = ac.createGain(); g.gain.value = f[2] * 1.4; bp.connect(g); g.connect(bus); f.node = bp;
-    [-6, 6].forEach(function(det){
-      var o = ac.createOscillator(); o.type = "sawtooth"; o.detune.value = det;
-      var fq = o.frequency;
-      fq.setValueAtTime(340 * r, t);
-      fq.exponentialRampToValueAtTime(720 * r, t + .07);            // the jump
-      fq.linearRampToValueAtTime(780 * r, t + .4);                   // hang there, straining
-      fq.exponentialRampToValueAtTime(560 * r, t + .52);
-      fq.exponentialRampToValueAtTime(250 * r, t + D);               // fall off
-      var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 7.5; lg.gain.value = 22 * r;
-      lfo.connect(lg); lg.connect(fq); lfo.start(t); lfo.stop(t + D + .05);
-      o.connect(bp); o.start(t); o.stop(t + D + .05);
-    });
-  });
-  // breath / rasp
-  if (NOISE){
-    var n = ac.createBufferSource(); n.buffer = NOISE;
-    var nb = ac.createBiquadFilter(); nb.type = "bandpass"; nb.frequency.value = 2400; nb.Q.value = 1.5;
-    var ng = ac.createGain(); ng.gain.setValueAtTime(.12, t); ng.gain.exponentialRampToValueAtTime(.0001, t + D);
-    n.connect(nb); nb.connect(ng); ng.connect(bus); n.start(t, Math.random()); n.stop(t + D + .05);
-  }
+  var buf = helps[screamBag.pop()];
+  var src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; g.gain.value = .9;
+  src.connect(g); g.connect(out()); src.start();
 }
 // a bunch of explosions in a row
 function barrage(n, size, gap){ for (var i = 0; i < n; i++) (function(i){ setTimeout(function(){ kaboom(size * (.6 + Math.random()*.6)); }, i * (gap || 70) + Math.random()*40); })(i); }
