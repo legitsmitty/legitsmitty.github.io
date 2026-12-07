@@ -437,13 +437,31 @@ function launch(){
 }
 
 // ---------- high scores ----------
-// Board storage. Local to this browser for now; swap load/save for a shared service later.
+// Board storage. Shared online board (Supabase) when SB_URL/SB_KEY are set; this browser's copy is the fallback.
+var SB_URL = "", SB_KEY = "";   // Supabase project URL and public anon key
 var Board = {
   key: "smittyPinballScores",
+  shared: function(){ return !!(SB_URL && SB_KEY); },
   load: function(){ try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch(e){ return []; } },
-  save: function(list){ try { localStorage.setItem(this.key, JSON.stringify(list)); } catch(e){} }
+  save: function(list){ try { localStorage.setItem(this.key, JSON.stringify(list)); } catch(e){} },
+  hdr: function(){ return {"apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY, "Content-Type":"application/json"}; },
+  pull: function(){
+    if (!this.shared()) return Promise.resolve(null);
+    var self = this;
+    return fetch(SB_URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc&limit=10", {headers:this.hdr()})
+      .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
+      .then(function(rows){
+        var list = rows.map(function(r){ return {name:r.name, note:r.note || "", score:r.score, date:String(r.created_at).slice(0,10)}; });
+        self.save(list); return list;
+      }).catch(function(){ return null; });
+  },
+  push: function(e){
+    if (!this.shared()) return Promise.resolve(false);
+    return fetch(SB_URL + "/rest/v1/rpc/submit_pinball_score", {method:"POST", headers:this.hdr(),
+      body: JSON.stringify({p_name:e.name, p_note:e.note, p_score:e.score})})
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
 };
-var scores = Board.load();
 function hiScore(){ return scores.length ? scores[0].score : 0; }
 function qualifies(s){ return s > 0 && (scores.length < 10 || s > scores[scores.length-1].score); }
 var enterEl = document.getElementById("enter"), boardEl = document.getElementById("board");
@@ -459,13 +477,13 @@ function gameOver(){
   }
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-function showBoard(){
+function showBoard(){ renderBoard(); boardEl.hidden = false; document.getElementById("again").focus(); refreshBoard().then(function(){ if (!boardEl.hidden) renderBoard(); }); }
+function renderBoard(){
   var ol = document.getElementById("list");
   ol.innerHTML = scores.length ? scores.map(function(s, i){
     return '<li><div class="top"><span class="nm">' + (i+1) + '. ' + esc(s.name) + '</span><span class="sc">' + s.score + '</span></div>' +
       (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '</li>';
   }).join("") : '<li class="empty">No scores yet. Be the first.</li>';
-  boardEl.hidden = false; document.getElementById("again").focus();
 }
 // Keep the board clean: no cussing, slurs, links, emails, phone numbers or keyboard mashing
 var BAD = ["fuck","fuk","fck","shit","sh1t","bitch","btch","cunt","dick","cock","pussy","asshole","bastard","whore","slut","fag","faggot",
@@ -497,9 +515,11 @@ document.getElementById("form").addEventListener("submit", function(e){
   if (dirty(name) || dirty(note)){ ferr.textContent = "KEEP IT CLEAN, Y'ALL. TRY AGAIN."; beep(150,.2,"square",.05); return; }
   if (spammy(name) || spammy(note)){ ferr.textContent = "NO LINKS, NUMBERS OR SPAM."; beep(150,.2,"square",.05); return; }
   ferr.textContent = "";
-  scores.push({name:name, note:note, score:score, date:new Date().toISOString().slice(0,10)});
+  var entry = {name:name, note:note, score:score, date:new Date().toISOString().slice(0,10)};
+  scores.push(entry);
   scores.sort(function(a,b){ return b.score - a.score; }); scores = scores.slice(0,10); Board.save(scores);
-  enterEl.hidden = true; say("SAVED!", 1.5); jingle(); showBoard();
+  enterEl.hidden = true; say("SAVED!", 1.5); jingle();
+  Board.push(entry).then(function(){ showBoard(); });
 });
 document.getElementById("fskip").addEventListener("click", function(){ enterEl.hidden = true; showBoard(); });
 document.getElementById("again").addEventListener("click", function(){ boardEl.hidden = true; cv.focus(); start(); });
