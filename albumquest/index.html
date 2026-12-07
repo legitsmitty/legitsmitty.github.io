@@ -679,7 +679,7 @@ function pickerHTML(){
   const row=(s,i,showRank)=>'<li><span class="n">'+(showRank?(i+1)+'.':'')+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+(showRank?'<span style="color:var(--org);white-space:nowrap">'+(s.w||0)+'W '+(s.l||0)+'L</span>':'')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>';
   if(pickMode==='rank'){
     const A=L.slice().sort((a,b)=>stokeOf(b)-stokeOf(a)||(a.created||0)-(b.created||0));
-    return tabs+'<p class="mut" style="margin:0 0 6px">Give every song a 1 to 10. The list sorts itself next time you open it. Tap ADD on the ones that make the cut, or let the button grab everything at 6 and up.</p><ul class="lst">'+A.map(s=>'<li style="flex-wrap:wrap">'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+stokeHTML(s,'data-sst')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>').join('')+'</ul><div class="row" style="margin-top:10px"><button class="b alt" type="button" data-rtop="6">PUT EVERY 6 AND UP ON THE RECORD</button></div>';
+    return tabs+'<p class="mut" style="margin:0 0 6px">Give every song a 1 to 10. The list sorts itself next time you open it. Tap ADD on any song you want, whatever its number, or use the buttons to grab everything at 6 and up or every song at once.</p><ul class="lst">'+A.map(s=>'<li style="flex-wrap:wrap">'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+stokeHTML(s,'data-sst')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>').join('')+'</ul><div class="row" style="margin-top:10px"><button class="b alt" type="button" data-rtop="6">ADD EVERY 6 AND UP</button><button class="b grn" type="button" data-rtop="1">ADD THEM ALL</button></div>';
   }
   if(pickMode==='list'){
     const A=L.slice().sort((a,b)=>(b.inAlbum?1:0)-(a.inAlbum?1:0)||(a.created||0)-(b.created||0));
@@ -717,7 +717,7 @@ async function snip(id,full){
 }
 document.addEventListener('click',e=>{const sb=e.target.closest('[data-snip]');if(sb){e.stopPropagation();e.preventDefault();snip(sb.dataset.snip,!!sb.dataset.full);return}
   if(e.target.closest('[data-win],#skip,[data-pmode],#panX,#wzX,[data-wgo]'))stopSnip();
-  const rt=e.target.closest('[data-rtop]');if(rt){list().forEach(x=>onRec(x.id,stokeOf(x)>=+rt.dataset.rtop));if(!$('#wiz').hidden)drawWiz();else render()}
+  const rt=e.target.closest('[data-rtop]');if(rt){list().forEach(x=>{if(!x.inAlbum&&stokeOf(x)>=+rt.dataset.rtop)onRec(x.id,true)});if(!$('#wiz').hidden)drawWiz();else render()}
 },true);
 function onRec(id,on){
   const s=songs[id];if(!s)return;const was=!!s.inAlbum;s.inAlbum=on===undefined?!was:on;
