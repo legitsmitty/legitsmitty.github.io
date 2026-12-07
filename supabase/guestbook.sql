@@ -12,6 +12,7 @@ create table if not exists public.guestbook (
 alter table public.guestbook enable row level security;
 drop policy if exists "anyone can read the guest book" on public.guestbook;
 create policy "anyone can read the guest book" on public.guestbook for select to anon, authenticated using (true);
+grant select on public.guestbook to anon, authenticated;
 revoke insert, update, delete on public.guestbook from anon, authenticated;
 
 create or replace function public.submit_guestbook(p_name text, p_note text)
