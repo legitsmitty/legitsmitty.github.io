@@ -132,3 +132,102 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to anon, authenticated', f);
   end loop;
 end $$;
+
+-- ===================== Album Quest audio: lossless FLAC in Supabase Storage =====================
+-- The browser turns each WAV into FLAC (same quality, about half the size) and uploads it here.
+-- The free plan caps a file at 50 MB and storage at 1 GB, so each account gets 900 MB of audio.
+-- Uploads and deletes are only allowed for a path that one of the functions below has just
+-- handed out (it expires after 30 minutes). The bucket is public, but every path starts with
+-- a random 32-character folder, so a song can only be heard by someone who has its link.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('aq-audio', 'aq-audio', true, 52428800, array['audio/flac'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+create table if not exists public.aq_audio (
+  path text primary key,
+  account_id bigint not null references public.accounts(id) on delete cascade,
+  song_id text not null,
+  bytes bigint not null default 0,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.aq_audio_ops (
+  path text primary key,
+  account_id bigint not null references public.accounts(id) on delete cascade,
+  song_id text not null,
+  op text not null check (op in ('up', 'del')),
+  expires timestamptz not null default now() + interval '30 minutes'
+);
+alter table public.aq_audio enable row level security;
+alter table public.aq_audio_ops enable row level security;
+revoke all on public.aq_audio, public.aq_audio_ops from anon, authenticated;
+
+create or replace function public.aq_audio_op_ok(p_name text, p_op text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from aq_audio_ops where path = p_name and op = p_op and expires > now());
+$$;
+revoke all on function public.aq_audio_op_ok(text, text) from public;
+grant execute on function public.aq_audio_op_ok(text, text) to anon, authenticated;
+
+drop policy if exists "aq audio upload" on storage.objects;
+create policy "aq audio upload" on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'aq-audio' and public.aq_audio_op_ok(name, 'up'));
+drop policy if exists "aq audio see" on storage.objects;
+create policy "aq audio see" on storage.objects for select to anon, authenticated
+  using (bucket_id = 'aq-audio' and (public.aq_audio_op_ok(name, 'up') or public.aq_audio_op_ok(name, 'del')));
+drop policy if exists "aq audio delete" on storage.objects;
+create policy "aq audio delete" on storage.objects for delete to anon, authenticated
+  using (bucket_id = 'aq-audio' and public.aq_audio_op_ok(name, 'del'));
+
+create or replace function public.aq_audio_begin(p_token text, p_song text, p_bytes bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); p text;
+begin
+  if not exists (select 1 from aq_songs where account_id = a.id and id = p_song) then raise exception 'Save the song first'; end if;
+  if p_bytes is null or p_bytes <= 0 or p_bytes > 52428800 then raise exception 'Audio files have to be 50 MB or less'; end if;
+  if coalesce((select sum(bytes) from aq_audio where account_id = a.id), 0) + p_bytes > 943718400 then
+    raise exception 'You are out of audio space (900 MB). Delete some old versions first'; end if;
+  delete from aq_audio_ops where expires < now();
+  p := replace(gen_random_uuid()::text, '-', '') || '/' || p_song || '.flac';
+  insert into aq_audio_ops(path, account_id, song_id, op) values (p, a.id, p_song, 'up');
+  return p;
+end $$;
+
+create or replace function public.aq_audio_finish(p_token text, p_path text) returns jsonb
+language plpgsql security definer set search_path = public, storage as $$
+declare a public.accounts := session_account(p_token); o record; sz bigint;
+begin
+  select * into o from aq_audio_ops where path = p_path and account_id = a.id and op = 'up';
+  if not found then raise exception 'That upload expired. Try again'; end if;
+  select coalesce((metadata->>'size')::bigint, 0) into sz from storage.objects where bucket_id = 'aq-audio' and name = p_path;
+  if not found then raise exception 'The upload did not arrive. Try again'; end if;
+  insert into aq_audio(path, account_id, song_id, bytes) values (p_path, a.id, o.song_id, sz) on conflict (path) do nothing;
+  delete from aq_audio_ops where path = p_path;
+  return jsonb_build_object('path', p_path, 'bytes', sz,
+    'used', (select coalesce(sum(bytes), 0) from aq_audio where account_id = a.id));
+end $$;
+
+create or replace function public.aq_audio_remove(p_token text, p_path text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); s text;
+begin
+  select song_id into s from aq_audio where path = p_path and account_id = a.id;
+  if not found then return; end if;
+  delete from aq_audio where path = p_path;
+  insert into aq_audio_ops(path, account_id, song_id, op) values (p_path, a.id, s, 'del')
+  on conflict (path) do update set op = 'del', expires = now() + interval '30 minutes';
+end $$;
+
+create or replace function public.aq_audio_used(p_token text) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  return coalesce((select sum(bytes) from aq_audio where account_id = a.id), 0);
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['aq_audio_begin(text,text,bigint)','aq_audio_finish(text,text)','aq_audio_remove(text,text)','aq_audio_used(text)'] loop
+    execute format('revoke all on function public.%s from public', f);
+    execute format('grant execute on function public.%s to anon, authenticated', f);
+  end loop;
+end $$;
