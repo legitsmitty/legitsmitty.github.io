@@ -518,14 +518,27 @@ function hiScore(){ return scores.length ? scores[0].score : 0; }
 function qualifies(s){ return s > 0; }   // every score makes the board, no top-10 cutoff
 var enterEl = document.getElementById("enter"), boardEl = document.getElementById("board");
 function overlayOpen(){ return !enterEl.hidden || !boardEl.hidden; }
+// Logged-in players (My Character window on the desktop): every finished game counts toward clothes unlocks
+function recordToAccount(s){
+  var t = null; try { t = localStorage.getItem("smittyToken"); } catch(e){}
+  if (!t || !SB_URL || !(s > 0)) return;
+  fetch(SB_URL + "/rest/v1/rpc/account_record_score", {method:"POST", headers:Board.hdr(), body: JSON.stringify({p_token:t, p_score:s})})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if (!j) return;
+      var n = (j.unlocked || []).length;
+      if (n){ setTimeout(function(){ say(n === 1 ? "NEW CLOTHES UNLOCKED!" : n + " NEW CLOTHES UNLOCKED!", 3.5); jingle(); }, 1800); }
+      try { if (parent !== window) parent.postMessage({type:"smitty-unlocked", items:j.unlocked || []}, location.origin); } catch(e){}
+    }).catch(function(){});
+}
 function gameOver(){
-  state = "over"; say("GAME OVER", 99); play("gameover", 1); setTimeout(function(){ chain(80, 150, 8, 1.4, 150); }, 400);
+  state = "over"; say("GAME OVER", 99); recordToAccount(score); play("gameover", 1); setTimeout(function(){ chain(80, 150, 8, 1.4, 150); }, 400);
   if (qualifies(score)){
     setTimeout(function(){
       document.getElementById("fscore").textContent = score;
       document.getElementById("ftitle").textContent = score > hiScore() ? "NEW HIGH SCORE!" : "ADD YOUR SCORE";
       enterEl.hidden = false; flip(0,false); flip(1,false);
-      var n = document.getElementById("fname"); n.value = ""; document.getElementById("fnote").value = ""; n.focus();
+      var n = document.getElementById("fname"); n.value = ""; try { n.value = (localStorage.getItem("smittyUser") || "").slice(0, 14); } catch(e){} document.getElementById("fnote").value = ""; n.focus();
     }, 1200);
   }
 }

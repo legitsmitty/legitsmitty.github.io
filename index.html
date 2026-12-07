@@ -171,6 +171,36 @@
   .gb-pin:disabled{opacity:.5;cursor:default}
   .gb-err{min-height:12px;margin-top:6px;color:#ff6b6b}
   .gb-err.ok{color:#7cf27c}
+  /* My Character: log in, dress up, unlock clothes with pinball scores */
+  #chwin{max-width:440px}
+  .icon .appico.charico{width:auto;height:58px;border-radius:0;image-rendering:pixelated;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
+  .ch-body{background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:12px;font:8px/1.6 "Press Start 2P",monospace;color:#e9d5ff}
+  .ch-body h2{margin:0 0 10px;font:400 11px "Press Start 2P",monospace;color:#ffd23f;text-align:center;letter-spacing:1px;text-shadow:2px 2px 0 #7a2e00}
+  .ch-body input{width:100%;box-sizing:border-box;font:13px Tahoma,Verdana,sans-serif;background:#fff8e0;color:#1f1b16;border:0;box-shadow:inset 2px 2px 0 #b9a77a;padding:6px 8px;margin:0 0 8px}
+  .ch-body input:focus{outline:2px solid #ffd23f}
+  .ch-btns{display:flex;gap:8px}
+  .ch-btn{flex:1;font:8px "Press Start 2P",monospace;color:#120728;background:#ffd23f;border:0;padding:8px 6px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b}
+  .ch-btn.alt{background:#a78bfa;box-shadow:inset -2px -2px 0 #5b2fb8}
+  .ch-btn:hover,.ch-btn:focus-visible{background:#fff;outline:none}
+  .ch-btn:disabled{opacity:.5;cursor:default}
+  .ch-err{min-height:12px;margin-top:8px;color:#ff6b6b;text-align:center}
+  .ch-err.ok{color:#7cf27c}
+  .ch-note{color:#a78bfa;font-size:7px;text-align:center;margin-top:6px}
+  .ch-main{display:flex;gap:12px}
+  .ch-stage{flex:none;width:136px;text-align:center}
+  .ch-stage canvas{display:block;margin:0 auto;image-rendering:pixelated;background:linear-gradient(#2a1457 0 75%,#3b1d73 75%);padding:6px 4px 0;box-shadow:inset 0 0 0 2px #5b2fb8}
+  .ch-name{margin-top:8px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ch-best{color:#ff9b3d;margin-top:4px}
+  .ch-closet{flex:1;min-width:0}
+  .ch-tabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+  .ch-tab{font:7px "Press Start 2P",monospace;color:#e9d5ff;background:#2a1457;border:0;padding:5px 5px;cursor:pointer}
+  .ch-tab[aria-pressed="true"]{background:#ffd23f;color:#120728}
+  .ch-items{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:200px;overflow:auto}
+  .ch-item{font:7px/1.5 "Press Start 2P",monospace;color:#fff;background:#2a1457;border:0;padding:7px 5px;cursor:pointer;text-align:left;box-shadow:inset 0 0 0 1px #5b2fb8}
+  .ch-item[aria-pressed="true"]{background:#5b2fb8;box-shadow:inset 0 0 0 2px #ffd23f}
+  .ch-item.locked{color:#6d4bb5;cursor:not-allowed}
+  .ch-item .lk{display:block;color:#ff9b3d}
+  .ch-foot{display:flex;gap:8px;margin-top:10px}
   /* New record pop-up */
   .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
   .promo-body img{display:block;width:100%;height:auto}
@@ -255,6 +285,7 @@
       <li class="icon"><a href="/required-reading/"><svg class="pxi" aria-hidden="true"><use href="#px-book-red"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg class="pxi" aria-hidden="true"><use href="#px-camera"/></svg><span class="lbl">Instagram</span></a></li>
       <li class="icon"><button type="button" id="partybtn" aria-pressed="false"><svg class="pxi" aria-hidden="true"><use href="#px-disco"/></svg><span class="lbl">PARTY MODE</span></button></li>
+      <li class="icon"><button type="button" id="chbtn" aria-controls="chwin"><canvas class="appico charico" id="chicon" width="48" height="64"></canvas><span class="lbl">My Character</span></button></li>
       <li class="icon"><button type="button" id="gbbtn" aria-controls="gbwin"><svg class="pxi" aria-hidden="true"><use href="#px-cork"/></svg><span class="lbl">Guest Book</span></button></li>
     </ul>
   </nav>
@@ -370,6 +401,44 @@
   <div class="xp-status"><span id="gbstat">Loading...</span><span class="wide">Sign the guest book</span></div>
 </div>
 
+<div class="xp floating" id="chwin" hidden role="dialog" aria-label="My Character">
+  <div class="xp-title">
+    <svg class="ico" aria-hidden="true"><use href="#px-cassette"/></svg>
+    <span class="t">My Character</span>
+    <span class="xp-btns">
+      <button type="button" class="xp-b" data-act="min" aria-label="Minimize My Character">_</button>
+      <button type="button" class="xp-b x" data-act="close" aria-label="Close My Character">×</button>
+    </span>
+  </div>
+  <div class="ch-body">
+    <form id="chlogin" autocomplete="on">
+      <h2>MAKE YOUR CHARACTER</h2>
+      <input id="chuser" name="username" autocomplete="username" maxlength="14" placeholder="username" aria-label="Username">
+      <input id="chpass" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="password" aria-label="Password">
+      <div class="ch-btns"><button type="submit" class="ch-btn" id="chin">LOG IN</button><button type="button" class="ch-btn alt" id="chup">SIGN UP</button></div>
+      <div class="ch-err" id="cherr" aria-live="polite"></div>
+      <div class="ch-note">NO EMAIL NEEDED. DON'T FORGET YOUR PASSWORD,<br>THERE'S NO RESET BUTTON.</div>
+      <div class="ch-note">SCORE BIG IN PINBALL TO UNLOCK CLOTHES.</div>
+    </form>
+    <div id="chmain" hidden>
+      <div class="ch-main">
+        <div class="ch-stage">
+          <canvas id="chcanvas" width="128" height="192" aria-label="Your character"></canvas>
+          <div class="ch-name" id="chname"></div>
+          <div class="ch-best" id="chbest"></div>
+        </div>
+        <div class="ch-closet">
+          <div class="ch-tabs" id="chtabs" role="group" aria-label="Closet sections"></div>
+          <div class="ch-items" id="chitems" role="group" aria-label="Items"></div>
+        </div>
+      </div>
+      <div class="ch-foot"><button type="button" class="ch-btn" id="chsave">SAVE OUTFIT</button><button type="button" class="ch-btn alt" id="chout">LOG OUT</button></div>
+      <div class="ch-err" id="chmsg" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="xp-status"><span id="chstat">Not logged in</span><span class="wide">Unlock clothes in Pinball</span></div>
+</div>
+
 <div class="xp floating" id="tipwin" hidden role="dialog" aria-label="Tip jar slot machine">
   <div class="xp-title">
     <svg class="ico" aria-hidden="true"><use href="#px-jar"/></svg>
@@ -409,6 +478,7 @@
   <div class="hd">Legit Smitty</div>
   <ul>
     <li><a href="/tips/" id="tipmenu"><svg aria-hidden="true"><use href="#px-jar"/></svg>Tip jar</a></li>
+    <li><a href="#" id="chmenu"><svg aria-hidden="true"><use href="#px-cassette"/></svg>My Character</a></li>
     <li><a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#px-radio"/></svg>Spotify</a></li>
     <li><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#px-apple"/></svg>Apple Music</a></li>
     <li><a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#px-mic"/></svg>Bandcamp</a></li>
@@ -425,7 +495,7 @@
 
 <div class="taskbar">
   <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true">❤️</span>legit smitty</button>
-  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="tiptask" hidden aria-pressed="true">Tip Jar</button><button type="button" class="task" id="gbtask" hidden aria-pressed="true">Guest Book</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button><button type="button" class="task" id="rectask" hidden aria-pressed="true">New Record</button><button type="button" class="task" id="hstask" hidden aria-pressed="true">High Scores</button></div>
+  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="tiptask" hidden aria-pressed="true">Tip Jar</button><button type="button" class="task" id="chtask" hidden aria-pressed="true">My Character</button><button type="button" class="task" id="gbtask" hidden aria-pressed="true">Guest Book</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button><button type="button" class="task" id="rectask" hidden aria-pressed="true">New Record</button><button type="button" class="task" id="hstask" hidden aria-pressed="true">High Scores</button></div>
   <div class="tray"><span id="clock"></span></div>
 </div>
 
@@ -544,7 +614,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=27");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=28");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(w){ game.removeAttribute("src");
       // leaving "Bigger" mode on close, so it comes back at normal size
@@ -656,6 +726,7 @@
     w.moveTo(vw - w.offsetWidth - 130, Math.max(8, (vh - 34 - w.offsetHeight) / 2));
   }});
   openScores(true);
+  app("chwin", "chtask", ["chbtn", "chmenu"], {width: 440});
 
   // Tip Jar: a slot machine. Pull the lever, the reels land on a tip amount, then tip that amount through Stripe.
   // opens on its own on bigger screens, in the open space under the pinball window (on phones it waits for the icon)
@@ -835,5 +906,7 @@
 <script src="/xmas.js?v=1"></script>
 <script src="/trail.js?v=1"></script>
 <script src="/guestbook.js?v=2"></script>
+<script src="/closet.js?v=1"></script>
+<script src="/character.js?v=1"></script>
 </body>
 </html>
