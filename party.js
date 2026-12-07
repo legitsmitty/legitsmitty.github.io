@@ -164,5 +164,11 @@
     on = !on;
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     if (on) setup(); else if (dark) dark.classList.remove("on");
+    try { localStorage.setItem("smittyParty", on ? "on" : "off"); } catch(err){}
   });
+
+  // On by default. Stays off for visitors who turned it off before, or whose device asks for less motion.
+  var saved = null; try { saved = localStorage.getItem("smittyParty"); } catch(err){}
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (saved !== "off" && !calm){ on = true; btn.setAttribute("aria-pressed", "true"); setup(); }
 })();
