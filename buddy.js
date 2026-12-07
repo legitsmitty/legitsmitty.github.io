@@ -2,27 +2,58 @@
 // killing time: smoking, blowing bubble gum, or snoring with Z's. Click it to open My Character.
 (function(){
   var C = window.SmittyCloset; if (!C) return;
-  var S = 3, ART = 32;                                   // 32x32 art pixels (head to waist), 3x
+  var S = 3, ART = 32;
+  var VA = 60, VX = VA * S;                             // the purple vortex behind the box: 60x60 art pixels, 3x                                   // 32x32 art pixels (head to waist), 3x
   var K = "#1a1420";
   var css = document.createElement("style");
   css.textContent =
     ".buddy{position:fixed;right:14px;bottom:46px;z-index:2147482000;width:" + (ART * S + 6) + "px;cursor:pointer;user-select:none;-webkit-user-select:none;border:0;padding:0;background:none}" +
-    ".buddy canvas{display:block;width:" + ART * S + "px;height:" + ART * S + "px;image-rendering:pixelated;border:3px solid #0831d9;background:linear-gradient(#24104d,#3b1d73);box-shadow:2px 3px 0 rgba(0,0,0,.35)}" +
+    ".buddy canvas.sq{position:relative;display:block;width:" + ART * S + "px;height:" + ART * S + "px;image-rendering:pixelated;border:3px solid #0831d9;background:linear-gradient(#24104d,#3b1d73);box-shadow:2px 3px 0 rgba(0,0,0,.35)}" +
     ".buddy span{display:block;margin-top:3px;font:7px/1.4 'Press Start 2P',monospace;color:#fff;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".buddy b{display:block;font:7px/1.4 'Press Start 2P',monospace;color:#ffd23f;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}" +
     ".buddy b[hidden]{display:none}" +
-    ".buddy:hover canvas,.buddy:focus-visible canvas{border-color:#ffd23f;outline:none}" +
+    ".buddy canvas.vortex{position:absolute;left:" + (-(VX - ART * S - 6) / 2) + "px;top:" + (-(VX - ART * S - 6) / 2) + "px;width:" + VX + "px;height:" + VX + "px;z-index:-1;image-rendering:pixelated;pointer-events:none}" +
+    ".buddy:hover canvas.sq,.buddy:focus-visible canvas.sq{border-color:#ffd23f;outline:none}" +
     "@media (max-width:699px){.buddy{display:none}}";
   document.head.appendChild(css);
   var el = document.createElement("button");
   el.type = "button"; el.className = "buddy"; el.title = "My Character";
   el.setAttribute("aria-label", "Your character. Open My Character");
-  el.innerHTML = '<canvas width="' + ART * S + '" height="' + ART * S + '"></canvas><span>MAKE A CHARACTER</span><b hidden></b>';
+  el.innerHTML = '<canvas class="vortex" width="' + VA + '" height="' + VA + '" aria-hidden="true"></canvas><canvas class="sq" width="' + ART * S + '" height="' + ART * S + '"></canvas><span>MAKE A CHARACTER</span><b hidden></b>';
   document.body.appendChild(el);
   el.addEventListener("click", function(){ var b = document.getElementById("chbtn"); if (b) b.click(); });
-  var cv = el.querySelector("canvas"), ctx = cv.getContext("2d"), label = el.querySelector("span"), tok = el.querySelector("b");
+  var cv = el.querySelector("canvas.sq"), ctx = cv.getContext("2d"), label = el.querySelector("span"), tok = el.querySelector("b");
   ctx.imageSmoothingEnabled = false;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- swirling purple vortex behind the box ----
+  var vc = el.querySelector("canvas.vortex"), vx = vc.getContext("2d"), vimg = vx.createImageData(VA, VA);
+  var VPAL = [[26,8,52],[46,16,101],[76,29,149],[109,40,217],[139,92,246],[196,170,255],[240,228,255]];
+  var vlast = 0;
+  function vortex(now){
+    if (!reduce || !vlast){
+      if (now - vlast > 33 || !vlast){                  // ~30 frames a second is plenty for pixels
+        vlast = now || 1;
+        var t = (now || 0) / 1000, d = vimg.data, c = (VA - 1) / 2;
+        for (var y = 0; y < VA; y++) for (var x = 0; x < VA; x++){
+          var dx = x - c, dy = y - c, r = Math.sqrt(dx * dx + dy * dy), i = (y * VA + x) * 4;
+          if (r > c){ d[i + 3] = 0; continue; }
+          var a = Math.atan2(dy, dx);
+          // three spiral arms twisting inward, turning over time
+          var v = Math.sin(a * 3 + r * .42 - t * 3.2) * .5 + .5;
+          v = v * (1 - r / c * .55) + Math.max(0, 1 - r / 7) * .9;  // brighter toward the eye
+          var k = Math.max(0, Math.min(VPAL.length - 1, Math.floor(v * VPAL.length)));
+          var col = VPAL[k];
+          d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2];
+          var edge = 1 - r / c;                          // fade out toward the rim in hard pixel steps
+          d[i + 3] = edge > .3 ? 255 : edge > .15 ? 190 : edge > .06 ? 110 : 45;
+        }
+        vx.putImageData(vimg, 0, 0);
+      }
+    }
+    requestAnimationFrame(vortex);
+  }
+  requestAnimationFrame(vortex);
 
   var outfit = C.clean({}), full = document.createElement("canvas");
   function setOutfit(o, name, tokens){
