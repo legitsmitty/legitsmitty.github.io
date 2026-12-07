@@ -45,12 +45,14 @@
   function renderTabs(){
     tabs.innerHTML = C.SLOTS.map(function(s){ return '<button type="button" class="ch-tab" data-s="' + s + '" aria-pressed="' + (s === slot) + '">' + C.LABELS[s].toUpperCase() + '</button>'; }).join("");
   }
+  // items won from the tip jar slot machine count as unlocked
+  function won(sl, id){ return !!(acct && (acct.bonus || []).some(function(b){ return b.slot === sl && b.id === id; })); }
+  function isLocked(sl, id){ return C.unlockOf(sl, id) > (acct ? acct.best_score : 0) && !won(sl, id); }
   function renderItems(){
-    var best = acct ? acct.best_score : 0;
     items.innerHTML = C.CATALOG[slot].map(function(it){
-      var locked = it[2] > best, on = outfit[slot] === it[0];
+      var locked = isLocked(slot, it[0]), on = outfit[slot] === it[0], prize = won(slot, it[0]) && it[2] > acct.best_score;
       return '<button type="button" class="ch-item' + (locked ? " locked" : "") + '" data-id="' + it[0] + '" aria-pressed="' + on + '"' + (locked ? ' aria-disabled="true" title="Score ' + it[2].toLocaleString("en-US") + ' in Pinball to unlock"' : "") + '>' +
-        it[1].toUpperCase() + (locked ? '<span class="lk">LOCKED ' + k(it[2]) + '</span>' : "") + '</button>';
+        it[1].toUpperCase() + (locked ? '<span class="lk">LOCKED ' + k(it[2]) + '</span>' : prize ? '<span class="lk" style="color:#7cf27c">SLOT PRIZE</span>' : "") + '</button>';
     }).join("");
   }
   function dirty(){ return JSON.stringify(outfit) !== JSON.stringify(saved); }
@@ -60,7 +62,7 @@
   items.addEventListener("click", function(e){
     var b = e.target.closest(".ch-item"); if (!b) return;
     var need = C.unlockOf(slot, b.dataset.id);
-    if (need > acct.best_score){ setMsg("SCORE " + need.toLocaleString("en-US") + " IN PINBALL TO UNLOCK THAT."); return; }
+    if (isLocked(slot, b.dataset.id)){ setMsg("SCORE " + need.toLocaleString("en-US") + " IN PINBALL TO UNLOCK THAT."); return; }
     outfit[slot] = b.dataset.id; C.render(canvas, outfit, 4); renderItems();
     setMsg(dirty() ? "DON'T FORGET TO SAVE." : "", false);
   });

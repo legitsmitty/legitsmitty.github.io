@@ -147,6 +147,8 @@
   .slot-tip{display:block;width:100%;margin-top:6px;font:9px "Press Start 2P",monospace;color:#120728;background:#ffd23f;border:0;padding:9px 6px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b;text-decoration:none}
   .slot-tip:hover,.slot-tip:focus-visible{background:#fff;outline:none}
   .slot-tip[hidden]{display:none}
+  .slot-prize{min-height:0;margin:0 0 6px;color:#7cf27c;font-size:8px;line-height:1.7}
+  .slot-prize:empty{display:none}
   .slot-own{display:inline-block;margin-top:10px;color:#a78bfa;font-size:7px;text-underline-offset:3px}
   .slot-own:hover{color:#fff}
   /* Guest book: a cork bulletin board covered in flyers */
@@ -471,6 +473,7 @@
       <button type="button" class="lever" id="slotlever" aria-label="Pull the lever"><span class="base"></span><span class="arm"><span class="knob"></span></span></button>
     </div>
     <p class="slot-msg" id="slotmsg" aria-live="polite">PULL THE LEVER</p>
+    <p class="slot-prize" id="slotprize" aria-live="polite"></p>
     <a class="slot-tip" id="slottip" hidden target="_blank" rel="noopener" href="/tips/">TIP $0.00</a>
     <a class="slot-own" href="/tips/" target="_blank" rel="noopener">or pick your own amount</a>
   </div>
@@ -822,6 +825,30 @@
       (jackpot ? sfx.jackpot : sfx.win)();
       tip.textContent = pay > cents ? "TIP $0.50 (STRIPE MINIMUM)" : "TIP $" + amt; tip.href = STRIPE + "?prefilled_amount=" + pay; tip.hidden = false;
       setTimeout(function(){ spinning = false; lever.disabled = false; }, 400);
+      bonus();
+    }
+    // logged-in players (My Character): the server rolls for tokens, and the first pull each day wins an item
+    var prize = document.getElementById("slotprize");
+    function coins(n){ for (var i = 0; i < Math.min(n, 8); i++) tone(1319 + i * 60, .07, "square", .04, null, .9 + i * .08); }
+    function bonus(){
+      prize.textContent = "";
+      var t = null; try { t = localStorage.getItem("smittyToken"); } catch(e){}
+      if (!t){ prize.textContent = "LOG IN TO MY CHARACTER TO WIN TOKENS + A DAILY ITEM"; prize.style.color = "#a78bfa"; return; }
+      fetch("https://xrodirstkmajihdfjmoe.supabase.co/rest/v1/rpc/account_slot_pull", {method: "POST",
+        headers: {"apikey": "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC", "Content-Type": "application/json"}, body: JSON.stringify({p_token: t})})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){
+          if (!j) return;
+          var lines = [], C = window.SmittyCloset;
+          if (j.tokens > 0){ lines.push(j.jackpot ? "TOKEN JACKPOT!!! +" + j.tokens + " TOKENS" : "+" + j.tokens + " TOKEN" + (j.tokens > 1 ? "S" : "")); coins(j.tokens); }
+          if (j.item){
+            var name = j.item.id; if (C) (C.CATALOG[j.item.slot] || []).forEach(function(it){ if (it[0] === j.item.id) name = it[1]; });
+            lines.push("DAILY PRIZE: " + name.toUpperCase() + "!"); setTimeout(sfx.jackpot, 600);
+          }
+          if (j.reason === "daily_cap" && !j.item) lines.push("THAT'S ALL THE TOKENS FOR TODAY");
+          prize.style.color = ""; prize.innerHTML = lines.join("<br>");
+          if (j.tokens > 0 || j.item) window.postMessage({type: "smitty-unlocked", items: j.item ? [j.item] : []}, location.origin);
+        }).catch(function(){});
     }
     lever.addEventListener("click", pull);
   })();
@@ -911,6 +938,6 @@
 <script src="/guestbook.js?v=2"></script>
 <script src="/closet.js?v=1"></script>
 <script src="/buddy.js?v=1"></script>
-<script src="/character.js?v=3"></script>
+<script src="/character.js?v=4"></script>
 </body>
 </html>
