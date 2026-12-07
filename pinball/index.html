@@ -51,6 +51,8 @@
     <div class="big" id="fscore">0</div>
     <label for="fname">YOUR NAME</label>
     <input id="fname" maxlength="14" required>
+    <label for="floc">WHERE YA FROM? <span class="opt">(OPTIONAL)</span></label>
+    <input id="floc" maxlength="24" placeholder="NASHVILLE, TN" autocomplete="address-level2">
     <label for="fnote">LEAVE A NOTE</label>
     <textarea id="fnote" maxlength="80" rows="2"></textarea>
     <label for="femail">EMAIL <span class="opt">(OPTIONAL)</span></label>
@@ -512,17 +514,17 @@ var Board = {
   pull: function(){
     if (!this.shared()) return Promise.resolve(null);
     var self = this;
-    return fetch(SB_URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc", {headers:this.hdr()})
+    return fetch(SB_URL + "/rest/v1/pinball_scores?select=name,note,score,created_at,location&order=score.desc,created_at.asc", {headers:this.hdr()})
       .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
       .then(function(rows){
-        var list = rows.map(function(r){ return {name:r.name, note:r.note || "", score:r.score, date:r.created_at}; });
+        var list = rows.map(function(r){ return {name:r.name, note:r.note || "", score:r.score, date:r.created_at, loc:r.location || ""}; });
         self.save(list); return list;
       }).catch(function(){ return null; });
   },
   push: function(e){
     if (!this.shared()) return Promise.resolve(false);
     return fetch(SB_URL + "/rest/v1/rpc/submit_pinball_score", {method:"POST", headers:this.hdr(),
-      body: JSON.stringify({p_name:e.name, p_note:e.note, p_score:e.score, p_email:e.opt ? e.email || null : null, p_phone:e.opt ? e.phone || null : null, p_opt_in:!!e.opt})})
+      body: JSON.stringify({p_name:e.name, p_note:e.note, p_score:e.score, p_email:e.opt ? e.email || null : null, p_phone:e.opt ? e.phone || null : null, p_opt_in:!!e.opt, p_location:e.loc || ""})})
       .then(function(r){ return r.ok; }).catch(function(){ return false; });
   }
 };
@@ -556,7 +558,7 @@ function gameOver(){
       document.getElementById("fscore").textContent = score;
       document.getElementById("ftitle").textContent = score > hiScore() ? "NEW HIGH SCORE!" : "ADD YOUR SCORE";
       enterEl.hidden = false; flip(0,false); flip(1,false);
-      var n = document.getElementById("fname"); n.value = ""; try { n.value = (localStorage.getItem("smittyUser") || "").slice(0, 14); } catch(e){} document.getElementById("fnote").value = ""; ferr.textContent = "";
+      var n = document.getElementById("fname"); n.value = ""; try { n.value = (localStorage.getItem("smittyUser") || "").slice(0, 14); } catch(e){} document.getElementById("fnote").value = ""; try { document.getElementById("floc").value = localStorage.getItem("smittyPinballLoc") || ""; } catch(e){} ferr.textContent = "";
       try { var me = JSON.parse(localStorage.getItem("smittyPinballMe")) || {}; } catch(e){ me = {}; }
       document.getElementById("femail").value = me.email || ""; document.getElementById("fphone").value = me.phone || ""; document.getElementById("foptin").checked = !!me.opt;
       n.focus();
@@ -578,7 +580,7 @@ function renderBoard(){
   var ol = document.getElementById("list");
   ol.innerHTML = scores.length ? scores.map(function(s, i){
     return '<li><div class="top"><span class="nm">' + (i+1) + '. ' + esc(s.name) + '</span><span class="sc">' + s.score + '</span></div>' +
-      (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '<div class="dt">' + stamp(s.date) + '</div></li>';
+      (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '<div class="dt">' + (s.loc ? esc(s.loc) + ' · ' : '') + stamp(s.date) + '</div></li>';
   }).join("") : '<li class="empty">No scores yet. Be the first.</li>';
 }
 // Keep the board clean: no cussing, slurs, links, emails, phone numbers or keyboard mashing
@@ -608,6 +610,9 @@ document.getElementById("form").addEventListener("submit", function(e){
   e.preventDefault();
   var name = document.getElementById("fname").value.trim().slice(0,14) || "ANON";
   var note = document.getElementById("fnote").value.trim().slice(0,80);
+  var loc = document.getElementById("floc").value.trim().replace(/\s+/g, " ").slice(0,24);
+  if (dirty(loc) || spammy(loc)){ ferr.textContent = "JUST A TOWN OR STATE FOR WHERE YA FROM."; beep(150,.2,"square",.05); return; }
+  try { localStorage.setItem("smittyPinballLoc", loc); } catch(e){}
   if (dirty(name) || dirty(note)){ ferr.textContent = "KEEP IT CLEAN, Y'ALL. TRY AGAIN."; beep(150,.2,"square",.05); return; }
   if (spammy(name) || spammy(note)){ ferr.textContent = "NO LINKS, NUMBERS OR SPAM."; beep(150,.2,"square",.05); return; }
   var email = document.getElementById("femail").value.trim().slice(0,120);
@@ -619,8 +624,8 @@ document.getElementById("form").addEventListener("submit", function(e){
   if (opt && !email && !phone){ ferr.textContent = "ADD AN EMAIL OR PHONE, OR UNCHECK THE BOX."; beep(150,.2,"square",.05); return; }
   try { localStorage.setItem("smittyPinballMe", JSON.stringify(opt ? {email:email, phone:phone, opt:true} : {})); } catch(e){}
   ferr.textContent = "";
-  var entry = {name:name, note:note, score:score, date:new Date().toISOString(), email:email, phone:phone, opt:opt};
-  scores.push({name:name, note:note, score:score, date:entry.date});
+  var entry = {name:name, note:note, score:score, date:new Date().toISOString(), email:email, phone:phone, opt:opt, loc:loc};
+  scores.push({name:name, note:note, score:score, date:entry.date, loc:loc});
   scores.sort(function(a,b){ return b.score - a.score; }); Board.save(scores);
   enterEl.hidden = true; say("SAVED!", 1.5); jingle();
   Board.push(entry).then(function(){ showBoard(); try { if (parent !== window) parent.postMessage("pinball-scores", location.origin); } catch(e){} });

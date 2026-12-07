@@ -909,12 +909,12 @@
       return day + " " + ((h % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
     }
     function load(){
-      fetch(URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc", {headers: {apikey: KEY}})
+      fetch(URL + "/rest/v1/pinball_scores?select=name,note,score,created_at,location&order=score.desc,created_at.asc", {headers: {apikey: KEY}})
         .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
         .then(function(rows){
           list.innerHTML = rows.length ? rows.map(function(s, i){
             return '<li><div class="top"><span class="nm">' + (i+1) + '. ' + esc(s.name) + '</span><span class="sc">' + s.score + '</span></div>' +
-              (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '<div class="dt">' + stamp(s.created_at) + '</div></li>';
+              (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '<div class="dt">' + (s.location ? esc(s.location) + ' · ' : '') + stamp(s.created_at) + '</div></li>';
           }).join("") : '<li class="empty">NO SCORES YET.<br><br>BE THE FIRST.</li>';
           stat.textContent = rows.length + (rows.length === 1 ? " score" : " scores");
         })
