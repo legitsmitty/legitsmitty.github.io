@@ -126,39 +126,41 @@ var RIDES = {
 var ride = "bike";
 try { var sr = localStorage.getItem("smittyMotoRide"); if (RIDES[sr]) ride = sr; } catch(e){}
 
-// ---------- pixel sprites (drawn once, rotated as images) ----------
+// ---------- pixel sprites (drawn once per look, rotated as images) ----------
 // each sprite is drawn into its own little canvas; wheels are separate so they can spin
 function sprite(w, h, draw){ var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); draw(function(px, py, pw, ph, col){ x.fillStyle = col; x.fillRect(px, py, pw, ph); }); return c; }
-var K = "#1a1420", SKIN = "#f1c19a", CAP = "#d62828", SHIRT = "#f4f1ea", JEANS = "#2f5aa8";
-function rider(r, x, y){ // x,y = seat position (bottom of the hips)
-  r(x - 1, y - 12, 5, 2, CAP); r(x + 3, y - 11, 3, 1, CAP);           // cap + bill
-  r(x, y - 10, 4, 3, SKIN); r(x + 2, y - 9, 1, 1, K);                    // face + eye
-  r(x - 1, y - 7, 5, 5, SHIRT); r(x + 3, y - 6, 4, 2, SHIRT);            // body + arm forward
-  r(x + 6, y - 6, 1, 2, SKIN);                                           // hand
-  r(x - 1, y - 2, 5, 2, JEANS); r(x + 3, y - 1, 2, 3, JEANS);            // lap + shin
-  r(x + 3, y + 2, 3, 1, K);                                              // boot
+var K = "#1a1420";
+// the player's look (red cap, white tee, jeans); rivals bring their own
+var ME = {cap: "#d62828", shirt: "#f4f1ea", jeans: "#2f5aa8", skin: "#f1c19a", hair: "#5a3418", paint: null};
+function riderPx(r, x, y, L){ // x,y = seat position (bottom of the hips)
+  if (L.cap){ r(x - 1, y - 12, 5, 2, L.cap); r(x + 3, y - 11, 3, 1, L.cap); }   // cap + bill
+  else { r(x - 1, y - 12, 5, 2, L.hair); r(x - 1, y - 10, 1, 2, L.hair); }      // or just hair
+  r(x, y - 10, 4, 3, L.skin); r(x + 2, y - 9, 1, 1, K);                           // face + eye
+  if (L.cap) r(x - 1, y - 10, 1, 1, L.hair);                                      // hair under the cap
+  r(x - 1, y - 7, 5, 5, L.shirt); r(x + 3, y - 6, 4, 2, L.shirt);                 // body + arm forward
+  r(x + 6, y - 6, 1, 2, L.skin);                                                  // hand
+  r(x - 1, y - 2, 5, 2, L.jeans); r(x + 3, y - 1, 2, 3, L.jeans);                 // lap + shin
+  r(x + 3, y + 2, 3, 1, K);                                                       // boot
 }
-var SPR = {
-  bike: {body: sprite(26, 20, function(r){
-      r(5, 12, 16, 2, "#c8102e"); r(14, 9, 6, 3, "#c8102e"); r(8, 10, 7, 2, "#e8e8e8");   // frame, tank, seat
-      r(19, 7, 2, 6, "#8d8a7c"); r(18, 6, 4, 1, K);                                        // fork + bars
-      r(4, 13, 3, 1, "#8d8a7c"); r(9, 14, 6, 1, "#6b6f78");                               // swingarm, engine
-      r(20, 11, 4, 2, "#c8102e");                                                          // front fender
-      rider(r, 9, 10);
-    }), wheel: 6, wx: [6, 20], wy: 15, cx: 13, cy: 15},
-  atv: {body: sprite(28, 20, function(r){
-      r(3, 11, 22, 4, "#2e9e4f"); r(5, 10, 6, 1, "#2e9e4f"); r(18, 10, 6, 1, "#2e9e4f");   // body + fenders
-      r(9, 9, 8, 2, "#1a1420"); r(20, 7, 2, 4, "#8d8a7c"); r(19, 6, 4, 1, K);              // seat, steering
-      r(2, 14, 24, 1, "#1f6b33"); r(24, 11, 2, 2, "#ffd23f");                              // skid + headlight
-      rider(r, 11, 9);
-    }), wheel: 7, wx: [6, 22], wy: 15, cx: 14, cy: 15},
-  truck: {body: sprite(40, 22, function(r){
-      r(2, 10, 36, 6, "#b22222"); r(2, 9, 16, 1, "#b22222");                               // bed + body
-      r(17, 3, 12, 7, "#b22222"); r(19, 4, 8, 5, "#9ad0ec"); r(22, 5, 3, 3, SKIN); r(21, 4, 5, 1, CAP); // cab, window, driver
-      r(29, 7, 9, 3, "#b22222"); r(36, 9, 2, 2, "#ffd23f"); r(1, 11, 1, 2, "#ff3b3b");    // hood, headlight, tail
-      r(2, 13, 36, 1, "#e8e8e8"); r(3, 16, 34, 1, "#6b6f78");                              // stripe, frame
-      r(4, 8, 12, 1, "#7a1414");                                                           // bed rail
-    }), wheel: 8, wx: [9, 31], wy: 17, cx: 20, cy: 17}
+var SHAPES = {
+  bike: {w: 26, h: 20, paint: "#c8102e", wheel: 6, wx: [6, 20], wy: 15, cx: 13, cy: 15, draw: function(r, L, P){
+      r(5, 12, 16, 2, P); r(14, 9, 6, 3, P); r(8, 10, 7, 2, "#e8e8e8");             // frame, tank, seat
+      r(19, 7, 2, 6, "#8d8a7c"); r(18, 6, 4, 1, K);                                  // fork + bars
+      r(4, 13, 3, 1, "#8d8a7c"); r(9, 14, 6, 1, "#6b6f78");                         // swingarm, engine
+      r(20, 11, 4, 2, P);                                                            // front fender
+      riderPx(r, 9, 10, L); }},
+  atv: {w: 28, h: 20, paint: "#2e9e4f", wheel: 7, wx: [6, 22], wy: 15, cx: 14, cy: 15, draw: function(r, L, P){
+      r(3, 11, 22, 4, P); r(5, 10, 6, 1, P); r(18, 10, 6, 1, P);                    // body + fenders
+      r(9, 9, 8, 2, K); r(20, 7, 2, 4, "#8d8a7c"); r(19, 6, 4, 1, K);               // seat, steering
+      r(2, 14, 24, 1, "rgba(0,0,0,.35)"); r(24, 11, 2, 2, "#ffd23f");               // skid + headlight
+      riderPx(r, 11, 9, L); }},
+  truck: {w: 40, h: 22, paint: "#b22222", wheel: 8, wx: [9, 31], wy: 17, cx: 20, cy: 17, draw: function(r, L, P){
+      r(2, 10, 36, 6, P); r(2, 9, 16, 1, P);                                         // bed + body
+      r(17, 3, 12, 7, P); r(19, 4, 8, 5, "#9ad0ec");                                 // cab + window
+      r(22, 6, 3, 3, L.skin); r(21, 4, 5, 2, L.cap || L.hair);                       // driver
+      r(29, 7, 9, 3, P); r(36, 9, 2, 2, "#ffd23f"); r(1, 11, 1, 2, "#ff3b3b");       // hood, headlight, tail
+      r(2, 13, 36, 1, "#e8e8e8"); r(3, 16, 34, 1, "#6b6f78");                        // stripe, frame
+      r(4, 8, 12, 1, "rgba(0,0,0,.3)"); }}                                          // bed rail
 };
 function wheelSprite(d){ return sprite(d, d, function(r){
   var R = d / 2;
@@ -168,7 +170,22 @@ function wheelSprite(d){ return sprite(d, d, function(r){
   }
   r(Math.floor(R) - 1, 0, 2, 2, "#5a3a1e");                           // a mud chunk so you can see it spin
 }); }
-Object.keys(SPR).forEach(function(k){ SPR[k].wimg = wheelSprite(SPR[k].wheel); });
+var WHEELS = {}; Object.keys(SHAPES).forEach(function(k){ WHEELS[k] = wheelSprite(SHAPES[k].wheel); });
+var bodyCache = {};
+function bodyFor(rideKey, L){
+  var key = rideKey + JSON.stringify(L);
+  if (!bodyCache[key]){ var S = SHAPES[rideKey]; bodyCache[key] = sprite(S.w, S.h, function(r){ S.draw(r, L, L.paint || S.paint); }); }
+  return bodyCache[key];
+}
+
+// ---------- the CPU riders ----------
+// Edit these to make them look like your friends: name (14 letters max), ride (bike, atv or truck),
+// skill (about .85 = easy to beat, 1 = tough), and colors for cap (null for no cap), hair, skin, shirt, jeans and paint.
+var RIVALS = [
+  {name: "DUSTY",   ride: "bike",  skill: .89, look: {cap: "#2563eb", hair: "#2b1a0a", skin: "#e0ac69", shirt: "#ffd23f", jeans: "#3a3d45", paint: "#2563eb"}},
+  {name: "SKEETER", ride: "atv",   skill: .91, look: {cap: null,      hair: "#c9862a", skin: "#f1c19a", shirt: "#7cf27c", jeans: "#2f5aa8", paint: "#ff8c1a"}},
+  {name: "BOONE",   ride: "truck", skill: .9, look: {cap: "#1f6b33", hair: "#1a1420", skin: "#8d5524", shirt: "#c8102e", jeans: "#1a1420", paint: "#e8e8e8"}}
+];
 
 // ---------- the track (same every time so times compare) ----------
 var STEP = 4, BASE = 150, pts = [], FINISH = 0;
@@ -204,13 +221,20 @@ function groundY(x){ var i = Math.max(0, Math.min(pts.length - 2, Math.floor(x /
 function groundA(x){ return Math.atan2(groundY(x + 3) - groundY(x - 3), 6); }
 
 // ---------- state ----------
-var state = "menu", p = null, t0 = 0, elapsed = 0, crashT = 0, countT = 0, camX = 0, best = null;
+var state = "menu", p = null, racers = [], t0 = 0, elapsed = 0, countT = 0, camX = 0, best = null;
 var keys = {gas: false, brake: false, back: false, fwd: false};
-var dust = [], flips = 0, airSpin = 0, msg = "", msgT = 0;
+var dust = [], msg = "", msgT = 0, place = 1;
+function makeRacer(rideKey, look, name, cpu, skill, lane){
+  var x = 40 - lane * 14;
+  return {x: x, y: groundY(x), vx: 0, vy: 0, s: 0, a: 0, av: 0, ground: true, spin: 0, ride: rideKey, r: RIDES[rideKey],
+    look: look, body: bodyFor(rideKey, look), name: name, cpu: cpu, skill: skill || 1, keys: cpu ? {gas: false, brake: false, back: false, fwd: false} : keys,
+    lastSafe: x, crashed: false, crashT: 0, airSpin: 0, done: false, ms: 0, slip: 0};
+}
 function reset(){
-  var r = RIDES[ride];
-  p = {x: 40, y: groundY(40), vx: 0, vy: 0, s: 0, a: 0, av: 0, ground: true, spin: 0, r: r, lastSafe: 40, crashed: false};
-  elapsed = 0; camX = 0; dust = []; flips = 0; airSpin = 0; msg = ""; msgT = 0;
+  racers = RIVALS.map(function(v, i){ var r = makeRacer(v.ride, v.look, v.name, true, v.skill + (Math.random() - .5) * .04, i + 1); r.tag = i; return r; });
+  p = makeRacer(ride, ME, "YOU", false, 1, 0);
+  racers.push(p);
+  elapsed = 0; camX = 0; dust = []; msg = ""; msgT = 0; place = 1;
 }
 function wrapA(a){ while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
 function say(t, d){ msg = t; msgT = d || 1.2; }
@@ -219,79 +243,103 @@ function say(t, d){ msg = t; msgT = d || 1.2; }
 var G = 430, DT = 1 / 120;
 function step(){
   if (state === "count"){ countT -= DT; if (countT <= 0){ state = "race"; t0 = performance.now(); sfx.go(); } return; }
-  if (state !== "race" && state !== "crash") return;
-  if (state === "race") elapsed += DT;
-  if (state === "crash"){
-    crashT -= DT; p.vx *= .97; p.vy += G * DT; p.x += p.vx * DT; p.y = Math.min(p.y + p.vy * DT, groundY(p.x)); p.a += p.av * DT; p.av *= .97;
-    if (crashT <= 0){ // back on the bike, a little behind where it went wrong
-      var bx = Math.max(40, p.lastSafe - 30);
+  if (state !== "race") return;
+  elapsed += DT;
+  racers.forEach(function(q){ if (q.cpu) brain(q); stepRacer(q); });
+  // live position: everyone who finished first, then whoever is further down the track
+  place = 1 + racers.filter(function(q){ return q !== p && (q.done ? (!p.done || q.ms < p.ms) : (!p.done && q.x > p.x)); }).length;
+}
+// CPU riders: gas, line up with the dirt in the air, and every so often get it a little wrong
+function brain(q){
+  var k = q.keys;
+  if (q.done || q.crashed){ k.gas = k.back = k.fwd = false; return; }
+  k.gas = true;
+  if (q.ground){ k.back = k.fwd = false; q.slip = Math.random() < (1 - q.skill) * .9 ? (Math.random() - .5) * 1.6 : 0; return; }
+  var target = groundA(q.x + Math.max(20, q.vx * .35)) + q.slip, d = wrapA(q.a - target);
+  k.back = d > .06; k.fwd = d < -.06;
+}
+function stepRacer(q){
+  var r = q.r, k = q.keys, me = q === p, ga, gy;
+  if (q.done){ q.s *= .985; q.x += q.s * DT; q.y = groundY(q.x); q.a = groundA(q.x); q.spin += q.s * DT / (SHAPES[q.ride].wheel / 2); return; }
+  if (q.crashed){
+    q.crashT -= DT; q.vx *= .97; q.vy += G * DT; q.x += q.vx * DT; q.y = Math.min(q.y + q.vy * DT, groundY(q.x)); q.a += q.av * DT; q.av *= .97;
+    if (q.crashT <= 0){ // back on, a little behind where it went wrong
+      var bx = Math.max(40, q.lastSafe - 30);
       while (bx > 40 && Math.abs(groundA(bx)) > .12) bx -= 4;   // restart somewhere flat
-      p.x = bx; p.y = groundY(bx); p.vx = p.vy = p.s = 0; p.a = groundA(bx); p.av = 0; p.ground = true; p.crashed = false; state = "race";
+      q.x = bx; q.y = groundY(bx); q.vx = q.vy = q.s = 0; q.a = groundA(bx); q.av = 0; q.ground = true; q.crashed = false;
     }
     return;
   }
-  var r = p.r, ga, gy;
-  if (p.ground){
-    ga = groundA(p.x);
-    var thr = keys.gas ? r.acc : 0, br = keys.brake ? (p.s > 0 ? r.brake : r.acc * .5) : 0;
-    p.s += (thr - br + G * Math.sin(ga) * .5 - r.drag * p.s - (p.s > 0 ? 6 : p.s < 0 ? -6 : 0)) * DT;
-    if (Math.abs(p.s) < 2 && !keys.gas && !keys.brake) p.s = 0;
-    p.s = Math.max(-60, Math.min(r.top, p.s));
-    p.vx = p.s * Math.cos(ga); p.vy = p.s * Math.sin(ga);
+  var top = r.top * (q.cpu ? q.skill : 1);
+  if (q.ground){
+    ga = groundA(q.x);
+    var thr = k.gas ? r.acc : 0, br = k.brake ? (q.s > 0 ? r.brake : r.acc * .5) : 0;
+    q.s += (thr - br + G * Math.sin(ga) * .5 - r.drag * q.s - (q.s > 0 ? 6 : q.s < 0 ? -6 : 0)) * DT;
+    if (Math.abs(q.s) < 2 && !k.gas && !k.brake) q.s = 0;
+    q.s = Math.max(-60, Math.min(top, q.s));
+    q.vx = q.s * Math.cos(ga); q.vy = q.s * Math.sin(ga);
     // wheelies and nose-downs on the ground (looks only, eases back)
-    var want = ga + (keys.back ? -.32 : 0) + (keys.fwd ? .12 : 0);
-    p.a += (want - p.a) * Math.min(1, 10 * DT);
-    p.av = 0;
-    p.lastSafe = p.x;
+    var want = ga + (k.back ? -.32 : 0) + (k.fwd ? .12 : 0);
+    q.a += (want - q.a) * Math.min(1, 10 * DT);
+    q.av = 0; q.lastSafe = q.x;
   } else {
     // in the air: lean to rotate
-    var lean = (keys.back ? -1 : 0) + (keys.fwd ? 1 : 0);
-    p.av += lean * r.lean * DT * 6; p.av *= .985; p.av = Math.max(-7, Math.min(7, p.av));
-    p.a += p.av * DT; airSpin += p.av * DT;
+    var lean = (k.back ? -1 : 0) + (k.fwd ? 1 : 0);
+    q.av += lean * r.lean * DT * 6; q.av *= .985; q.av = Math.max(-7, Math.min(7, q.av));
+    q.a += q.av * DT; q.airSpin += q.av * DT;
   }
-  p.vy += G * DT;
-  p.x += p.vx * DT; p.y += p.vy * DT;
-  if (p.x < 20){ p.x = 20; p.vx = Math.max(0, p.vx); p.s = Math.max(0, p.s); }
-  gy = groundY(p.x); ga = groundA(p.x);
+  q.vy += G * DT;
+  q.x += q.vx * DT; q.y += q.vy * DT;
+  if (q.x < 20){ q.x = 20; q.vx = Math.max(0, q.vx); q.s = Math.max(0, q.s); }
+  gy = groundY(q.x); ga = groundA(q.x);
   var leave = false;
-  if (p.ground){
+  if (q.ground){
     // the dirt drops away faster than the ride can follow (a lip or a crest): launch
-    var need = Math.tan(ga) * p.vx;
-    if (p.vy < need - 28 && p.y < gy) leave = true;
+    var need = Math.tan(ga) * q.vx;
+    if (q.vy < need - 28 && q.y < gy) leave = true;
   }
-  if (!leave && p.y >= gy - (p.ground ? 2.5 : 0)){
-    if (!p.ground){
+  if (!leave && q.y >= gy - (q.ground ? 2.5 : 0)){
+    if (!q.ground){
       // landing: is the ride lined up with the dirt?
-      var off = Math.abs(wrapA(p.a - ga)), impact = p.vy * Math.cos(ga) - p.vx * Math.sin(ga);
-      if (off > r.tol || impact > 330 + r.tol * 120){ crash(); return; }
-      var sp = p.vx * Math.cos(ga) + p.vy * Math.sin(ga);
-      p.s = sp * (1 - off * .6); p.a = ga + (p.a - ga) * .3;
-      var n = Math.round(Math.abs(airSpin) / (Math.PI * 2));
-      if (n >= 1){ say(n > 1 ? n + "X FLIP!!" : "FLIP!", 1.6); sfx.flip(); }
-      else if (off < .12 && impact > 120) say("CLEAN!", .9);
-      airSpin = 0; sfx.land(Math.min(1, impact / 300));
-      for (var i = 0; i < 6; i++) dust.push({x: p.x + (Math.random() - .5) * 16, y: gy, vx: (Math.random() - .5) * 60 - p.vx * .1, vy: -Math.random() * 50, l: 1});
+      var off = Math.abs(wrapA(q.a - ga)), impact = q.vy * Math.cos(ga) - q.vx * Math.sin(ga);
+      if (off > r.tol || impact > 330 + r.tol * 120){ crash(q); return; }
+      var sp = q.vx * Math.cos(ga) + q.vy * Math.sin(ga);
+      q.s = sp * (1 - off * .6); q.a = ga + (q.a - ga) * .3;
+      if (me){
+        var n = Math.round(Math.abs(q.airSpin) / (Math.PI * 2));
+        if (n >= 1){ say(n > 1 ? n + "X FLIP!!" : "FLIP!", 1.6); sfx.flip(); }
+        else if (off < .12 && impact > 120) say("CLEAN!", .9);
+        sfx.land(Math.min(1, impact / 300));
+      }
+      q.airSpin = 0;
+      for (var i = 0; i < 6; i++) dust.push({x: q.x + (Math.random() - .5) * 16, y: gy, vx: (Math.random() - .5) * 60 - q.vx * .1, vy: -Math.random() * 50, l: 1});
     }
-    p.y = gy; p.ground = true;
-  } else if (p.ground){
-    p.ground = false; airSpin = 0; p.av = 0;
+    q.y = gy; q.ground = true;
+  } else if (q.ground){
+    q.ground = false; q.airSpin = 0; q.av = 0;
   }
   // tipping over backwards on the ground also counts as a wreck
-  if (p.ground && Math.abs(wrapA(p.a - groundA(p.x))) > 1.4){ crash(); return; }
-  if (p.ground && keys.gas && Math.random() < .3 && p.s > 40) dust.push({x: p.x - 10, y: gy, vx: -p.s * .25, vy: -Math.random() * 30, l: .7});
-  p.spin += p.s * DT / (SPR[ride].wheel / 2);
-  if (p.x >= FINISH){ finish(); }
+  if (q.ground && Math.abs(wrapA(q.a - groundA(q.x))) > 1.4){ crash(q); return; }
+  if (q.ground && k.gas && Math.random() < .3 && q.s > 40) dust.push({x: q.x - 10, y: gy, vx: -q.s * .25, vy: -Math.random() * 30, l: .7});
+  q.spin += q.s * DT / (SHAPES[q.ride].wheel / 2);
+  if (q.x >= FINISH){
+    q.done = true; q.ms = Math.round(elapsed * 1000);
+    if (me) finish(); else if (!p.done && Math.abs(q.x - p.x) < 260) say(q.name + " FINISHED", 1);
+  }
 }
-function crash(){
-  state = "crash"; crashT = 1.3; p.crashed = true; p.av = (Math.random() < .5 ? -1 : 1) * 8; p.vx *= .4; p.vy = -80;
-  say(["WIPEOUT!", "EAT DIRT", "OOF", "THAT'LL LEAVE A MARK"][Math.floor(Math.random() * 4)], 1.3); sfx.crash();
-  for (var i = 0; i < 14; i++) dust.push({x: p.x, y: groundY(p.x), vx: (Math.random() - .5) * 140, vy: -Math.random() * 110, l: 1.2});
+function crash(q){
+  q.crashed = true; q.crashT = 1.3; q.av = (Math.random() < .5 ? -1 : 1) * 8; q.vx *= .4; q.vy = -80;
+  if (q === p){ say(["WIPEOUT!", "EAT DIRT", "OOF", "THAT'LL LEAVE A MARK"][Math.floor(Math.random() * 4)], 1.3); sfx.crash(); }
+  else if (Math.abs(q.x - p.x) < 200){ say(q.name + " ATE IT!", 1); sfx.land(.6); }
+  for (var i = 0; i < 14; i++) dust.push({x: q.x, y: groundY(q.x), vx: (Math.random() - .5) * 140, vy: -Math.random() * 110, l: 1.2});
 }
+function ordinal(n){ return n + (n === 1 ? "ST" : n === 2 ? "ND" : n === 3 ? "RD" : "TH"); }
 function finish(){
   state = "done"; sfx.finish();
   var ms = Math.round(elapsed * 1000);
+  place = 1 + racers.filter(function(q){ return q !== p && q.done && q.ms < ms; }).length;
   document.getElementById("dtime").textContent = fmt(ms);
-  document.getElementById("dtitle").textContent = RIDES[ride].name + " FINISHED!";
+  document.getElementById("dtitle").textContent = place === 1 ? "YOU WON!" : "YOU FINISHED " + ordinal(place);
   lastMs = ms;
   var n = document.getElementById("dname"), l = document.getElementById("dloc");
   try { n.value = localStorage.getItem("smittyUser") || localStorage.getItem("smittyMotoName") || ""; l.value = localStorage.getItem("smittyPinballLoc") || ""; } catch(e){}
@@ -331,14 +379,15 @@ function draw(){
   // dust
   dust.forEach(function(d){ ctx.fillStyle = "rgba(160,110,60," + Math.max(0, d.l).toFixed(2) + ")"; ctx.fillRect(Math.floor(d.x - camX), Math.floor(d.y), 2, 2); });
   // the ride
-  if (p) drawRide();
+  racers.forEach(function(q){ if (q !== p) drawRacer(q); }); if (p) drawRacer(p);
   // HUD
   ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
-  if (state === "race" || state === "crash" || state === "count"){
+  if (state === "race" || state === "count"){
     txt(fmt(Math.round(elapsed * 1000)), 6, 6, "#ffd23f");
     var prog = Math.max(0, Math.min(1, (p.x - 40) / (FINISH - 40)));
     ctx.fillStyle = "#120728"; ctx.fillRect(6, 18, 80, 5); ctx.fillStyle = "#7cf27c"; ctx.fillRect(7, 19, Math.round(78 * prog), 3);
     if (best) txt("BEST " + fmt(best), 6, 27, "#a78bfa", 6);
+    if (state === "race"){ ctx.font = "10px 'Press Start 2P', monospace"; var pl = ordinal(place) + "/" + racers.length; txt(pl, W - 8 - ctx.measureText(pl).width, 26, place === 1 ? "#7cf27c" : "#ffd23f"); ctx.font = "8px 'Press Start 2P', monospace"; }
   }
   if (state === "count"){ var n = Math.ceil(countT); ctx.font = "24px 'Press Start 2P', monospace"; txt(n > 0 ? String(n) : "GO!", W / 2 - 12, 60, "#ffd23f"); }
   if (msgT > 0){ ctx.font = "10px 'Press Start 2P', monospace"; var w = ctx.measureText(msg).width; txt(msg, Math.floor(W / 2 - w / 2), 44, "#ff9b3d"); }
@@ -363,18 +412,25 @@ function flag(wx){
   for (var yy = 0; yy < 12; yy += 3) for (var xx = 0; xx < 18; xx += 3){ ctx.fillStyle = ((yy / 3 + xx / 3) % 2) ? "#fff" : "#111"; ctx.fillRect(x + 32 + xx, gy - 56 + yy, 3, 3); }
   ctx.font = "6px 'Press Start 2P', monospace"; ctx.fillStyle = "#ffd23f"; ctx.fillText("FINISH", x - 4, gy - 80);
 }
-function drawRide(){
-  var S = SPR[ride], b = S.body, x = p.x - camX, y = p.y;
+function drawRacer(q){
+  var S = SHAPES[q.ride], x = q.x - camX, y = q.y;
+  if (x < -40 || x > W + 40) return;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
-  ctx.rotate(p.a);
+  ctx.rotate(q.a);
+  if (q.cpu) ctx.globalAlpha = .92;
   // body sits so its wheel line touches the ground
-  ctx.drawImage(b, -S.cx, -S.cy - S.wheel / 2);
+  ctx.drawImage(q.body, -S.cx, -S.cy - S.wheel / 2);
   S.wx.forEach(function(wx){
-    ctx.save(); ctx.translate(wx - S.cx, S.wy - S.cy - S.wheel / 2); ctx.rotate(p.spin);
-    ctx.drawImage(S.wimg, -S.wheel / 2, -S.wheel / 2); ctx.restore();
+    ctx.save(); ctx.translate(wx - S.cx, S.wy - S.cy - S.wheel / 2); ctx.rotate(q.spin);
+    ctx.drawImage(WHEELS[q.ride], -S.wheel / 2, -S.wheel / 2); ctx.restore();
   });
   ctx.restore();
+  if (q.cpu){   // name tag over the CPU riders
+    ctx.font = "5px 'Press Start 2P', monospace"; var w = ctx.measureText(q.name).width, tx = Math.round(x - w / 2), ty = Math.round(y - S.h - 8 - (q.tag || 0) * 9);
+    ctx.fillStyle = "rgba(18,7,40,.7)"; ctx.fillRect(tx - 2, ty - 1, w + 4, 8);
+    ctx.fillStyle = q.look.shirt; ctx.fillText(q.name, tx, ty);
+  }
 }
 
 // ---------- sound ----------
@@ -439,7 +495,7 @@ addEventListener("keydown", function(e){
   if (typing(e)) return;
   var k = KEYMAP[e.code]; if (k){ keys[k] = true; e.preventDefault(); audio(); }
   if (e.code === "Enter" && !document.getElementById("menu").hidden){ startRace(); e.preventDefault(); }
-  if (e.code === "KeyR" && (state === "race" || state === "crash")){ startRace(); }
+  if (e.code === "KeyR" && state === "race"){ startRace(); }
 });
 addEventListener("keyup", function(e){ var k = KEYMAP[e.code]; if (k){ keys[k] = false; e.preventDefault(); } });
 addEventListener("blur", function(){ for (var k in keys) keys[k] = false; });
@@ -462,9 +518,9 @@ var lastTap = 0; document.addEventListener("touchend", function(e){ var n = Date
 var pick = document.getElementById("pick");
 Object.keys(RIDES).forEach(function(k){
   var r = RIDES[k], b = document.createElement("button"); b.type = "button"; b.dataset.r = k;
-  var pc = document.createElement("canvas"), S = SPR[k]; pc.width = 44; pc.height = 26; var x = pc.getContext("2d"); x.imageSmoothingEnabled = false;
-  var ox = Math.floor((44 - S.body.width) / 2), oy = 26 - S.body.height - 2; x.drawImage(S.body, ox, oy);
-  S.wx.forEach(function(wx){ x.drawImage(S.wimg, ox + wx - S.wheel / 2, oy + S.wy - S.wheel / 2); });
+  var pc = document.createElement("canvas"), S = SHAPES[k], body = bodyFor(k, ME); pc.width = 44; pc.height = 26; var x = pc.getContext("2d"); x.imageSmoothingEnabled = false;
+  var ox = Math.floor((44 - S.w) / 2), oy = 26 - S.h - 2; x.drawImage(body, ox, oy);
+  S.wx.forEach(function(wx){ x.drawImage(WHEELS[k], ox + wx - S.wheel / 2, oy + S.wy - S.wheel / 2); });
   b.appendChild(pc);
   b.insertAdjacentHTML("beforeend", "<b>" + r.name + "</b><i>" + r.desc + "</i>");
   b.addEventListener("click", function(){ choose(k); sfx.beep(); });
@@ -488,7 +544,7 @@ document.getElementById("again").addEventListener("click", startRace);
 document.getElementById("lbmenu").addEventListener("click", toMenu);
 document.getElementById("dskip").addEventListener("click", function(){ showBoard(null); });
 window.smittyMoto = {menu: toMenu, ride: startRace, choose: choose, _finish: function(ms){ elapsed = ms / 1000; finish(); },
-    _peek: function(){ return {state: state, x: p.x, y: p.y, a: p.a, ground: p.ground, t: elapsed, fin: FINISH, ga: groundA(p.x), s: p.s, vy: p.vy}; }, _keys: keys};
+    _peek: function(){ return {place: place, cpus: racers.filter(function(q){ return q.cpu; }).map(function(q){ return {n: q.name, x: Math.round(q.x), done: q.done, ms: q.ms}; }), state: (state === "race" && p.crashed) ? "crash" : state, x: p.x, y: p.y, a: p.a, ground: p.ground, t: elapsed, fin: FINISH, ga: groundA(p.x), s: p.s, vy: p.vy}; }, _keys: keys};
 
 // ---------- shared best times ----------
 var SB = "https://xrodirstkmajihdfjmoe.supabase.co", KEY = "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC", HDR = {"apikey": KEY, "Content-Type": "application/json"};
