@@ -125,6 +125,21 @@ begin
   return jsonb_build_object('tokens', amt, 'reason', case when amt = 0 then 'daily_cap' else null end, 'account', account_json(a));
 end $$;
 
+-- Take a stage or quest reward back when someone un-clicks it. Deletes the reward row
+-- (so it can be earned again later) and removes the tokens, never going below zero.
+create or replace function public.aq_unreward(p_token text, p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); amt int;
+begin
+  if p_key !~ '^(quest|stage):[a-z0-9:_-]{1,80}$' then raise exception 'Bad reward'; end if;
+  delete from aq_rewards where account_id = a.id and key = p_key returning tokens into amt;
+  amt := coalesce(amt, 0);
+  if amt > 0 then update accounts set tokens = greatest(0, tokens - amt) where accounts.id = a.id returning * into a; end if;
+  return jsonb_build_object('tokens', amt, 'account', account_json(a));
+end $$;
+revoke all on function public.aq_unreward(text,text) from public;
+grant execute on function public.aq_unreward(text,text) to anon, authenticated;
+
 do $$ declare f text; begin
   foreach f in array array['aq_load(text)','aq_save_album(text,jsonb)','aq_save_song(text,text,jsonb)','aq_delete_song(text,text)',
                            'aq_images(text,text)','aq_add_image(text,text,text)','aq_delete_image(text,bigint)','aq_reward(text,text)'] loop
