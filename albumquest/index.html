@@ -44,43 +44,80 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 </head>
 <body>
 
-<!-- ===================== TITLE SCREEN / LOGIN ===================== -->
+<!-- ===================== TITLE SCREEN / LOGIN (attract mode) ===================== -->
 <style>
-.title{min-height:100vh;display:grid;place-items:center;padding:24px 12px}
-.cover{width:min(460px,94vw);padding:28px 22px 24px;text-align:center;background:#1f3a1a;
-  box-shadow:0 -6px 0 0 var(--gold),0 6px 0 0 var(--gold),-6px 0 0 0 var(--gold),6px 0 0 0 var(--gold),0 -12px 0 0 #0f1f0c,0 12px 0 0 #0f1f0c,-12px 0 0 0 #0f1f0c,12px 0 0 0 #0f1f0c,14px 18px 0 0 #000;
-  background-image:repeating-linear-gradient(0deg,#ffffff08 0 4px,transparent 4px 8px)}
-.cover h1{margin:6px 0 10px;font:400 clamp(22px,6vw,34px)/1.3 "Press Start 2P",monospace;color:var(--gold);text-shadow:4px 4px 0 #6b4a00}
-.cover .tag{color:#d9e8b0;font-size:22px;margin:0 0 18px}
-.cover canvas{image-rendering:pixelated;width:144px;height:144px}
-.start{font:12px "Press Start 2P",monospace;color:#fff;margin:16px 0 4px}
-.login{margin-top:16px;text-align:left}
-.login .tabs{display:flex;gap:6px;margin-bottom:10px}
-.login .tabs .b{flex:1}
-.login .tabs .b[aria-pressed=false]{background:#2a4a22;color:#cfe3a8;box-shadow:inset 0 0 0 3px #4c7a3c}
-.login input{margin-bottom:8px}
-.err{min-height:1.2em;color:#ff8a96;font-size:20px}
-.err.ok{color:var(--grn)}
+.title{position:relative;min-height:100vh;display:grid;place-items:center;padding:20px 12px;overflow:hidden;background:#05030c}
+#starsBg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.crt{position:relative;z-index:1;width:min(1040px,100%);padding:clamp(16px,3vw,30px);background:#0b0618e8;
+  box-shadow:0 0 0 4px var(--edge),0 0 0 8px #000,0 0 0 12px #2a1452,0 0 60px #5b2fb866}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#00000038 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+.top{display:flex;justify-content:space-between;gap:10px;font:9px "Press Start 2P",monospace;color:var(--mut);margin-bottom:18px;flex-wrap:wrap}
+.top b{color:var(--red);font-weight:400}.top i{color:var(--gold);font-style:normal}
+.logo{text-align:center;margin:4px 0 6px}
+.logo h1{margin:0;font:400 clamp(30px,7.5vw,72px)/1.05 "Press Start 2P",monospace;color:var(--gold);letter-spacing:2px;
+  text-shadow:4px 4px 0 #ff7a3d,8px 8px 0 #e4384b,12px 12px 0 #5b2fb8}
+.logo .sub{margin:22px 0 0;font:11px/1.8 "Press Start 2P",monospace;color:var(--lav)}
+.feat{margin:14px auto 0;max-width:720px;text-align:center;color:var(--mut);font-size:21px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:22px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.panel{background:#120728;padding:16px;box-shadow:inset 0 0 0 3px var(--dim)}
+.panel h3{margin:0 0 12px;font:10px "Press Start 2P",monospace;color:var(--gold)}
+.menu1{display:grid;gap:10px}
+.menu1 .b{font-size:11px;padding:14px;text-align:left}
+.menu1 .b::before{content:"  ";white-space:pre}
+.menu1 .b:focus-visible::before,.menu1 .b:hover::before{content:"\25B6 "}
+.quote{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;min-height:150px}
+.quote canvas{width:96px;height:96px;image-rendering:pixelated;background:#1d0f3d;box-shadow:inset 0 0 0 3px var(--dim)}
+.quote q{display:block;font-size:26px;line-height:1.15;color:#fff;quotes:"\201C" "\201D"}
+.quote cite{display:block;margin-top:10px;font:8px/1.6 "Press Start 2P",monospace;color:var(--org);font-style:normal}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;background:var(--dim)}.dots i.on{background:var(--gold)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;font:8px/1.8 "Press Start 2P",monospace;color:var(--mut)}
+.foot .blink{color:var(--lav)}
+.term label{display:block;font:8px "Press Start 2P",monospace;color:var(--mut);margin:8px 0 4px}
+.term input{background:#05030c!important;color:var(--grn)!important;box-shadow:inset 0 0 0 2px var(--dim)!important;caret-color:var(--grn);font-size:24px!important}
+.term input:focus{box-shadow:inset 0 0 0 2px var(--grn)!important}
+.err{min-height:1.2em;color:#ff8a96;font-size:20px}.err.ok{color:var(--grn)}
+.term .err{min-height:0;margin:8px 0}
+@media(max-width:600px){.logo h1{text-shadow:2px 2px 0 #ff7a3d,4px 4px 0 #e4384b,6px 6px 0 #5b2fb8}.quote{grid-template-columns:64px minmax(0,1fr)}.quote canvas{width:64px;height:64px}.quote q{font-size:22px}}
 </style>
 <section class="title" id="titleScr">
-  <div class="cover">
-    <canvas id="coverArt" width="48" height="48" aria-hidden="true"></canvas>
-    <h1>ALBUM<br>QUEST</h1>
-    <p class="tag">A game for people who mean to finish a record.</p>
-    <div id="startBox" hidden>
-      <button class="b" id="pressStart" type="button" style="font-size:12px;padding:14px 20px">PRESS START</button>
-      <p class="mut" id="whoami" style="margin:10px 0 0"></p>
+  <canvas id="starsBg" aria-hidden="true"></canvas>
+  <div class="crt">
+    <div class="top"><span><b>1UP</b> <span id="hiName">PLAYER</span></span><span>HI-SCORE <i id="hiTok">000</i></span><span>LEGIT SMITTY GAMES</span></div>
+    <div class="logo">
+      <h1>ALBUM<br>QUEST</h1>
+      <p class="sub">A QUEST FOR PEOPLE WHO MEAN TO FINISH A RECORD</p>
     </div>
-    <form class="login" id="loginF" hidden>
-      <div class="tabs"><button class="b" type="button" id="mIn" aria-pressed="true">LOG IN</button><button class="b" type="button" id="mUp" aria-pressed="false">SIGN UP</button></div>
-      <label class="sr" for="lUser">Username or email</label><input id="lUser" type="text" autocomplete="username" maxlength="254" placeholder="username or email">
-      <label class="sr" for="lMail">Email</label><input id="lMail" type="email" autocomplete="email" maxlength="254" placeholder="email" hidden>
-      <label class="sr" for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" maxlength="72" placeholder="password">
-      <button class="b" id="lGo" type="submit" style="width:100%">LOG IN</button>
-      <p class="err" id="lErr" aria-live="polite"></p>
-      <p class="mut" style="font-size:19px;margin:0">Same account as My Character on legitsmitty.github.io. Your tokens and outfit come with you.</p>
-    </form>
-    <p class="start blink" id="loading">LOADING...</p>
+    <p class="feat">Quest map · song arena · dice quests · tape deck · mood boards · a character that earns new clothes as you finish songs</p>
+    <div class="split">
+      <div class="panel">
+        <div id="startBox" hidden>
+          <h3>READY PLAYER ONE</h3>
+          <p class="mut" id="whoami" style="margin:0 0 12px"></p>
+          <div class="menu1">
+            <button class="b" id="pressStart" type="button">PRESS START</button>
+            <button class="b ghost" id="switchUser" type="button">LOG IN AS SOMEONE ELSE</button>
+          </div>
+        </div>
+        <form class="login term" id="loginF" hidden>
+          <h3 id="loginH">INSERT COIN</h3>
+          <div class="menu1" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button class="b" type="button" id="mIn" aria-pressed="true">CONTINUE</button><button class="b alt" type="button" id="mUp" aria-pressed="false">NEW GAME</button></div>
+          <label for="lUser" id="lUserL">PLAYER NAME OR EMAIL</label><input id="lUser" type="text" autocomplete="username" maxlength="254">
+          <label for="lMail" id="lMailL" hidden>EMAIL</label><input id="lMail" type="email" autocomplete="email" maxlength="254" hidden>
+          <label for="lPass">PASSWORD</label><input id="lPass" type="password" autocomplete="current-password" maxlength="72">
+          <button class="b grn" id="lGo" type="submit" style="width:100%;margin-top:12px;font-size:12px;padding:14px">CONTINUE</button>
+          <p class="err" id="lErr" aria-live="polite"></p>
+          <p class="mut" style="font-size:19px;margin:0">Same account as My Character on legitsmitty.github.io. Your tokens and outfit come with you.</p>
+        </form>
+        <p class="blink px" id="loading" style="font-size:11px;color:#fff;margin:6px 0">LOADING...</p>
+      </div>
+      <div class="panel" aria-roledescription="carousel" aria-label="Word on the trail">
+        <h3>WORD ON THE TRAIL</h3>
+        <div class="quote" id="quote" aria-live="polite"><canvas id="qArt" width="16" height="16" aria-hidden="true"></canvas><div><q id="qText"></q><cite id="qWho"></cite></div></div>
+        <div class="dots" id="qDots"></div>
+      </div>
+    </div>
+    <div class="foot"><span>© 2026 LEGIT SMITTY · NASHVILLE TN</span><span class="blink">PUSH START BUTTON</span><span>CREDIT 01</span></div>
   </div>
 </section>
 
@@ -1049,11 +1086,31 @@ document.addEventListener('dragleave',e=>{const z=$('#wzDrop');if(z&&e.target===
 document.addEventListener('drop',e=>{if($('#wiz').hidden||!wz||wz.step!==1)return;e.preventDefault();const z=$('#wzDrop');if(z)z.classList.remove('hot');wzAddFiles(e.dataTransfer.files)});
 
 /* ---------- title screen + login ---------- */
-(function cover(){const g=$('#coverArt').getContext('2d'),P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  P(8,6,32,38,'#1a1420');P(9,7,30,36,'#2f5a2a');P(10,8,28,34,'#3f7a36');P(12,10,24,1,'#ffd23f');P(12,39,24,1,'#ffd23f');P(12,10,1,30,'#ffd23f');P(35,10,1,30,'#ffd23f');
-  P(22,15,4,4,'#ffd23f');P(23,13,2,8,'#ffd23f');P(20,16,8,2,'#ffd23f');P(18,24,12,2,'#ffd23f');P(23,22,2,8,'#ffd23f');P(16,32,16,3,'#ffd23f');P(9,7,2,36,'#24451f');P(40,8,2,36,'#e9d5ff');P(40,8,1,36,'#b9a77a')})();
+/* attract mode: starfield + quotes from the folks who live along the trail (characters, not real reviews) */
+const SAYINGS=[[9,'The stars don’t care if it’s perfect. They care if it’s out.','THE KEEPER AT THE EDGE OF THE STARS'],
+ [1,'I’ve watched a thousand demos rot in the pile. Pick two and let them fight.','THE OLD MAN OF THE ARENA'],
+ [5,'Hot enough to shine, not hot enough to blow. That’s mastering, kid.','THE FORGE KEEPER'],
+ [4,'Mix it like the car stereo is listening. Because it is.','THE FERRYMAN OF THE RIVER OF FADERS'],
+ [3,'Play it once more, then let it go. The red light don’t wait.','THE HERMIT OF THE RED-LIGHT CAVES'],
+ [2,'Every line you’re stuck on is just a line you haven’t sung out loud yet.','THE WHISPERING WOOD'],
+ [8,'Ring the bell early. Tell the curators the story, not the specs.','THE BELL TOWER KEEPER'],
+ [7,'The ship don’t sail without its load. Four weeks, friend. Four weeks.','THE HARBOR MASTER']];
+let qi=0,qT=null;
+function showQuote(i){qi=(i+SAYINGS.length)%SAYINGS.length;const[k,t,w]=SAYINGS[qi];$('#qText').textContent=t;$('#qWho').textContent='— '+w;
+  const g=$('#qArt').getContext('2d');g.clearRect(0,0,16,16);sprite(g,k,8,8);
+  $('#qDots').innerHTML=SAYINGS.map((_,j)=>'<i class="'+(j===qi?'on':'')+'"></i>').join('')}
+function attract(){
+  showQuote(Math.floor(Math.random()*SAYINGS.length));
+  if(!reduce)qT=setInterval(()=>{if(!$('#titleScr').hidden)showQuote(qi+1)},6000);
+  const c=$('#starsBg'),g=c.getContext('2d');let st=[];
+  const size=()=>{c.width=Math.ceil(innerWidth/4);c.height=Math.ceil(innerHeight/4);st=Array.from({length:110},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.5+.3])};
+  size();addEventListener('resize',size);
+  const tick=()=>{if($('#titleScr').hidden)return;g.fillStyle='#05030c';g.fillRect(0,0,c.width,c.height);
+    st.forEach(s=>{s[0]-=s[2]*.35;if(s[0]<0){s[0]=c.width;s[1]=Math.random()*c.height}g.fillStyle=s[2]>1.4?'#ffd23f':s[2]>.9?'#e9d5ff':'#5b2fb8';g.fillRect(s[0]|0,s[1]|0,s[2]>1.2?2:1,1)});
+    if(!reduce)requestAnimationFrame(tick)};tick();
+}
 let mode='in';
-function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#lMail').hidden=!up;$('#lUser').placeholder=up?'username':'username or email';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'SIGN UP':'LOG IN';$('#lErr').textContent=''}
+function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#mIn').className='b'+(up?' alt':'');$('#mUp').className='b'+(up?'':' alt');$('#lMail').hidden=!up;$('#lMailL').hidden=!up;$('#lUserL').textContent=up?'PLAYER NAME (3-14 LETTERS)':'PLAYER NAME OR EMAIL';$('#loginH').textContent=up?'NEW GAME':'INSERT COIN';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'START NEW GAME':'CONTINUE';$('#lErr').textContent=''}
 $('#mIn').addEventListener('click',()=>setMode('in'));$('#mUp').addEventListener('click',()=>setMode('up'));
 $('#loginF').addEventListener('submit',e=>{
   e.preventDefault();const u=$('#lUser').value.trim(),p=$('#lPass').value,err=$('#lErr');err.className='err';
@@ -1072,13 +1129,15 @@ function boot(){
   rpc('aq_load',{p_token:token()}).then(j=>{
     acct=j.account;const a=j.album||{};album={...newAlbum(),...a};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;if(!Array.isArray(album.deck))album.deck=newAlbum().deck;album.streak=album.streak||{last:'',n:0,best:0};
     songs={};(j.songs||[]).forEach(s=>{if(s&&s.id){s.saved=true;songs[s.id]=s}});imgCount=j.images||{};rpc('aq_audio_used',{p_token:token()}).then(n=>audioUsed=+n||0).catch(()=>{});earnedToday=+j.earned_today||0;
-    $('#loading').hidden=true;$('#startBox').hidden=false;$('#whoami').textContent='Logged in as '+acct.username+' · '+(acct.tokens||0)+' tokens';$('#pressStart').focus();
+    $('#loading').hidden=true;$('#startBox').hidden=false;$('#whoami').textContent='Welcome back, '+acct.username+'. '+(album.title?'Your record: '+album.title+'. ':'')+(acct.tokens||0)+' tokens in your pocket.';$('#hiName').textContent=String(acct.username).toUpperCase();$('#hiTok').textContent=String(acct.tokens||0).padStart(3,'0');$('#pressStart').focus();
   }).catch(e=>{
     $('#loading').hidden=true;
     if(/logged in/i.test(e.message)){setToken(null);boot();return}
     $('#loginF').hidden=false;$('#lErr').textContent='COULD NOT REACH THE GAME SERVER. '+String(e.message).toUpperCase();
   });
 }
+$('#switchUser').addEventListener('click',()=>{const tk=token();setToken(null);acct=null;if(tk)rpc('account_logout',{p_token:tk}).catch(()=>{});try{localStorage.removeItem('smittyUser')}catch(x){}boot();setMode('in');$('#lUser').focus()});
+attract();
 boot();
 }
 </script>
