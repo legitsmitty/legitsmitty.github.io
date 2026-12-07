@@ -462,6 +462,9 @@ var Board = {
       .then(function(r){ return r.ok; }).catch(function(){ return false; });
   }
 };
+var scores = Board.load();
+function refreshBoard(){ return Board.pull().then(function(list){ if (list) scores = list; return scores; }); }
+refreshBoard();
 function hiScore(){ return scores.length ? scores[0].score : 0; }
 function qualifies(s){ return s > 0 && (scores.length < 10 || s > scores[scores.length-1].score); }
 var enterEl = document.getElementById("enter"), boardEl = document.getElementById("board");
