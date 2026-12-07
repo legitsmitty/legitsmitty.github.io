@@ -36,7 +36,7 @@
   .icon > a svg,.icon > button svg{width:66px;height:56px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
   .icon .appico{width:58px;height:58px;border-radius:4px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
   .icon > #pbbtn:hover .appico,.icon > #pbbtn:focus-visible .appico{filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35)) brightness(.75) sepia(.3) hue-rotate(185deg)}
-  .icon .appico.recico{width:96px;height:auto;max-height:56px;border-radius:0;object-fit:contain}
+  .icon .appico.recico{width:96px;height:auto;max-height:56px;border-radius:0;object-fit:contain;image-rendering:pixelated}
   .icon > a svg.pxi,.icon > button svg.pxi{width:56px;height:56px}
   .icon .lbl{padding:1px 3px;text-shadow:1px 1px 1px #000,0 0 2px #000;border:1px dotted transparent}
   .icon > a:hover .lbl,.icon > a:focus-visible .lbl,.icon > button:hover .lbl,.icon > button:focus-visible .lbl,.icon > button[aria-expanded="true"] .lbl{
@@ -371,7 +371,7 @@
       <li class="icon"><button type="button" id="gbbtn" aria-controls="gbwin"><svg class="pxi" aria-hidden="true"><use href="#px-cork"/></svg><span class="lbl">Guest Book</span></button></li>
       <li class="icon"><button type="button" id="poolbtn" aria-controls="poolwin"><svg class="pxi" aria-hidden="true"><use href="#px-8ball"/></svg><span class="lbl">100 Ball Pool</span></button></li>
       <li class="icon"><button type="button" id="dcbtn" aria-controls="dcwin"><svg class="pxi" aria-hidden="true"><use href="#px-notes"/></svg><span class="lbl">Discography</span></button></li>
-      <li class="icon"><button type="button" id="recbtn" aria-controls="recwin"><img class="appico recico" src="/img/vinyl-icon.png" alt=""><span class="lbl">New Record</span></button></li>
+      <li class="icon"><button type="button" id="recbtn" aria-controls="recwin"><img class="appico recico" src="/img/vinyl-icon.png?v=2" alt=""><span class="lbl">New Record</span></button></li>
       <li class="icon"><a href="/required-reading/"><svg class="pxi" aria-hidden="true"><use href="#px-book-red"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><button type="button" id="tokbtn" aria-controls="tokwin"><svg class="pxi" aria-hidden="true"><use href="#px-coin"/></svg><span class="lbl">Get Tokens</span></button></li>
       <li class="icon"><button type="button" id="partybtn" aria-pressed="false"><svg class="pxi" aria-hidden="true"><use href="#px-disco"/></svg><span class="lbl">PARTY MODE</span></button></li>
