@@ -260,9 +260,9 @@
   .rec:hover img,.rec:focus-visible img{box-shadow:3px 3px 0 rgba(0,0,0,.55),0 0 0 3px #ffd23f}
   .rec:focus-visible{outline:none}
   /* the crate */
-  .dc-crate{position:relative;margin:26px 4px 6px;padding-top:70px;height:210px}
-  .crate-recs{position:absolute;left:24px;right:24px;top:0;height:190px;display:flex;justify-content:center;align-items:flex-start;padding-top:28px}
-  .crec{position:relative;flex:none;width:120px;height:120px;margin-left:-34px;transform:rotate(var(--r));transition:transform .25s cubic-bezier(.3,1.4,.5,1);text-decoration:none}
+  .dc-crate{position:relative;margin:30px 4px 6px;height:200px}
+  .crate-recs{position:absolute;left:24px;right:24px;top:0;height:190px;display:flex;justify-content:center;align-items:flex-start;padding-top:0}
+  .crec{position:relative;flex:none;width:120px;height:120px;margin-left:-12px;transform:rotate(var(--r));transition:transform .25s cubic-bezier(.3,1.4,.5,1);text-decoration:none}
   .crec:first-child{margin-left:0}
   .crec img{display:block;width:120px;height:120px;object-fit:cover;box-shadow:2px 2px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1);background:#2a1457}
   .crec:hover,.crec:focus-visible{transform:translateY(-34px) rotate(0deg);z-index:5;outline:none}
@@ -270,7 +270,7 @@
   .crec .ct{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:4px 6px;background:#f4e3b5;color:#2b1a0a;font-size:7px;
     box-shadow:2px 2px 0 #0b0418;opacity:0;pointer-events:none;transition:opacity .15s}
   .crec:hover .ct,.crec:focus-visible .ct{opacity:1}
-  .crate-front{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:10;pointer-events:none;image-rendering:pixelated;
+  .crate-front{position:absolute;left:0;right:0;bottom:0;height:104px;z-index:10;pointer-events:none;image-rendering:pixelated;
     background:repeating-linear-gradient(0deg,#8a5a2b 0 30px,#4a2a10 30px 34px,#a8692f 34px 36px,#93622f 36px 40px),
       repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.08) 46px 48px);
     background-blend-mode:normal;box-shadow:inset 0 0 0 4px #4a2a10,inset 4px 4px 0 4px #b07a42,inset -4px -4px 0 4px #5c3716,4px 4px 0 #0b0418}
