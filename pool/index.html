@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legit Smitty Pool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  body{display:flex;align-items:center;justify-content:center;font-family:"Press Start 2P",monospace}
+  canvas{display:block;outline:none;cursor:crosshair}
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="720" tabindex="0" aria-label="Legit Smitty Pool: an octagon table with 100 balls. Press on the table, drag back away from the white ball to aim, and let go to shoot. R racks them up again. M mutes."></canvas>
+<script>
+(function(){
+"use strict";
+var S = 360, SC = 2;                       // logical table size, drawn at 2x for crisp circles
+var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+function fit(){ var s = Math.min(innerWidth, innerHeight); cv.style.width = cv.style.height = Math.floor(s) + "px"; }
+addEventListener("resize", fit); fit();
+
+// ---------- table: a regular octagon with flat sides, a pocket at every corner ----------
+var CX = 180, CY = 180, R = 172, RAIL = 14, BR = 6, POCKET = 14;
+var V = [];
+for (var k = 0; k < 8; k++){ var a = Math.PI / 8 + k * Math.PI / 4; V.push({x: CX + R * Math.cos(a), y: CY + R * Math.sin(a)}); }
+// walls are the octagon sides, shortened at each end to leave the pocket mouths open
+var WALLS = V.map(function(p, i){
+  var q = V[(i + 1) % 8], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, gap = POCKET + 2;
+  return {ax: p.x + ux * gap, ay: p.y + uy * gap, bx: q.x - ux * gap, by: q.y - uy * gap, nx: uy, ny: -ux}; // normal points inward? fixed below
+});
+WALLS.forEach(function(w){ var mx = (w.ax + w.bx) / 2, my = (w.ay + w.by) / 2; if ((CX - mx) * w.nx + (CY - my) * w.ny < 0){ w.nx = -w.nx; w.ny = -w.ny; } });
+function inside(x, y){ // inside the octagon?
+  for (var i = 0; i < 8; i++){ var p = V[i], q = V[(i + 1) % 8]; if ((q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x) < 0) return false; }
+  return true;
+}
+
+// ---------- balls ----------
+var COLORS = ["#ffd23f", "#2563eb", "#e11d48", "#7c3aed", "#f97316", "#16a34a", "#7a2e12", "#111111", "#ec4899", "#06b6d4"];
+var balls, cue, sunk, shots, msg, msgT, won, best = 0;
+try { best = +localStorage.getItem("smittyPoolBest") || 0; } catch(e){}
+var START = {x: 72, y: 180};
+function rack(){
+  balls = []; sunk = 0; shots = 0; won = false;
+  cue = {x: START.x, y: START.y, vx: 0, vy: 0, c: "#f6efe0", cue: true, on: true};
+  balls.push(cue);
+  var d = BR * 2 + 0.4, n = 0, row = 0, apexX = 150;
+  while (n < 100){
+    var count = Math.min(row + 1, 100 - n), x = apexX + row * d * Math.sqrt(3) / 2;
+    for (var j = 0; j < count; j++){
+      var y = CY + (j - (count - 1) / 2) * d;
+      balls.push({x: x, y: y, vx: 0, vy: 0, c: COLORS[n % COLORS.length], stripe: (n * 7) % 3 === 0, on: true});
+      n++;
+    }
+    row++;
+  }
+  say("100 BALLS. GO.", 2);
+}
+function say(t, s){ msg = t; msgT = s; }
+
+// ---------- sound ----------
+var ac = null, muted = false, lastClick = 0;
+function audio(){ if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (ac && ac.state === "suspended") ac.resume(); }
+function tone(f, d, type, vol, f2){
+  if (!ac || muted) return;
+  var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "square"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(vol || .05, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+function clack(v){ var now = performance.now(); if (now - lastClick < 18) return; lastClick = now; tone(900 + Math.random() * 500, .03, "triangle", Math.min(.08, .01 + v * .012)); }
+
+// ---------- physics ----------
+var moving = false;
+function step(dt){
+  var i, j, b, o, n = balls.length;
+  for (i = 0; i < n; i++){ b = balls[i]; if (!b.on) continue; b.x += b.vx * dt; b.y += b.vy * dt; }
+  // ball vs ball
+  for (i = 0; i < n; i++){
+    b = balls[i]; if (!b.on) continue;
+    for (j = i + 1; j < n; j++){
+      o = balls[j]; if (!o.on) continue;
+      var dx = o.x - b.x, dy = o.y - b.y; if (dx > 2 * BR || dx < -2 * BR || dy > 2 * BR || dy < -2 * BR) continue;
+      var d2 = dx * dx + dy * dy; if (d2 >= 4 * BR * BR || d2 === 0) continue;
+      var d = Math.sqrt(d2), nx = dx / d, ny = dy / d, over = (2 * BR - d) / 2;
+      b.x -= nx * over; b.y -= ny * over; o.x += nx * over; o.y += ny * over;
+      var rv = (o.vx - b.vx) * nx + (o.vy - b.vy) * ny;
+      if (rv < 0){ var imp = -rv * .97; b.vx -= imp * nx; b.vy -= imp * ny; o.vx += imp * nx; o.vy += imp * ny; if (imp > 15) clack(imp / 60); }
+    }
+  }
+  // ball vs rails, then pockets
+  for (i = 0; i < n; i++){
+    b = balls[i]; if (!b.on) continue;
+    for (var w = 0; w < 8; w++){
+      var W = WALLS[w], ex = W.bx - W.ax, ey = W.by - W.ay, t = ((b.x - W.ax) * ex + (b.y - W.ay) * ey) / (ex * ex + ey * ey);
+      t = Math.max(0, Math.min(1, t));
+      var px = W.ax + ex * t, py = W.ay + ey * t, qx = b.x - px, qy = b.y - py, dist = Math.hypot(qx, qy);
+      if (dist < BR){
+        var mx = dist > 0 ? qx / dist : W.nx, my = dist > 0 ? qy / dist : W.ny;
+        b.x = px + mx * BR; b.y = py + my * BR;
+        var vn = b.vx * mx + b.vy * my;
+        if (vn < 0){ b.vx -= 1.8 * vn * mx; b.vy -= 1.8 * vn * my; if (-vn > 25) tone(180, .04, "triangle", Math.min(.06, -vn * .0006)); }
+      }
+    }
+    var gone = !inside(b.x, b.y);
+    for (var p = 0; p < 8 && !gone; p++) if (Math.hypot(b.x - V[p].x, b.y - V[p].y) < POCKET) gone = true;
+    if (gone) pot(b);
+  }
+}
+function pot(b){
+  b.on = false; b.vx = b.vy = 0;
+  if (b.cue){ say("SCRATCH!", 1.5); tone(200, .3, "sawtooth", .05, 70); return; }
+  sunk++; tone(520 + (sunk % 12) * 40, .09, "square", .04, 260);
+  if (sunk === 100){
+    won = true; say("ALL 100 DOWN IN " + shots + " SHOTS!", 99);
+    if (!best || shots < best){ best = shots; try { localStorage.setItem("smittyPoolBest", best); } catch(e){} }
+    [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .18, "square", .05); }, i * 120); });
+  }
+}
+function respot(){ // put the white ball back on the start spot, nudged until it's clear
+  for (var r = 0; r < 200; r += 3){
+    for (var a = 0; a < 6.28; a += .5){
+      var x = START.x + Math.cos(a) * r, y = START.y + Math.sin(a) * r, ok = true;
+      for (var i = 1; i < balls.length && ok; i++){ var o = balls[i]; if (o.on && Math.hypot(o.x - x, o.y - y) < BR * 2 + 1) ok = false; }
+      if (ok && inside(x, y)){ cue.x = x; cue.y = y; cue.vx = cue.vy = 0; cue.on = true; return; }
+      if (r === 0) break;
+    }
+  }
+}
+
+// ---------- aiming: press, drag back from the white ball, let go ----------
+var aim = null, MAXP = 1500;
+function pt(e){ var r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width * S, y: (e.clientY - r.top) / r.height * S}; }
+cv.addEventListener("pointerdown", function(e){
+  audio(); cv.focus();
+  if (moving || won || !cue.on) return;
+  var p = pt(e); aim = {x0: p.x, y0: p.y, x: p.x, y: p.y}; cv.setPointerCapture(e.pointerId); e.preventDefault();
+});
+cv.addEventListener("pointermove", function(e){ if (aim){ var p = pt(e); aim.x = p.x; aim.y = p.y; } });
+function power(){ // direction from the pointer toward the white ball, strength by how far you've pulled
+  var dx = cue.x - aim.x, dy = cue.y - aim.y, L = Math.hypot(dx, dy) || 1;
+  var pull = Math.min(1, Math.hypot(aim.x - aim.x0, aim.y - aim.y0) / 110);
+  return {ux: dx / L, uy: dy / L, p: pull};
+}
+cv.addEventListener("pointerup", function(){
+  if (!aim) return; var s = power(); aim = null;
+  if (s.p < .04) return;
+  cue.vx = s.ux * s.p * MAXP; cue.vy = s.uy * s.p * MAXP; shots++; moving = true;
+  tone(140 + s.p * 200, .06, "square", .06);
+});
+cv.addEventListener("pointercancel", function(){ aim = null; });
+addEventListener("keydown", function(e){
+  audio();
+  if (e.key === "r" || e.key === "R"){ rack(); }
+  if (e.key === "m" || e.key === "M"){ muted = !muted; say(muted ? "MUTED" : "SOUND ON", 1); }
+});
+window.smittyPool = {rack: rack, mute: function(m){ muted = !!m; }};
+
+// ---------- drawing ----------
+function drawBall(b){
+  var x = b.x * SC, y = b.y * SC, r = BR * SC;
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.arc(x + 2, y + 3, r, 0, 7); ctx.fill();
+  ctx.fillStyle = b.stripe ? "#f6efe0" : b.c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  if (b.stripe){ ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.fillStyle = b.c; ctx.fillRect(x - r, y - r * .5, r * 2, r); ctx.restore(); }
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(x - r * .5, y - r * .6, r * .45, r * .35);
+}
+function poly(pts, off){
+  ctx.beginPath();
+  pts.forEach(function(p, i){ var x = CX + (p.x - CX) * off, y = CY + (p.y - CY) * off; if (i) ctx.lineTo(x * SC, y * SC); else ctx.moveTo(x * SC, y * SC); });
+  ctx.closePath();
+}
+function text(t, x, y, size, col, align){ ctx.font = (size * SC) + 'px "Press Start 2P", monospace'; ctx.textAlign = align || "left"; ctx.fillStyle = "#000"; ctx.fillText(t, x * SC + 2, y * SC + 2); ctx.fillStyle = col; ctx.fillText(t, x * SC, y * SC); }
+function draw(){
+  ctx.fillStyle = "#0a0614"; ctx.fillRect(0, 0, S * SC, S * SC);
+  // wooden rail, then felt
+  ctx.fillStyle = "#5b3a1e"; poly(V, (R + RAIL) / R); ctx.fill();
+  ctx.fillStyle = "#7a4f29"; poly(V, (R + RAIL * .45) / R); ctx.fill();
+  ctx.fillStyle = "#0f6b4f"; poly(V, 1); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.05)"; poly(V, .62); ctx.fill();
+  // diamonds on the rail
+  ctx.fillStyle = "#ffd23f";
+  for (var i = 0; i < 8; i++){ var p = V[i], q = V[(i + 1) % 8], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, f = (R + RAIL * .7) / R;
+    ctx.fillRect((CX + (mx - CX) * f) * SC - 3, (CY + (my - CY) * f) * SC - 3, 6, 6); }
+  // pockets
+  V.forEach(function(p){ ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(p.x * SC, p.y * SC, POCKET * SC, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#3b2412"; ctx.lineWidth = 3; ctx.stroke(); });
+  // head spot
+  ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(START.x * SC - 2, START.y * SC - 2, 4, 4);
+  for (var k = 1; k < balls.length; k++) if (balls[k].on) drawBall(balls[k]);
+  if (cue.on) drawBall(cue);
+  // aim line and power
+  if (aim && cue.on){
+    var s = power(), len = 40 + s.p * 220;
+    ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(cue.x * SC, cue.y * SC); ctx.lineTo((cue.x + s.ux * len) * SC, (cue.y + s.uy * len) * SC); ctx.stroke(); ctx.setLineDash([]);
+    // the cue stick, pulled back
+    var back = BR + 4 + s.p * 26;
+    ctx.strokeStyle = "#e6c25a"; ctx.lineWidth = 6; ctx.beginPath();
+    ctx.moveTo((cue.x - s.ux * back) * SC, (cue.y - s.uy * back) * SC); ctx.lineTo((cue.x - s.ux * (back + 120)) * SC, (cue.y - s.uy * (back + 120)) * SC); ctx.stroke();
+    ctx.strokeStyle = "#f6efe0"; ctx.lineWidth = 6; ctx.beginPath();
+    ctx.moveTo((cue.x - s.ux * back) * SC, (cue.y - s.uy * back) * SC); ctx.lineTo((cue.x - s.ux * (back + 5)) * SC, (cue.y - s.uy * (back + 5)) * SC); ctx.stroke();
+    ctx.fillStyle = "#000"; ctx.fillRect(10 * SC, 344 * SC, 80 * SC, 7 * SC);
+    ctx.fillStyle = s.p > .8 ? "#e11d48" : "#ffd23f"; ctx.fillRect(11 * SC, 345 * SC, 78 * s.p * SC, 5 * SC);
+  }
+  text("SUNK " + sunk + "/100", 8, 14, 7, "#ffd23f");
+  text("SHOTS " + shots, 352, 14, 7, "#ff9b3d", "right");
+  text(best ? "BEST " + best : "R RACK", 352, 354, 6, "#a78bfa", "right");
+  if (msgT > 0) text(msg, CX, CY + 4, msg.length > 16 ? 9 : 12, "#fff", "center");
+  if (!moving && !aim && !won && cue.on && shots === 0 && msgT <= 0) text("DRAG BACK, LET GO", CX, 344, 6, "#e9d5ff", "center");
+}
+
+// ---------- loop ----------
+var last = performance.now();
+function frame(now){
+  var dt = Math.min(.033, (now - last) / 1000); last = now;
+  if (msgT > 0 && msgT < 50) msgT -= dt;
+  var SUB = 6, h = dt / SUB;
+  for (var s = 0; s < SUB; s++) step(h);
+  // rolling friction
+  var any = false, fr = Math.pow(.5, dt);
+  balls.forEach(function(b){ if (!b.on) return; b.vx *= fr; b.vy *= fr; var sp = Math.hypot(b.vx, b.vy);
+    if (sp < 6){ b.vx = b.vy = 0; } else any = true; });
+  if (moving && !any){ moving = false; if (!cue.on && !won) respot(); }
+  draw();
+  requestAnimationFrame(frame);
+}
+rack(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
