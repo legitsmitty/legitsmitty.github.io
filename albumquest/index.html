@@ -295,6 +295,10 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 .behind.ok{background:#12301a;box-shadow:inset 0 0 0 3px #2fbf4f}.behind.ok b{color:#7cf07c;margin-right:8px}
 .behind ul{margin:6px 0;padding-left:18px}.behind li{margin:4px 0}.behind .b{font-size:8px;padding:4px 6px}
 @media(max-width:640px){.cd{min-height:60px}.ev{font-size:5.5px}}
+.sadf{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:300;display:grid;justify-items:center;gap:10px;padding:16px 18px;background:#1a0f33;box-shadow:0 0 0 4px #e4384b,8px 8px 0 #000;pointer-events:none;animation:sadIn 1.6s steps(8) forwards}
+.sadf b{font:9px/1.6 "Press Start 2P",monospace;color:#ff8a96;text-align:center}
+@keyframes sadIn{0%{transform:translate(-50%,-30%);opacity:0}12%{transform:translate(-50%,-50%);opacity:1}20%{transform:translate(-52%,-50%)}28%{transform:translate(-48%,-50%)}36%{transform:translate(-50%,-50%)}80%{opacity:1}100%{transform:translate(-50%,-44%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sadf{animation:none}}
 #throwL{position:fixed;inset:0;z-index:150;background:rgba(10,4,24,.6)}
 #throwL[hidden]{display:none}
 .thint{position:absolute;left:50%;top:16%;transform:translateX(-50%);margin:0;text-align:center;font:13px/1.8 "Press Start 2P",monospace;color:var(--gold);text-shadow:3px 3px 0 #000;pointer-events:none;width:90%}
@@ -524,6 +528,25 @@ function delSong(id){delete songs[id];clearTimeout(timers['s'+id]);rpc('aq_delet
 /* ---------- rewards ---------- */
 let toastT=null;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+function unreward(key,quiet){
+  if(!acct)return;
+  rpc('aq_unreward',{p_token:token(),p_key:key}).then(j=>{if(j.account)acct=j.account;renderHud();if(j.tokens>0){earnedToday=Math.max(0,earnedToday-j.tokens);if(!quiet)toast('-'+j.tokens+' TOKEN'+(j.tokens>1?'S':'')+' · TAKEN BACK')}}).catch(()=>{});
+}
+/* 8-bit sounds: a fanfare when you make progress, a sad buzz when you take it back */
+let SFX=null;
+function sfx(kind){try{
+  if(!SFX)SFX=new (window.AudioContext||window.webkitAudioContext)();const c=SFX;if(c.state==='suspended')c.resume();
+  const out=c.createGain();out.gain.value=.07;out.connect(c.destination);let t=c.currentTime+.02;
+  const note=(f,d,type,at,slide)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,at);if(slide)o.frequency.linearRampToValueAtTime(slide,at+d);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.01);g.gain.setValueAtTime(1,at+d*.8);g.gain.linearRampToValueAtTime(0,at+d);o.connect(g);g.connect(out);o.start(at);o.stop(at+d+.02)};
+  if(kind==='up'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,.09,'square',t+i*.09));note(1046.5,.42,'square',t+.38);note(1318.5,.42,'square',t+.38);note(261.63,.42,'triangle',t+.38)}
+  else{note(392,.2,'sawtooth',t,370);note(349.2,.2,'sawtooth',t+.22,330);note(311.1,.55,'sawtooth',t+.44,233)}
+}catch(e){}}
+function sadFace(msg){
+  const el=document.createElement('div');el.className='sadf';el.setAttribute('role','status');
+  el.innerHTML='<svg viewBox="0 0 16 16" width="96" height="96" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="8" height="14" fill="#ffd23f"/><rect x="2" y="3" width="12" height="10" fill="#ffd23f"/><rect x="1" y="5" width="14" height="6" fill="#ffd23f"/><rect x="5" y="5" width="2" height="2" fill="#1a1420"/><rect x="9" y="5" width="2" height="2" fill="#1a1420"/><rect x="5" y="11" width="6" height="1" fill="#1a1420"/><rect x="4" y="12" width="1" height="1" fill="#1a1420"/><rect x="11" y="12" width="1" height="1" fill="#1a1420"/><rect x="10" y="7" width="1" height="2" fill="#5aa0ff"/><rect x="10" y="9" width="1" height="1" fill="#9cc8ff"/></svg><b>'+esc(msg)+'</b>';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1600);
+}
 function reward(key,why){
   if(!acct)return;
   rpc('aq_reward',{p_token:token(),p_key:key}).then(j=>{
@@ -1038,7 +1061,10 @@ function startQuest(){
 }
 
 /* ---------- events ---------- */
-function stageSet(id,l){const s=songs[id];if(!s)return;const was=lvlOf(s);setLevel(s,l);saveSong(id);if(l>was){worked();for(let k=was+1;k<=l;k++)reward('stage:'+id+':'+k,LV[l])}render()}
+function stageSet(id,l){const s=songs[id];if(!s)return;const was=lvlOf(s);if(l===was)return;setLevel(s,l);saveSong(id);
+  if(l>was){worked();sfx('up');for(let k=was+1;k<=l;k++)reward('stage:'+id+':'+k,LV[l])}
+  else{sfx('down');sadFace('BACK TO '+LV[l]+' · TOKENS TAKEN BACK');for(let k=l+1;k<=was;k++)unreward('stage:'+id+':'+k,true)}
+  render()}
 function stageToggle(id,k){const s=songs[id];const on=!(s.p&&s.p[k]);s.p={...(s.p||{}),[k]:on};saveSong(id);if(on){worked();reward('stage:'+id+':'+k,STG.find(x=>x[0]===k)[1])}render()}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-cp]');if(!t)return;const d=t.dataset;
@@ -1068,7 +1094,7 @@ document.addEventListener('click',e=>{
   else if(d.lead){const s=songs[d.lead],on=!s.lead;tracks().forEach(x=>{if(x.lead){x.lead=false;saveSong(x.id)}});s.lead=on;saveSong(s.id);render()}
   else if(d.up||d.dn){const T=tracks(),i=T.findIndex(s=>s.id===(d.up||d.dn)),j=d.up?i-1:i+1;if(j<0||j>=T.length)return;[T[i],T[j]]=[T[j],T[i]];T.forEach((s,k)=>{if(s.order!==k){s.order=k;saveSong(s.id)}});render();const nb=document.querySelector('[data-'+(d.up?'up':'dn')+'="'+CSS.escape(d.up||d.dn)+'"]');if(nb)nb.focus()}
   else if(d.tab){songTab=d.tab;refreshPanel(true);const b=document.querySelector('[data-tab="'+d.tab+'"]');if(b)b.focus()}
-  else if(d.tdone){const s=songs[openSong],tk=(s.tasks||[]).find(x=>x.id===d.tdone);if(!tk)return;tk.done=true;tk.doneAt=Date.now();album.quests=(album.quests||0)+1;saveSong(s.id);saveAlbum();worked();reward('quest:'+tk.id,'QUEST DONE');render()}
+  else if(d.tdone){const s=songs[openSong],tk=(s.tasks||[]).find(x=>x.id===d.tdone);if(!tk)return;tk.done=true;tk.doneAt=Date.now();album.quests=(album.quests||0)+1;saveSong(s.id);saveAlbum();worked();sfx('up');reward('quest:'+tk.id,'QUEST DONE');render()}
   else if(d.tdrop){const s=songs[d.sid||openSong];if(!s)return;s.tasks=(s.tasks||[]).filter(x=>x.id!==d.tdrop);saveSong(s.id);render()}
   else if(d.mdel){const s=songs[openSong],id=+d.mdel;rpc('aq_delete_image',{p_token:token(),p_id:id}).then(()=>{moodImgs[s.id]=(moodImgs[s.id]||[]).filter(m=>m.id!==id);imgCount[s.id]=moodImgs[s.id].length;refreshPanel(true)}).catch(()=>{})}
   else if(t.id==='dqAdd'){album.deck=album.deck||[];album.deck.push({id:uid(),text:'',sec:'lyrics'});saveAlbum();refreshPanel(true);const ins=document.querySelectorAll('[data-dq]');ins[ins.length-1].focus()}
@@ -1100,7 +1126,7 @@ document.addEventListener('change',e=>{
   else if(d.sd!=null){album.sched[+d.sd].done=t.checked;saveAlbum();if(t.checked)worked();render()}
   else if(d.wk!=null){album.sched[+d.wk].weeks=Math.max(0,Math.min(104,parseInt(t.value)||0));saveAlbum();render()}
   else if(d.ds!=null){album.deck[+d.ds].sec=t.value;saveAlbum()}
-  else if(d.tchk){const s=songs[d.sid||openSong],tk=(s.tasks||[]).find(x=>x.id===d.tchk);if(!tk)return;tk.done=t.checked;if(t.checked){worked();if(tk.q){album.quests=(album.quests||0)+1;saveAlbum();reward('quest:'+tk.id,'QUEST DONE')}}saveSong(s.id);render();refreshPanel(true)}
+  else if(d.tchk){const s=songs[d.sid||openSong],tk=(s.tasks||[]).find(x=>x.id===d.tchk);if(!tk)return;tk.done=t.checked;if(t.checked){worked();sfx('up');if(tk.q){album.quests=(album.quests||0)+1;saveAlbum();reward('quest:'+tk.id,'QUEST DONE')}}else{sfx('down');if(tk.q){album.quests=Math.max(0,(album.quests||0)-1);saveAlbum();sadFace('QUEST UNDONE · TOKEN TAKEN BACK');unreward('quest:'+tk.id,true)}else sadFace('TASK UNDONE')}saveSong(s.id);render();refreshPanel(true)}
   else if(t.id==="moodUp"){addPics([...t.files])}
   else if(d.aup){const f=t.files[0];t.value='';uploadAudio(d.aup,f,(m,kind)=>{upNote={m,k:kind||''};const el=$('#upMsg');if(el){el.className='err'+(kind==='bad'?'':' ok');el.textContent=m}else if(kind)toast(m)})}
   else if(d.ver){const s=songs[openSong];s.play=d.ver;saveSong(s.id);if(P.id===s.id)loadTrack(s.id,P.playing);render()}
