@@ -115,7 +115,7 @@
   .hs-play{display:block;width:100%;margin-top:10px;font:9px "Press Start 2P",monospace;color:#120728;background:#ffd23f;border:0;padding:8px 6px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b}
   .hs-play:hover,.hs-play:focus-visible{background:#fff;outline:none}
   /* Tip jar slot machine pop-up */
-  #tipwin{max-width:330px}
+  #tipwin{max-width:380px}
   .slot-body{background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:12px 12px 12px;font:9px/1.6 "Press Start 2P",monospace;color:#e9d5ff;text-align:center}
   .slot-body h2{margin:0 0 12px;font:400 11px/1.6 "Press Start 2P",monospace;color:#ffd23f;letter-spacing:1px;text-shadow:2px 2px 0 #7a2e00}
   .slot-wrap{display:flex;align-items:center;justify-content:center;gap:6px}
@@ -127,10 +127,12 @@
   .slot-cab.jackpot .slot-lights i{animation-duration:.15s}
   @keyframes slotblink{50%{background:#5a1020}}
   .slot-win{display:flex;align-items:center;gap:3px;background:#1a1420;padding:6px;box-shadow:inset 0 0 0 2px #ffd23f}
-  .slot-sym{font:400 20px "Press Start 2P",monospace;color:#ffd23f;text-shadow:2px 2px 0 #7a2e00;width:20px}
-  .reel{width:40px;height:52px;overflow:hidden;background:#f4efe2;box-shadow:inset 0 6px 0 rgba(0,0,0,.25),inset 0 -6px 0 rgba(0,0,0,.25),0 0 0 2px #1a1420;position:relative}
+  .slot-sym{font:400 16px "Press Start 2P",monospace;color:#ffd23f;text-shadow:2px 2px 0 #7a2e00;width:14px}
+  .slot-sym.sm{width:9px;font-size:14px}
+  .reel{width:30px;height:46px;overflow:hidden;background:#f4efe2;box-shadow:inset 0 6px 0 rgba(0,0,0,.25),inset 0 -6px 0 rgba(0,0,0,.25),0 0 0 2px #1a1420;position:relative}
   .reel .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
-  .reel .strip b{display:block;height:52px;line-height:52px;font:400 24px/52px "Press Start 2P",monospace;color:#1a1420}
+  .reel .strip b{display:block;height:46px;font:400 18px/46px "Press Start 2P",monospace;color:#1a1420}
+  .reel.lz .strip{opacity:.25}
   .reel .strip b.r{color:#c8102e}
   .slot-cab.done .reel{box-shadow:inset 0 6px 0 rgba(0,0,0,.25),inset 0 -6px 0 rgba(0,0,0,.25),0 0 0 2px #ffd23f}
   .lever{position:relative;width:22px;height:96px;border:0;background:none;padding:0;cursor:pointer;align-self:flex-start;margin-top:-6px}
@@ -341,7 +343,11 @@
         <div class="slot-win" aria-hidden="true">
           <span class="slot-sym">$</span>
           <div class="reel"><div class="strip"></div></div>
-          <span class="slot-sym">.</span>
+          <span class="slot-sym sm">,</span>
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <div class="reel"><div class="strip"></div></div>
+          <span class="slot-sym sm">.</span>
           <div class="reel"><div class="strip"></div></div>
           <div class="reel"><div class="strip"></div></div>
         </div>
@@ -613,10 +619,10 @@
   openScores(true);
 
   // Tip Jar: a slot machine. Pull the lever, the reels land on a tip amount, then tip that amount through Stripe.
-  app("tipwin", "tiptask", ["tipbtn", "tipmenu"], {width: 330});
+  app("tipwin", "tiptask", ["tipbtn", "tipmenu"], {width: 380});
   (function(){
     var STRIPE = "https://buy.stripe.com/5kQ6oH6VD7yK0xv2iV28800";
-    var H = 52, cab = document.getElementById("slotcab"), lever = document.getElementById("slotlever");
+    var H = 46, cab = document.getElementById("slotcab"), lever = document.getElementById("slotlever");
     var msg = document.getElementById("slotmsg"), tip = document.getElementById("slottip");
     var reels = [].map.call(document.querySelectorAll("#tipwin .reel"), function(el){
       var strip = el.querySelector(".strip"), html = "";
@@ -659,12 +665,18 @@
       spinning = true; audio(); sfx.pull();
       lever.classList.add("down"); lever.disabled = true; setTimeout(function(){ lever.classList.remove("down"); }, 350);
       cab.classList.remove("done", "jackpot"); msg.classList.remove("big"); msg.textContent = "SPINNING..."; tip.hidden = true;
-      var jackpot = Math.random() < .06;
-      var target = jackpot ? [7, 7, 7] : [1 + Math.floor(Math.random() * 9), Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)];
-      var start = performance.now(), lastTick = 0, left = 3;
+      var MIN = 47, MAX = 999900, roll = Math.random(), jackpot = roll < .05, cents;
+      if (jackpot) cents = 777777;                                   // $7,777.77
+      else if (roll < .09) cents = MIN;                              // the bare minimum
+      else if (roll < .13) cents = MAX;                              // the max
+      else cents = Math.round(Math.exp(Math.log(MIN) + Math.random() * (Math.log(MAX) - Math.log(MIN))));
+      cents = Math.max(MIN, Math.min(MAX, cents));
+      var target = String(cents).padStart(6, "0").split("").map(Number);
+      reels.forEach(function(r){ r.strip.parentNode.classList.remove("lz"); });
+      var start = performance.now(), lastTick = 0, left = reels.length;
       var plan = reels.map(function(r, i){
-        var from = r.pos, cur = ((from % 10) + 10) % 10, dist = (3 + i * 2) * 10 + ((target[i] - cur + 10) % 10);
-        return {from: from, dist: dist, dur: 1100 + i * 550, done: false};
+        var from = r.pos, cur = ((from % 10) + 10) % 10, dist = (3 + i) * 10 + ((target[i] - cur + 10) % 10);
+        return {from: from, dist: dist, dur: 1000 + i * 380, done: false};
       });
       (function frame(now){
         var t = now - start;
@@ -678,12 +690,15 @@
       })(start);
     }
     function finish(d, jackpot){
-      var amt = d[0] + "." + d[1] + d[2], cents = d[0] * 100 + d[1] * 10 + d[2];
+      var cents = Number(d.join("")), amt = (cents / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      // grey out leading zeros on the dollar side ($0,004.20 reads as $4.20)
+      for (var z = 0; z < 3 && d[z] === 0; z++) reels[z].strip.parentNode.classList.add("lz");
+      var pay = Math.max(50, cents);                                 // Stripe won't charge under 50 cents
       cab.classList.add("done"); if (jackpot) cab.classList.add("jackpot");
-      msg.textContent = jackpot ? "JACKPOT!!! $" + amt : "YOU'LL DONATE $" + amt + "!";
+      msg.textContent = jackpot ? "JACKPOT!!! $" + amt : cents >= 100000 ? "WHOA!!! $" + amt + "!" : cents < 100 ? "$" + amt + "... GEE THANKS" : "YOU'LL DONATE $" + amt + "!";
       if (jackpot) msg.classList.add("big");
       (jackpot ? sfx.jackpot : sfx.win)();
-      tip.textContent = "TIP $" + amt; tip.href = STRIPE + "?prefilled_amount=" + cents; tip.hidden = false;
+      tip.textContent = pay > cents ? "TIP $0.50 (STRIPE MINIMUM)" : "TIP $" + amt; tip.href = STRIPE + "?prefilled_amount=" + pay; tip.hidden = false;
       setTimeout(function(){ spinning = false; lever.disabled = false; }, 400);
     }
     lever.addEventListener("click", pull);
