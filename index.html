@@ -345,7 +345,7 @@
     <ol id="hslist" aria-live="polite"><li class="empty">LOADING...</li></ol>
     <button type="button" class="hs-play" id="hsplay">PLAY PINBALL</button>
   </div>
-  <div class="xp-status"><span id="hsstat">Top 10</span><span class="wide">Legit Smitty Pinball</span></div>
+  <div class="xp-status"><span id="hsstat">All scores</span><span class="wide">Legit Smitty Pinball</span></div>
 </div>
 
 <div class="xp floating" id="gbwin" hidden role="dialog" aria-label="Guest Book">
@@ -638,14 +638,14 @@
     var list = document.getElementById("hslist"), stat = document.getElementById("hsstat");
     function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
     function load(){
-      fetch(URL + "/rest/v1/pinball_scores?select=name,note,score&order=score.desc,created_at.asc&limit=10", {headers: {apikey: KEY}})
+      fetch(URL + "/rest/v1/pinball_scores?select=name,note,score&order=score.desc,created_at.asc", {headers: {apikey: KEY}})
         .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
         .then(function(rows){
           list.innerHTML = rows.length ? rows.map(function(s, i){
             return '<li><div class="top"><span class="nm">' + (i+1) + '. ' + esc(s.name) + '</span><span class="sc">' + s.score + '</span></div>' +
               (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '</li>';
           }).join("") : '<li class="empty">NO SCORES YET.<br><br>BE THE FIRST.</li>';
-          stat.textContent = "Top 10";
+          stat.textContent = rows.length + (rows.length === 1 ? " score" : " scores");
         })
         .catch(function(){ if (!list.querySelector(".top")) list.innerHTML = '<li class="empty">SCORES WON\'T LOAD RIGHT NOW.</li>'; stat.textContent = "Offline"; });
     }

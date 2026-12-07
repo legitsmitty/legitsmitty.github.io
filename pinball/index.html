@@ -530,7 +530,7 @@ var Board = {
   pull: function(){
     if (!this.shared()) return Promise.resolve(null);
     var self = this;
-    return fetch(SB_URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc&limit=10", {headers:this.hdr()})
+    return fetch(SB_URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc", {headers:this.hdr()})
       .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
       .then(function(rows){
         var list = rows.map(function(r){ return {name:r.name, note:r.note || "", score:r.score, date:String(r.created_at).slice(0,10)}; });
@@ -548,7 +548,7 @@ var scores = Board.load();
 function refreshBoard(){ return Board.pull().then(function(list){ if (list) scores = list; return scores; }); }
 refreshBoard();
 function hiScore(){ return scores.length ? scores[0].score : 0; }
-function qualifies(s){ return s > 0 && (scores.length < 10 || s > scores[scores.length-1].score); }
+function qualifies(s){ return s > 0; }   // every score makes the board, no top-10 cutoff
 var enterEl = document.getElementById("enter"), boardEl = document.getElementById("board");
 function overlayOpen(){ return !enterEl.hidden || !boardEl.hidden; }
 function gameOver(){
@@ -602,7 +602,7 @@ document.getElementById("form").addEventListener("submit", function(e){
   ferr.textContent = "";
   var entry = {name:name, note:note, score:score, date:new Date().toISOString().slice(0,10)};
   scores.push(entry);
-  scores.sort(function(a,b){ return b.score - a.score; }); scores = scores.slice(0,10); Board.save(scores);
+  scores.sort(function(a,b){ return b.score - a.score; }); Board.save(scores);
   enterEl.hidden = true; say("SAVED!", 1.5); jingle();
   Board.push(entry).then(function(){ showBoard(); try { if (parent !== window) parent.postMessage("pinball-scores", location.origin); } catch(e){} });
 });
