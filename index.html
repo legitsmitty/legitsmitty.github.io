@@ -61,7 +61,7 @@
   .xp-embed iframe{display:block;width:100%;height:152px;border:0}
 
   /* Explorer-style window */
-  .xp.min,.xp[hidden]{display:none}
+  .xp.min,.xp[hidden]{display:none !important}
   .xp-addr{display:flex;align-items:center;gap:6px;padding:3px 8px;background:#ece9d8;color:#000;border-bottom:1px solid #aca899}
   .xp-addr span{flex:1;background:#fff;border:1px solid #7f9db9;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .explorer{background:#fff;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:16px 12px;min-height:150px;
@@ -546,7 +546,9 @@
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
     onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=27");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
-    onClose: function(){ game.removeAttribute("src"); },
+    onClose: function(w){ game.removeAttribute("src");
+      // leaving "Bigger" mode on close, so it comes back at normal size
+      if (w.classList.contains("max")){ w.classList.remove("max"); var mb = document.getElementById("pbmax"); mb.textContent = "□"; mb.setAttribute("aria-label", "Maximize Pinball"); } },
     // wide screens: pinball on the right, media player moved left so they don't overlap
     place: function(w){
       var vw = document.documentElement.clientWidth, vh = window.innerHeight;
