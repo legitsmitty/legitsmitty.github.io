@@ -10,7 +10,7 @@ create table if not exists public.token_bundles (
   tokens integer not null check (tokens > 0)
 );
 insert into public.token_bundles (id, cents, tokens) values
-  ('b1', 100, 25), ('b3', 300, 100), ('b5', 500, 200), ('b10', 1000, 500)
+  ('b3', 300, 1), ('b5', 500, 2), ('b10', 1000, 5), ('b20', 2000, 12)
 on conflict (id) do update set cents = excluded.cents, tokens = excluded.tokens;
 
 create table if not exists public.donation_refs (
@@ -35,7 +35,7 @@ alter table public.donations enable row level security;
 revoke all on public.token_bundles, public.donation_refs, public.donations from anon, authenticated;
 
 -- The site calls this when a logged-in player picks a bundle (or tips from the slot machine).
--- p_bundle null = a regular tip: 25 tokens per dollar, rounded down.
+-- p_bundle null = a regular tip: 1 token per $2.50, rounded down.
 create or replace function public.account_donation_ref(p_token text, p_bundle text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare a public.accounts := session_account(p_token); b public.token_bundles; r text;
@@ -75,9 +75,9 @@ begin
   end if;
   if d.bundle is not null then
     select * into b from token_bundles where id = d.bundle;
-    if p_cents >= b.cents then got := b.tokens; else got := (p_cents / 100) * 25; end if;
+    if p_cents >= b.cents then got := b.tokens; else got := p_cents / 250; end if;
   else
-    got := (p_cents / 100) * 25;
+    got := p_cents / 250;
   end if;
   insert into donations(stripe_session, ref, account_id, cents, tokens) values (p_session, p_ref, d.account_id, p_cents, got);
   update accounts set tokens = tokens + got where id = d.account_id;
