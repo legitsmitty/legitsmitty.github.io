@@ -224,33 +224,63 @@
   .ch-item.locked{color:#6d4bb5;cursor:not-allowed}
   .ch-item .lk{display:block;color:#ff9b3d}
   .ch-foot{display:flex;gap:8px;margin-top:10px}
-  /* Discography: a record shelf that sweeps in across the screen */
+  /* Discography: a pixel wooden record shelf (several rows of cubbies) plus an "even older stuff" crate.
+     The window sweeps in across the screen every time it opens. */
   #dcwin{max-width:none}
   #dcwin.sweep{animation:dcsweep .7s cubic-bezier(.2,.9,.25,1.08) both}
   @keyframes dcsweep{from{transform:translateX(-110vw) skewX(-6deg)}70%{transform:translateX(12px) skewX(1deg)}to{transform:none}}
-  #dcwin.sweep .rec{animation:dcpop .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.45s + var(--d))}
+  #dcwin.sweep .cubby .rec{animation:dcpop .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.45s + var(--d))}
+  #dcwin.sweep .crec{animation:dcdrop .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.9s + var(--d))}
   @keyframes dcpop{from{opacity:0;transform:translateY(24px) scale(.85)}to{opacity:1;transform:none}}
-  .dc-body{background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:12px 14px 6px;font:8px/1.6 "Press Start 2P",monospace;color:#e9d5ff}
-  .dc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  @keyframes dcdrop{from{opacity:0;transform:translateY(-120px) rotate(var(--r))}to{opacity:1;transform:rotate(var(--r))}}
+  .dc-body{background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:12px 14px 8px;font:8px/1.6 "Press Start 2P",monospace;color:#e9d5ff;
+    max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-color:#5b2fb8 #120728}
+  .dc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .dc-head h2{margin:0;font:400 16px "Press Start 2P",monospace;color:#ffd23f;letter-spacing:2px;text-shadow:3px 3px 0 #7a2e00}
   .dc-head .ch-tabs{margin:0}
-  .dc-shelf{display:flex;gap:64px;overflow-x:auto;overflow-y:hidden;padding:12px 80px 14px 6px;scroll-snap-type:x proximity;scrollbar-color:#5b2fb8 #120728;
-    /* wooden shelf plank right under the covers */
-    background:linear-gradient(transparent 162px,#8a5a2b 162px,#7a4f29 167px,#5b3a1e 172px,#3d2614 175px,transparent 175px) local}
-  .rec{flex:none;width:150px;text-decoration:none;color:#fff;scroll-snap-align:start;position:relative}
-  .rec .disc{transform:translateX(22px)}
-  .rec .sleeve{position:relative;display:block;width:150px;height:150px}
-  .rec img{position:relative;z-index:1;display:block;width:150px;height:150px;object-fit:cover;box-shadow:3px 4px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1);background:#2a1457}
-  .rec .disc{position:absolute;z-index:0;top:6px;left:6px;width:138px;height:138px;border-radius:50%;transition:transform .35s cubic-bezier(.3,1.3,.5,1);
-    background:repeating-radial-gradient(circle,#141116 0 2px,#2a2530 2px 3px);box-shadow:2px 3px 0 rgba(0,0,0,.4),inset 0 0 0 2px #0c0a0e}
-  .rec .disc::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--art) center/cover;box-shadow:0 0 0 2px #0c0a0e}
+  /* pixel wood: hard-edged grain stripes and stepped bevels, no smooth gradients */
+  .dc-case{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;padding:10px;image-rendering:pixelated;
+    background:repeating-linear-gradient(90deg,#8a5a2b 0 8px,#80522a 8px 10px,#93622f 10px 20px,#7a4c24 20px 22px,#8a5a2b 22px 30px);
+    box-shadow:inset 0 0 0 4px #4a2a10,inset 4px 4px 0 4px #b07a42,inset -4px -4px 0 4px #5c3716,4px 4px 0 #0b0418}
+  .cubby{position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 8px 0;
+    background:#241206;box-shadow:inset 4px 4px 0 #120802,inset -2px -2px 0 #3a1f0b}
+  .cubby::after{content:"";display:block;align-self:stretch;height:10px;margin:0 -8px;
+    background:repeating-linear-gradient(0deg,#a8692f 0 2px,#8a5a2b 2px 6px,#6b4220 6px 8px,#4a2a10 8px 10px)}
+  .tag{display:block;align-self:stretch;margin:0 -8px;padding:6px 6px 7px;background:#f4e3b5;color:#2b1a0a;text-align:center;
+    box-shadow:inset 0 -3px 0 #d4b97c,inset 0 2px 0 #fff3cf}
+  .tag .t{display:block;font-size:7px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tag .m{display:block;margin-top:2px;font-size:6px;color:#8a3a1a}
+  .rec{position:relative;display:block;width:140px;height:140px;text-decoration:none;margin-bottom:2px}
+  .rec img{position:relative;z-index:1;display:block;width:140px;height:140px;object-fit:cover;box-shadow:3px 3px 0 rgba(0,0,0,.55);background:#2a1457}
+  .rec .disc{position:absolute;z-index:0;top:4px;left:4px;width:132px;height:132px;border-radius:50%;transform:translateY(-10px);transition:transform .35s cubic-bezier(.3,1.3,.5,1);
+    background:repeating-radial-gradient(circle,#141116 0 2px,#2a2530 2px 3px);box-shadow:inset 0 0 0 2px #0c0a0e}
+  .rec .disc::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--art) center/cover;box-shadow:0 0 0 2px #0c0a0e}
   .rec .disc::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#120728}
-  .rec:hover .disc,.rec:focus-visible .disc{transform:translateX(58px) rotate(150deg)}
-  .rec:hover img,.rec:focus-visible img{box-shadow:3px 4px 0 rgba(0,0,0,.45),0 0 0 3px #ffd23f}
+  .rec:hover .disc,.rec:focus-visible .disc{transform:translateY(-46px) rotate(150deg)}
+  .rec:hover img,.rec:focus-visible img{box-shadow:3px 3px 0 rgba(0,0,0,.55),0 0 0 3px #ffd23f}
   .rec:focus-visible{outline:none}
-  .rec .t{display:block;margin-top:20px;font-size:8px;line-height:1.5;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .rec .m{display:block;margin-top:3px;font-size:6px;color:#ff9b3d}
-  .dc-foot{color:#a78bfa;font-size:7px;text-align:center;padding:6px 0 4px}
+  /* the crate */
+  .dc-crate{position:relative;margin:26px 4px 6px;padding-top:70px;height:210px}
+  .crate-recs{position:absolute;left:24px;right:24px;top:0;height:190px;display:flex;justify-content:center;align-items:flex-start;padding-top:28px}
+  .crec{position:relative;flex:none;width:120px;height:120px;margin-left:-34px;transform:rotate(var(--r));transition:transform .25s cubic-bezier(.3,1.4,.5,1);text-decoration:none}
+  .crec:first-child{margin-left:0}
+  .crec img{display:block;width:120px;height:120px;object-fit:cover;box-shadow:2px 2px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1);background:#2a1457}
+  .crec:hover,.crec:focus-visible{transform:translateY(-34px) rotate(0deg);z-index:5;outline:none}
+  .crec:hover img,.crec:focus-visible img{box-shadow:2px 2px 0 rgba(0,0,0,.6),0 0 0 3px #ffd23f}
+  .crec .ct{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:4px 6px;background:#f4e3b5;color:#2b1a0a;font-size:7px;
+    box-shadow:2px 2px 0 #0b0418;opacity:0;pointer-events:none;transition:opacity .15s}
+  .crec:hover .ct,.crec:focus-visible .ct{opacity:1}
+  .crate-front{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:10;pointer-events:none;image-rendering:pixelated;
+    background:repeating-linear-gradient(0deg,#8a5a2b 0 30px,#4a2a10 30px 34px,#a8692f 34px 36px,#93622f 36px 40px),
+      repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.08) 46px 48px);
+    background-blend-mode:normal;box-shadow:inset 0 0 0 4px #4a2a10,inset 4px 4px 0 4px #b07a42,inset -4px -4px 0 4px #5c3716,4px 4px 0 #0b0418}
+  .crate-front::before,.crate-front::after{content:"";position:absolute;top:0;bottom:0;width:22px;background:repeating-linear-gradient(90deg,#6b4220 0 4px,#7a4c24 4px 10px,#5c3716 10px 14px,#6b4220 14px 22px);
+    box-shadow:inset 0 0 0 3px #3d2210}
+  .crate-front::before{left:0}.crate-front::after{right:0}
+  .crate-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);padding:10px 18px 8px;background:#f4e3b5;color:#1f1b16;
+    font:400 20px/1 "Permanent Marker","Comic Sans MS",cursive;letter-spacing:1px;box-shadow:3px 3px 0 #2b1a0a,inset 0 -3px 0 #d4b97c;white-space:nowrap}
+  .crate-label small{display:block;margin-top:4px;font:7px "Press Start 2P",monospace;color:#8a3a1a;text-align:center;letter-spacing:0}
+  .dc-foot{color:#a78bfa;font-size:7px;text-align:center;padding:8px 0 2px}
   .dc-foot a{color:#ffd23f}
   /* New record pop-up */
   .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
@@ -528,7 +558,11 @@
   <div class="xp-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
   <div class="dc-body">
     <div class="dc-head"><h2>DISCOGRAPHY</h2><div class="ch-tabs" id="dctabs" role="group" aria-label="Filter releases"></div></div>
-    <div class="dc-shelf" id="dcshelf"></div>
+    <div class="dc-case" id="dcshelf"></div>
+    <div class="dc-crate" id="dccrate">
+      <div class="crate-recs" id="dccraterecs"></div>
+      <div class="crate-front" aria-hidden="true"><span class="crate-label">EVEN OLDER STUFF<small>BANDCAMP ONLY · DIG IN</small></span></div>
+    </div>
     <div class="dc-foot">CLICK A RECORD TO LISTEN · ON <a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener">SPOTIFY</a> AND <a href="https://legitsmitty.bandcamp.com" target="_blank" rel="noopener">BANDCAMP</a></div>
   </div>
   <div class="xp-status"><span id="dccount">Releases</span><span class="wide">Legit Smitty, 2017 to now</span></div>
@@ -1148,7 +1182,7 @@
 <script src="/guestbook.js?v=2"></script>
 <script src="/closet.js?v=2"></script>
 <script src="/buddy.js?v=2"></script>
-<script src="/disco.js?v=3"></script>
+<script src="/disco.js?v=4"></script>
 <script src="/character.js?v=6"></script>
 </body>
 </html>

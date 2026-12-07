@@ -43,28 +43,34 @@
   var KINDS = [["all", "ALL"], ["album", "ALBUMS"], ["ep", "EPS"], ["single", "SINGLES"]], filter = "all";
   function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
+  var crate = document.getElementById("dccraterecs");
+  function onSpotify(r){ return r[1].indexOf("open.spotify.com") >= 0; }
+  function meta(r){ var k = kind(r); return r[3].slice(0, 4) + " · " + (k === "album" ? "ALBUM" : k === "ep" ? "EP" : "SINGLE") + (r[4] > 1 ? " · " + r[4] + " SONGS" : ""); }
   function render(){
-    var list = RELEASES.filter(function(r){ return filter === "all" || kind(r) === filter; });
+    var shelfRecs = RELEASES.filter(onSpotify), old = RELEASES.filter(function(r){ return !onSpotify(r); });
+    var list = shelfRecs.filter(function(r){ return filter === "all" || kind(r) === filter; });
     tabs.innerHTML = KINDS.map(function(k){
-      var n = k[0] === "all" ? RELEASES.length : RELEASES.filter(function(r){ return kind(r) === k[0]; }).length;
+      var n = k[0] === "all" ? shelfRecs.length : shelfRecs.filter(function(r){ return kind(r) === k[0]; }).length;
       return '<button type="button" class="ch-tab" data-k="' + k[0] + '" aria-pressed="' + (k[0] === filter) + '">' + k[1] + ' ' + n + '</button>';
     }).join("");
+    // the shelf: one cubby per record, wrapping onto as many rows as it takes
     shelf.innerHTML = list.map(function(r, i){
-      var k = kind(r), meta = r[3].slice(0, 4) + " · " + (k === "album" ? "ALBUM" : k === "ep" ? "EP" : "SINGLE") + (r[4] > 1 ? " · " + r[4] + " SONGS" : "");
-      return '<a class="rec" href="' + esc(r[1]) + '" target="_blank" rel="noopener" style="--d:' + (i * 45) + 'ms" title="' + esc(r[0]) + '">' +
-        '<span class="sleeve"><span class="disc" style="--art:url(\'' + esc(r[2]) + '\')"></span><img src="' + esc(r[2]) + '" alt="' + esc(r[0]) + ' cover" loading="lazy" width="150" height="150"></span>' +
-        '<span class="t">' + esc(r[0].toUpperCase()) + '</span><span class="m">' + meta + '</span></a>';
+      return '<div class="cubby"><a class="rec" href="' + esc(r[1]) + '" target="_blank" rel="noopener" style="--d:' + (i * 40) + 'ms" title="' + esc(r[0]) + '">' +
+        '<span class="disc" style="--art:url(\'' + esc(r[2]) + '\')"></span><img src="' + esc(r[2]) + '" alt="' + esc(r[0]) + ' cover" loading="lazy" width="140" height="140"></a>' +
+        '<span class="tag"><span class="t">' + esc(r[0].toUpperCase()) + '</span><span class="m">' + meta(r) + '</span></span></div>';
     }).join("");
-    count.textContent = list.length + (list.length === 1 ? " release" : " releases");
+    // the crate: Bandcamp-only records sticking up out of the box, a little crooked
+    crate.innerHTML = old.map(function(r, i){
+      var rot = ((i * 37) % 11 - 5) * 1.2;
+      return '<a class="crec" href="' + esc(r[1]) + '" target="_blank" rel="noopener" style="--d:' + (i * 60) + 'ms;--r:' + rot.toFixed(1) + 'deg" title="' + esc(r[0]) + '">' +
+        '<img src="' + esc(r[2]) + '" alt="' + esc(r[0]) + ' cover" loading="lazy" width="120" height="120"><span class="ct">' + esc(r[0].toUpperCase()) + ' · ' + r[3] + '</span></a>';
+    }).join("");
+    count.textContent = shelfRecs.length + " on the shelf · " + old.length + " in the crate";
   }
   tabs.addEventListener("click", function(e){
     var b = e.target.closest(".ch-tab"); if (!b) return;
-    filter = b.dataset.k; render(); shelf.scrollLeft = 0;
+    filter = b.dataset.k; render();
   });
-  // mouse wheel scrolls the shelf sideways
-  shelf.addEventListener("wheel", function(e){
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && shelf.scrollWidth > shelf.clientWidth){ shelf.scrollLeft += e.deltaY; e.preventDefault(); }
-  }, {passive: false});
   render();
   // replay the entrance each time the window opens
   window.smittyDisco = {replay: function(){ render(); var w = document.getElementById("dcwin"); w.classList.remove("sweep"); void w.offsetWidth; w.classList.add("sweep"); }};
