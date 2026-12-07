@@ -10,7 +10,7 @@
     ".xm-tree{position:fixed;z-index:30;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;image-rendering:pixelated;image-rendering:crisp-edges;" +
       "filter:drop-shadow(2px 3px 2px rgba(0,0,0,.45))}" +
     ".xm-tree.drag{cursor:grabbing}" +
-    "@media (max-width:699px){.xm-lights{position:absolute}.xm-tree{position:relative;display:block;margin:12px auto 0;left:auto !important;top:auto !important}}";
+    "@media (max-width:700px){.xm-lights{position:absolute}.xm-tree{order:5;width:90px !important;height:130px !important;position:relative;display:block;margin:12px auto 0;left:auto !important;top:auto !important}}";
   document.head.appendChild(css);
 
   var BULBS = [[255,59,59],[64,220,90],[70,140,255],[255,210,63],[255,140,40],[220,90,255]];
@@ -163,8 +163,9 @@
   function mount(){
     document.body.appendChild(lc);
     buildLights(); drawLights(); drawTree();
-    if (innerWidth < 700){
-      var stage = document.querySelector(".stage"); (stage || document.body).appendChild(tc);
+    if (document.documentElement.clientWidth <= 700){
+      // phones: the tree goes under the app icons so the apps are what you see first
+      var desk = document.querySelector(".desk"); (desk || document.body).appendChild(tc);
     } else {
       document.body.appendChild(tc);
       var s = findSpot(); place(s.x, s.y);

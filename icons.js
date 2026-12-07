@@ -27,7 +27,8 @@
   }
   // Measure where the grid puts every icon, then pin them there (or where the visitor left them)
   function layout(){
-    if (document.documentElement.clientWidth < 700){
+    // phones and tablets keep the normal grid: only a mouse-and-keyboard desktop gets movable icons
+    if (document.documentElement.clientWidth <= 700 || !(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches)){
       ul.classList.remove("free");
       lis.forEach(function(li){ li.style.left = li.style.top = ""; });
       return;
