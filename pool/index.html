@@ -108,7 +108,8 @@ function tone(f, d, type, vol, f2){
 function clack(v){ var now = performance.now(); if (now - lastClick < 18) return; lastClick = now; tone(900 + Math.random() * 500, .03, "triangle", Math.min(.08, .01 + v * .012)); }
 
 // ---------- physics ----------
-var moving = false;
+var moving = false, respotT = 0;
+function cueReady(){ return cue.on && Math.hypot(cue.vx, cue.vy) < 45; }   // shoot again once the white ball has slowed, even if others are rolling
 function step(dt){
   var i, j, b, o, n = balls.length;
   for (i = 0; i < n; i++){ b = balls[i]; if (!b.on) continue; b.x += b.vx * dt; b.y += b.vy * dt; }
@@ -146,7 +147,7 @@ function step(dt){
 }
 function pot(b){
   b.on = false; b.vx = b.vy = 0;
-  if (b.cue){ say("SCRATCH!", 1.5); tone(200, .3, "sawtooth", .05, 70); return; }
+  if (b.cue){ say("SCRATCH!", 1); tone(200, .3, "sawtooth", .05, 70); respotT = .5; return; }
   sunk++; tone(520 + (sunk % 12) * 40, .09, "square", .04, 260);
   if (sunk === 100 && (state === "play" || state === "ending")){ won = true; finish(); }
 }
@@ -154,8 +155,8 @@ function respot(){ // put the white ball back on the start spot, nudged until it
   for (var r = 0; r < 200; r += 3){
     for (var a = 0; a < 6.28; a += .5){
       var x = START.x + Math.cos(a) * r, y = START.y + Math.sin(a) * r, ok = true;
-      for (var i = 1; i < balls.length && ok; i++){ var o = balls[i]; if (o.on && Math.hypot(o.x - x, o.y - y) < BR * 2 + 1) ok = false; }
-      if (ok && inside(x, y)){ cue.x = x; cue.y = y; cue.vx = cue.vy = 0; cue.on = true; return; }
+      for (var i = 1; i < balls.length && ok; i++){ var o = balls[i]; if (o.on && Math.hypot(o.x - x, o.y - y) < BR * 2 + 4 + Math.hypot(o.vx, o.vy) * .06) ok = false; }
+      if (ok && inside(x, y)){ cue.x = x; cue.y = y; cue.vx = cue.vy = 0; cue.on = true; respotT = 0; tone(660, .05, "triangle", .04); return; }
       if (r === 0) break;
     }
   }
@@ -166,7 +167,7 @@ var aim = null, MAXP = 1500;
 function pt(e){ var r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width * S, y: (e.clientY - r.top) / r.height * S}; }
 cv.addEventListener("pointerdown", function(e){
   audio(); cv.focus();
-  if (state !== "play" || moving || won || !cue.on) return;
+  if (state !== "play" || won || !cueReady()) return;
   var p = pt(e); aim = {x0: p.x, y0: p.y, x: p.x, y: p.y}; cv.setPointerCapture(e.pointerId); e.preventDefault();
 });
 cv.addEventListener("pointermove", function(e){ if (aim){ var p = pt(e); aim.x = p.x; aim.y = p.y; } });
@@ -177,7 +178,7 @@ function power(){ // direction from the pointer toward the white ball, strength 
 }
 cv.addEventListener("pointerup", function(){
   if (!aim) return; var s = power(); aim = null;
-  if (state !== "play") return;
+  if (state !== "play" || !cueReady()) return;
   if (s.p < .04) return;
   cue.vx = s.ux * s.p * MAXP; cue.vy = s.uy * s.p * MAXP; shots++; moving = true;
   tone(140 + s.p * 200, .06, "square", .06);
@@ -224,7 +225,7 @@ function draw(){
   for (var k = 1; k < balls.length; k++) if (balls[k].on) drawBall(balls[k]);
   if (cue.on) drawBall(cue);
   // aim line and power
-  if (aim && cue.on){
+  if (aim && cueReady()){
     var s = power(), len = 40 + s.p * 220;
     ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(cue.x * SC, cue.y * SC); ctx.lineTo((cue.x + s.ux * len) * SC, (cue.y + s.uy * len) * SC); ctx.stroke(); ctx.setLineDash([]);
@@ -245,7 +246,7 @@ function draw(){
   text(best ? "BEST " + best : "R RESTART", 352, 354, 6, "#a78bfa", "right");
   if (msgT > 0) text(msg, CX, CY + 4, msg.length > 16 ? 9 : 12, "#fff", "center");
   if (state === "ending") text("TIME! WAITING ON THE ROLL...", CX, 344, 6, "#ffd23f", "center");
-  else if (state === "play" && !moving && !aim && cue.on && shots === 0 && msgT <= 0) text("DRAG BACK, LET GO", CX, 344, 6, "#e9d5ff", "center");
+  else if (state === "play" && !aim && cueReady() && shots === 0 && msgT <= 0) text("DRAG BACK, LET GO", CX, 344, 6, "#e9d5ff", "center");
 }
 
 // ---------- loop ----------
@@ -259,7 +260,8 @@ function frame(now){
   var any = false, fr = Math.pow(.5, dt);
   balls.forEach(function(b){ if (!b.on) return; b.vx *= fr; b.vy *= fr; var sp = Math.hypot(b.vx, b.vy);
     if (sp < 6){ b.vx = b.vy = 0; } else any = true; });
-  if (moving && !any){ moving = false; if (!cue.on && !won) respot(); }
+  if (moving && !any) moving = false;
+  if (!cue.on && !won){ respotT -= dt; if (respotT <= 0) respot(); }   // back on the table half a second after a scratch
   if (state === "play"){
     timeLeft = Math.max(0, timeLeft - dt);
     var sec = Math.ceil(timeLeft);
