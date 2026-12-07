@@ -143,19 +143,23 @@ function riderPx(r, x, y, L){ // x,y = seat position (bottom of the hips)
   r(x + 3, y + 2, 3, 1, K);                                                       // boot
 }
 var SHAPES = {
-  bike: {w: 35, h: 25, paint: "#c8102e", wheel: 10, wx: [6, 25], wy: 19, cx: 15, cy: 19, draw: function(r, L, P){
-      var CH = "#c0c0c8", ENG = "#6b6f78";
-      r(0, 4, 3, 2, P); r(1, 6, 3, 2, P); r(3, 7, 3, 2, P); r(5, 8, 4, 2, P); r(8, 9, 2, 2, P);   // tall rear fender sweeping way up
-      r(4, 12, 6, 2, CH); r(3, 12, 2, 1, "#8d8a7c");                                 // exhaust can
-      r(7, 17, 6, 2, "#3a3d45"); r(5, 18, 3, 1, "#3a3d45");                         // swingarm to the rear axle
-      r(11, 14, 7, 5, ENG); r(12, 15, 5, 3, "#3a3d45"); r(13, 16, 3, 1, CH);         // engine
-      r(9, 10, 10, 2, K);                                                            // long flat seat
-      r(16, 9, 6, 4, P); r(17, 10, 2, 2, "#f4f1ea");                                 // tank + shroud with a number
-      r(21, 5, 4, 5, "#f4f1ea"); r(22, 6, 2, 3, "#1a1420");                          // front number plate
-      r(20, 4, 5, 1, K);                                                             // handlebar
-      r(22, 9, 2, 3, CH); r(23, 12, 2, 3, CH); r(24, 15, 2, 3, "#ffd23f"); r(25, 18, 1, 1, CH);   // raked forks
-      r(23, 10, 9, 3, P); r(29, 9, 6, 2, P); r(32, 8, 3, 1, P); r(23, 13, 3, 1, P);  // big beaked front fender
-      riderPx(r, 13, 10, L); }},
+  bike: {w: 32, h: 29, paint: "#c8102e", wheel: 11, wx: [6, 26], wy: 23, cx: 16, cy: 23, draw: function(r0, L, P){
+      var r = function(x, y, w, h, c){ r0(x, y + 4, w, h, c); };   // 4px headroom for the rider's cap
+      var CH = "#c0c0c8", ENG = "#6b6f78", DK = "#3a3d45", WH = "#f4f1ea";
+      r(0, 7, 2, 1, P); r(1, 8, 3, 1, P); r(3, 9, 3, 1, P); r(5, 10, 3, 1, P);     // thin rear fender kicking up high
+      r(3, 11, 4, 2, CH);                                                          // exhaust can under it
+      r(7, 9, 9, 2, K);                                                            // long flat seat
+      r(7, 11, 5, 3, WH);                                                          // side number plate
+      r(15, 8, 4, 2, P); r(17, 10, 3, 2, P);                                       // tank + radiator shroud
+      r(11, 11, 7, 1, K);                                                          // frame rail
+      r(12, 12, 6, 5, ENG); r(13, 13, 4, 1, DK); r(13, 15, 4, 1, DK);             // engine with fins
+      r(9, 13, 3, 1, CH);                                                          // header pipe
+      r(6, 18, 4, 1, K); r(9, 17, 4, 1, K);                                        // swingarm to the rear axle
+      r(19, 3, 5, 1, K); r(20, 4, 2, 1, CH);                                       // handlebar
+      r(22, 5, 3, 3, WH);                                                          // front number plate
+      r(21, 7, 2, 3, CH); r(22, 10, 2, 2, CH); r(23, 12, 2, 2, CH); r(24, 14, 2, 3, "#ffd23f"); r(25, 17, 2, 2, CH);   // raked forks
+      r(24, 11, 8, 2, P); r(30, 10, 2, 1, P);                                      // front fender up off the wheel
+      riderPx(r, 12, 9, L); }},
   atv: {w: 28, h: 20, paint: "#2e9e4f", wheel: 7, wx: [6, 22], wy: 15, cx: 14, cy: 15, draw: function(r, L, P){
       r(3, 11, 22, 4, P); r(5, 10, 6, 1, P); r(18, 10, 6, 1, P);                    // body + fenders
       r(9, 9, 8, 2, K); r(20, 7, 2, 4, "#8d8a7c"); r(19, 6, 4, 1, K);               // seat, steering
@@ -526,8 +530,8 @@ var lastTap = 0; document.addEventListener("touchend", function(e){ var n = Date
 var pick = document.getElementById("pick");
 Object.keys(RIDES).forEach(function(k){
   var r = RIDES[k], b = document.createElement("button"); b.type = "button"; b.dataset.r = k;
-  var pc = document.createElement("canvas"), S = SHAPES[k], body = bodyFor(k, ME); pc.width = 48; pc.height = 30; var x = pc.getContext("2d"); x.imageSmoothingEnabled = false;
-  var ox = Math.floor((48 - S.w) / 2), oy = 30 - S.h - 2; x.drawImage(body, ox, oy);
+  var pc = document.createElement("canvas"), S = SHAPES[k], body = bodyFor(k, ME); pc.width = 48; pc.height = 34; var x = pc.getContext("2d"); x.imageSmoothingEnabled = false;
+  var ox = Math.floor((48 - S.w) / 2), oy = 34 - S.h - 2; x.drawImage(body, ox, oy);
   S.wx.forEach(function(wx){ x.drawImage(WHEELS[k], ox + wx - S.wheel / 2, oy + S.wy - S.wheel / 2); });
   b.appendChild(pc);
   b.insertAdjacentHTML("beforeend", "<b>" + r.name + "</b><i>" + r.desc + "</i>");
