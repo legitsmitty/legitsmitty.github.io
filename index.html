@@ -30,9 +30,6 @@
   .icons ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;
     grid-template-rows:repeat(auto-fill,112px);grid-auto-columns:112px;height:calc(100vh - 34px - 28px);gap:4px 8px}
   .icon{position:relative;display:flex;justify-content:center}
-  .side-icons{position:fixed;right:10px;top:46px;z-index:5}
-  .side-icons ul{list-style:none;margin:0;padding:0}
-  .gb-in-list{display:none}
   .icon > a,.icon > button{width:108px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;
     text-decoration:none;color:#fff;background:none;border:0;cursor:pointer;font:14px/1.2 Tahoma,"Segoe UI",sans-serif;text-align:center}
   .icon > a svg,.icon > button svg{width:66px;height:56px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
@@ -197,8 +194,6 @@
   .smenu .ft{padding:6px 12px;background:linear-gradient(#4282d6,#3b75cc);color:#fff;text-align:right}
 
   @media (max-width:700px){
-    .side-icons{display:none}
-    .gb-in-list{display:flex}
     .desk{flex-direction:column;align-items:center;gap:18px;padding:14px 8px 120px}
     .stage{order:-1;gap:18px;width:100%}
     .icons{width:100%}
@@ -260,10 +255,9 @@
       <li class="icon"><a href="/required-reading/"><svg class="pxi" aria-hidden="true"><use href="#px-book-red"/></svg><span class="lbl">Required Reading</span></a></li>
       <li class="icon"><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg class="pxi" aria-hidden="true"><use href="#px-camera"/></svg><span class="lbl">Instagram</span></a></li>
       <li class="icon"><button type="button" id="partybtn" aria-pressed="false"><svg class="pxi" aria-hidden="true"><use href="#px-disco"/></svg><span class="lbl">PARTY MODE</span></button></li>
-      <li class="icon gb-in-list"><button type="button" id="gbbtn2" aria-controls="gbwin"><svg class="pxi" aria-hidden="true"><use href="#px-cork"/></svg><span class="lbl">Guest Book</span></button></li>
+      <li class="icon"><button type="button" id="gbbtn" aria-controls="gbwin"><svg class="pxi" aria-hidden="true"><use href="#px-cork"/></svg><span class="lbl">Guest Book</span></button></li>
     </ul>
   </nav>
-  <nav class="side-icons" aria-label="Guest Book"><ul><li class="icon"><button type="button" id="gbbtn" aria-controls="gbwin"><svg class="pxi" aria-hidden="true"><use href="#px-cork"/></svg><span class="lbl">Guest Book</span></button></li></ul></nav>
 
   <section class="stage">
     <h1 class="sr">Legit Smitty</h1>
@@ -667,7 +661,7 @@
     });
   })();
   // Guest Book: opens from its own icon, off to the right side
-  var openGuest = app("gbwin", "gbtask", ["gbbtn", "gbbtn2"], {width: 400, place: function(w){
+  var openGuest = app("gbwin", "gbtask", ["gbbtn"], {width: 400, place: function(w){
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     if (vw < 1000){ w.moveTo((vw - w.offsetWidth) / 2, Math.max(8, (vh - 34 - w.offsetHeight) / 2)); return; }
     w.moveTo(vw - w.offsetWidth - 130, Math.max(8, (vh - 34 - w.offsetHeight) / 2));
