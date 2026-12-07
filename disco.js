@@ -8,11 +8,11 @@
   // Releases on Spotify use Spotify's current cover art, info and link; the rest come from Bandcamp.
   var SP = "https://open.spotify.com/album/";
   function sp(id){ return "https://i.scdn.co/image/" + id; }                  // 300px covers
-  // [title, link, cover, year, songs, kind]   newest first
+  // [title, link, cover, year, songs, kind]   newest first; no two releases with the same cover art
+  // (Losin' You' is left off: same art as What's The Difference?)
   var RELEASES = [
     ["This Living Ain't That Hard", SP + "770hR1UIfWdHnpDv4RYiR9", sp("ab67616d0000e1a3e77bb267d4a5804674a3c8d9"), "2026", 9, "album"],
     ["What's The Difference?", SP + "6T4nzLElanUFiFtL2dwcUn", sp("ab67616d0000e1a34e1784aa45485e4ca6855ae5"), "2026", 2, "single"],
-    ["Losin You'", BC + "/track/losin-you-2", art("a0217952119"), "2026", 1, "single"],
     ["Hellbent", SP + "3BCVlsuOzzOmbrqmdlV7iM", sp("ab67616d0000e1a32cf1b40d176b3a8ca9c6081b"), "2025", 6, "ep"],
     ["Good Grief", SP + "4dsJQOWhVU83MtAJyBDcMg", sp("ab67616d0000e1a333daa9974b35a556e670d2db"), "2024", 8, "album"],
     ["Yours Truly", SP + "1DtN9t26jGlRuHmh5dF2Q1", sp("ab67616d0000e1a3827aa4f13cbc13b8a5b8503c"), "2024", 4, "ep"],
