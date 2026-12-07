@@ -1113,6 +1113,9 @@
     var hs = document.getElementById("hswin");
     hs.classList.remove("floating"); hs.style.left = ""; hs.style.top = ""; hs.style.zIndex = ""; hs.style.width = "100%"; hs.style.maxWidth = "486px";
     stage.insertBefore(hs, pb.nextSibling);
+    // phones open with just Pinball showing; everything else waits on the taskbar or the icons
+    rec.closeWin(); hs.closeWin(); setMin(true);
+    stage.insertBefore(pb, stage.firstChild);
   })();
 
   // Default layout on wide screens: Pinball on the left, Media Player top right,
