@@ -565,27 +565,37 @@ var LIGHTER = [
 "kshsssssddk",
 "kshsssssddk",
 ".kkkkkkkkk."];
+// Revolver: built in side view (muzzle right), outlined, then turned so the barrel points up the shooter lane
+// and the grip reaches left into the empty corner under the right inlane.
 var GUN = (function(){
-  var side = [
-"kkkkkkkkkkkkkkkkkkkk",
-"khhhhhhhhhhhhhhhhhhk",
-"kssssssssssssssssssk",
-"ksksksssssssssssssmk",
-"kkkkkkkkkkkkkkkkkkkk",
-"kffffffffffffffffk..",
-"kffffffkkkkkkkfkk...",
-"kffffffk..t..kk.....",
-"kfffffffk.t.kk......",
-".kffffffkkkkk.......",
-".kfgfgfffk..........",
-"..kfgfgfffk.........",
-"..kffffffk..........",
-"...kkkkkkk.........."];
-  var W = side[0].length, H = side.length, out = [];
-  for (var x = W - 1; x >= 0; x--){ var r = ""; for (var y = 0; y < H; y++) r += side[y][x] || "."; out.push(r); }
+  var W = 36, H = 38, g = [];
+  for (var y = 0; y < H; y++){ g.push([]); for (var x = 0; x < W; x++) g[y].push("."); }
+  function fill(x0, y0, x1, y1, c, into){ for (var y = y0 + 1; y <= y1 + 1; y++) for (var x = x0 + 1; x <= x1 + 1; x++) if (y >= 0 && y < H && x >= 0 && x < W) (into || g)[y][x] = c; }
+  fill(18, 3, 33, 7, "s"); fill(18, 3, 33, 3, "h"); fill(30, 1, 32, 2, "s");       // barrel + front sight
+  fill(20, 8, 30, 9, "d");                                                           // ejector rod
+  fill(10, 1, 19, 12, "c"); [4, 7, 10].forEach(function(y){ fill(11, y, 18, y, "d"); }); fill(11, 2, 18, 2, "h"); // cylinder
+  fill(4, 1, 11, 13, "s"); fill(4, 1, 19, 2, "s"); fill(5, 1, 18, 1, "h");           // frame + top strap
+  fill(1, 0, 5, 3, "d"); fill(1, 0, 3, 0, "h");                                      // hammer
+  fill(10, 14, 16, 14, "k"); fill(16, 13, 16, 19, "k"); fill(9, 19, 16, 19, "k"); fill(12, 13, 12, 17, "k"); // trigger guard + trigger
+  for (var y = 12; y < H - 2; y++){                                                      // wooden grip, swept back
+    var t = (y - 12) / (H - 15), x0 = Math.round(4 - 4*t), x1 = Math.round(11 - 3*t);
+    fill(x0, y, x1, y, "w"); if (x1 - 2 >= x0) fill(x0 + 1, y, x0 + 2, y, "l");
+  }
+  fill(6, 18, 7, 19, "m"); fill(5, 28, 6, 29, "m");                                  // grip screws
+  // outline everything
+  var o = g.map(function(r){ return r.slice(); });
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+    if (g[y][x] !== ".") continue;
+    var n = [[1,0],[-1,0],[0,1],[0,-1]].some(function(d){ var yy = y + d[1], xx = x + d[0]; return yy >= 0 && yy < H && xx >= 0 && xx < W && g[yy][xx] !== "." && g[yy][xx] !== "k"; });
+    if (n) o[y][x] = "k";
+  }
+  fill(33, 4, 33, 6, "b", o);
+  // turn it: muzzle up, grip to the left
+  var out = [];
+  for (var x = W - 1; x >= 0; x--){ var r = ""; for (var y = H - 1; y >= 0; y--) r += o[y][x] === "b" ? "b" : o[y][x]; out.push(r); }
   return out;
 })();
-var GUN_PAL = {k:"#0c0c10", h:"#9aa0ad", s:"#555963", f:"#383a42", g:"#4c4f58", t:"#0c0c10", m:"#000000"};
+var GUN_PAL = {k:"#0c0c10", s:"#8a8f9a", h:"#d4d8df", d:"#4c4f58", c:"#6f7480", w:"#7a4a24", l:"#b0703c", m:"#d4d8df", b:"#000000"};
 var LIGHTER_PAL = {k:"#20202a", s:"#c9ced6", h:"#f4f6f8", d:"#8b919b"};
 function drawBumper(b){
   var f = b.flash > 0;
@@ -693,9 +703,9 @@ function draw(){
   bumpers.forEach(drawBumper);
   for (var m = 1; m <= 5; m++){ px(56 + (m-1)*10, 206, 7, 7, m <= mult ? C.orange : C.dim); }
   txt("X", 46, 205, "#6d4bb5");
-  var gy = 265 + Math.round(plunge*10);
-  sprite(GUN, GUN_PAL, 146, gy, false);
-  if (muzzleT > 0){ px(147, gy - 7, 3, 6, "#ffd23f"); px(146, gy - 4, 5, 3, "#ff8a1f"); px(148, gy - 9, 1, 3, "#fff7c2"); }
+  var gy = 265 + Math.round(plunge*8);
+  sprite(GUN, GUN_PAL, 118, gy - 1, false);
+  if (muzzleT > 0){ px(147, gy - 7, 4, 6, "#ffd23f"); px(146, gy - 4, 6, 3, "#ff8a1f"); px(148, gy - 9, 2, 3, "#fff7c2"); }
   fl.forEach(function(f){
     var tip = [f.px + Math.cos(f.a)*f.len, f.py + Math.sin(f.a)*f.len];
     line([f.px,f.py], tip, 6, "#7a2e00"); line([f.px,f.py], tip, 4, C.orange);
