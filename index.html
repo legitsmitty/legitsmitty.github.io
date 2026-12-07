@@ -669,7 +669,15 @@
   openScores(true);
 
   // Tip Jar: a slot machine. Pull the lever, the reels land on a tip amount, then tip that amount through Stripe.
-  app("tipwin", "tiptask", ["tipbtn", "tipmenu"], {width: 380});
+  // opens on its own on bigger screens, in the open space under the pinball window (on phones it waits for the icon)
+  var openTip = app("tipwin", "tiptask", ["tipbtn", "tipmenu"], {width: 380, place: function(w){
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    if (vw < 1000){ w.moveTo((vw - w.offsetWidth) / 2, Math.max(8, (vh - 34 - w.offsetHeight) / 2)); return; }
+    var pb = document.getElementById("pbwin"), x = 260;
+    if (pb && !pb.hidden) x = pb.getBoundingClientRect().left;
+    w.moveTo(Math.max(8, x), Math.max(8, vh - 34 - w.offsetHeight - 12));
+  }});
+  if (document.documentElement.clientWidth >= 1000) openTip(true);
   (function(){
     var STRIPE = "https://buy.stripe.com/5kQ6oH6VD7yK0xv2iV28800";
     var H = 46, cab = document.getElementById("slotcab"), lever = document.getElementById("slotlever");
@@ -809,6 +817,13 @@
     xp.moveTo(cx, cy);
     rec.moveTo(cx + indent, cy + playH + gapY);
     hs.moveTo(cx + indent + rw + gapX, cy + playH + gapY);
+    // Tip Jar: over the bottom of the New Record window, so the album art, player and game stay in view
+    var tip = document.getElementById("tipwin");
+    if (tip && !tip.hidden){
+      var rr = rec.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      var tx = Math.min(vw - tw - 12, Math.max(pb.getBoundingClientRect().right + 8, rr.left + (rr.width - tw) / 2));
+      tip.moveTo(tx, Math.max(8, Math.min(deskH - th - 10, rr.bottom - th + 8)));
+    }
   })();
 })();
 
