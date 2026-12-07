@@ -1,35 +1,43 @@
 // Discography: every Legit Smitty release on a record shelf that sweeps in across the screen.
-// Covers come from Bandcamp's image server; clicking a record opens its page.
+// Covers come from Spotify (or Bandcamp for releases that aren't on Spotify); clicking a record opens it there.
 (function(){
   var shelf = document.getElementById("dcshelf"), tabs = document.getElementById("dctabs"), count = document.getElementById("dccount");
   if (!shelf) return;
   var BC = "https://legitsmitty.bandcamp.com";
   function art(id){ return "https://f4.bcbits.com/img/" + id + "_2.jpg"; }   // 350px covers
-  // [title, link, cover, release date, tracks]   (tracks 0 = a single track)
+  // Releases on Spotify use Spotify's current cover art, info and link; the rest come from Bandcamp.
+  var SP = "https://open.spotify.com/album/";
+  function sp(id){ return "https://i.scdn.co/image/" + id; }                  // 300px covers
+  // [title, link, cover, year, songs, kind]   newest first
   var RELEASES = [
-    ["This Living Ain't That Hard", "https://shop.spotify.com/en/artist/1jzrVsvcSp4J1n5OctWBEu/product/legit-smitty-this-living-aint-that-hard-vinyl", "/img/new-record.jpg", "2026-11-01", 0, "album"],
-    ["Losin You'", BC + "/track/losin-you-2", art("a0217952119"), "2026-02-27", 0],
-    ["Hellbent", BC + "/album/hellbent-ep", art("a0284346935"), "2025-11-21", 6],
-    ["Good Grief", BC + "/album/good-grief", art("a3214234746"), "2024-07-31", 8],
-    ["Yours Truly,", BC + "/album/yours-truly", art("a4111475047"), "2024-02-12", 4],
-    ["Medicine Songs", BC + "/album/medicine-songs", art("a1647152430"), "2023-03-09", 10],
-    ["Pleased as Punch", BC + "/track/pleased-as-punch", art("a3147889008"), "2022-10-01", 0],
-    ["Two Cents / Buffalo", BC + "/album/two-cents-buffalo", art("a1251548123"), "2022-07-07", 2],
-    ["New House, Same Neighborhood", BC + "/album/new-house-same-neighborhood", art("a1567419267"), "2022-06-23", 6],
-    ["Can Your Love Cover Me?", BC + "/track/can-your-love-cover-me", art("a3234447710"), "2022-06-23", 0],
-    ["Goodwill Steeple", BC + "/album/goodwill-steeple", art("a1048553605"), "2021-02-11", 5],
-    ["Wasteland Tapes", BC + "/album/wasteland-tapes", art("a1654621741"), "2020-07-03", 6],
-    ["Coffee", BC + "/track/coffee", art("a4056588758"), "2020-05-01", 0],
-    ["Headstart (Live)", BC + "/track/headstart-live", art("a0872336023"), "2020-03-27", 0],
-    ["Holy Sounds", BC + "/track/holy-sounds", art("a2581009349"), "2019-10-11", 0],
-    ["Summer Sampler", BC + "/album/summer-sampler-singles", art("a3318001218"), "2019-06-18", 2],
-    ["Small Spaces", BC + "/album/small-spaces-2", art("a4052672496"), "2019-04-24", 7],
-    ["Butterfly", BC + "/track/butterfly", art("a1295907533"), "2019-03-17", 0],
-    ["NOT YET", BC + "/album/not-yet", art("a3088710705"), "2019-01-24", 10],
-    ["\"Not Yet\" Singles", BC + "/album/not-yet-singles", art("a1545192938"), "2019-01-08", 3],
-    ["PULP", BC + "/album/pulp-2", art("a0442509984"), "2018-06-15", 12],
-    ["ADOLESCENCE", BC + "/album/adolescence", art("a1176703619"), "2018-02-15", 15],
-    ["cry 1", BC + "/track/cry-1", art("a1491784121"), "2017-10-07", 0]
+    ["This Living Ain't That Hard", SP + "770hR1UIfWdHnpDv4RYiR9", sp("ab67616d0000e1a3e77bb267d4a5804674a3c8d9"), "2026", 9, "album"],
+    ["What's The Difference?", SP + "6T4nzLElanUFiFtL2dwcUn", sp("ab67616d0000e1a34e1784aa45485e4ca6855ae5"), "2026", 2, "single"],
+    ["Losin You'", BC + "/track/losin-you-2", art("a0217952119"), "2026", 1, "single"],
+    ["Hellbent", SP + "3BCVlsuOzzOmbrqmdlV7iM", sp("ab67616d0000e1a32cf1b40d176b3a8ca9c6081b"), "2025", 6, "ep"],
+    ["Good Grief", SP + "4dsJQOWhVU83MtAJyBDcMg", sp("ab67616d0000e1a333daa9974b35a556e670d2db"), "2024", 8, "album"],
+    ["Yours Truly", SP + "1DtN9t26jGlRuHmh5dF2Q1", sp("ab67616d0000e1a3827aa4f13cbc13b8a5b8503c"), "2024", 4, "ep"],
+    ["Medicine Songs", SP + "2PoeQjAE8XISqUCasj2lro", sp("ab67616d0000e1a352a861e0ff077e9694698508"), "2023", 10, "album"],
+    ["Short Talks", SP + "7nZLGTDI6Q4jV45C7o1GIT", sp("ab67616d0000e1a321d83d542030f1c5817764b7"), "2022", 2, "single"],
+    ["Two Cents / Buffalo", SP + "51cWFPvAd0yO15qvnsCcpy", sp("ab67616d0000e1a37fb0d05c4f008b3a915062f6"), "2022", 2, "single"],
+    ["New House, Same Neighborhood", SP + "6X3jv3q79eNDlGey6imeDO", sp("ab67616d0000e1a322593d263e9f49dfddd5a9a2"), "2022", 6, "ep"],
+    ["Can Your Love Cover Me?", BC + "/track/can-your-love-cover-me", art("a3234447710"), "2022", 1, "single"],
+    ["Pleased as Punch", SP + "6NNlmf8bTtenFwYeQkJwot", sp("ab67616d0000e1a396d6b8653f31acf4128c099a"), "2021", 1, "single"],
+    ["Holy Sounds", SP + "6cgzVkvPYk8iq63EgbB1kn", sp("ab67616d0000e1a33596e13ac73217066c6616d1"), "2021", 2, "single"],
+    ["Goodwill Steeple", SP + "0NQKDAuObgzIqRXXYU50M4", sp("ab67616d0000e1a3295e1f6735495e4d068187f9"), "2021", 5, "ep"],
+    ["Fallin' (in and out of love with you)", SP + "4rV7y0J45DWgDDkjOLr2WD", sp("ab67616d0000e1a3a497f8162bd6785dbbfddc78"), "2020", 1, "single"],
+    ["Wasteland Tapes", SP + "3B9Qqs7lDK4O75vZYp9ndy", sp("ab67616d0000e1a3601148e2db678c50c263dd18"), "2020", 6, "ep"],
+    ["Coffee", SP + "7hUxEyDqjPuylTJFYzJ3yc", sp("ab67616d0000e1a3e47bea3d3dc5241985bd7c50"), "2020", 1, "single"],
+    ["Headstart (Live)", BC + "/track/headstart-live", art("a0872336023"), "2020", 1, "single"],
+    ["Summer Sampler", SP + "4itiDgt57LEUBnyxMOmjp1", sp("ab67616d0000e1a3c62b4a15d83962ec32cec933"), "2019", 7, "album"],
+    ["Head Start b/W Head Start", SP + "3jslSnxgMKxmNSW9bGv9NQ", sp("ab67616d0000e1a306ca06e8ace3ebfce25f43b2"), "2019", 2, "single"],
+    ["Small Spaces", BC + "/album/small-spaces-2", art("a4052672496"), "2019", 7, "album"],
+    ["Butterfly", BC + "/track/butterfly", art("a1295907533"), "2019", 1, "single"],
+    ["NOT YET", BC + "/album/not-yet", art("a3088710705"), "2019", 10, "album"],
+    ["\"Not Yet\" Singles", BC + "/album/not-yet-singles", art("a1545192938"), "2019", 3, "single"],
+    ["Fun", SP + "3QnwD9bTADTkWNUKd63i7p", sp("ab67616d0000e1a33cf94bcfcecf8ba04dede9e7"), "2018", 1, "single"],
+    ["PULP", BC + "/album/pulp-2", art("a0442509984"), "2018", 12, "album"],
+    ["ADOLESCENCE", BC + "/album/adolescence", art("a1176703619"), "2018", 15, "album"],
+    ["cry 1", BC + "/track/cry-1", art("a1491784121"), "2017", 1, "single"]
   ];
   function kind(r){ return r[5] || (r[4] >= 7 ? "album" : r[4] >= 4 ? "ep" : "single"); }
   var KINDS = [["all", "ALL"], ["album", "ALBUMS"], ["ep", "EPS"], ["single", "SINGLES"]], filter = "all";
