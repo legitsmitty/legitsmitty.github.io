@@ -19,13 +19,14 @@
 
   var acct = null, outfit = C.clean({}), saved = null, slot = "hat";
 
-  // desktop icon: a head-and-shoulders portrait of your character (art rows 0-31, columns 4-27)
+  // desktop icon: a head-and-shoulders portrait of your character (art rows 0-28, columns 4-27),
+  // drawn at exactly 2 screen pixels per art pixel and shown at that same size, so both eyes come out even
   var full = document.createElement("canvas");
   function drawIcon(){
     C.render(full, acct ? outfit : C.DEFAULT, 2);
-    icon.width = 48; icon.height = 64;
-    var x = icon.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 48, 64);
-    x.drawImage(full, 8, 0, 48, 64, 0, 0, 48, 64);
+    icon.width = 48; icon.height = 58;
+    var x = icon.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 48, 58);
+    x.drawImage(full, 8, 0, 48, 58, 0, 0, 48, 58);
   }
   // token count changed but the saved outfit didn't
   function emitTokens(){ $("chtok").textContent = (acct.tokens || 0).toLocaleString("en-US") + " TOKENS"; emit(); }
