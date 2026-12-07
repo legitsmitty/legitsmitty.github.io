@@ -222,8 +222,8 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 
 <style>
 .pb{display:inline-flex;gap:2px;padding:2px;background:#0b0618;box-shadow:0 0 0 2px var(--dim);vertical-align:middle}
-.pb i{width:14px;height:10px;display:block}
-.pb.w i{width:22px;height:12px}
+.pb i{width:9px;height:10px;display:block}
+.pb.w i{width:14px;height:12px}
 .pbl{font:8px "Press Start 2P",monospace;margin-left:6px;min-width:6.5em;display:inline-block}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
 .pgr{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-items:center;width:100%;text-align:left;background:#1d0f3d;border:0;color:#fff;padding:8px 10px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--dim);font:20px/1.1 "VT323",monospace}
@@ -317,6 +317,9 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- game data ---------- */
 const STG=[['w','WRITTEN'],['t','TRACKED'],['m','MIXED'],['x','MASTERED']];
+const LV=['IDEA','DEMO','WRITTEN','TRACKING','TRACKED','MIXING','MIXED','OUT FOR MASTERING','MASTERED'];
+const lvlOf=s=>s.lv!=null?Math.max(0,Math.min(8,+s.lv||0)):(s.p&&s.p.x?8:s.p&&s.p.m?6:s.p&&s.p.t?4:s.p&&s.p.w?2:0);
+function setLevel(s,l){s.lv=l;s.p={w:l>=2,t:l>=4,m:l>=6,x:l>=8}}
 const DEF=[['pick','Tracklist picked',16],['write','Songs written',14],['track','Tracking done',10],['mix','Mixes done',7],['master','Masters done',5],['art','Artwork and credits',5],['upload','Uploaded to distributor',4],['pitch','Pitched to Spotify editorial',3],['release','Release day',0]];
 const NAMES=['START','THE ARENA','WHISPERING WOOD','RED-LIGHT CAVES','RIVER OF FADERS','THE FORGE','PAINTED TOWER','THE HARBOR','BELL TOWER','EDGE OF THE STARS'];
 const CPCH=['pile','arena','songs','songs','songs','songs','cal','cal','cal','cal'];
@@ -344,14 +347,14 @@ const ranked=()=>list().slice().sort((a,b)=>rate(b)-rate(a)||(b.w||0)-(a.w||0)||
 const target=()=>{const n=list().length;return n>1?Math.ceil(n*(Math.ceil(Math.log2(n))+1)/2):0};
 function auto(id){const T=tracks(),n=T.length,all=k=>n>0&&T.every(s=>s.p&&s.p[k]);return{pick:n>0,write:all('w'),track:all('t'),mix:all('m'),master:all('x')}[id]||false}
 const isDone=x=>x.done||auto(x.id);
-function segFrac(id){const T=tracks(),n=T.length,c=k=>n?T.filter(s=>s.p&&s.p[k]).length/n:0;if(id==='pick'){const t=target();return t?Math.min(1,(album.matches||0)/t):0}return{write:c('w'),track:c('t'),mix:c('m'),master:c('x')}[id]||0}
+function segFrac(id){const T=tracks(),n=T.length,need={w:2,t:4,m:6,x:8},c=k=>n?T.reduce((a,s)=>a+Math.min(1,lvlOf(s)/need[k]),0)/n:0;if(id==='pick'){const t=target();return t?Math.min(1,(album.matches||0)/t):0}return{write:c('w'),track:c('t'),mix:c('m'),master:c('x')}[id]||0}
 function progress(){if(!parse(album.release))return{k:-1,frac:0};let k=0;while(k<album.sched.length&&isDone(album.sched[k]))k++;return{k,frac:k<album.sched.length?segFrac(album.sched[k].id):0}}
 function stats(){
-  const T=tracks(),ticks=T.reduce((n,s)=>n+STG.filter(([k])=>s.p&&s.p[k]).length,0);
+  const T=tracks(),steps=T.reduce((n,s)=>n+lvlOf(s),0),ticks=steps/2;
   const tasks=list().reduce((n,s)=>n+(s.tasks||[]).filter(t=>t.done).length,0);
   const xp=ticks*25+album.sched.filter(isDone).length*50+(album.matches||0)*5+list().length*2+(album.quests||0)*20+tasks*10;
   const lvl=Math.floor(xp/150)+1;
-  return{xp,lvl,into:xp%150,rank:RANKS[Math.min(RANKS.length-1,Math.floor((lvl-1)/2))],pct:T.length?Math.round(ticks/(T.length*4)*100):0};
+  return{xp,lvl,into:xp%150,rank:RANKS[Math.min(RANKS.length-1,Math.floor((lvl-1)/2))],pct:T.length?Math.round(steps/(T.length*8)*100):0};
 }
 function badges(){
   const T=tracks(),n=T.length,all=k=>n>0&&T.every(s=>s.p&&s.p[k]);
@@ -534,7 +537,7 @@ function renderHud(){
   const d=dayDiff(today(),rel);$('#days').textContent=d>=0?d:'OUT';
   if(pr.k>=9){$('#hint').innerHTML='<b>YOU REACHED THE EDGE OF THE STARS.</b> The record is out.';return}
   const x=album.sched[pr.k],due=addDays(rel,-7*x.weeks),left=dayDiff(today(),due);
-  const fu=songs[album.firstUp],fuTxt=fu&&fu.inAlbum&&lvlOf(fu)<2?'First up: <b>'+esc(fu.title)+'</b>. ':'';
+  const fu=songs[album.firstUp],fuTxt=fu&&fu.inAlbum&&lvlOf(fu)<4?'First up: <b>'+esc(fu.title)+'</b>. ':'';
   $('#hint').innerHTML=fuTxt+'Next landmark: <b>'+NAMES[pr.k+1]+'</b> ('+esc(x.name.toLowerCase())+'), '+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+'. Roll the dice for a quest, or tap a landmark.';
 }
 function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar();if(!$('#ov').hidden)refreshPanel();checkClue()}
@@ -562,24 +565,51 @@ function pPile(b){
 }
 let pair=null;
 function nextPair(){const L=list();if(L.length<2){pair=null;return}const g=s=>(s.w||0)+(s.l||0);const a=L.slice().sort((x,y)=>g(x)-g(y)||Math.random()-.5)[0];const rest=L.filter(s=>s.id!==a.id).sort((x,y)=>Math.abs(rate(x)-rate(a))-Math.abs(rate(y)-rate(a))||g(x)-g(y)||Math.random()-.5);const pool=rest.slice(0,Math.min(3,rest.length)),bb=pool[Math.floor(Math.random()*pool.length)];pair=Math.random()<.5?[a.id,bb.id]:[bb.id,a.id]}
-function pArena(b){
-  const L=list(),n=Math.max(1,Math.min(40,+album.size||10));
+/* ---------- the picker: 1v1 mode or the full list (used by setup and the Arena) ---------- */
+let pickMode='1v1';
+function pickerHTML(){
+  const L=list(),R=ranked(),T=tracks(),played=album.matches||0,tgt=target();
+  const tabs='<div class="row" style="gap:6px;margin-bottom:10px" role="tablist"><button class="chip" type="button" role="tab" data-pmode="1v1" aria-selected="'+(pickMode==='1v1')+'" aria-pressed="'+(pickMode==='1v1')+'">1V1 MODE</button><button class="chip" type="button" role="tab" data-pmode="list" aria-selected="'+(pickMode==='list')+'" aria-pressed="'+(pickMode==='list')+'">FULL LIST</button><span class="lbl" style="margin-left:auto;color:var(--gold)">'+T.length+' ON THE RECORD</span></div>';
+  if(!L.length)return tabs+'<p class="mut">No songs yet. Drop some in first.</p>';
+  const row=(s,i,showRank)=>'<li><span class="n">'+(showRank?(i+1)+'.':'')+'</span><span class="nm">'+esc(s.title)+'</span>'+(showRank?'<span style="color:var(--org);white-space:nowrap">'+(s.w||0)+'W '+(s.l||0)+'L</span>':'')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>';
+  if(pickMode==='list'){
+    const A=L.slice().sort((a,b)=>(b.inAlbum?1:0)-(a.inAlbum?1:0)||(a.created||0)-(b.created||0));
+    return tabs+'<p class="mut" style="margin:0 0 6px">Tap the songs that belong on the record. Add or drop songs anytime.</p><ul class="lst">'+A.map(s=>row(s,0,false)).join('')+'</ul>';
+  }
   if(pair&&!(songs[pair[0]]&&songs[pair[1]]))pair=null;if(!pair)nextPair();
-  const R=ranked();
-  b.innerHTML='<p>Two songs enter. Pick the one you would rather put on the record.</p><div class="row"><label for="size" class="lbl">SONGS ON THE RECORD</label><input id="size" type="number" min="1" max="40" value="'+n+'" style="width:90px"><span class="mut">'+(L.length>1?'Match '+((album.matches||0)+1)+' · aim for about '+target():'')+'</span></div>'+
-  (pair?'<div class="vs"><button class="pick" type="button" data-win="0">'+esc(songs[pair[0]].title)+'</button><span class="vsx">VS</span><button class="pick bb" type="button" data-win="1">'+esc(songs[pair[1]].title)+'</button></div>':'<p class="mut">Add at least two songs to the pile and the arena opens.</p>')+
-  '<div class="row"><button class="b ghost" type="button" id="skip" '+(pair?'':'disabled')+'>SKIP</button><button class="b" type="button" id="lock" '+(L.length?'':'disabled')+'>LOCK IN TOP '+Math.min(n,L.length||n)+'</button></div>'+
-  '<ol class="lst">'+R.map((s,i)=>'<li style="'+(i>=n?'opacity:.45':'')+(i===n-1&&R.length>n?';border-bottom:3px solid var(--gold)':'')+'"><span class="n">'+(i+1)+'.</span><span class="nm">'+esc(s.title)+'</span><span style="color:var(--org)">'+(s.w||0)+'W '+(s.l||0)+'L</span></li>').join('')+'</ol>';
+  const prog=tgt?Math.min(100,Math.round(played/tgt*100)):0;
+  return tabs+'<p class="mut" style="margin:0 0 6px">Two songs enter. Pick the one you would rather hear on the record. The standings move as you go, so add the ones that keep winning, and change your mind whenever.</p>'+
+    (pair?'<div class="vs"><button class="pick" type="button" data-win="0">'+esc(songs[pair[0]].title)+'</button><span class="vsx">VS</span><button class="pick bb" type="button" data-win="1">'+esc(songs[pair[1]].title)+'</button></div>'
+      :'<p class="mut">Add at least two songs to battle.</p>')+
+    '<div class="row" style="gap:8px"><button class="b ghost" type="button" id="skip" '+(pair?'':'disabled')+'>SKIP</button><button class="b alt" type="button" id="addWinners" '+(played?'':'disabled')+'>ADD EVERY SONG WINNING HALF OR MORE</button></div>'+
+    '<div class="row" style="justify-content:space-between;margin-top:12px"><span class="lbl">BRACKET PROGRESS · '+played+(tgt?' OF ~'+tgt:'')+' MATCHES</span><span class="lbl" style="color:var(--gold)">'+prog+'%</span></div><div class="bar" aria-hidden="true" style="margin:4px 0 6px"><i style="width:'+prog+'%"></i></div>'+
+    '<ol class="lst">'+R.map((s,i)=>row(s,i,true)).join('')+'</ol>';
+}
+function onRec(id,on){
+  const s=songs[id];if(!s)return;const was=!!s.inAlbum;s.inAlbum=on===undefined?!was:on;
+  if(s.inAlbum&&!was)s.order=tracks().filter(x=>x.id!==id).length;
+  tracks().forEach((x,k)=>{if(x.order!==k){x.order=k;saveSong(x.id)}});saveSong(id);
+  if(s.inAlbum&&!was){reward('first:tracklist','FIRST SONG ON THE RECORD');worked()}
+  if(!s.inAlbum&&album.firstUp===id){album.firstUp=null;saveAlbum()}
+}
+function pArena(b){b.innerHTML=pickerHTML()}
+/* ---------- per-song tasks (these are what the dice rolls) ---------- */
+const tkOpen=new Set();
+const secName=k=>(SECT.find(x=>x[0]===k)||['','LYRICS'])[1];
+function taskListHTML(s){
+  const tasks=s.tasks||[],sid=esc(s.id);
+  return '<form class="row tform" data-tform="'+sid+'" style="gap:4px;margin-top:6px"><label class="sr" for="tn_'+sid+'">New task for '+esc(s.title)+'</label><input id="tn_'+sid+'" name="t" type="text" maxlength="140" placeholder="add a task for this song" style="flex:1;min-width:160px"><label class="sr" for="ts_'+sid+'">Opens</label><select id="ts_'+sid+'" name="sec" style="width:auto;font-size:18px">'+SECT.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><button class="b" type="submit">ADD</button></form>'+
+   '<ul class="lst">'+(tasks.length?tasks.slice().sort((x,y)=>(x.done?1:0)-(y.done?1:0)).map(t=>'<li><input type="checkbox" data-tchk="'+esc(t.id)+'" data-sid="'+sid+'" '+(t.done?'checked':'')+' aria-label="Done: '+esc(t.text)+'" style="width:22px;height:22px;accent-color:#7cf27c;flex:none"><span style="flex:1;'+(t.done?'text-decoration:line-through;opacity:.55':'color:#fff')+'">'+(t.q?'🎲 ':'')+esc(t.text)+' <span class="mut" style="font-size:17px">· '+secName(t.sec)+'</span></span><button class="sx" type="button" data-tdrop="'+esc(t.id)+'" data-sid="'+sid+'" aria-label="Remove task">X</button></li>').join(''):'<li class="mut">No tasks yet. Add what this song needs, and the dice will start handing them out.</li>')+'</ul>';
 }
 function pSongs(b){
   const T=tracks();
   b.innerHTML=T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button>'+pbar(s)+'<button class="chip" type="button" data-lead=""'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
-    '<span class="row" style="flex-basis:100%;padding-left:3em">'+STG.map(([k,l])=>'<button class="chip" type="button" data-st="'+esc(s.id)+'" data-k="'+k+'" aria-pressed="'+!!(s.p&&s.p[k])+'">'+l+'</button>').join('')+'</span></li>').join('')+'</ol>'
+    '<span class="row" style="flex-basis:100%;padding-left:3em">'+ladderHTML(s)+'</span><details class="tk" data-tk="'+esc(s.id)+'" '+(tkOpen.has(s.id)?'open':'')+' style="flex-basis:100%;padding-left:3em"><summary class="lbl" style="cursor:pointer;color:var(--gold);padding:6px 0">TASKS · '+(s.tasks||[]).filter(t=>!t.done).length+' TO DO</summary>'+taskListHTML(s)+'</details></li>').join('')+'</ol>'
     :'<p class="mut">No tracklist yet. Battle your songs in the arena, then lock in your top ones.</p>';
 }
 function pDeck(b){
   const d=album.deck||[];
-  b.innerHTML='<p>The dice draws from this deck. Write <b style="color:var(--gold)">{song}</b> where a track name should go, and pick which part of the song page the quest opens.</p><ul class="lst">'+
+  b.innerHTML='<p>The dice rolls from the tasks you add to each song. When no song has a task left, it rolls from these ideas instead. Write <b style="color:var(--gold)">{song}</b> where a track name should go, and pick which part of the song page it opens.</p><ul class="lst">'+
   d.map((q,i)=>'<li><label class="sr" for="dq'+i+'">Quest '+(i+1)+'</label><input id="dq'+i+'" type="text" data-dq="'+i+'" value="'+esc(q.text)+'" maxlength="140"><label class="sr" for="ds'+i+'">Opens</label><select id="ds'+i+'" data-ds="'+i+'" style="width:auto">'+SECT.map(([k,l])=>'<option value="'+k+'"'+(q.sec===k?' selected':'')+'>'+l+'</option>').join('')+'</select><button class="sx" type="button" data-dqx="'+i+'" aria-label="Remove quest">X</button></li>').join('')+
   '</ul><div class="row" style="margin-top:10px"><button class="b" type="button" id="dqAdd">ADD A QUEST</button><span class="mut">'+d.length+' quests in the deck</span></div>';
 }
@@ -600,7 +630,7 @@ let songTab='lyrics',moodImgs={},moodLoading=null;
 function pSong(b,first){
   const s=songs[openSong];if(!s){closePanel();return}
   const T=tracks(),n=T.indexOf(s)+1,tasks=s.tasks||[],open=tasks.filter(t=>!t.done),doneN=tasks.length-open.length;
-  const quest=open.find(t=>t.q);
+  const quest=open.find(t=>t.id===s.active)||open.find(t=>t.q);
   const sec=songTab,notes=s.notes||{};
   let body='';
   if(sec==='lyrics')body='<label class="sr" for="fL">Lyrics</label><textarea id="fL" data-f="lyrics" rows="16" style="font-size:24px;line-height:32px;background-image:repeating-linear-gradient(transparent 0 31px,#b9a77a66 31px 32px);background-attachment:local">'+esc(s.lyrics)+'</textarea>';
@@ -610,11 +640,10 @@ function pSong(b,first){
   else if(sec==='mood')body=moodHTML(s);
   else if(sec==='audio')body=audioTab(s);
   b.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-start;padding-right:50px"><div style="flex:1"><p class="lbl" style="margin:0">'+(n?'TRACK '+n:'IN THE PILE')+(s.lead?' · LEAD SINGLE':'')+'</p><label class="sr" for="fT">Song title</label><input id="fT" class="alb" data-f="title" type="text" maxlength="120" value="'+esc(s.title)+'" style="font-size:14px!important"></div>'+
-   '<div><div class="row" style="justify-content:flex-end;margin-bottom:6px">'+pbar(s,true)+'</div><div class="row">'+STG.map(([k,l])=>'<button class="chip" type="button" data-st="'+esc(s.id)+'" data-k="'+k+'" aria-pressed="'+!!(s.p&&s.p[k])+'">'+l+'</button>').join('')+'</div></div></div>'+
+   '<div><div class="row" style="justify-content:flex-end;margin-bottom:6px">'+pbar(s,true)+'</div><div class="row">'+ladderHTML(s)+'</div></div></div>'+
    (quest?'<div class="box" style="margin:14px 4px;padding:12px;background:#2a1452"><p class="lbl" style="margin:0 0 4px;color:var(--gold)">ACTIVE QUEST</p><p style="margin:0 0 10px;color:#fff;font-size:24px">'+esc(quest.text)+'</p><div class="row"><button class="b grn" type="button" data-tdone="'+esc(quest.id)+'">QUEST COMPLETE</button><button class="b ghost" type="button" data-tdrop="'+esc(quest.id)+'">DROP IT</button></div></div>':'')+
    '<div style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;margin-top:12px" class="sg"><div><div class="row" style="gap:4px;margin-bottom:10px" role="tablist">'+SECT.map(([k,l])=>'<button class="chip" type="button" role="tab" data-tab="'+k+'" aria-selected="'+(k===sec)+'" aria-pressed="'+(k===sec)+'">'+l+(k==='mood'&&imgCount[s.id]?' ('+imgCount[s.id]+')':'')+'</button>').join('')+'</div>'+body+'</div>'+
-   '<div><h3 class="lbl" style="color:var(--gold);margin:0 0 6px">QUEST LOG · '+doneN+'/'+tasks.length+'</h3><form id="tAdd" class="row" style="gap:4px"><label class="sr" for="tNew">New task</label><input id="tNew" type="text" maxlength="140" placeholder="add a task" style="flex:1"><button class="b" type="submit">+</button></form><ul class="lst">'+
-   (tasks.length?tasks.slice().sort((x,y)=>(x.done?1:0)-(y.done?1:0)).map(t=>'<li><input type="checkbox" data-tchk="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="Done" style="width:22px;height:22px;accent-color:#7cf27c;flex:none"><span style="flex:1;'+(t.done?'text-decoration:line-through;opacity:.55':'color:#fff')+'">'+(t.q?'🎲 ':'')+esc(t.text)+'</span><button class="sx" type="button" data-tdrop="'+esc(t.id)+'" aria-label="Remove task">X</button></li>').join(''):'<li class="mut">No tasks yet. Roll the dice or add one.</li>')+'</ul>'+
+   '<div><h3 class="lbl" style="color:var(--gold);margin:0 0 6px">QUEST LOG · '+doneN+'/'+tasks.length+'</h3>'+taskListHTML(s)+
    '<p class="mut" id="songSt" style="margin-top:10px">Everything saves as you type.</p></div></div><style>@media(max-width:760px){.sg{grid-template-columns:1fr!important}}</style>';
   if(sec==='mood')loadMood(s.id);
   if(first&&lastQuestFocus){const el=b.querySelector('textarea,[data-f="key"]');if(el){el.focus();el.scrollIntoView({block:'center'})}lastQuestFocus=false}
@@ -673,7 +702,20 @@ function checkClue(){
 function roll(){
   if(!acct)return;
   const deck=(album.deck||[]).filter(q=>q.text&&q.text.trim());
-  if(!deck.length){openPanel('deck');toast('ADD SOME QUESTS TO THE DECK FIRST');return}
+  const pool0=tracks().length?tracks():list(),open=[];pool0.forEach(s=>(s.tasks||[]).forEach(t=>{if(!t.done)open.push({s,t})}));
+  if(open.length){
+    $('#die').hidden=false;$('#die').classList.add('spin');card('ROLLING...','','');
+    let n0=0;const sp=setInterval(()=>{face(1+Math.floor(Math.random()*6));if(++n0>(reduce?1:9)){clearInterval(sp);
+      $('#die').classList.remove('spin');const n=1+Math.floor(Math.random()*6);face(n);
+      const fu=songs[album.firstUp],fuT=open.filter(x=>fu&&x.s.id===fu.id);
+      let opts=(fuT.length&&Math.random()<.4)?fuT:open;if(opts.length>1&&lastQuest){const f=opts.filter(x=>x.t.id!==lastQuest.task);if(f.length)opts=f}
+      const {s,t}=opts[Math.floor(Math.random()*opts.length)],tn=tracks().indexOf(s)+1,label=(tn?'TRACK '+tn+': ':'')+s.title;
+      lastQuest={task:t.id,s:s.id,sec:t.sec||'lyrics'};
+      card('YOU ROLLED A '+n,'<b>'+esc(label)+'</b><br>'+esc(t.text),'<button class="b grn" type="button" data-cc="go">GET STARTED</button><button class="b alt" type="button" data-cc="re">REROLL</button><button class="b ghost" type="button" data-cc="no">NOT NOW</button>');
+    }},90);
+    return;
+  }
+  if(!deck.length){openPanel('songs');toast('ADD TASKS TO YOUR SONGS FIRST');return}
   const pool=tracks().length?tracks():list();
   const needSong=deck.some(q=>q.text.includes('{song}'));
   if(needSong&&!pool.length){openPanel('pile');toast('ADD SONGS TO THE PILE FIRST');return}
@@ -684,7 +726,7 @@ function roll(){
     let opts=deck.filter(q=>!lastQuest||q.id!==lastQuest.q.id);if(!opts.length)opts=deck;
     const q=opts[Math.floor(Math.random()*opts.length)];
     const open=pool.filter(s=>!(s.tasks||[]).some(x=>!x.done&&x.qid===q.id));
-    const fu=songs[album.firstUp],favor=fu&&fu.inAlbum&&lvlOf(fu)<4&&Math.random()<.4;
+    const fu=songs[album.firstUp],favor=fu&&fu.inAlbum&&lvlOf(fu)<8&&Math.random()<.4;
     const s=q.text.includes('{song}')?(favor?fu:(open.length?open:pool)[Math.floor(Math.random()*(open.length?open:pool).length)]):pool[0];
     const tn=tracks().indexOf(s)+1;
     const label=s?(tn?'TRACK '+tn+': ':'')+s.title:'';
@@ -695,11 +737,13 @@ function roll(){
 function startQuest(){
   const L=lastQuest;if(!L||!songs[L.s]){$('#card').hidden=true;return}
   const s=songs[L.s];s.tasks=s.tasks||[];
-  s.tasks.push({id:uid(),text:L.text,q:true,qid:L.q.id,done:false,at:Date.now()});saveSong(s.id);
-  $('#card').hidden=true;songTab=L.q.sec||'lyrics';lastQuestFocus=true;openPanel('song',s.id);
+  if(L.task){const t=s.tasks.find(x=>x.id===L.task);if(t){t.q=true;s.active=t.id}}
+  else{const id=uid();s.tasks.push({id,text:L.text,sec:L.q.sec,q:true,qid:L.q.id,done:false,at:Date.now()});s.active=id}
+  saveSong(s.id);$('#card').hidden=true;songTab=L.task?L.sec:(L.q.sec||'lyrics');lastQuestFocus=true;openPanel('song',s.id);
 }
 
 /* ---------- events ---------- */
+function stageSet(id,l){const s=songs[id];if(!s)return;const was=lvlOf(s);setLevel(s,l);saveSong(id);if(l>was){worked();for(let k=was+1;k<=l;k++)reward('stage:'+id+':'+k,LV[l])}render()}
 function stageToggle(id,k){const s=songs[id];const on=!(s.p&&s.p[k]);s.p={...(s.p||{}),[k]:on};saveSong(id);if(on){worked();reward('stage:'+id+':'+k,STG.find(x=>x[0]===k)[1])}render()}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-cp]');if(!t)return;const d=t.dataset;
@@ -716,15 +760,17 @@ document.addEventListener('click',e=>{
   else if(d.cc){if(d.cc==='go')startQuest();else if(d.cc==='re')roll();else{$('#card').hidden=true;checkClue()}}
   else if(d.del){if(!songs[d.del])return;delSong(d.del);if(pair&&pair.includes(d.del))pair=null;render()}
   else if(d.win!=null&&pair){const w=songs[pair[+d.win]],l=songs[pair[1-d.win]];w.w=(w.w||0)+1;l.l=(l.l||0)+1;album.matches=(album.matches||0)+1;saveSong(w.id);saveSong(l.id);saveAlbum();pair=null;worked();render();const nb=document.querySelector('.pick');if(nb)nb.focus()}
-  else if(t.id==='skip'){pair=null;refreshPanel(true)}
-  else if(t.id==='lock'){const n=Math.max(1,+album.size||10);ranked().forEach((s,i)=>{const on=i<n;if(s.inAlbum!==on||on){s.inAlbum=on;s.order=on?i:0;saveSong(s.id)}});reward('first:tracklist','TRACKLIST LOCKED');render();openPanel('songs')}
+  else if(t.id==='skip'){pair=null;if(curPanel)refreshPanel(true)}
+  else if(d.onrec){onRec(d.onrec);render()}
+  else if(d.pmode){pickMode=d.pmode;if(curPanel)refreshPanel(true)}
+  else if(t.id==='addWinners'){ranked().forEach(s=>{const g=(s.w||0)+(s.l||0);if(g&&(s.w||0)/g>=.5&&!s.inAlbum)onRec(s.id,true)});render()}
   else if(d.song){songTab='lyrics';openPanel('song',d.song)}
-  else if(d.st)stageToggle(d.st,d.k);
+  else if(d.lv)stageSet(d.lv,+d.k);
   else if(d.lead){const s=songs[d.lead],on=!s.lead;tracks().forEach(x=>{if(x.lead){x.lead=false;saveSong(x.id)}});s.lead=on;saveSong(s.id);render()}
   else if(d.up||d.dn){const T=tracks(),i=T.findIndex(s=>s.id===(d.up||d.dn)),j=d.up?i-1:i+1;if(j<0||j>=T.length)return;[T[i],T[j]]=[T[j],T[i]];T.forEach((s,k)=>{if(s.order!==k){s.order=k;saveSong(s.id)}});render();const nb=document.querySelector('[data-'+(d.up?'up':'dn')+'="'+CSS.escape(d.up||d.dn)+'"]');if(nb)nb.focus()}
   else if(d.tab){songTab=d.tab;refreshPanel(true);const b=document.querySelector('[data-tab="'+d.tab+'"]');if(b)b.focus()}
   else if(d.tdone){const s=songs[openSong],tk=(s.tasks||[]).find(x=>x.id===d.tdone);if(!tk)return;tk.done=true;tk.doneAt=Date.now();album.quests=(album.quests||0)+1;saveSong(s.id);saveAlbum();worked();reward('quest:'+tk.id,'QUEST DONE');render()}
-  else if(d.tdrop){const s=songs[openSong];s.tasks=(s.tasks||[]).filter(x=>x.id!==d.tdrop);saveSong(s.id);render()}
+  else if(d.tdrop){const s=songs[d.sid||openSong];if(!s)return;s.tasks=(s.tasks||[]).filter(x=>x.id!==d.tdrop);saveSong(s.id);render()}
   else if(d.mdel){const s=songs[openSong],id=+d.mdel;rpc('aq_delete_image',{p_token:token(),p_id:id}).then(()=>{moodImgs[s.id]=(moodImgs[s.id]||[]).filter(m=>m.id!==id);imgCount[s.id]=moodImgs[s.id].length;refreshPanel(true)}).catch(()=>{})}
   else if(t.id==='dqAdd'){album.deck=album.deck||[];album.deck.push({id:uid(),text:'',sec:'lyrics'});saveAlbum();refreshPanel(true);const ins=document.querySelectorAll('[data-dq]');ins[ins.length-1].focus()}
   else if(d.dqx!=null){album.deck.splice(+d.dqx,1);saveAlbum();refreshPanel(true)}
@@ -742,10 +788,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
   const f=e.target;
+  if(f.id==='wzNames'){e.preventDefault();const v=$('#wzName').value.trim();if(!v)return;const id=uid();songs[id]={id,title:v.slice(0,120),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()};saveSong(id);worked();drawWiz();$('#wzName').focus();return}
   if(f.id==='addF'){e.preventDefault();const have=new Set(list().map(s=>String(s.title).toLowerCase()));let n=0;
     $('#addTx').value.split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase())&&(have.add(x.toLowerCase()),true)).forEach(x=>{const id=uid();songs[id]={id,title:x.slice(0,120),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()+n++};saveSong(id)});
     if(n){worked();reward('first:pile','FIRST SONGS')}refreshPanel(true);render()}
-  else if(f.id==='tAdd'){e.preventDefault();const v=$('#tNew').value.trim();if(!v)return;const s=songs[openSong];(s.tasks=s.tasks||[]).push({id:uid(),text:v.slice(0,140),done:false,at:Date.now()});saveSong(s.id);refreshPanel(true);$('#tNew').focus()}
+  else if(f.dataset&&f.dataset.tform){e.preventDefault();const sid=f.dataset.tform,s=songs[sid];if(!s)return;const v=f.elements.t.value.trim();if(!v)return;(s.tasks=s.tasks||[]).push({id:uid(),text:v.slice(0,140),sec:f.elements.sec.value,done:false,at:Date.now()});saveSong(sid);tkOpen.add(sid);if(curPanel)refreshPanel(true);const n=document.getElementById('tn_'+sid);if(n)n.focus()}
 });
 document.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
@@ -753,7 +800,7 @@ document.addEventListener('change',e=>{
   else if(d.sd!=null){album.sched[+d.sd].done=t.checked;saveAlbum();if(t.checked)worked();render()}
   else if(d.wk!=null){album.sched[+d.wk].weeks=Math.max(0,Math.min(104,parseInt(t.value)||0));saveAlbum();render()}
   else if(d.ds!=null){album.deck[+d.ds].sec=t.value;saveAlbum()}
-  else if(d.tchk){const s=songs[openSong],tk=(s.tasks||[]).find(x=>x.id===d.tchk);if(!tk)return;tk.done=t.checked;if(t.checked){worked();if(tk.q){album.quests=(album.quests||0)+1;saveAlbum();reward('quest:'+tk.id,'QUEST DONE')}}saveSong(s.id);render();refreshPanel(true)}
+  else if(d.tchk){const s=songs[d.sid||openSong],tk=(s.tasks||[]).find(x=>x.id===d.tchk);if(!tk)return;tk.done=t.checked;if(t.checked){worked();if(tk.q){album.quests=(album.quests||0)+1;saveAlbum();reward('quest:'+tk.id,'QUEST DONE')}}saveSong(s.id);render();refreshPanel(true)}
   else if(t.id==="moodUp"){addPics([...t.files])}
   else if(d.aup){const f=t.files[0];t.value='';uploadAudio(d.aup,f,(m,kind)=>{upNote={m,k:kind||''};const el=$('#upMsg');if(el){el.className='err'+(kind==='bad'?'':' ok');el.textContent=m}else if(kind)toast(m)})}
   else if(d.ver){const s=songs[openSong];s.play=d.ver;saveSong(s.id);if(P.id===s.id)loadTrack(s.id,P.playing);render()}
@@ -762,7 +809,6 @@ let typed=null;
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(t.id==='albTitle'){album.title=t.value;saveAlbum()}
-  else if(t.id==='size'){album.size=Math.max(1,Math.min(40,parseInt(t.value)||1));saveAlbum()}
   else if(d.dq!=null){album.deck[+d.dq].text=t.value;saveAlbum()}
   else if((d.f||d.n)&&openSong){const s=songs[openSong];
     if(d.n){s.notes=s.notes||{};s.notes[d.n]=t.value}else s[d.f]=d.f==='bpm'?(t.value===''?'':Math.max(0,Math.min(300,+t.value))):t.value;
@@ -770,6 +816,7 @@ document.addEventListener('input',e=>{
     const st=$('#songSt');if(st)st.textContent='SAVING...';setTimeout(()=>{const x=$('#songSt');if(x)x.textContent='Everything saves as you type.'},1200);
   }
 });
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.tk){d.open?tkOpen.add(d.dataset.tk):tkOpen.delete(d.dataset.tk)}},true);
 document.addEventListener('paste',e=>{if(curPanel!=='song'||songTab!=='mood')return;const f=[...(e.clipboardData||{}).items||[]].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(f.length){e.preventDefault();addPics(f)}});
 document.addEventListener('dragover',e=>{if(curPanel==='song'&&songTab==='mood')e.preventDefault()});
 document.addEventListener('drop',e=>{if(curPanel!=='song'||songTab!=='mood')return;e.preventDefault();addPics([...e.dataTransfer.files])});
@@ -970,39 +1017,32 @@ function audioTab(s){
 $('#tbFillWrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
 
 /* ===================== REQUIRED SETUP WIZARD + PROGRESS BARS ===================== */
-const LV=['IDEA','WRITTEN','TRACKED','MIXED','MASTERED'],LVC=['#e4384b','#ff7a3d','#ffd23f','#b6e64a','#2fbf4f'];
-const lvlOf=s=>STG.filter(([k])=>s.p&&s.p[k]).length;
-function pbar(s,wide){const l=lvlOf(s);return '<span class="pb'+(wide?' w':'')+'" role="img" aria-label="'+LV[l]+', '+l+' of 4 stages">'+[0,1,2,3].map(i=>'<i style="background:'+(i<l?LVC[l]:l===0?'#4a1422':'#2a1452')+'"></i>').join('')+'</span><span class="pbl" style="color:'+LVC[l]+'">'+LV[l]+'</span>'}
-function setLevel(s,l){s.p={w:l>=1,t:l>=2,m:l>=3,x:l>=4}}
+const LVC=['#e4384b','#ec4a44','#f6623f','#ff853d','#ffb03d','#ffd23f','#d2df45','#93d84b','#2fbf4f'];
+function ladderHTML(s){const l=lvlOf(s);return '<span class="row ladder" style="gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-lv="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'" style="'+(k<l?'box-shadow:inset 0 -3px 0 '+LVC[k]+',inset 0 0 0 2px var(--dim)':'')+'">'+n+'</button>').join('')+'</span>'}
+function pbar(s,wide){const l=lvlOf(s);return '<span class="pb'+(wide?' w':'')+'" role="img" aria-label="'+LV[l]+', step '+(l+1)+' of 9">'+[0,1,2,3,4,5,6,7].map(i=>'<i style="background:'+(i<l?LVC[l]:l===0?'#4a1422':'#2a1452')+'"></i>').join('')+'</span><span class="pbl" style="color:'+LVC[l]+'">'+LV[l]+'</span>'}
+
 function renderProgress(){
   const T=tracks(),box=$('#prog');if(!box)return;
   box.hidden=!T.length;if(!T.length)return;
-  const done=T.filter(s=>lvlOf(s)===4).length;
-  box.innerHTML='<h3 class="lbl" style="color:var(--gold);margin:0 0 8px">PROGRESS CHECK · '+done+'/'+T.length+' MASTERED</h3><div class="pg">'+T.map((s,i)=>'<button type="button" class="pgr" data-song="'+esc(s.id)+'"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+'</span><span class="bw">'+pbar(s)+(album.firstUp===s.id&&lvlOf(s)<2?'<span class="lbl" style="color:var(--gold);margin-left:8px">★ FIRST UP</span>':'')+'</span></button>').join('')+'</div>';
+  const done=T.filter(s=>lvlOf(s)===8).length;
+  box.innerHTML='<h3 class="lbl" style="color:var(--gold);margin:0 0 8px">PROGRESS CHECK · '+done+'/'+T.length+' MASTERED</h3><div class="pg">'+T.map((s,i)=>'<button type="button" class="pgr" data-song="'+esc(s.id)+'"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+'</span><span class="bw">'+pbar(s)+(album.firstUp===s.id&&lvlOf(s)<4?'<span class="lbl" style="color:var(--gold);margin-left:8px">★ FIRST UP</span>':'')+'</span></button>').join('')+'</div>';
 }
 let wz=null;
 const cleanTitle=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/^\s*\d{1,2}\s*[-.)]?\s+/,'').replace(/\s{2,}/g,' ').trim().slice(0,120)||'Untitled';
 const AUDIO_RE=/\.(wav|wave|aif|aiff|mp3|m4a|flac|ogg|caf)$/i;
-function openWizard(again){
-  const n=tracks().length||Math.min(40,list().length)||10;
-  wz={step:0,n,again:!!again,stat:{},q:[],running:false,extra:[]};
-  $('#wiz').hidden=false;drawWiz();
-}
-function wzRows(){return tracks()}
+function openWizard(again){wz={step:0,again:!!again,stat:{},q:[],running:false};$('#wiz').hidden=false;drawWiz()}
 function drawWiz(){
-  const st=wz.step,B=$('#wzB'),T=wzRows();
+  const st=wz.step,B=$('#wzB'),L=list().sort((a,b)=>(a.created||0)-(b.created||0)),T=tracks();
   $('#wzStep').textContent='SETUP · STEP '+(st+1)+' OF 5';
   $('#wzBar').style.width=((st+1)/5*100)+'%';
   let h='',title='',next=true;
-  if(st===0){title='HOW MANY SONGS WILL BE ON THE RECORD?';
-    h='<p>Count the ones you mean to finish, even if some are just ideas right now.</p><div class="row" style="justify-content:center;gap:14px;margin:20px 0"><button class="b big" type="button" data-wn="-1" aria-label="One fewer">-</button><label class="sr" for="wzN">Number of songs</label><input id="wzN" type="number" min="1" max="40" value="'+wz.n+'" style="width:120px;text-align:center;font-size:44px"><button class="b big" type="button" data-wn="1" aria-label="One more">+</button></div><p class="mut" style="text-align:center">An EP is usually 4 to 6. A record is usually 8 to 12.</p>'}
-  else if(st===1){title='DRAG IN THE SONGS YOU HAVE';
-    const missing=Math.max(0,wz.n-T.length);
-    h='<label class="drop" id="wzDrop"><input id="wzFiles" type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,.m4a,.flac,audio/*" class="sr"><span class="px" style="font-size:11px;color:var(--gold)">DROP YOUR BOUNCES HERE</span><span>WAVs, demos, voice memos. Click to pick files instead. Each file becomes a song and gets saved as lossless FLAC.</span></label>'+
-      '<ol class="lst" id="wzList">'+T.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><label class="sr" for="wt'+i+'">Song title</label><input id="wt'+i+'" type="text" data-wt="'+esc(s.id)+'" value="'+esc(s.title)+'" maxlength="120" style="flex:1"><span class="mut wst" id="ws_'+esc(s.id)+'" style="font-size:18px;min-width:9em;text-align:right">'+esc((wz.stat[s.id]||{}).m||(curVer(s)?'AUDIO SAVED':''))+'</span><button class="sx" type="button" data-wx="'+esc(s.id)+'" aria-label="Remove '+esc(s.title)+'">X</button></li>').join('')+
-      Array.from({length:missing},(_,j)=>'<li><span class="n">'+(T.length+j+1)+'</span><label class="sr" for="wn'+j+'">Name for song '+(T.length+j+1)+'</label><input id="wn'+j+'" type="text" data-wnew="'+j+'" value="'+esc(wz.extra[j]||'')+'" maxlength="120" placeholder="name it, or leave blank for now" style="flex:1"></li>').join('')+'</ol>'+
-      (T.length>wz.n?'<p class="err">That is '+T.length+' songs but you said '+wz.n+'. The ones past '+wz.n+' go to the song pile, where the Arena can sort them out.</p>':'')+
-      (list().some(s=>!s.inAlbum)?'<p class="lbl" style="margin-top:14px">ALREADY IN YOUR PILE</p><div class="row" style="gap:6px">'+list().filter(s=>!s.inAlbum).map(s=>'<button class="chip" type="button" data-wadd="'+esc(s.id)+'">+ '+esc(s.title)+'</button>').join('')+'</div>':'')}
+  if(st===0){title='DROP IN EVERY SONG YOU’VE GOT';
+    h='<label class="drop" id="wzDrop"><input id="wzFiles" type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,.m4a,.flac,audio/*" class="sr"><span class="px" style="font-size:11px;color:var(--gold)">DROP YOUR BOUNCES HERE</span><span>WAVs, demos, voice memos, finished or not. Click to pick files instead. Each one becomes a song and gets saved as lossless FLAC.</span></label>'+
+      '<form id="wzNames" class="row" style="margin-top:12px;gap:6px"><label class="sr" for="wzName">Song with no recording yet</label><input id="wzName" type="text" maxlength="120" placeholder="got a song with no recording yet? type its name" style="flex:1"><button class="b" type="submit">ADD</button></form>'+
+      '<ol class="lst" id="wzList">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><label class="sr" for="wt'+i+'">Song title</label><input id="wt'+i+'" type="text" data-wt="'+esc(s.id)+'" value="'+esc(s.title)+'" maxlength="120" style="flex:1"><span class="mut wst" id="ws_'+esc(s.id)+'" style="font-size:18px;min-width:9em;text-align:right">'+esc((wz.stat[s.id]||{}).m||(curVer(s)?'AUDIO SAVED':'NO AUDIO YET'))+'</span><button class="sx" type="button" data-wx="'+esc(s.id)+'" aria-label="Remove '+esc(s.title)+'">X</button></li>').join('')+'</ol>'+
+      '<p class="lbl" style="margin-top:10px">'+L.length+' SONG'+(L.length===1?'':'S')+' IN THE PILE</p>';
+    next=L.length>0}
+  else if(st===1){title='PICK THE SONGS FOR THE RECORD';h=pickerHTML();next=T.length>0}
   else if(st===2){title='WHEN DO YOU WANT IT OUT?';
     const rel=parse(album.release),d=rel?dayDiff(today(),rel):null;
     h='<p>Pick a real date. Every deadline in the game counts back from it.</p><div class="row" style="gap:8px;margin:14px 0">'+[[8,'8 WEEKS'],[12,'12 WEEKS'],[16,'16 WEEKS'],[26,'6 MONTHS']].map(([w,l])=>'<button class="b alt" type="button" data-wd="'+w+'">'+l+'</button>').join('')+'</div><div class="row"><label for="wzDate" class="lbl">RELEASE DAY</label><input id="wzDate" type="date" style="width:auto" value="'+esc(album.release)+'"></div>'+
@@ -1014,13 +1054,12 @@ function drawWiz(){
   else if(st===4){title='WHERE IS EACH SONG AT RIGHT NOW?';
     h='<p>Be honest. Pick the last stage each song has really finished.</p><ol class="lst">'+T.map((s,i)=>{const l=lvlOf(s);return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+'</span>'+pbar(s,true)+'<span class="row" style="flex-basis:100%;padding-left:3em;gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-wl="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'">'+n+'</button>').join('')+'</span></li>'}).join('')+'</ol>'}
   $('#wzT').textContent=title;B.innerHTML=h;
-  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st<4?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done">START THE QUEST</button>');
-  const f=B.querySelector('input,button');if(f&&st!==1)f.focus();
+  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st===1&&!next?'<span class="mut" style="margin-right:8px">Add at least one song to the record</span>':'')+(st<4?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done">START THE QUEST</button>');
 }
 function wzAddFiles(files){
   const T=tracks();let order=T.length,skipped=0;
   [...files].forEach(f=>{if(!AUDIO_RE.test(f.name)&&!/^audio\//.test(f.type)){skipped++;return}
-    const id=uid();songs[id]={id,title:cleanTitle(f.name),w:0,l:0,inAlbum:true,order:order++,p:{},tasks:[],notes:{},created:Date.now()+order};saveSong(id);
+    const id=uid();songs[id]={id,title:cleanTitle(f.name),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()+order++};saveSong(id);
     wz.stat[id]={m:'QUEUED'};wz.q.push({id,file:f})});
   if(skipped)toast(skipped+' FILE'+(skipped>1?'S':'')+' SKIPPED: NOT AUDIO');
   worked();drawWiz();wzRun();
@@ -1033,57 +1072,43 @@ async function wzRun(){
   }
   wz.running=false;
 }
-function wzCommitNames(){
-  let order=tracks().length;
-  wz.extra.forEach((t,j)=>{if(!t||!t.trim())return;const id=uid()+j;songs[id]={id,title:t.trim().slice(0,120),w:0,l:0,inAlbum:true,order:order++,p:{},tasks:[],notes:{},created:Date.now()+j};saveSong(id)});
-  wz.extra=[];
-  let T=tracks();
-  for(let k=T.length;k<wz.n;k++){const id=uid()+k;songs[id]={id,title:'Untitled '+(k+1),w:0,l:0,inAlbum:true,order:k,p:{},tasks:[],notes:{},created:Date.now()+k};saveSong(id)}
-  T=tracks();T.forEach((s,i)=>{const on=i<wz.n;if(s.inAlbum!==on||s.order!==i){s.inAlbum=on;s.order=on?i:0;saveSong(s.id)}});
-  album.size=wz.n;saveAlbum();
-}
 function squeeze(){
   const rel=parse(album.release);if(!rel)return;const wks=dayDiff(today(),rel)/7;
   const base=DEF.map(d=>d[2]);
   album.sched.forEach((x,i)=>{x.weeks=wks<17?Math.max(0,Math.round(base[i]*Math.max(0,wks-1)/16)):base[i]});saveAlbum();
 }
 function wzFinish(){
-  album.setup=true;
+  album.setup=true;album.size=tracks().length;
   const s=songs[album.firstUp];
-  if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=2?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',done:false,at:Date.now()});saveSong(s.id)}
+  if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=4?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',sec:'vocals',done:false,at:Date.now()});saveSong(s.id)}
   saveAlbum();reward('first:setup','SETUP DONE');
   $('#wiz').hidden=true;render();toast('FIRST UP: '+(s?s.title.toUpperCase():''));
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('#wiz button');if(!t)return;const d=t.dataset;
-  if(d.wn){wz.n=Math.max(1,Math.min(40,wz.n+(+d.wn)));$('#wzN').value=wz.n}
-  else if(d.wx){const id=d.wx;wz.q=wz.q.filter(x=>x.id!==id);if(songs[id]){songs[id].inAlbum=false;saveSong(id)}if(album.firstUp===id)album.firstUp=null;drawWiz()}
-  else if(d.wadd){const s=songs[d.wadd];if(s){s.inAlbum=true;s.order=tracks().length;saveSong(s.id)}drawWiz()}
+  if(d.win!=null||d.onrec||d.pmode||t.id==='skip'||t.id==='addWinners'){setTimeout(drawWiz,0);return}
+  if(d.wx){const id=d.wx;wz.q=wz.q.filter(x=>x.id!==id);if(songs[id])delSong(id);if(album.firstUp===id)album.firstUp=null;drawWiz()}
   else if(d.wd){const r=addDays(today(),(+d.wd)*7);album.release=ymd(r);squeeze();drawWiz()}
   else if(d.wf){album.firstUp=d.wf;saveAlbum();drawWiz()}
   else if(d.wl){const s=songs[d.wl];setLevel(s,+d.k);saveSong(s.id);drawWiz()}
   else if(d.wgo==='back'){wz.step--;drawWiz()}
   else if(d.wgo==='cancel'){$('#wiz').hidden=true;render()}
   else if(d.wgo==='next'){
-    if(wz.step===0){wz.n=Math.max(1,Math.min(40,parseInt($('#wzN').value)||1))}
-    if(wz.step===1)wzCommitNames();
     if(wz.step===3&&!album.firstUp)return;
     wz.step++;drawWiz();
   }
   else if(d.wgo==='done')wzFinish();
 });
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!t.closest||!t.closest('#wiz'))return;
-  if(t.id==='wzN'){wz.n=Math.max(1,Math.min(40,parseInt(t.value)||1))}
-  else if(d.wt){const s=songs[d.wt];if(s){s.title=t.value.slice(0,120)||'Untitled';saveSong(s.id)}}
-  else if(d.wnew!=null){wz.extra[+d.wnew]=t.value}
+  if(d.wt){const s=songs[d.wt];if(s){s.title=t.value.slice(0,120)||'Untitled';saveSong(s.id)}}
 });
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#wiz'))return;
   if(t.id==='wzFiles'){wzAddFiles(t.files);t.value=''}
   else if(t.id==='wzDate'){album.release=t.value;squeeze();drawWiz()}
 });
-['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{if(!$('#wiz').hidden&&wz&&wz.step===1){e.preventDefault();const z=$('#wzDrop');if(z)z.classList.add('hot')}}));
+['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{if(!$('#wiz').hidden&&wz&&wz.step===0){e.preventDefault();const z=$('#wzDrop');if(z)z.classList.add('hot')}}));
 document.addEventListener('dragleave',e=>{const z=$('#wzDrop');if(z&&e.target===z)z.classList.remove('hot')});
-document.addEventListener('drop',e=>{if($('#wiz').hidden||!wz||wz.step!==1)return;e.preventDefault();const z=$('#wzDrop');if(z)z.classList.remove('hot');wzAddFiles(e.dataTransfer.files)});
+document.addEventListener('drop',e=>{if($('#wiz').hidden||!wz||wz.step!==0)return;e.preventDefault();const z=$('#wzDrop');if(z)z.classList.remove('hot');wzAddFiles(e.dataTransfer.files)});
 
 /* ---------- title screen + login ---------- */
 /* attract mode: starfield + sayings from the game's cast of mix-pun characters (made-up characters, not real reviews) */
