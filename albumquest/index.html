@@ -162,9 +162,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="songs">SONGS</button>
     <button class="b alt" type="button" data-open="tape">TAPE DECK</button>
     <button class="b alt" type="button" data-open="arena">ARENA</button>
-    <button class="b alt" type="button" data-open="pile">PILE</button>
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
-    <button class="b alt" type="button" data-open="deck">QUEST DECK</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
     <button class="b ghost" type="button" id="logout">LOG OUT</button>
   </nav>
@@ -737,7 +735,7 @@ function taskListHTML(s){
 }
 function pSongs(b){
   const T=tracks();
-  b.innerHTML=T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button>'+pbar(s)+'<button class="chip" type="button" data-lead=""'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
+  b.innerHTML='<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="b alt" type="button" id="addSongs">+ ADD OR REMOVE SONGS</button></div>'+T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button>'+pbar(s)+'<button class="chip" type="button" data-lead=""'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
     '<span class="row" style="flex-basis:100%;padding-left:3em">'+ladderHTML(s)+stokeHTML(s,'data-sst')+'</span><details class="tk" data-tk="'+esc(s.id)+'" '+(tkOpen.has(s.id)?'open':'')+' style="flex-basis:100%;padding-left:3em"><summary class="lbl" style="cursor:pointer;color:var(--gold);padding:6px 0">TASKS · '+(s.tasks||[]).filter(t=>!t.done).length+' TO DO</summary>'+taskListHTML(s)+'</details></li>').join('')+'</ol>'
     :'<p class="mut">No tracklist yet. Battle your songs in the arena, then lock in your top ones.</p>';
 }
@@ -844,7 +842,6 @@ function checkClue(){
 }
 function roll(){
   if(!acct)return;
-  const deck=(album.deck||[]).filter(q=>q.text&&q.text.trim());
   const pool0=tracks().length?tracks():list(),open=[];pool0.forEach(s=>(s.tasks||[]).forEach(t=>{if(!t.done)open.push({s,t})}));
   if(open.length){
     $('#die').hidden=false;$('#die').classList.add('spin');card('ROLLING...','','');
@@ -857,23 +854,8 @@ function roll(){
     }},90);
     return;
   }
-  if(!deck.length){openPanel('songs');toast('ADD TASKS TO YOUR SONGS FIRST');return}
-  const pool=tracks().length?tracks():list();
-  const needSong=deck.some(q=>q.text.includes('{song}'));
-  if(needSong&&!pool.length){openPanel('pile');toast('ADD SONGS TO THE PILE FIRST');return}
-  $('#die').hidden=false;$('#die').classList.add('spin');card('ROLLING...','','');
-  let t=0;const spin=setInterval(()=>{face(1+Math.floor(Math.random()*6));if(++t>(reduce?1:9)){clearInterval(spin);done()}},90);
-  function done(){
-    $('#die').classList.remove('spin');const n=1+Math.floor(Math.random()*6);face(n);
-    let opts=deck.filter(q=>!lastQuest||q.id!==lastQuest.q.id);if(!opts.length)opts=deck;
-    const q=opts[Math.floor(Math.random()*opts.length)];
-    const open=pool.filter(s=>!(s.tasks||[]).some(x=>!x.done&&x.qid===q.id));
-    const s=q.text.includes('{song}')?stokePick(open.length?open:pool):pool[0];
-    const tn=tracks().indexOf(s)+1;
-    const label=s?(tn?'TRACK '+tn+': ':'')+s.title:'';
-    lastQuest={q,s:s&&s.id,text:q.text.replace(/\{song\}/g,label||'your record')};
-    card('YOU ROLLED A '+n,esc(q.text).replace(/\{song\}/g,'<b>'+esc(label)+'</b>'),'<button class="b grn" type="button" data-cc="go">GET STARTED</button><button class="b alt" type="button" data-cc="re">REROLL</button><button class="b ghost" type="button" data-cc="no">NOT NOW</button>');
-  }
+  if(!pool0.length){openWizard(true);toast('ADD SONGS FIRST');return}
+  pool0.forEach(x=>tkOpen.add(x.id));openPanel('songs');toast('ADD A TASK TO A SONG, THEN ROLL');
 }
 function startQuest(){
   const L=lastQuest;if(!L||!songs[L.s]){$('#card').hidden=true;return}
@@ -895,7 +877,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='tbPlay')playPause();
   else if(t.id==='bnDl')doBounce(false);
   else if(t.id==='bnSave')doBounce(true);
-  else if(t.id==='reSetup'){closePanel();openWizard(true)}
+  else if(t.id==='reSetup'||t.id==='addSongs'){closePanel();openWizard(true)}
   else if(t.id==='tbPrev')nextTrack(-1);
   else if(t.id==='tbNext')nextTrack(1);
   else if(d.cp!=null){const k=+d.cp;openPanel(k===0&&!parse(album.release)?'cal':CPCH[k])}
