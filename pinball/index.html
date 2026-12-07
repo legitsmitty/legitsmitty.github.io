@@ -140,7 +140,15 @@ slings.forEach(function(s){
   if ((80 - s.a[0]) * nx < 0){ nx = -nx; ny = -ny; } s.n = [nx, ny];
 });
 
-var bumpers = [{x:52,y:92,r:9,flash:0,kind:"heart"},{x:102,y:86,r:8,flash:0,kind:"lighter"},{x:77,y:126,r:9,flash:0,kind:"heart"}];
+var bumpers = [{x:52,y:92,r:9,flash:0,kind:"bottle"},{x:102,y:86,r:8,flash:0,kind:"lighter"},{x:77,y:126,r:9,flash:0,kind:"bottle"}];
+function freshBottle(b){ b.dmg = 0; b.broken = false; b.back = 0; b.r = 9; }
+bumpers.forEach(function(b){ if (b.kind === "bottle") freshBottle(b); });
+// spilled moonshine that catches fire and keeps spreading down the table
+var fires = [];
+function spill(x, y, max, delay){
+  if (fires.length >= 48) return;
+  fires.push({x:x, y:y, r:2, max:max, ign:delay || 0, kid:2 + Math.random()*3, seed:Math.random()*9});
+}
 var lanes = [{x:56,on:false},{x:78,on:false},{x:100,on:false}];
 var targets = [
   {x:9, y:110, ch:"S"},{x:9, y:128, ch:"M"},{x:9, y:146, ch:"I"},
@@ -189,12 +197,27 @@ function boom(x, y, size, quiet){
   if (!quiet){ kaboom(size); if (Math.random() < .2) barrage(1 + Math.floor(Math.random()*2*size), size*.5, 90); }
 }
 function chain(x, y, n, size, spread){ for (var i = 0; i < n; i++) (function(i){ setTimeout(function(){ boom(x + (Math.random()-.5)*spread, y + (Math.random()-.5)*spread, size*(.6 + Math.random()*.7)); }, i*110 + Math.random()*60); })(i); }
+function shatter(b){
+  b.broken = true; b.back = 9 + Math.random()*4; b.r = 6; add(2500);
+  for (var i = 0; i < 22; i++){ var a = Math.random()*Math.PI*2, v = 60 + Math.random()*150;
+    parts.push({x:b.x, y:b.y - 2, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 40, l:1, decay:1 + Math.random(), s:Math.random() < .3 ? 2 : 1, kind:"glass"}); }
+  for (var j = 0; j < 16; j++){ var c = Math.random()*Math.PI*2, w = 30 + Math.random()*90;
+    parts.push({x:b.x, y:b.y, vx:Math.cos(c)*w, vy:Math.abs(Math.sin(c))*w, l:1, decay:1.4 + Math.random(), s:1, kind:"drop"}); }
+  spill(b.x, b.y + 9, 13, .35); spill(b.x - 7, b.y + 14, 8, .5); spill(b.x + 7, b.y + 15, 8, .55);
+  glass(); setTimeout(function(){ kaboom(.8); noise(.5, .06); boom(b.x, b.y + 9, 1, true); }, 350);
+  say(["MOONSHINE!!!","FIRE WATER","SHE'S A BURNIN","XXX SPILL"][Math.floor(Math.random()*4)], 1.5);
+}
+function glass(){
+  noise(.12, .07);
+  for (var i = 0; i < 7; i++) (function(i){ setTimeout(function(){ beep(2200 + Math.random()*2800, .03 + Math.random()*.04, "triangle", .035); }, i*25 + Math.random()*40); })(i);
+}
 function say(m, t){ msg = m; msgT = t || 2; }
 function add(p){ score += p * mult; }
 function newBall(){ ball = {x:149.5, y:259, vx:0, vy:0}; gate.off = true; saved = false; plunge = 0; slingStreak = 0; slowT = 0; }
 function start(){
   if (overlayOpen()) return;
   score = 0; balls = 3; mult = 1; lanes.forEach(function(l){ l.on = false; }); targets.forEach(function(t){ t.on = false; });
+  fires = []; bumpers.forEach(function(b){ if (b.kind === "bottle") freshBottle(b); });
   state = "play"; newBall(); say("GOOD LUCK", 2); beep(523,.08); setTimeout(function(){ beep(784,.12); }, 90);
 }
 
@@ -271,7 +294,13 @@ function step(dt){
       if (b.kind === "lighter"){
         if (fresh){ noise(.6,.08); kaboom(1.8); barrage(2, .7, 80); boom(b.x, b.y - 10, 1.2, true); }
         say(["FIRE!!!","GOT A LIGHT?","BURN IT DOWN","WHOOSH"][Math.floor(Math.random()*4)], 1);
-      } else { beep(660 + Math.random()*120, .06, "square", .05); boom(ball.x, ball.y, .95); }
+      } else if (b.broken){ beep(300 + Math.random()*80, .05, "square", .04); boom(ball.x, ball.y, .5); }
+      else if (fresh){
+        b.dmg++;
+        if (b.dmg < 3){ beep(1500 + Math.random()*400, .05, "triangle", .05); beep(2300 + Math.random()*300, .04, "triangle", .03); boom(ball.x, ball.y, .6);
+          say(["CLINK","DON'T DROP IT","SIP SIP","XXX"][Math.floor(Math.random()*4)], .9); }
+        else shatter(b);
+      }
     }
   });
   props.forEach(function(p){
@@ -597,10 +626,45 @@ var GUN = (function(){
 })();
 var GUN_PAL = {k:"#0c0c10", s:"#8a8f9a", h:"#d4d8df", d:"#4c4f58", c:"#6f7480", w:"#7a4a24", l:"#b0703c", m:"#d4d8df", b:"#000000"};
 var LIGHTER_PAL = {k:"#20202a", s:"#c9ced6", h:"#f4f6f8", d:"#8b919b"};
+// clear moonshine bottle with a cork and an "XXX" label (15x21)
+var BOTTLE = (function(){
+  var W = 15, H = 21, g = [];
+  for (var y = 0; y < H; y++){ g.push([]); for (var x = 0; x < W; x++) g[y].push("."); }
+  function fill(x0, y0, x1, y1, c){ for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) g[y][x] = c; }
+  fill(6, 1, 8, 3, "c"); fill(6, 4, 8, 7, "e"); fill(5, 8, 9, 8, "e"); fill(3, 9, 11, 9, "e");
+  fill(2, 10, 12, 10, "l"); fill(1, 11, 13, 19, "l");
+  fill(1, 12, 13, 16, "L");
+  [1, 6, 11].forEach(function(x){ g[13][x] = g[13][x+2] = g[14][x+1] = g[15][x] = g[15][x+2] = "x"; });
+  for (var y = 10; y <= 19; y++) if (y < 12 || y > 16) g[y][3] = "h";
+  g[5][7] = "h"; g[6][7] = "h";
+  var o = g.map(function(r){ return r.slice(); });
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+    if (g[y][x] !== ".") continue;
+    if ([[1,0],[-1,0],[0,1],[0,-1]].some(function(d){ var yy = y + d[1], xx = x + d[0]; return yy >= 0 && yy < H && xx >= 0 && xx < W && g[yy][xx] !== "."; })) o[y][x] = "k";
+  }
+  return o.map(function(r){ return r.join(""); });
+})();
+var BOTTLE_PAL = {k:"#9aa8bf", c:"#b07a42", e:"rgba(230,240,255,.4)", l:"rgba(238,244,255,.8)", h:"#ffffff", L:"#f4efe2", x:"#1a1420"};
+function drawFires(){
+  fires.forEach(function(f){
+    if (f.ign > 0){ ctx.fillStyle = "rgba(200,225,255,.35)"; ctx.beginPath(); ctx.ellipse(f.x, f.y, Math.max(2, f.max*.6), Math.max(1, f.max*.25), 0, 0, 7); ctx.fill(); return; }
+    ctx.fillStyle = "rgba(255,90,20,.2)"; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r*1.1, f.r*.4, 0, 0, 7); ctx.fill();
+    var n = Math.max(3, Math.round(f.r * .9));
+    for (var i = 0; i < n; i++){
+      var off = ((i + .5) / n * 2 - 1), fx = f.x + off * f.r;
+      var h = f.r * .95 * Math.sqrt(1 - Math.abs(off)) * (.55 + .45 * Math.sin(now*11 + i*1.7 + f.seed));
+      if (h < 1) continue;
+      var y0 = f.y + Math.abs(off) * f.r * .3;
+      px(fx, y0 - h, 2, h, "rgba(255,61,31,.85)");
+      px(fx, y0 - h*.75, 2, h*.75, "rgba(255,138,31,.9)");
+      px(fx, y0 - h*.4, 2, h*.4, "rgba(255,210,63,.9)");
+    }
+  });
+}
 function drawBumper(b){
   var f = b.flash > 0;
   // soft glow ring so it still reads as a bumper
-  ctx.fillStyle = f ? "rgba(255,210,63,.35)" : "rgba(124,58,237,.18)"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 1.5, 0, 7); ctx.fill();
+  ctx.fillStyle = f ? "rgba(255,210,63,.35)" : b.kind === "bottle" ? "rgba(255,255,255,.07)" : "rgba(124,58,237,.18)"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 1.5, 0, 7); ctx.fill();
   if (b.kind === "lighter"){
     var ox = Math.round(b.x - 5.5), oy = Math.round(b.y - 6);
     // always open and lit; a hit makes it blow up into a huge flame
@@ -623,8 +687,17 @@ function drawBumper(b){
       if (Math.random() < .4) parts.push({x:cx + (Math.random()-.5)*8, y:oy - 4, vx:(Math.random()-.5)*60, vy:-120 - Math.random()*120, l:1, decay:1.8 + Math.random(), s:Math.random() < .4 ? 2 : 1, kind:"fire"});
     }
   } else {
-    var mx = Math.round(b.x - 9), my = Math.round(b.y - 8);
-    MINI.forEach(function(p){ px(mx + p[0], my + p[1], 1, 1, f && p[2] !== "k" ? "#ffffff" : HEART_PAL[p[2]]); });
+    var bx0 = Math.round(b.x - 7), by0 = Math.round(b.y - 11);
+    if (b.broken){
+      BOTTLE.slice(15).forEach(function(row, j){ for (var i = 0; i < row.length; i++){ var ch = row[i]; if (ch === ".") continue;
+        if (j === 0 && "0100110100101"[i % 13] === "1") continue; // jagged top
+        px(bx0 + i, by0 + 15 + j, 1, 1, f && ch !== "k" ? "#ffffff" : BOTTLE_PAL[ch]); } });
+    } else {
+      sprite(BOTTLE, BOTTLE_PAL, bx0, by0, f);
+      if (b.dmg >= 1){ px(bx0 + 9, by0 + 10, 1, 1, "#ffffff"); px(bx0 + 10, by0 + 11, 1, 1, "#ffffff"); px(bx0 + 10, by0 + 12, 1, 1, "#ffffff"); px(bx0 + 11, by0 + 17, 1, 2, "#ffffff"); }
+      if (b.dmg >= 2){ px(bx0 + 3, by0 + 17, 1, 1, "#ffffff"); px(bx0 + 4, by0 + 18, 1, 1, "#ffffff"); px(bx0 + 2, by0 + 19, 1, 1, "#ffffff"); px(bx0 + 11, by0 + 9, 1, 1, "#ffffff");
+        if (Math.random() < .1) parts.push({x:b.x + 3, y:b.y + 9, vx:0, vy:10, l:1, decay:2, s:1, kind:"drop"}); }
+    }
   }
 }
 function drawHeart(pixels, ox, oy, flash, wob){
@@ -690,7 +763,12 @@ function draw(){
   lanes.forEach(function(l){ px(l.x-3, 34, 6, 4, l.on ? C.gold : C.dim); px(l.x-2, 35, 4, 2, l.on ? "#fff7c2" : "#2a1457"); });
   ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
   targets.forEach(function(t){
-    px(t.x-1.5, t.y, 3, 11, t.flash > 0 ? "#fff" : t.on ? C.gold : "#8b5cf6");
+    var fx = Math.round(t.x - 1.5), lit = t.flash > 0 || t.on || Math.floor(now*3 + t.y) % 2 === 0;
+    px(fx - 1, t.y - 1, 5, 13, "#1a1420");
+    px(fx, t.y + 1, 3, 6, t.flash > 0 ? "#ffffff" : "#f3f0e8");   // paper
+    px(fx, t.y + 7, 3, 4, "#d9a25a"); px(fx + 1, t.y + 8, 1, 1, "#b57a3a"); px(fx, t.y + 10, 1, 1, "#b57a3a"); // filter
+    px(fx, t.y, 3, 1, "#3a3540"); px(fx, t.y - 1, 3, 1, lit ? "#ff5a1f" : "#b13a12"); px(fx + 1, t.y - 1, 1, 1, lit ? "#ffe08a" : "#ff8a1f");
+    if (t.on) px(fx, t.y + 6, 3, 1, C.gold);
     var lx = t.x < 80 ? t.x + 5 : t.x - 12; txt(t.ch, lx, t.y + 2, t.on ? C.gold : "#6d4bb5");
   });
   // props
@@ -700,6 +778,7 @@ function draw(){
     else if (p.name === "cig") drawCig(p);
     else if (p.name === "tire") drawTire(p);
   });
+  drawFires();
   bumpers.forEach(drawBumper);
   for (var m = 1; m <= 5; m++){ px(56 + (m-1)*10, 206, 7, 7, m <= mult ? C.orange : C.dim); }
   txt("X", 46, 205, "#6d4bb5");
@@ -731,6 +810,8 @@ function drawBoom(){
     var c;
     if (q.kind === "smoke") c = "rgba(70,60,80," + (q.l*.55).toFixed(2) + ")";
     else if (q.kind === "spark") c = q.l > .5 ? "#fff7c2" : "#ffd23f";
+    else if (q.kind === "glass") c = q.l > .5 ? "#ffffff" : "rgba(200,225,255,.7)";
+    else if (q.kind === "drop") c = "rgba(190,220,255," + (q.l*.8).toFixed(2) + ")";
     else c = q.l > .8 ? "#ffffff" : q.l > .6 ? "#fff07a" : q.l > .4 ? "#ffb020" : q.l > .2 ? "#ff5a1f" : "#a3123f";
     px(q.x, q.y, q.s, q.s, c);
   });
@@ -776,9 +857,31 @@ function frame(t){
   bumpers.forEach(function(b){ b.flash -= dt; }); fl.forEach(function(f){ if (f.cool > 0) f.cool -= dt; }); slings.forEach(function(s){ s.flash -= dt; s.cool -= dt; });
   targets.forEach(function(q){ q.flash -= dt; }); props.forEach(function(p){ p.flash -= dt; p.cool -= dt; if (p.spin > 0) p.spin -= dt; });
   if (Math.random() < .25) smoke.push({x:100 + Math.random()*2, y:157, l:1, vx:(Math.random()-.5)*6});
+  targets.forEach(function(t){ if (Math.random() < .07) smoke.push({x:t.x, y:t.y - 1, l:1, vx:(Math.random()-.5)*6}); });
+  if (state === "play" && !overlayOpen()){
+    bumpers.forEach(function(b){ if (b.broken && (b.back -= dt) <= 0){ freshBottle(b); beep(1800,.04,"triangle",.04); beep(2400,.05,"triangle",.03); } });
+    fires.forEach(function(f){
+      if (f.ign > 0){ f.ign -= dt; if (f.ign <= 0 && Math.random() < .5) noise(.25, .03); return; }
+      f.r += (f.max - f.r) * dt * .7;
+      if ((f.kid -= dt) <= 0){
+        f.kid = 3 + Math.random()*4;
+        var nx = Math.max(10, Math.min(148, f.x + (Math.random()-.5)*18)), ny = f.y + 6 + Math.random()*10;
+        if (ny < 292) spill(nx, ny, Math.max(5, Math.min(14, f.max * (.7 + Math.random()*.4))), .2);
+      }
+      if (Math.random() < .03) parts.push({x:f.x + (Math.random()-.5)*f.r, y:f.y - f.r*.6, vx:(Math.random()-.5)*20, vy:-30 - Math.random()*30, l:1, decay:1.5, s:1, kind:"fire"});
+    });
+    if (ball) fires.forEach(function(f){
+      if (f.ign <= 0 && Math.hypot(ball.x - f.x, (ball.y - f.y)*1.6) < f.r*.9){
+        if (!(ball.burn > 0)){ add(25); if (Math.random() < .3) beep(180 + Math.random()*60, .05, "sawtooth", .03); }
+        ball.burn = .5;
+      }
+    });
+    if (ball && ball.burn > 0){ ball.burn -= dt; if (Math.random() < .6) parts.push({x:ball.x + (Math.random()-.5)*4, y:ball.y, vx:(Math.random()-.5)*10, vy:-20 - Math.random()*30, l:1, decay:2.5, s:1, kind:"fire"}); }
+    if (fires.length && Math.random() < fires.length*.004) noise(.02 + Math.random()*.03, .012);
+  }
   smoke.forEach(function(s){ s.y -= 9*dt; s.x += s.vx*dt + Math.sin(now*3 + s.y)*.05; s.l -= dt*.6; }); smoke = smoke.filter(function(s){ return s.l > 0; });
   parts.forEach(function(q){ q.x += q.vx*dt; q.y += q.vy*dt; q.vx *= 1 - 2.2*dt; q.vy *= 1 - 2.2*dt;
-    q.vy += (q.kind === "smoke" ? -15 : q.kind === "spark" ? 200 : 40) * dt; q.l -= q.decay*dt; });
+    q.vy += (q.kind === "smoke" ? -15 : q.kind === "spark" || q.kind === "glass" ? 200 : q.kind === "drop" ? 160 : 40) * dt; q.l -= q.decay*dt; });
   parts = parts.filter(function(q){ return q.l > 0; });
   rings.forEach(function(r){ r.r += (r.max - r.r) * 9 * dt; r.l -= 3*dt; }); rings = rings.filter(function(r){ return r.l > 0; });
   if (flashT > 0) flashT -= dt; if (muzzleT > 0) muzzleT -= dt;
