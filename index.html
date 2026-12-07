@@ -667,9 +667,10 @@
       cab.classList.remove("done", "jackpot"); msg.classList.remove("big"); msg.textContent = "SPINNING..."; tip.hidden = true;
       var MIN = 47, MAX = 999900, roll = Math.random(), jackpot = roll < .05, cents;
       if (jackpot) cents = 777777;                                   // $7,777.77
-      else if (roll < .09) cents = MIN;                              // the bare minimum
-      else if (roll < .13) cents = MAX;                              // the max
-      else cents = Math.round(Math.exp(Math.log(MIN) + Math.random() * (Math.log(MAX) - Math.log(MIN))));
+      else if (roll < .07) cents = MIN;                              // the bare minimum, now and then
+      else if (roll < .12) cents = MAX;                              // the max
+      // spread on a log scale but leaning high: most pulls land in the hundreds and thousands
+      else cents = Math.round(Math.exp(Math.log(MIN) + Math.pow(Math.random(), .45) * (Math.log(MAX) - Math.log(MIN))));
       cents = Math.max(MIN, Math.min(MAX, cents));
       var target = String(cents).padStart(6, "0").split("").map(Number);
       reels.forEach(function(r){ r.strip.parentNode.classList.remove("lz"); });
