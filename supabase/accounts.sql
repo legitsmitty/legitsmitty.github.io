@@ -135,3 +135,6 @@ do $$ declare f text; begin
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
 end $$;
+
+alter function public.closet_items() set search_path = public;
+alter function public.account_json(public.accounts) set search_path = public;
