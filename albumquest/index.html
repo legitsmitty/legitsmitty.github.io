@@ -1086,15 +1086,15 @@ document.addEventListener('dragleave',e=>{const z=$('#wzDrop');if(z&&e.target===
 document.addEventListener('drop',e=>{if($('#wiz').hidden||!wz||wz.step!==1)return;e.preventDefault();const z=$('#wzDrop');if(z)z.classList.remove('hot');wzAddFiles(e.dataTransfer.files)});
 
 /* ---------- title screen + login ---------- */
-/* attract mode: starfield + quotes from the folks who live along the trail (characters, not real reviews) */
-const SAYINGS=[[9,'The stars don’t care if it’s perfect. They care if it’s out.','THE KEEPER AT THE EDGE OF THE STARS'],
- [1,'I’ve watched a thousand demos rot in the pile. Pick two and let them fight.','THE OLD MAN OF THE ARENA'],
- [5,'Hot enough to shine, not hot enough to blow. That’s mastering, kid.','THE FORGE KEEPER'],
- [4,'Mix it like the car stereo is listening. Because it is.','THE FERRYMAN OF THE RIVER OF FADERS'],
- [3,'Play it once more, then let it go. The red light don’t wait.','THE HERMIT OF THE RED-LIGHT CAVES'],
- [2,'Every line you’re stuck on is just a line you haven’t sung out loud yet.','THE WHISPERING WOOD'],
- [8,'Ring the bell early. Tell the curators the story, not the specs.','THE BELL TOWER KEEPER'],
- [7,'The ship don’t sail without its load. Four weeks, friend. Four weeks.','THE HARBOR MASTER']];
+/* attract mode: starfield + sayings from the game's cast of mix-pun characters (made-up characters, not real reviews) */
+const SAYINGS=[[9,'The stars don’t care if it’s perfect. They care if it’s out.','PHIL HARMONICS'],
+ [1,'I’ve watched a thousand demos rot in the pile. Pick two and let them fight.','MICKS BUZZ'],
+ [5,'Hot enough to shine, not hot enough to blow. That’s mastering, kid.','PROFESSOR COMPRESSOR'],
+ [4,'Mix it like the car stereo is listening. Because it is.','MASTER FADER'],
+ [3,'Play it once more, then let it go. The red light don’t wait.','MS. TAKE TWO'],
+ [2,'Every line you’re stuck on is just a line you haven’t sung out loud yet.','DR. HOOK LINE'],
+ [8,'Ring the bell early. Tell the curators the story, not the specs.','COUNT PITCH SHIFT'],
+ [7,'The ship don’t sail without its load. Four weeks, friend. Four weeks.','CAPTAIN RELEASE DATE']];
 let qi=0,qT=null;
 function showQuote(i){qi=(i+SAYINGS.length)%SAYINGS.length;const[k,t,w]=SAYINGS[qi];$('#qText').textContent=t;$('#qWho').textContent='— '+w;
   const g=$('#qArt').getContext('2d');g.clearRect(0,0,16,16);sprite(g,k,8,8);
