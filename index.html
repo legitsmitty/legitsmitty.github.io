@@ -430,27 +430,14 @@
 </div>
 
 <script>
-// Start Indie Twang & Beyond on the visitor's first click or tap anywhere on the page
-// (browsers don't allow music to start on page load)
+// Media player: no autoplay. Music only starts when the visitor presses play in the player.
+// Keeps a handle on the player so Pinball can pause the music when a game starts.
 (function(){
-  var ctrl = null, ready = false, want = false, done = false;
-  function go(){ if (ctrl && ready && want && !done){ done = true; ctrl.play(); } }
-  window.smittyMusic = { pause: function(){ done = true; if (ctrl) ctrl.pause(); } };
-  function first(e){
-    if (e && e.target && e.target.closest && e.target.closest("#pbbtn,#pbmenu")){ done = true; }
-    want = true; go();
-    document.removeEventListener("pointerdown", first, true);
-    document.removeEventListener("keydown", first, true);
-  }
-  document.addEventListener("pointerdown", first, true);
-  document.addEventListener("keydown", first, true);
+  var ctrl = null;
+  window.smittyMusic = { pause: function(){ if (ctrl) ctrl.pause(); } };
   window.onSpotifyIframeApiReady = function(API){
     var el = document.getElementById("spot");
-    API.createController(el, {uri: "spotify:playlist:4sffuIrWqpitvPckm5y5F0", width: "100%", height: 152}, function(c){
-      ctrl = c;
-      c.addListener("ready", function(){ ready = true; go(); });
-      c.addListener("playback_update", function(e){ if (e && e.data && !e.data.isPaused) done = true; });
-    });
+    API.createController(el, {uri: "spotify:playlist:4sffuIrWqpitvPckm5y5F0", width: "100%", height: 152}, function(c){ ctrl = c; });
   };
 })();
 </script>
