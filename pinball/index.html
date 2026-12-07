@@ -42,7 +42,7 @@
 <canvas id="c" width="240" height="300" tabindex="0" aria-label="Legit Smitty Pinball. Z or left shift: left flipper. Slash or right shift: right flipper. Space: start and launch. H: high scores."></canvas>
 <div class="ov" id="enter" hidden>
   <form class="box" id="form" autocomplete="off">
-    <h2>NEW HIGH SCORE!</h2>
+    <h2 id="ftitle">ADD YOUR SCORE</h2>
     <div class="big" id="fscore">0</div>
     <label for="fname">YOUR NAME</label>
     <input id="fname" maxlength="14" required>
@@ -556,6 +556,7 @@ function gameOver(){
   if (qualifies(score)){
     setTimeout(function(){
       document.getElementById("fscore").textContent = score;
+      document.getElementById("ftitle").textContent = score > hiScore() ? "NEW HIGH SCORE!" : "ADD YOUR SCORE";
       enterEl.hidden = false; flip(0,false); flip(1,false);
       var n = document.getElementById("fname"); n.value = ""; document.getElementById("fnote").value = ""; n.focus();
     }, 1200);
