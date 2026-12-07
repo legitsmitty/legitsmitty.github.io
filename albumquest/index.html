@@ -238,6 +238,12 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .drop.hot,.drop:hover,.drop:focus-within{box-shadow:inset 0 0 0 4px var(--gold)}
 .pick1{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
 .pick1 .pick{min-height:90px}
+.vsc{display:grid;gap:6px;grid-template-rows:1fr auto}
+.snip{border:0;cursor:pointer;min-height:40px;font:9px "Press Start 2P",monospace;color:#1a1420;background:var(--gold);box-shadow:inset 0 -4px 0 #a8741a,0 0 0 3px var(--ink)}
+.snip[aria-pressed=true]{background:#7cf07c;box-shadow:inset 0 -2px 0 #3a8a3a,0 0 0 3px var(--ink)}
+.snip.sm{min-width:44px;min-height:36px;font-size:11px;padding:0 8px;flex:none}
+.snav{display:flex;align-items:center;gap:8px;margin:0 50px 12px 0;flex-wrap:wrap}.snav .b{max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.snav .b span{font-size:8px}.snav .lbl{margin-left:auto}.snav .b:last-child{margin-left:0}
+.snip.off{display:grid;place-items:center;background:none;box-shadow:none;color:var(--mut,#8a84a0);cursor:default}
 .pick1 .pick.on{background:#2fbf4f;box-shadow:inset -5px -5px 0 #1e7d36,inset 5px 5px 0 #8cf29a,0 0 0 3px var(--gold);color:var(--ink)}
 </style>
 <div class="ov" id="wiz" hidden>
@@ -324,7 +330,18 @@ body.playing .game{padding-bottom:90px}
 .key{min-height:44px;border:0;cursor:pointer;color:#1a1420;font:12px "Press Start 2P",monospace;background:linear-gradient(#f4efe2,#d4ccb6);box-shadow:inset 0 -6px 0 #9c937c,0 0 0 2px #111;padding:0}
 .key.play{background:linear-gradient(#cfe8c8,#9fd096);box-shadow:inset 0 -6px 0 #5e8a55,0 0 0 2px #111}
 .key:active,.key.down{box-shadow:inset 0 -2px 0 #9c937c,0 0 0 2px #111;transform:translateY(3px)}
-.stk{display:inline-flex;align-items:center;gap:8px;margin-left:auto}.stk input{width:140px;accent-color:var(--org)}.stv{font:10px "Press Start 2P",monospace;min-width:2.2em;text-align:right}
+.stk{display:inline-flex;align-items:center;gap:8px;margin-left:auto;position:relative}
+.stm{font:7px "Press Start 2P",monospace;min-width:6.5em}
+.stk[data-v="9"] input,.stk[data-v="10"] input{filter:drop-shadow(0 0 4px #ff853d)}
+.stk[data-v="1"] input,.stk[data-v="2"] input{filter:grayscale(.6)}
+.stk.hot .stv{animation:hot .5s steps(4)}@keyframes hot{25%{transform:scale(1.5) rotate(-8deg)}75%{transform:scale(1.3) rotate(8deg)}}
+.stk.sad .stm{animation:sad .8s steps(4)}@keyframes sad{30%{transform:translateY(4px)}60%{transform:translateY(2px) rotate(-4deg)}}
+.sfx{position:fixed;z-index:9999;pointer-events:none;font:14px "Press Start 2P",monospace;animation:sfxUp 1s steps(8) forwards}
+.sfx.heart{color:#ff5a8a;text-shadow:2px 2px 0 #7a0a3c}.sfx.spark{color:#ffd23f}.sfx.fire{font-size:16px}
+.sfx.tear,.sfx.drop{animation-name:sfxDown;color:#5aa0ff}.sfx.drop{font-size:22px}
+@keyframes sfxUp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
+@keyframes sfxDown{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--dx)/3),40px)}}
+.stk input{width:140px;accent-color:var(--org)}.stv{font:10px "Press Start 2P",monospace;min-width:2.2em;text-align:right}
 .pgrid.fx{margin-top:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,.6fr)}
 .echo{background:#2c2620;box-shadow:inset 0 0 0 2px #1c1a20,inset 0 3px 0 #c8a24a}
 .pk.blk::before{background:radial-gradient(circle at 40% 35%,#4a4650,#141218 70%);box-shadow:inset 0 -2px 0 #000}.pk.blk i{background:#f4efe2}
@@ -333,6 +350,31 @@ body.playing .game{padding-bottom:90px}
 .tt b{font:8px "Press Start 2P",monospace}.tt span{font-size:14px;line-height:1;overflow-wrap:anywhere;text-align:center}
 .tt[aria-checked=true]{background:#ff9b3d;box-shadow:inset 0 -2px 0 #b8611d,0 0 0 2px #111;transform:translateY(2px)}
 .bounce{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+/* 8-bit pass: flat colors, hard pixel bevels, stepped shapes, chunky type */
+.porta{border-radius:0;background:#3a3740;box-shadow:inset 4px 4px 0 #5e5a68,inset -4px -4px 0 #1c1a20,0 0 0 4px #000,8px 8px 0 #000;position:relative}
+.porta::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px)}
+.psec{background:#25232b;box-shadow:inset 3px 3px 0 #141218,inset -3px -3px 0 #45424c}
+.echo{background:#2e2618;box-shadow:inset 3px 3px 0 #141218,inset -3px -3px 0 #45424c,inset 0 6px 0 #c8a24a}
+.pmut,.ptime,.deckw .lab,.tt span{font-family:"Press Start 2P",monospace}.pmut{font-size:8px}.ptime{font-size:11px}.deckw .lab{font-size:10px;line-height:1.6}.tt span{font-size:7px;line-height:1.4}
+.pk{--px:polygon(30% 0,70% 0,70% 6%,85% 6%,85% 15%,94% 15%,94% 30%,100% 30%,100% 70%,94% 70%,94% 85%,85% 85%,85% 94%,70% 94%,70% 100%,30% 100%,30% 94%,15% 94%,15% 85%,6% 85%,6% 70%,0 70%,0 30%,6% 30%,6% 15%,15% 15%,15% 6%,30% 6%);border-radius:0;background:#000;box-shadow:none;clip-path:var(--px);filter:drop-shadow(4px 4px 0 #000)}
+.pk::before{border-radius:0;inset:5px;clip-path:var(--px);background:#f4efe2;box-shadow:inset -5px -5px 0 #b3a78a,inset 4px 4px 0 #fffdf6}
+.pk.red::before{background:#e4384b;box-shadow:inset -5px -5px 0 #8a1020,inset 4px 4px 0 #ff8a96}
+.pk.blk::before{background:#3a3742;box-shadow:inset -5px -5px 0 #18161c,inset 4px 4px 0 #5e5a68}
+.pk i{width:6px;height:12px;margin-left:-3px;top:6px}
+.fd .slot{width:8px;margin-left:-4px;box-shadow:0 0 0 3px #45424c}
+.fd .cap{background:#f4efe2;box-shadow:inset -4px -4px 0 #a89c80,inset 3px 3px 0 #fffdf6,0 0 0 3px #000}
+.leds i{width:16px;height:8px}.leds{gap:2px;padding:4px;box-shadow:0 0 0 3px #000}
+.deckw .cass{background:#d8d2c4;box-shadow:inset -4px -4px 0 #a89c80,inset 4px 4px 0 #f4efe2,0 0 0 4px #000}
+.deckw .win{box-shadow:inset 4px 4px 0 #000,0 0 0 3px #555}
+.reel{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 10%,90% 10%,90% 30%,100% 30%,100% 70%,90% 70%,90% 90%,70% 90%,70% 100%,30% 100%,30% 90%,10% 90%,10% 70%,0 70%,0 30%,10% 30%,10% 10%,30% 10%);background:conic-gradient(#e9d5ff 0 30deg,#3b1d73 30deg 120deg,#e9d5ff 120deg 150deg,#3b1d73 150deg 240deg,#e9d5ff 240deg 270deg,#3b1d73 270deg);box-shadow:none}
+.reel.spin{animation:reel .9s steps(4) infinite}
+.key{background:#f4efe2;box-shadow:inset -4px -6px 0 #9c937c,inset 3px 3px 0 #fffdf6,0 0 0 3px #000}
+.key.play{background:#9fd096;box-shadow:inset -4px -6px 0 #5e8a55,inset 3px 3px 0 #d6f5cf,0 0 0 3px #000}
+.key:active,.key.down{box-shadow:inset 4px 4px 0 #9c937c,0 0 0 3px #000;transform:translateY(4px)}
+.tt{box-shadow:inset -3px -4px 0 #a89c80,inset 3px 3px 0 #f4efe2,0 0 0 3px #000}
+.tt[aria-checked=true]{box-shadow:inset 3px 3px 0 #b8611d,0 0 0 3px #000}
+.pprog{box-shadow:0 0 0 3px #000}.pprog i{background:repeating-linear-gradient(90deg,#ff9b3d 0 8px,#c86a1a 8px 10px)}
+.ctr b{box-shadow:inset 3px 3px 0 #a8a294,0 0 0 3px #000}
 @media(max-width:860px){.pgrid,.pgrid.fx{grid-template-columns:1fr}.fd{height:140px}}
 
 </style>
@@ -365,8 +407,23 @@ const stokeOf=s=>Math.max(1,Math.min(10,+s.stoke||5)),stT={};
 function topStoked(){const T=tracks();if(!T.length)return null;return T.reduce((a,b)=>stokeOf(b)>stokeOf(a)?b:a).id}
 function stokePick(opts){const w=opts.map(o=>{const v=stokeOf(o.s||o);return v*v}),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[opts.length-1]}
 const stkCol=v=>LVC[Math.round((v-1)/9*8)];
-function stokeHTML(s,attr){const v=stokeOf(s);return '<label class="stk"><span class="lbl">STOKED</span><input type="range" min="1" max="10" step="1" value="'+v+'" '+attr+'="'+esc(s.id)+'" aria-label="How stoked are you on '+esc(s.title)+', 1 to 10"><b class="stv" style="color:'+stkCol(v)+'">'+v+'</b></label>'}
-function setStoke(t,id){const s=songs[id];if(!s)return false;s.stoke=+t.value;clearTimeout(stT[id]);stT[id]=setTimeout(()=>saveSong(id),400);const b=t.parentNode.querySelector('.stv');if(b){b.textContent=t.value;b.style.color=stkCol(+t.value)}const nf=topStoked();if(nf&&nf!==album.firstUp){album.firstUp=nf;saveAlbum();return true}return false}
+const stkMood=v=>v>=9?'ON FIRE':v>=7?'STOKED':v>=5?'INTO IT':v>=3?'EH':'MEH';
+function stokeHTML(s,attr){const v=stokeOf(s);return '<label class="stk" data-v="'+v+'"><span class="lbl">STOKED</span><input type="range" min="1" max="10" step="1" value="'+v+'" data-pv="'+v+'" '+attr+'="'+esc(s.id)+'" aria-label="How stoked are you on '+esc(s.title)+', 1 to 10" aria-valuetext="'+v+', '+stkMood(v)+'" style="accent-color:'+stkCol(v)+'"><b class="stv" style="color:'+stkCol(v)+'">'+v+'</b><span class="stm" style="color:'+stkCol(v)+'">'+stkMood(v)+'</span></label>'}
+function stokeFx(t,v,pv){
+  const lab=t.parentNode;lab.dataset.v=v;t.style.accentColor=stkCol(v);t.setAttribute('aria-valuetext',v+', '+stkMood(v));
+  const m=lab.querySelector('.stm');if(m){m.textContent=stkMood(v);m.style.color=stkCol(v)}
+  if(reduce||v===pv)return;
+  const r=t.getBoundingClientRect(),x=r.left+(v-1)/9*r.width,y=r.top+r.height/2,up=v>pv;
+  const kind=up?(v>=8?'fire':v>=5?'heart':'spark'):(v<=4?'tear':'drop');
+  const n=up?(v>=9?7:v>=7?5:3):(v<=2?5:3);
+  for(let i=0;i<n;i++){const e=document.createElement('span');e.className='sfx '+kind;e.setAttribute('aria-hidden','true');
+    e.textContent=kind==='fire'?'🔥':kind==='heart'?'♥':kind==='spark'?'+':kind==='tear'?'💧':'·';
+    e.style.left=(x+(Math.random()*30-15))+'px';e.style.top=(y-8)+'px';e.style.setProperty('--dx',(Math.random()*40-20)+'px');e.style.animationDelay=(i*45)+'ms';
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+  if(!up&&v<=2){lab.classList.remove('sad');void lab.offsetWidth;lab.classList.add('sad')}
+  if(up&&v>=9){lab.classList.remove('hot');void lab.offsetWidth;lab.classList.add('hot')}
+}
+function setStoke(t,id){const s=songs[id];if(!s)return false;const pv=+t.dataset.pv||5;s.stoke=+t.value;t.dataset.pv=t.value;stokeFx(t,+t.value,pv);clearTimeout(stT[id]);stT[id]=setTimeout(()=>saveSong(id),400);const b=t.parentNode.querySelector('.stv');if(b){b.textContent=t.value;b.style.color=stkCol(+t.value)}const nf=topStoked();if(nf&&nf!==album.firstUp){album.firstUp=nf;saveAlbum();return true}return false}
 function setLevel(s,l){s.lv=l;s.lvv=2;s.p={w:l>=1,t:l>=4,m:l>=6,x:l>=8}}
 const DEF=[['pick','Tracklist picked',16],['write','Songs written',14],['track','Tracking done',10],['mix','Mixes done',7],['master','Masters done',5],['art','Artwork and credits',5],['upload','Uploaded to distributor',4],['pitch','Pitched to Spotify editorial',3],['release','Release day',0]];
 const NAMES=['START','THE ARENA','WHISPERING WOOD','RED-LIGHT CAVES','RIVER OF FADERS','THE FORGE','PAINTED TOWER','THE HARBOR','BELL TOWER','EDGE OF THE STARS'];
@@ -617,9 +674,13 @@ function nextPair(){const L=list();if(L.length<2){pair=null;return}const g=s=>(s
 let pickMode='1v1';
 function pickerHTML(){
   const L=list(),R=ranked(),T=tracks(),played=album.matches||0,tgt=target();
-  const tabs='<div class="row" style="gap:6px;margin-bottom:10px" role="tablist"><button class="chip" type="button" role="tab" data-pmode="1v1" aria-selected="'+(pickMode==='1v1')+'" aria-pressed="'+(pickMode==='1v1')+'">1V1 MODE</button><button class="chip" type="button" role="tab" data-pmode="list" aria-selected="'+(pickMode==='list')+'" aria-pressed="'+(pickMode==='list')+'">FULL LIST</button><span class="lbl" style="margin-left:auto;color:var(--gold)">'+T.length+' ON THE RECORD</span></div>';
+  const tabs='<div class="row" style="gap:6px;margin-bottom:10px" role="tablist"><button class="chip" type="button" role="tab" data-pmode="1v1" aria-selected="'+(pickMode==='1v1')+'" aria-pressed="'+(pickMode==='1v1')+'">1V1 MODE</button><button class="chip" type="button" role="tab" data-pmode="list" aria-selected="'+(pickMode==='list')+'" aria-pressed="'+(pickMode==='list')+'">FULL LIST</button><button class="chip" type="button" role="tab" data-pmode="rank" aria-selected="'+(pickMode==='rank')+'" aria-pressed="'+(pickMode==='rank')+'">SLIDING SCALE</button><span class="lbl" style="margin-left:auto;color:var(--gold)">'+T.length+' ON THE RECORD</span></div>';
   if(!L.length)return tabs+'<p class="mut">No songs yet. Drop some in first.</p>';
-  const row=(s,i,showRank)=>'<li><span class="n">'+(showRank?(i+1)+'.':'')+'</span><span class="nm">'+esc(s.title)+'</span>'+(showRank?'<span style="color:var(--org);white-space:nowrap">'+(s.w||0)+'W '+(s.l||0)+'L</span>':'')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>';
+  const row=(s,i,showRank)=>'<li><span class="n">'+(showRank?(i+1)+'.':'')+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+(showRank?'<span style="color:var(--org);white-space:nowrap">'+(s.w||0)+'W '+(s.l||0)+'L</span>':'')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>';
+  if(pickMode==='rank'){
+    const A=L.slice().sort((a,b)=>stokeOf(b)-stokeOf(a)||(a.created||0)-(b.created||0));
+    return tabs+'<p class="mut" style="margin:0 0 6px">Give every song a 1 to 10. The list sorts itself next time you open it. Tap ADD on the ones that make the cut, or let the button grab everything at 6 and up.</p><ul class="lst">'+A.map(s=>'<li style="flex-wrap:wrap">'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+stokeHTML(s,'data-sst')+'<button class="chip" type="button" data-onrec="'+esc(s.id)+'" aria-pressed="'+!!s.inAlbum+'" style="min-width:9.5em">'+(s.inAlbum?'✓ ON RECORD':'+ ADD')+'</button></li>').join('')+'</ul><div class="row" style="margin-top:10px"><button class="b alt" type="button" data-rtop="6">PUT EVERY 6 AND UP ON THE RECORD</button></div>';
+  }
   if(pickMode==='list'){
     const A=L.slice().sort((a,b)=>(b.inAlbum?1:0)-(a.inAlbum?1:0)||(a.created||0)-(b.created||0));
     return tabs+'<p class="mut" style="margin:0 0 6px">Tap the songs that belong on the record. Add or drop songs anytime.</p><ul class="lst">'+A.map(s=>row(s,0,false)).join('')+'</ul>';
@@ -627,12 +688,37 @@ function pickerHTML(){
   if(pair&&!(songs[pair[0]]&&songs[pair[1]]))pair=null;if(!pair)nextPair();
   const prog=tgt?Math.min(100,Math.round(played/tgt*100)):0;
   return tabs+'<p class="mut" style="margin:0 0 6px">Two songs enter. Pick the one you would rather hear on the record. The standings move as you go, so add the ones that keep winning, and change your mind whenever.</p>'+
-    (pair?'<div class="vs"><button class="pick" type="button" data-win="0">'+esc(songs[pair[0]].title)+'</button><span class="vsx">VS</span><button class="pick bb" type="button" data-win="1">'+esc(songs[pair[1]].title)+'</button></div>'
+    (pair?'<div class="vs"><div class="vsc"><button class="pick" type="button" data-win="0">'+esc(songs[pair[0]].title)+'</button>'+snipBtn(pair[0])+'</div><span class="vsx">VS</span><div class="vsc"><button class="pick bb" type="button" data-win="1">'+esc(songs[pair[1]].title)+'</button>'+snipBtn(pair[1])+'</div></div>'
       :'<p class="mut">Add at least two songs to battle.</p>')+
     '<div class="row" style="gap:8px"><button class="b ghost" type="button" id="skip" '+(pair?'':'disabled')+'>SKIP</button><button class="b alt" type="button" id="addWinners" '+(played?'':'disabled')+'>ADD EVERY SONG WINNING HALF OR MORE</button></div>'+
     '<div class="row" style="justify-content:space-between;margin-top:12px"><span class="lbl">BRACKET PROGRESS · '+played+(tgt?' OF ~'+tgt:'')+' MATCHES</span><span class="lbl" style="color:var(--gold)">'+prog+'%</span></div><div class="bar" aria-hidden="true" style="margin:4px 0 6px"><i style="width:'+prog+'%"></i></div>'+
     '<ol class="lst">'+R.map((s,i)=>row(s,i,true)).join('')+'</ol>';
 }
+/* 1v1 audio snippets: 20 seconds from about a third of the way in */
+const SN={id:null,src:null,g:null,busy:null};
+function snipBtn(id,full){const s=songs[id],v=s&&curVer(s);if(!v)return full?'<span class="snip sm off" aria-label="No audio yet">--</span>':'<span class="snip off">NO AUDIO YET</span>';const on=SN.id===id;
+  if(full)return '<button class="snip sm" type="button" data-snip="'+esc(id)+'" data-full="1" aria-pressed="'+on+'" aria-label="'+(on?'Stop ':'Play ')+esc(s.title)+'">'+(on?(SN.busy===id?'...':'■'):'▶')+'</button>';
+  return '<button class="snip" type="button" data-snip="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Stop the snippet of ':'Hear a snippet of ')+esc(s.title)+'">'+(on?(SN.busy===id?'LOADING...':'■ STOP'):'▶ HEAR 20 SEC')+'</button>'}
+const playBtn=id=>snipBtn(id,true);
+function markSnip(){document.querySelectorAll('[data-snip]').forEach(b=>{b.outerHTML=snipBtn(b.dataset.snip,!!b.dataset.full)})}
+function stopSnip(){if(SN.src){const g=SN.g,src=SN.src,c=P.ctx;try{g.gain.setTargetAtTime(0,c.currentTime,.06);setTimeout(()=>{try{src.stop()}catch(e){}},250)}catch(e){}}SN.id=null;SN.src=null;SN.busy=null;markSnip()}
+async function snip(id,full){
+  if(SN.id===id){stopSnip();return}stopSnip();
+  const s=songs[id],v=s&&curVer(s);if(!v)return;
+  const c=ensureCtx();if(c.state==='suspended')c.resume();if(P.playing)playPause();
+  SN.id=id;SN.busy=id;markSnip();
+  try{let b=P.cache.get(v.path);
+    if(!b){const r=await fetch(audioURL(v.path));if(!r.ok)throw new Error('Could not load the audio ('+r.status+')');b=await c.decodeAudioData(await r.arrayBuffer());P.cache.set(v.path,b);if(P.cache.size>4)P.cache.delete(P.cache.keys().next().value)}
+    if(SN.id!==id)return;SN.busy=null;
+    const len=full?b.duration:Math.min(20,b.duration),at=full?0:Math.max(0,Math.min(b.duration*.33,b.duration-len)),src=c.createBufferSource(),g=c.createGain();
+    src.buffer=b;src.connect(g);g.connect(c.destination);const t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.4);g.gain.setValueAtTime(.9,t+len-1.2);g.gain.linearRampToValueAtTime(0,t+len);
+    src.start(t,at,len);src.onended=()=>{if(SN.src===src){SN.src=null;SN.id=null;markSnip()}};SN.src=src;SN.g=g;markSnip();
+  }catch(e){SN.id=null;SN.busy=null;markSnip();toast(String(e.message).toUpperCase())}
+}
+document.addEventListener('click',e=>{const sb=e.target.closest('[data-snip]');if(sb){e.stopPropagation();e.preventDefault();snip(sb.dataset.snip,!!sb.dataset.full);return}
+  if(e.target.closest('[data-win],#skip,[data-pmode],#panX,#wzX,[data-wgo]'))stopSnip();
+  const rt=e.target.closest('[data-rtop]');if(rt){list().forEach(x=>onRec(x.id,stokeOf(x)>=+rt.dataset.rtop));if(!$('#wiz').hidden)drawWiz();else render()}
+},true);
 function onRec(id,on){
   const s=songs[id];if(!s)return;const was=!!s.inAlbum;s.inAlbum=on===undefined?!was:on;
   if(s.inAlbum&&!was)s.order=tracks().filter(x=>x.id!==id).length;
@@ -675,6 +761,7 @@ function pChar(b,first){
 }
 /* ---------- song page (progress tracker) ---------- */
 let songTab='lyrics',moodImgs={},moodLoading=null;
+function songNav(){const T=tracks();const s=songs[openSong];return s&&s.inAlbum&&T.length?T:list().slice().sort((a,b)=>(a.created||0)-(b.created||0))}
 function pSong(b,first){
   const s=songs[openSong];if(!s){closePanel();return}
   const T=tracks(),n=T.indexOf(s)+1,tasks=s.tasks||[],open=tasks.filter(t=>!t.done),doneN=tasks.length-open.length;
@@ -687,7 +774,8 @@ function pSong(b,first){
   else if(sec==='details')body='<div class="row"><label style="flex:1">KEY<input type="text" data-f="key" maxlength="12" value="'+esc(s.key)+'" placeholder="G"></label><label style="flex:1">BPM<input type="number" data-f="bpm" min="20" max="300" value="'+esc(s.bpm)+'" placeholder="84"></label></div><label style="display:block;margin-top:10px">DEMO OR VOICE MEMO LINK<input type="url" data-f="memo" value="'+esc(s.memo)+'" placeholder="https://..."></label>'+(/^https:\/\//i.test(s.memo||'')?'<p><a href="'+esc(s.memo)+'" target="_blank" rel="noopener" style="color:var(--blu)">Open the demo</a></p>':'')+'';
   else if(sec==='mood')body=moodHTML(s);
   else if(sec==='audio')body=audioTab(s);
-  b.innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-start;padding-right:50px"><div style="flex:1"><p class="lbl" style="margin:0">'+(n?'TRACK '+n:'IN THE PILE')+(s.lead?' · LEAD SINGLE':'')+'</p><label class="sr" for="fT">Song title</label><input id="fT" class="alb" data-f="title" type="text" maxlength="120" value="'+esc(s.title)+'" style="font-size:14px!important"></div>'+
+  const NL=songNav(),ni=NL.indexOf(s),pv=NL[(ni-1+NL.length)%NL.length],nx=NL[(ni+1)%NL.length];
+  b.innerHTML=(NL.length>1?'<nav class="snav" aria-label="Page through songs"><button class="b alt" type="button" data-snav="'+esc(pv.id)+'" aria-label="Previous song: '+esc(pv.title)+'">◀ <span>'+esc(pv.title)+'</span></button><span class="lbl">'+(ni+1)+' / '+NL.length+'</span>'+playBtn(s.id)+'<button class="b alt" type="button" data-snav="'+esc(nx.id)+'" aria-label="Next song: '+esc(nx.title)+'"><span>'+esc(nx.title)+'</span> ▶</button></nav>':'')+'<div class="row shead" style="justify-content:space-between;align-items:flex-start;padding-right:50px;flex-wrap:wrap;gap:10px"><div style="flex:1 1 100%;min-width:0"><p class="lbl" style="margin:0">'+(n?'TRACK '+n:'IN THE PILE')+(s.lead?' · LEAD SINGLE':'')+'</p><label class="sr" for="fT">Song title</label><input id="fT" class="alb" data-f="title" type="text" maxlength="120" value="'+esc(s.title)+'" style="font-size:14px!important"></div>'+
    '<div><div class="row" style="justify-content:flex-end;margin-bottom:6px">'+pbar(s,true)+'</div><div class="row">'+ladderHTML(s)+'</div><div class="row" style="justify-content:flex-end;margin-top:6px">'+stokeHTML(s,'data-sst')+'</div></div></div>'+
    (quest?'<div class="box" style="margin:14px 4px;padding:12px;background:#2a1452"><p class="lbl" style="margin:0 0 4px;color:var(--gold)">ACTIVE QUEST</p><p style="margin:0 0 10px;color:#fff;font-size:24px">'+esc(quest.text)+'</p><div class="row"><button class="b grn" type="button" data-tdone="'+esc(quest.id)+'">QUEST COMPLETE</button><button class="b ghost" type="button" data-tdrop="'+esc(quest.id)+'">DROP IT</button></div></div>':'')+
    '<div style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;margin-top:12px" class="sg"><div><div class="row" style="gap:4px;margin-bottom:10px" role="tablist">'+SECT.map(([k,l])=>'<button class="chip" type="button" role="tab" data-tab="'+k+'" aria-selected="'+(k===sec)+'" aria-pressed="'+(k===sec)+'">'+l+(k==='mood'&&imgCount[s.id]?' ('+imgCount[s.id]+')':'')+'</button>').join('')+'</div>'+body+'</div>'+
@@ -820,6 +908,7 @@ document.addEventListener('click',e=>{
   else if(d.pmode){pickMode=d.pmode;if(curPanel)refreshPanel(true)}
   else if(t.id==='addWinners'){ranked().forEach(s=>{const g=(s.w||0)+(s.l||0);if(g&&(s.w||0)/g>=.5&&!s.inAlbum)onRec(s.id,true)});render()}
   else if(d.song){songTab='lyrics';openPanel('song',d.song)}
+  else if(d.snav&&songs[d.snav]){const nxt=!!t.closest('[data-snav]').querySelector('span:first-child')&&t.closest('[data-snav]').textContent.trim().endsWith('▶');stopSnip();openSong=d.snav;refreshPanel(true);$('#ov').scrollTop=0;const bs=document.querySelectorAll('[data-snav]');const f=bs[nxt?bs.length-1:0];if(f)f.focus()}
   else if(d.lv)stageSet(d.lv,+d.k);
   else if(d.lead){const s=songs[d.lead],on=!s.lead;tracks().forEach(x=>{if(x.lead){x.lead=false;saveSong(x.id)}});s.lead=on;saveSong(s.id);render()}
   else if(d.up||d.dn){const T=tracks(),i=T.findIndex(s=>s.id===(d.up||d.dn)),j=d.up?i-1:i+1;if(j<0||j>=T.length)return;[T[i],T[j]]=[T[j],T[i]];T.forEach((s,k)=>{if(s.order!==k){s.order=k;saveSong(s.id)}});render();const nb=document.querySelector('[data-'+(d.up?'up':'dn')+'="'+CSS.escape(d.up||d.dn)+'"]');if(nb)nb.focus()}
@@ -1059,7 +1148,7 @@ const toFrac=k=>{const s=PRM_SPEC[k],v=PRM[k];return s.log?Math.log(v/s.min)/Mat
 const fromFrac=(k,f)=>{const s=PRM_SPEC[k];f=Math.max(0,Math.min(1,f));return s.log?s.min*Math.pow(s.max/s.min,f):s.min+f*(s.max-s.min)};
 function ctlSync(){
   document.querySelectorAll('[data-ctl]').forEach(el=>{const k=el.dataset.ctl,f=toFrac(k);
-    if(el.classList.contains('pk'))el.style.setProperty('--r',(-135+f*270)+'deg');else el.style.setProperty('--f',f);
+    if(el.classList.contains('pk'))el.style.setProperty('--r',(Math.round((-135+f*270)/15)*15)+'deg');else el.style.setProperty('--f',f);
     el.setAttribute('aria-valuenow',PRM[k]);el.setAttribute('aria-valuetext',fmtPrm(k));
     const o=el.closest('.ctl').querySelector('.cv');if(o)o.textContent=fmtPrm(k)});
 }
@@ -1199,11 +1288,11 @@ function drawWiz(){
   if(st===0){title='DROP IN EVERY SONG YOU’VE GOT';
     h='<label class="drop" id="wzDrop"><input id="wzFiles" type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,.m4a,.flac,audio/*" class="sr"><span class="px" style="font-size:11px;color:var(--gold)">DROP YOUR BOUNCES HERE</span><span>WAVs, demos, voice memos, finished or not. Click to pick files instead. Each one becomes a song and gets saved as lossless FLAC.</span></label>'+
       '<form id="wzNames" class="row" style="margin-top:12px;gap:6px"><label class="sr" for="wzName">Song with no recording yet</label><input id="wzName" type="text" maxlength="120" placeholder="got a song with no recording yet? type its name" style="flex:1"><button class="b" type="submit">ADD</button></form>'+
-      '<ol class="lst" id="wzList">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><label class="sr" for="wt'+i+'">Song title</label><input id="wt'+i+'" type="text" data-wt="'+esc(s.id)+'" value="'+esc(s.title)+'" maxlength="120" style="flex:1"><span class="mut wst" id="ws_'+esc(s.id)+'" style="font-size:18px;min-width:9em;text-align:right">'+esc((wz.stat[s.id]||{}).m||(curVer(s)?'AUDIO SAVED':'NO AUDIO YET'))+'</span><button class="sx" type="button" data-wx="'+esc(s.id)+'" aria-label="Remove '+esc(s.title)+'">X</button></li>').join('')+'</ol>'+
+      '<ol class="lst" id="wzList">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><label class="sr" for="wt'+i+'">Song title</label><input id="wt'+i+'" type="text" data-wt="'+esc(s.id)+'" value="'+esc(s.title)+'" maxlength="120" style="flex:1"><span class="mut wst" id="ws_'+esc(s.id)+'" style="font-size:18px;min-width:9em;text-align:right">'+esc((wz.stat[s.id]||{}).m||(curVer(s)?'AUDIO SAVED':'NO AUDIO YET'))+'</span>'+playBtn(s.id)+'<button class="sx" type="button" data-wx="'+esc(s.id)+'" aria-label="Remove '+esc(s.title)+'">X</button></li>').join('')+'</ol>'+
       '<p class="lbl" style="margin-top:10px">'+L.length+' SONG'+(L.length===1?'':'S')+' IN THE PILE</p>';
     next=L.length>0}
   else if(st===1){title='WHICH SONGS GO ON THE RECORD?';
-    if(!wz.picking){h='<p>Got your tracklist figured out? Put everything on and get going. You can battle songs in the Arena later if you want help deciding.</p><div class="pick1" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><button class="pick on" type="button" data-wall="1">ALL '+L.length+' SONG'+(L.length===1?'':'S')+' GO ON THE RECORD</button><button class="pick bb" type="button" data-wpick="list">LET ME PICK FROM THE LIST</button><button class="pick" type="button" data-wpick="1v1">BATTLE THEM 1V1</button></div>'+(T.length?'<p class="lbl" style="margin-top:12px;color:var(--gold)">'+T.length+' ALREADY ON THE RECORD</p>':'')}
+    if(!wz.picking){h='<p>Got your tracklist figured out? Put everything on and get going. You can battle songs in the Arena later if you want help deciding.</p><div class="pick1" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><button class="pick on" type="button" data-wall="1">LETS KEEP EM ALL FOR NOW</button><button class="pick bb" type="button" data-wpick="rank">LETS TRY TO RANK EM ON A SLIDING SCALE</button><button class="pick" type="button" data-wpick="1v1">BATTLE THEM 1V1</button></div>'+'<ol class="lst" style="margin-top:12px">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+(s.inAlbum?'<span class="lbl" style="color:var(--grn,#7cf07c)">ON THE RECORD</span>':'')+'</li>').join('')+'</ol>'}
     else h=pickerHTML();
     next=T.length>0}
   else if(st===2){title='WHEN DO YOU WANT IT OUT?';
@@ -1212,10 +1301,10 @@ function drawWiz(){
       (rel?(d<=0?'<p class="err">That day has already come. Pick one in the future.</p>':'<p>That is <b style="color:var(--org)">'+d+' days</b> from today. '+(d<16*7?'That is tight, so the calendar gets squeezed to fit.':'Plenty of road.')+'</p>'):'');
     next=!!rel&&d>0}
   else if(st===3){title='HOW STOKED ARE YOU ON EACH SONG?';if(!songs[album.firstUp]||!songs[album.firstUp].inAlbum)album.firstUp=topStoked();const fu=songs[album.firstUp];
-    h='<p>Slide each one from 1 (meh) to 10 (can’t stop thinking about it). The higher it is, the more the dice roll it, and your top one goes first.</p><ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+(fu&&fu.id===s.id?' <span class="lbl" style="color:var(--gold)">★ FIRST UP</span>':'')+'</span>'+stokeHTML(s,'data-wst')+'</li>').join('')+'</ol>';
+    h='<p>Slide each one from 1 (meh) to 10 (can’t stop thinking about it). The higher it is, the more the dice roll it, and your top one goes first.</p><ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+(fu&&fu.id===s.id?' <span class="lbl" style="color:var(--gold)">★ FIRST UP</span>':'')+'</span>'+stokeHTML(s,'data-wst')+'</li>').join('')+'</ol>';
     next=T.length>0}
   else if(st===4){title='WHERE IS EACH SONG AT RIGHT NOW?';
-    h='<p>Be honest. Pick the last stage each song has really finished.</p><ol class="lst">'+T.map((s,i)=>{const l=lvlOf(s);return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(s.title)+'</span>'+pbar(s,true)+'<span class="row" style="flex-basis:100%;padding-left:3em;gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-wl="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'">'+n+'</button>').join('')+'</span></li>'}).join('')+'</ol>'}
+    h='<p>Be honest. Pick the last stage each song has really finished.</p><ol class="lst">'+T.map((s,i)=>{const l=lvlOf(s);return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+pbar(s,true)+'<span class="row" style="flex-basis:100%;padding-left:3em;gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-wl="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'">'+n+'</button>').join('')+'</span></li>'}).join('')+'</ol>'}
   $('#wzT').textContent=title;B.innerHTML=h;
   $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st===1&&!next?'<span class="mut" style="margin-right:8px">Add at least one song to the record</span>':'')+(st<4?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done">START THE QUEST</button>');
 }
