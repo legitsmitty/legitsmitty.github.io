@@ -167,8 +167,7 @@
     try { localStorage.setItem("smittyParty", on ? "on" : "off"); } catch(err){}
   });
 
-  // On by default. Stays off for visitors who turned it off before, or whose device asks for less motion.
+  // On by default. Stays off for visitors who turned it off before.
   var saved = null; try { saved = localStorage.getItem("smittyParty"); } catch(err){}
-  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (saved !== "off" && !calm){ on = true; btn.setAttribute("aria-pressed", "true"); setup(); }
+  if (saved !== "off"){ on = true; btn.setAttribute("aria-pressed", "true"); setup(); }
 })();
