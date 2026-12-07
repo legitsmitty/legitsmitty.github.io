@@ -279,6 +279,33 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 .qc p.q b{color:var(--gold);font-weight:400}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;padding:12px 16px;font:10px/1.6 "Press Start 2P",monospace;color:var(--ink);background:var(--gold);box-shadow:inset -3px -3px 0 #b8860b,0 0 0 4px var(--ink);animation:pop .3s steps(3)}
 @keyframes pop{from{transform:translate(-50%,30px)}}
+
+.calh{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.calh b{font:11px "Press Start 2P",monospace;color:var(--gold);flex:1;text-align:center}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ch{font:7px "Press Start 2P",monospace;color:#a8a2b0;text-align:center;padding:4px 0}
+.cd{min-height:86px;background:#1d1036;box-shadow:inset 0 0 0 2px #3a2470;padding:4px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cd.blank{background:none;box-shadow:none}.cd.past{opacity:.55}
+.cd.now{box-shadow:inset 0 0 0 3px var(--gold)}.cd.rel{background:#3a1a10;box-shadow:inset 0 0 0 3px #ff853d}
+.dn{font:8px "Press Start 2P",monospace;color:#e8e4dc}
+.ev{display:block;font:6.5px/1.5 "Press Start 2P",monospace;padding:2px 3px;text-align:left;border:0;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ev.ms{background:#4a3a10;color:#ffd23f}.ev.ms.ok{background:#1f4a22;color:#7cf07c}
+.ev.sg{background:#120a24;color:var(--c);box-shadow:inset 3px 0 0 var(--c);cursor:pointer}
+.ev.late{outline:2px solid #ff3b3b;outline-offset:-2px}.ev.more{color:#a8a2b0}
+.behind{background:#3a0f18;box-shadow:inset 0 0 0 3px #e4384b;padding:10px 12px;margin:12px 0}.behind b{font:10px "Press Start 2P",monospace;color:#ff8a96}
+.behind.ok{background:#12301a;box-shadow:inset 0 0 0 3px #2fbf4f}.behind.ok b{color:#7cf07c;margin-right:8px}
+.behind ul{margin:6px 0;padding-left:18px}.behind li{margin:4px 0}.behind .b{font-size:8px;padding:4px 6px}
+@media(max-width:640px){.cd{min-height:60px}.ev{font-size:5.5px}}
+#throwL{position:fixed;inset:0;z-index:150;background:rgba(10,4,24,.6)}
+#throwL[hidden]{display:none}
+.thint{position:absolute;left:50%;top:16%;transform:translateX(-50%);margin:0;text-align:center;font:13px/1.8 "Press Start 2P",monospace;color:var(--gold);text-shadow:3px 3px 0 #000;pointer-events:none;width:90%}
+.thint span{font-size:8px;color:#e8e4dc}
+.die.big{position:absolute;left:0;top:0;width:96px;height:96px;margin:0;padding:12px;cursor:grab;touch-action:none;transform:rotate(var(--rot,0deg));will-change:left,top,transform}
+.die.big i{width:16px;height:16px}
+.die.big:focus-visible{outline:4px solid var(--gold);outline-offset:6px}
+.die.big.held{cursor:grabbing;animation:shakeR .1s steps(2) infinite}
+@keyframes shakeR{50%{transform:rotate(calc(var(--rot,0deg) + 10deg)) translate(2px,-2px)}}
+.die.big.hit{animation:hitR .12s steps(2)}@keyframes hitR{50%{transform:rotate(var(--rot,0deg)) scale(.86,1.12)}}
+.die.big.land{animation:landR .5s steps(4)}@keyframes landR{0%{transform:rotate(var(--rot,0deg)) scale(1.25)}60%{transform:rotate(var(--rot,0deg)) scale(.92)}100%{transform:rotate(var(--rot,0deg)) scale(1)}}
 </style>
 <div class="card" id="card" hidden>
   <div class="qc box" role="dialog" aria-modal="true" aria-labelledby="qcH">
@@ -531,7 +558,7 @@ function buildMap(){
   const R=rnd(11),cx=AW/2,cy=AH/2,ax=AW*.47,ay=AH*.45;
   const isLand=(x,y)=>{const t=Math.atan2((y-cy)/ay,(x-cx)/ax),k=1+.04*Math.sin(t*7)+.025*Math.sin(t*13+1);const e=Math.pow(Math.abs((x-cx)/ax),2.8)+Math.pow(Math.abs((y-cy)/ay),2.8);return e<Math.pow(k,2.8)};
   const sx=land?AW*.9:AW*.8,sy=land?AH*.86:AH*.93,sr=Math.min(AW,AH)*(land?.27:.24);
-  const deco=[];for(let i=0;i<70;i++){const x=Math.floor(4+R()*(AW-8)),y=Math.floor(4+R()*(AH-8));if(!isLand(x,y)||Math.hypot(x-sx,y-sy)<sr+4)continue;if(sp.some(s=>Math.hypot(s[0]-x,s[1]-y)<12))continue;deco.push([x,y,R()<.55?'palm':R()<.6?'mtn':'pine'])}
+  const deco=[];for(let i=0;i<150;i++){const x=Math.floor(4+R()*(AW-8)),y=Math.floor(4+R()*(AH-8));if(!isLand(x,y)||Math.hypot(x-sx,y-sy)<sr+4)continue;if(sp.some(s=>Math.hypot(s[0]-x,s[1]-y)<12))continue;deco.push([x,y,R()<.55?'palm':R()<.6?'mtn':'pine'])}
   const stars=[];for(let i=0;i<70;i++){const t=R()*Math.PI*2,d=Math.sqrt(R())*sr;stars.push([Math.round(sx+Math.cos(t)*d),Math.round(sy+Math.sin(t)*d),R()])}
   // landmark sprite spots: try both sides of the path, keep the one farthest from other spaces
   const lm=CPI.map((si,k)=>{const[x,y,a]=sp[si];let best=null;for(const side of[1,-1])for(const dist of[10,14]){const lx=Math.round(x-Math.sin(a)*side*dist),ly=Math.round(y+Math.cos(a)*side*dist);let sc=0;sp.forEach(s=>{if(Math.hypot(s[0]-lx,s[1]-ly)<9)sc++});if(lx<8||ly<8||lx>AW-8||ly>AH-8)sc+=5;sc+=dist*.02;if(!best||sc<best.sc)best={sc,x:lx,y:ly,side,nx:-Math.sin(a)*side,ny:Math.cos(a)*side}}return best});
@@ -544,13 +571,13 @@ function drawMap(){
   const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w,h)};
   const img=g.createImageData(AW,AH),d=img.data,R=rnd(3);
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const W1=hex('#1d3b8a'),W2=hex('#2a56b8'),L1=hex('#3f8f3a'),L2=hex('#2f6f2c'),SA=hex('#e8c27a'),SP=hex('#0b0f2e');
+  const W1=hex('#0b1830'),W2=hex('#16294f'),W3=hex('#0e1f3d'),L1=hex('#22401d'),L2=hex('#1a3317'),L3=hex('#2f4f26'),L4=hex('#3a4321'),SA=hex('#6a6150'),SB=hex('#544c3f'),SP=hex('#0b0f2e');
   for(let y=0;y<AH;y++)for(let x=0;x<AW;x++){
     const r=R(),o=(y*AW+x)*4;let col;
     const inL=isLand(x,y),dS=Math.hypot(x-sx,y-sy);
     if(dS<sr)col=SP;
-    else if(inL){col=(!isLand(x-1,y)||!isLand(x+1,y)||!isLand(x,y-1)||!isLand(x,y+1))?SA:(r<.12?L2:L1)}
-    else col=((x+y*3+frame)%17===0&&r<.6)?W2:W1;
+    else if(inL){col=(!isLand(x-1,y)||!isLand(x+1,y)||!isLand(x,y-1)||!isLand(x,y+1))?(r<.35?SB:SA):(r<.14?L2:r<.2?L3:r<.23?L4:L1)}
+    else col=((x+y*3+frame)%17===0&&r<.6)?W2:(r<.08?W3:W1);
     d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;
   }
   g.putImageData(img,0,0);
@@ -559,9 +586,9 @@ function drawMap(){
   M.stars.forEach(([x,y,t])=>{if(x<0||y<0||x>=AW||y>=AH)return;const tw=(t*10+frame)%7<1;P(x,y,1,1,tw?'#ffd23f':t>.5?'#ffffff':'#8fa0ff')});
   // decorations
   M.deco.forEach(([x,y,k])=>{
-    if(k==='palm'){P(x,y-1,1,5,'#8a5a2b');P(x-3,y-2,3,1,'#2fbf4f');P(x+1,y-2,3,1,'#2fbf4f');P(x-2,y-3,5,1,'#5ce06a');P(x-1,y-4,3,1,'#2fbf4f')}
-    else if(k==='mtn'){P(x-3,y+1,7,1,'#6b5a4a');P(x-2,y,5,1,'#7d6b58');P(x-1,y-1,3,1,'#8c7a66');P(x,y-2,1,1,'#fff')}
-    else{P(x,y+1,1,2,'#6b3f1f');P(x-2,y,5,1,'#1f5a2a');P(x-1,y-1,3,1,'#2a7a3a');P(x,y-2,1,1,'#2a7a3a')}
+    if(k==='palm'){/* tall dark pine */P(x,y+1,1,2,'#3b2414');P(x-2,y,5,1,'#0f2a14');P(x-2,y-1,5,1,'#143318');P(x-1,y-2,3,1,'#173a1b');P(x-1,y-3,3,1,'#0f2a14');P(x,y-4,1,1,'#1d4522');P(x-2,y,1,1,'#0a1f0e')}
+    else if(k==='mtn'){/* misty mountain: grey stone, snow cap */P(x-5,y+2,11,1,'#2c2a2e');P(x-4,y+1,9,1,'#3a383d');P(x-3,y,7,1,'#4a474e');P(x-2,y-1,5,1,'#5a5660');P(x-1,y-2,3,1,'#d8d8e0');P(x,y-3,1,1,'#ffffff');P(x+1,y,2,1,'#2c2a2e');P(x+1,y+1,3,1,'#242226')}
+    else{/* old oak */P(x,y+1,1,2,'#3b2414');P(x-2,y,5,1,'#183a1c');P(x-2,y-1,5,1,'#1f4722');P(x-1,y-2,3,1,'#24502a');P(x+1,y-1,1,1,'#0f2a14')}
   });
   // trail
   M.dense.forEach(([x,y],i)=>{if(i%2)return;P(x-1,y-1,3,3,'#7a4a2a')});
@@ -668,9 +695,37 @@ function refreshPanel(first){
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
   ({cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape})[curPanel](b,first);
 }
+/* ---- deadlines: each song's remaining stages get dates from the album milestones; if you're behind, the rest re-spread from today ---- */
+const ANCH={1:'write',4:'track',6:'mix',8:'master'};
+function msDue(id){const rel=parse(album.release),x=(album.sched||[]).find(y=>y.id===id);return rel&&x?addDays(rel,-7*(+x.weeks||0)):null}
+function stageDue(st){const ks=[1,4,6,8];if(st<1)st=1;let a=ks.filter(k=>k<=st).pop(),b=ks.find(k=>k>=st);const da=msDue(ANCH[a]),db=msDue(ANCH[b]);if(!da||!db)return null;if(a===b)return da;return addDays(da,Math.round(dayDiff(da,db)*(st-a)/(b-a)))}
+function planFor(s){const l=lvlOf(s),now=today(),out=[];if(l>=8||!parse(album.release))return out;
+  const first=stageDue(l+1);let spread=first&&first<now;
+  if(!spread)for(let st=l+1;st<=8;st++)out.push({st,d:stageDue(st),late:false});
+  else{const n=8-l,endO=stageDue(8),end=endO&&dayDiff(now,endO)>n*2?endO:addDays(now,n*3);for(let k=1;k<=n;k++)out.push({st:l+k,d:addDays(now,Math.max(1,Math.round(dayDiff(now,end)*k/n))),late:true})}
+  return out}
+function expectedStage(){const now=today();let e=0;for(let st=1;st<=8;st++){const d=stageDue(st);if(d&&d<now)e=st}return e}
+function behindList(){if(!parse(album.release))return[];const e=expectedStage();return tracks().filter(s=>lvlOf(s)<e).map(s=>({s,want:e,at:lvlOf(s)}))}
+let calMonth=null;
+function calHTML(){
+  const now=today(),rel=parse(album.release);if(!calMonth)calMonth=new Date(now.getFullYear(),now.getMonth(),1);
+  const ev={},add=(d,o)=>{if(!d)return;const k=ymd(d);(ev[k]=ev[k]||[]).push(o)};
+  (album.sched||[]).forEach((x,i)=>{const d=rel?addDays(rel,-7*(+x.weeks||0)):null,ok=x.done||auto(x.id);add(d,{ms:1,txt:NAMES[i+1],sub:x.name,ok,late:d&&!ok&&d<now})});
+  tracks().forEach(s=>planFor(s).forEach(p=>add(p.d,{s,st:p.st,late:p.late})));
+  const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let cells='';for(let i=0;i<first;i++)cells+='<div class="cd blank" aria-hidden="true"></div>';
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),E=ev[k]||[],isRel=rel&&k===ymd(rel);
+    const chips=E.slice(0,3).map(o=>o.ms?'<span class="ev ms'+(o.ok?' ok':'')+(o.late?' late':'')+'" title="'+esc(o.sub)+'">'+(o.ok?'✓ ':'')+esc(o.txt)+'</span>':'<button type="button" class="ev sg'+(o.late?' late':'')+'" data-song="'+esc(o.s.id)+'" style="--c:'+LVC[o.st]+'" title="'+esc(o.s.title)+': '+LV[o.st]+'">'+esc(o.s.title.slice(0,14))+' · '+LV[o.st]+'</button>').join('')+(E.length>3?'<span class="ev more">+'+(E.length-3)+' MORE</span>':'');
+    cells+='<div class="cd'+(dt<now?' past':'')+(k===ymd(now)?' now':'')+(isRel?' rel':'')+'"><span class="dn">'+d+(isRel?' · RELEASE':'')+'</span>'+chips+'</div>'}
+  const B=behindList();
+  return (B.length?'<div class="behind" role="status"><b>YOU’RE FALLING BEHIND</b><p>By now every track should be '+LV[B[0].want]+'. '+B.length+' song'+(B.length>1?'s are':' is')+' not there yet:</p><ul>'+B.map(b=>'<li><button type="button" class="b ghost" data-song="'+esc(b.s.id)+'">'+esc(b.s.title)+'</button> is at <b style="color:'+LVC[b.at]+'">'+LV[b.at]+'</b></li>').join('')+'</ul><p class="mut">Their next deadlines got pushed out from today so you can catch up. Push the release day back if you need more room.</p></div>':(rel&&tracks().length?'<div class="behind ok" role="status"><b>RIGHT ON SCHEDULE</b> Every track is where it needs to be today.</div>':''))+
+   '<div class="calh"><button class="b alt" type="button" data-cm="-1" aria-label="Previous month">◀</button><b>'+calMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase()+'</b><button class="b alt" type="button" data-cm="1" aria-label="Next month">▶</button><button class="b ghost" type="button" data-cm="0">TODAY</button></div>'+
+   '<div class="cgrid">'+['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>'<div class="ch">'+x+'</div>').join('')+cells+'</div>'+
+   '<p class="mut" style="margin:6px 0 14px">Gold tags are album milestones. Colored tags are each song’s next stages, dated from where you’ve marked it, so they move as you tick stages off. Tap a song tag to open it.</p>';
+}
 function pCal(b){
   const rel=parse(album.release),now=today(),pr=progress();
-  b.innerHTML='<p>Pick the day the record comes out. Every deadline counts back from it.</p><div class="row"><label for="rel" class="lbl">RELEASE DAY</label><input id="rel" type="date" style="width:auto" value="'+esc(album.release)+'"></div><ul class="lst sched">'+
+  b.innerHTML='<div class="row"><label for="rel" class="lbl">RELEASE DAY</label><input id="rel" type="date" style="width:auto" value="'+esc(album.release)+'"></div>'+calHTML()+'<h3 class="lbl" style="color:var(--gold)">MILESTONES</h3><ul class="lst sched">'+
   album.sched.map((x,i)=>{const due=rel?addDays(rel,-7*x.weeks):null,au=auto(x.id),ok=x.done||au,late=due&&!ok&&due<now;
     return '<li class="'+(ok?'done ':'')+(i===pr.k?'now':'')+'"><input type="checkbox" data-sd="'+i+'" '+(ok?'checked':'')+(au?' disabled':'')+' aria-label="Done: '+esc(x.name)+'" style="width:24px;height:24px;accent-color:#7cf27c"><span class="nm" style="white-space:normal"><span class="lbl" style="color:var(--gold)">'+NAMES[i+1]+'</span><br>'+esc(x.name)+(au?' <span style="color:var(--grn)">(reached)</span>':'')+'<br><label class="mut"><input class="wk" type="number" min="0" max="104" data-wk="'+i+'" value="'+(+x.weeks||0)+'" aria-label="Weeks before release for '+esc(x.name)+'"> weeks before</label></span><span class="'+(late?'late':'')+'" style="white-space:nowrap">'+(due?fmt(due):'--')+'</span></li>'}).join('')+'</ul><p class="mut">The song landmarks tick themselves once every track gets there. Tick the rest yourself.</p><button class="b alt" type="button" id="reSetup">RUN SETUP AGAIN</button>';
 }
@@ -898,6 +953,12 @@ async function addPics(files){
 const FACES=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function face(n){[...$('#die').children].forEach((d,i)=>d.style.visibility=FACES[n-1].includes(i)?'visible':'hidden')}
 function card(head,html,btns){$('#qcH').textContent=head;$('#qcP').innerHTML=html;$('#qcBtns').innerHTML=btns;$('#card').hidden=false;const f=$('#qcBtns button');if(f)f.focus()}
+function behindCheck(){
+  const d=ymd(today());if(!acct||!album.setup||album.behindDay===d||!$('#ov').hidden||!$('#wiz').hidden||!$('#card').hidden)return false;
+  const B=behindList();if(!B.length)return false;album.behindDay=d;saveAlbum();$('#die').hidden=true;
+  card('FALLING BEHIND',B.length+' song'+(B.length>1?'s are':' is')+' behind. By now every track should be <b>'+LV[B[0].want]+'</b>.<br>'+B.slice(0,4).map(b=>esc(b.s.title)+' is at '+LV[b.at]).join('<br>')+(B.length>4?'<br>+'+(B.length-4)+' more':''),'<button class="b grn" type="button" data-cc="cal">SEE THE CALENDAR</button><button class="b ghost" type="button" data-cc="no">GOT IT</button>');
+  return true;
+}
 function arenaInvite(){
   const d=ymd(today());
   if(!acct||!album.setup||album.arenaDay===d||list().length<2||!$('#ov').hidden||!$('#wiz').hidden||!$('#card').hidden)return false;
@@ -908,7 +969,7 @@ function arenaInvite(){
 function checkClue(){
   if(!acct||$('#gameScr').hidden||!$('#card').hidden||!$('#ov').hidden||!$('#wiz').hidden)return;
   const pr=progress();
-  if(pr.k<=(album.seen??-1)){arenaInvite();return}
+  if(pr.k<=(album.seen??-1)){behindCheck()||arenaInvite();return}
   if(pr.k>(album.seen??-1)){
     const from=album.seen??-1;album.seen=pr.k;saveAlbum();
     for(let k=Math.max(1,from+1);k<=Math.min(pr.k,9);k++)reward('landmark:'+album.sched[k-1].id,'LANDMARK');
@@ -916,22 +977,57 @@ function checkClue(){
     $('#die').hidden=true;card(k===0?'THE ROAD BEGINS':'YOU REACHED '+NAMES[k],esc(CLUE[key]),'<button class="b" type="button" data-cc="ok">CONTINUE</button>');
   }
 }
+/* the dice: grab it, fling it, it bounces around the screen and lands on your task */
+document.body.insertAdjacentHTML('beforeend','<div id="throwL" hidden><p class="thint" id="thHint">GRAB THE DIE AND FLING IT<br><span>or press SPACE to throw · ESC to put it down</span></p><div class="die big" id="tDie" tabindex="0" role="button" aria-label="The dice. Hold it and fling it, or press Space to throw">'+'<i></i>'.repeat(9)+'</div></div>');
+const faceOn=(el,n)=>[...el.children].forEach((d,i)=>d.style.visibility=FACES[n-1].includes(i)?'visible':'hidden');
+let TH=null;
+function placeDie(){const d=$('#tDie');d.style.left=TH.x+'px';d.style.top=TH.y+'px';d.style.setProperty('--rot',TH.rot+'deg')}
+function throwDice(onLand){
+  $('#card').hidden=true;$('#die').hidden=true;
+  if(reduce){onLand(1+Math.floor(Math.random()*6));return}
+  const L=$('#throwL'),d=$('#tDie'),W=innerWidth,H=innerHeight;L.hidden=false;
+  TH={x:W/2-48,y:H*.6-48,vx:0,vy:0,rot:0,held:false,flying:false,trail:[],onLand,n:1+Math.floor(Math.random()*6),k:0};
+  d.className='die big';faceOn(d,TH.n);placeDie();$('#thHint').hidden=false;setTimeout(()=>d.focus({preventScroll:true}),30);
+}
+function fling(vx,vy){
+  if(!TH||TH.flying)return;TH.flying=true;TH.held=false;$('#thHint').hidden=true;const d=$('#tDie');d.className='die big fly';
+  const sp=Math.hypot(vx,vy);if(sp<6){const a=Math.random()*Math.PI*2,v=24+Math.random()*12;vx=Math.cos(a)*v;vy=Math.sin(a)*v}
+  else if(sp>70){vx*=70/sp;vy*=70/sp}
+  TH.vx=vx;TH.vy=vy;
+  const step=()=>{if(!TH)return;const W=innerWidth-96,H=innerHeight-96;let hit=false;
+    TH.x+=TH.vx;TH.y+=TH.vy;TH.rot+=(TH.vx+TH.vy)*1.6;
+    if(TH.x<0){TH.x=0;TH.vx=-TH.vx*.78;hit=true}if(TH.x>W){TH.x=W;TH.vx=-TH.vx*.78;hit=true}
+    if(TH.y<0){TH.y=0;TH.vy=-TH.vy*.78;hit=true}if(TH.y>H){TH.y=H;TH.vy=-TH.vy*.78;hit=true}
+    TH.vx*=.982;TH.vy*=.982;const v=Math.hypot(TH.vx,TH.vy);
+    if(hit){d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')}
+    if(v>2.5&&++TH.k%(v>14?3:6)===0){TH.n=1+Math.floor(Math.random()*6);faceOn(d,TH.n)}
+    placeDie();
+    if(v<.55){land();return}requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function land(){const d=$('#tDie'),n=TH.n,cb=TH.onLand;TH.rot=Math.round(TH.rot/90)*90;placeDie();d.className='die big land';
+  setTimeout(()=>{$('#throwL').hidden=true;TH=null;cb(n)},650)}
+function cancelThrow(){if(!TH||TH.flying)return;TH=null;$('#throwL').hidden=true}
+document.addEventListener('pointerdown',e=>{const d=e.target.closest('#tDie');if(!d||!TH||TH.flying)return;e.preventDefault();d.setPointerCapture(e.pointerId);
+  TH.held=true;TH.ox=e.clientX-TH.x;TH.oy=e.clientY-TH.y;TH.trail=[{x:e.clientX,y:e.clientY,t:performance.now()}];d.className='die big held';$('#thHint').hidden=true});
+document.addEventListener('pointermove',e=>{if(!TH||!TH.held)return;TH.x=e.clientX-TH.ox;TH.y=e.clientY-TH.oy;TH.trail.push({x:e.clientX,y:e.clientY,t:performance.now()});if(TH.trail.length>8)TH.trail.shift();
+  if(++TH.k%5===0){TH.n=1+Math.floor(Math.random()*6);faceOn($('#tDie'),TH.n)}placeDie()});
+document.addEventListener('pointerup',e=>{if(!TH||!TH.held)return;const now=performance.now(),tr=TH.trail.filter(p=>now-p.t<120),a=tr[0],b=tr[tr.length-1];
+  let vx=0,vy=0;if(a&&b&&b.t>a.t){vx=(b.x-a.x)/(b.t-a.t)*16;vy=(b.y-a.y)/(b.t-a.t)*16}fling(vx,vy)});
+document.addEventListener('keydown',e=>{if(!TH||$('#throwL').hidden)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();fling(0,0)}else if(e.key==='Escape'){e.preventDefault();cancelThrow()}});
 function roll(){
   if(!acct)return;
   const pool0=tracks().length?tracks():list(),open=[];pool0.forEach(s=>(s.tasks||[]).forEach(t=>{if(!t.done)open.push({s,t})}));
   if(open.length){
-    $('#die').hidden=false;$('#die').classList.add('spin');card('ROLLING...','','');
-    let n0=0;const sp=setInterval(()=>{face(1+Math.floor(Math.random()*6));if(++n0>(reduce?1:9)){clearInterval(sp);
-      $('#die').classList.remove('spin');const n=1+Math.floor(Math.random()*6);face(n);
-      let opts=open;if(opts.length>1&&lastQuest){const f=opts.filter(x=>x.t.id!==lastQuest.task);if(f.length)opts=f}
-      const {s,t}=stokePick(opts),tn=tracks().indexOf(s)+1,label=(tn?'TRACK '+tn+': ':'')+s.title;
-      lastQuest={task:t.id,s:s.id,sec:t.sec||'lyrics'};
-      card('YOU ROLLED A '+n,'<b>'+esc(label)+'</b><br>'+esc(t.text),'<button class="b grn" type="button" data-cc="go">GET STARTED</button><button class="b alt" type="button" data-cc="re">REROLL</button><button class="b ghost" type="button" data-cc="no">NOT NOW</button>');
-    }},90);
+    let opts=open;if(opts.length>1&&lastQuest){const f=opts.filter(x=>x.t.id!==lastQuest.task);if(f.length)opts=f}
+    const {s,t}=stokePick(opts),tn=tracks().indexOf(s)+1,label=(tn?'TRACK '+tn+': ':'')+s.title;
+    throwDice(n=>{lastQuest={task:t.id,s:s.id,sec:t.sec||'lyrics'};$('#die').hidden=false;$('#die').classList.remove('spin');face(n);
+      card('YOU ROLLED A '+n,'<b>'+esc(label)+'</b><br>'+esc(t.text),'<button class="b grn" type="button" data-cc="go">GET STARTED</button><button class="b alt" type="button" data-cc="re">THROW AGAIN</button><button class="b ghost" type="button" data-cc="no">NOT NOW</button>')});
     return;
   }
   if(!pool0.length){openWizard(true);toast('ADD SONGS FIRST');return}
-  pool0.forEach(x=>tkOpen.add(x.id));openPanel('songs');toast('ADD A TASK TO A SONG, THEN ROLL');
+  if(!tracks().length){pool0.forEach(x=>tkOpen.add(x.id));openPanel('songs');toast('ADD A TASK TO A SONG, THEN ROLL');return}
+  openWizard(true,5);
 }
 function startQuest(){
   const L=lastQuest;if(!L||!songs[L.s]){$('#card').hidden=true;return}
@@ -958,7 +1054,8 @@ document.addEventListener('click',e=>{
   else if(t.id==='tbNext')nextTrack(1);
   else if(d.cp!=null){const k=+d.cp;openPanel(k===0&&!parse(album.release)?'cal':CPCH[k])}
   else if(t.id==='panX')closePanel();
-  else if(d.cc){if(d.cc==='arena'){$('#card').hidden=true;pickMode='1v1';openPanel('arena')}else if(d.cc==='go')startQuest();else if(d.cc==='re')roll();else{$('#card').hidden=true;checkClue()}}
+  else if(d.cm!=null){const n=+d.cm;calMonth=n?new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1):null;refreshPanel(true);const f=document.querySelector('[data-cm="'+d.cm+'"]');if(f)f.focus()}
+  else if(d.cc){if(d.cc==='cal'){$('#card').hidden=true;openPanel('cal')}else if(d.cc==='arena'){$('#card').hidden=true;pickMode='1v1';openPanel('arena')}else if(d.cc==='go')startQuest();else if(d.cc==='re')roll();else{$('#card').hidden=true;checkClue()}}
   else if(d.del){if(!songs[d.del])return;delSong(d.del);if(pair&&pair.includes(d.del))pair=null;render()}
   else if(d.win!=null&&pair){const w=songs[pair[+d.win]],l=songs[pair[1-d.win]];w.w=(w.w||0)+1;l.l=(l.l||0)+1;album.matches=(album.matches||0)+1;saveSong(w.id);saveSong(l.id);saveAlbum();pair=null;worked();render();const nb=document.querySelector('.pick');if(nb)nb.focus()}
   else if(t.id==='skip'){pair=null;if(curPanel)refreshPanel(true)}
@@ -990,6 +1087,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
   const f=e.target;
+  if(f.dataset&&f.dataset.asf){e.preventDefault();const s=songs[f.dataset.asf],inp=f.querySelector('input'),v=inp.value.trim();if(!s||!v)return;(s.tasks=s.tasks||[]).push({id:uid(),text:v.slice(0,140),sec:'lyrics',done:false,at:Date.now()});saveSong(s.id);worked();drawWiz();const n=document.querySelector('[data-asf="'+CSS.escape(s.id)+'"] input');if(n)n.focus();return}
   if(f.id==='wzNames'){e.preventDefault();const v=$('#wzName').value.trim();if(!v)return;const id=uid();songs[id]={id,title:v.slice(0,120),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()};saveSong(id);worked();drawWiz();$('#wzName').focus();return}
   if(f.id==='addF'){e.preventDefault();const have=new Set(list().map(s=>String(s.title).toLowerCase()));let n=0;
     $('#addTx').value.split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase())&&(have.add(x.toLowerCase()),true)).forEach(x=>{const id=uid();songs[id]={id,title:x.slice(0,120),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()+n++};saveSong(id)});
@@ -1337,7 +1435,26 @@ function renderProgress(){
 let wz=null;
 const cleanTitle=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/^\s*\d{1,2}\s*[-.)]?\s+/,'').replace(/\s{2,}/g,' ').trim().slice(0,120)||'Untitled';
 const AUDIO_RE=/\.(wav|wave|aif|aiff|mp3|m4a|flac|ogg|caf)$/i;
-function openWizard(again){wz={step:0,again:!!again,stat:{},q:[],running:false,picking:false};$('#wiz').hidden=false;drawWiz()}
+function openWizard(again,step){wz={step:step||0,again:!!again,checkin:step===5,stat:{},q:[],running:false,picking:false};$('#wiz').hidden=false;wzLastStep=-1;drawWiz()}
+const ASK=[
+ [['Finish writing the lyrics','lyrics'],['Find the chords','chords'],['Record a voice memo of it','vocals']],
+ [['Record a rough demo','vocals'],['Pick the key and tempo','details'],['Make a reference playlist for it','prod']],
+ [['Map out the arrangement','prod'],['Pick the instruments','inst'],['Set up the session to track','prod']],
+ [['Track the rhythm guitar','inst'],['Track the lead vocal','vocals'],['Track the bass','inst'],['Record harmonies','vocals']],
+ [['Comp the vocals','vocals'],['Clean up and edit the takes','prod'],['Do a rough mix','mix']],
+ [['Balance the levels','mix'],['Dial in the vocal sound','mix'],['Print a mix and check it in the car','mix']],
+ [['Write final mix notes','mix'],['Bounce the final mix','mix'],['Send it off to mastering','mix']],
+ [['Check the master on three speakers','mix'],['Send notes on the master','mix'],['Get the final masters back','mix']],
+ [['Register it with your PRO','details'],['Upload it to your distributor','details'],['Make content for it','mood']]];
+function assessRow(s,i){const l=lvlOf(s),open=(s.tasks||[]).filter(t=>!t.done);
+  const sug=ASK[l].map(([tx,sec],k)=>{const key=l+':'+k,on=open.some(t=>t.asg===key);return '<button class="chip" type="button" data-asg="'+esc(s.id)+'" data-k="'+key+'" aria-pressed="'+on+'">'+(on?'✓ ':'+ ')+esc(tx)+'</button>'}).join('');
+  const mine=open.filter(t=>!t.asg).map(t=>'<span class="chip" aria-pressed="true">✓ '+esc(t.text)+'</span>').join('');
+  return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span><span class="pbl" style="color:'+LVC[l]+'">'+LV[l]+'</span>'+
+   '<span class="row" style="flex-basis:100%;padding-left:3em;gap:6px">'+sug+mine+'</span>'+
+   '<form class="row" data-asf="'+esc(s.id)+'" style="flex-basis:100%;padding-left:3em;gap:6px"><label class="sr" for="asf_'+i+'">Your own task for '+esc(s.title)+'</label><input id="asf_'+i+'" type="text" maxlength="140" placeholder="something else? type it" style="flex:1"><button class="b" type="submit">ADD</button></form></li>'}
+function toggleAsk(id,key){const s=songs[id];if(!s)return;s.tasks=s.tasks||[];const i=s.tasks.findIndex(t=>t.asg===key&&!t.done);
+  if(i>=0)s.tasks.splice(i,1);else{const [l,k]=key.split(':').map(Number),[tx,sec]=ASK[l][k];s.tasks.push({id:uid(),text:tx+' on '+s.title+'.',sec,asg:key,done:false,at:Date.now()})}
+  saveSong(id);drawWiz()}
 let wzLastStep=-1;
 function drawWiz(){const sig=focusSig(document.activeElement,$('#wiz')),stepNow=wz.step;drawWiz0();
   const W=$('#wiz');let f=sig&&stepNow===wzLastStep?W.querySelector(sig):null;
@@ -1345,8 +1462,8 @@ function drawWiz(){const sig=focusSig(document.activeElement,$('#wiz')),stepNow=
   wzLastStep=stepNow;if(f&&!W.hidden)f.focus({preventScroll:stepNow===wzLastStep&&!!sig})}
 function drawWiz0(){
   const st=wz.step,B=$('#wzB'),L=list().sort((a,b)=>(a.created||0)-(b.created||0)),T=tracks();
-  $('#wzStep').textContent='SETUP · STEP '+(st+1)+' OF 5';
-  $('#wzBar').style.width=((st+1)/5*100)+'%';
+  $('#wzStep').textContent=wz.checkin?'CHECK-IN':'SETUP · STEP '+(st+1)+' OF 6';
+  $('#wzBar').style.width=((st+1)/6*100)+'%';
   let h='',title='',next=true;
   if(st===0){title='DROP IN EVERY SONG YOU’VE GOT';
     h='<label class="drop" id="wzDrop"><input id="wzFiles" type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,.m4a,.flac,audio/*" class="sr"><span class="px" style="font-size:11px;color:var(--gold)">DROP YOUR BOUNCES HERE</span><span>WAVs, demos, voice memos, finished or not. Click to pick files instead. Each one becomes a song and gets saved as lossless FLAC.</span></label>'+
@@ -1366,10 +1483,13 @@ function drawWiz0(){
   else if(st===3){title='HOW STOKED ARE YOU ON EACH SONG?';if(!songs[album.firstUp]||!songs[album.firstUp].inAlbum)album.firstUp=topStoked();const fu=songs[album.firstUp];
     h='<p>Slide each one from 1 (meh) to 10 (can’t stop thinking about it). The higher it is, the more the dice roll it, and your top one goes first.</p><ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+(fu&&fu.id===s.id?' <span class="lbl" style="color:var(--gold)">★ FIRST UP</span>':'')+'</span>'+stokeHTML(s,'data-wst')+'</li>').join('')+'</ol>';
     next=T.length>0}
+  else if(st===5){title='WHAT’S LEFT ON EACH SONG?';const nOpen=T.reduce((n,s)=>n+(s.tasks||[]).filter(t=>!t.done).length,0);
+    h='<p>Tap what still needs doing, or type your own. These go in the dice, so the more you add, the better your rolls.</p><ol class="lst">'+T.map((s,i)=>assessRow(s,i)).join('')+'</ol>';
+    next=nOpen>0;wz.nOpen=nOpen}
   else if(st===4){title='WHERE IS EACH SONG AT RIGHT NOW?';
     h='<p>Where are we at with these puppies?</p><ol class="lst">'+T.map((s,i)=>{const l=lvlOf(s);return '<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+pbar(s,true)+'<span class="row" style="flex-basis:100%;padding-left:3em;gap:4px" role="radiogroup" aria-label="Stage for '+esc(s.title)+'">'+LV.map((n,k)=>'<button class="chip" type="button" role="radio" data-wl="'+esc(s.id)+'" data-k="'+k+'" aria-checked="'+(l===k)+'" aria-pressed="'+(l===k)+'">'+n+'</button>').join('')+'</span></li>'}).join('')+'</ol>'}
   $('#wzT').textContent=title;B.innerHTML=h;
-  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st===1&&!next?'<span class="mut" style="margin-right:8px">Add at least one song to the record</span>':'')+(st<4?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done">START THE QUEST</button>');
+  $('#wzNav').innerHTML=(st>0?'<button class="b ghost" type="button" data-wgo="back">BACK</button>':'')+(wz.again?'<button class="b ghost" type="button" data-wgo="cancel">CLOSE</button>':'')+'<span style="flex:1"></span>'+(st===1&&!next?'<span class="mut" style="margin-right:8px">Add at least one song to the record</span>':'')+(st===5&&!next?'<span class="mut" style="margin-right:8px">Add at least one task so the dice have something to roll</span>':'')+(st<5?'<button class="b grn" type="button" data-wgo="next" '+(next?'':'disabled')+'>NEXT</button>':'<button class="b grn" type="button" data-wgo="done" '+(next?'':'disabled')+'>'+(wz.checkin?'DONE · GO ROLL':'START THE QUEST')+'</button>');
 }
 function wzAddFiles(files){
   const T=tracks();let order=T.length,skipped=0;
@@ -1393,6 +1513,7 @@ function squeeze(){
   album.sched.forEach((x,i)=>{x.weeks=Math.max(0,Math.round(base[i]*Math.max(0,wks-1)/16))});saveAlbum();
 }
 function wzFinish(){
+  if(wz&&wz.checkin){$('#wiz').hidden=true;render();setTimeout(roll,250);return}
   album.setup=true;album.size=tracks().length;album.setupAt=album.setupAt||Date.now();album.arenaDay=album.arenaDay||ymd(today());
   const s=songs[album.firstUp];
   if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=4?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',sec:'vocals',done:false,at:Date.now()});saveSong(s.id)}
@@ -1402,6 +1523,7 @@ function wzFinish(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('#wiz button');if(!t)return;const d=t.dataset;
   if(d.win!=null||d.onrec||d.pmode||t.id==='skip'||t.id==='addWinners'){setTimeout(drawWiz,0);return}
+  if(d.asg){toggleAsk(d.asg,d.k);return}
   if(d.wall){list().forEach(x=>{if(!x.inAlbum)onRec(x.id,true)});wz.step=2;drawWiz();return}
   if(d.wpick){wz.picking=true;pickMode=d.wpick;drawWiz();return}
   if(d.wx){const id=d.wx;wz.q=wz.q.filter(x=>x.id!==id);if(songs[id])delSong(id);if(album.firstUp===id)album.firstUp=null;drawWiz()}
