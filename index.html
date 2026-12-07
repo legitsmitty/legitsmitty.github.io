@@ -235,7 +235,7 @@
   <div class="xp-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span></div>
   <div class="xp-addr"><b>Address</b><span>C:\Smitty\Playlists</span></div>
   <div class="explorer">
-    <a href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Listen</span></a>
+    <a id="pllisten" href="https://open.spotify.com/playlist/4sffuIrWqpitvPckm5y5F0" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Listen</span></a>
     <a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#folder"/></svg><span class="lbl">Submit a song</span></a>
   </div>
   <div class="xp-status"><span>2 objects</span><span>Indie Twang &amp; Beyond</span></div>
@@ -413,6 +413,8 @@
     return open;
   }
   app("plwin", "pltask", ["plbtn"], {width: 360});
+  // Listen folder: bring the media player back (even after it's been X'd out) instead of leaving for Spotify
+  document.getElementById("pllisten").addEventListener("click", function(e){ e.preventDefault(); setMin(false); });
   // Pinball: load the game when the window opens, unload it on close
   var game = document.getElementById("pbframe");
   // Pinball volume knob: drag up/down, scroll, or arrow keys. Remembered between visits.
