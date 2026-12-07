@@ -555,7 +555,7 @@ document.getElementById("form").addEventListener("submit", function(e){
   scores.push(entry);
   scores.sort(function(a,b){ return b.score - a.score; }); scores = scores.slice(0,10); Board.save(scores);
   enterEl.hidden = true; say("SAVED!", 1.5); jingle();
-  Board.push(entry).then(function(){ showBoard(); });
+  Board.push(entry).then(function(){ showBoard(); try { if (parent !== window) parent.postMessage("pinball-scores", location.origin); } catch(e){} });
 });
 document.getElementById("fskip").addEventListener("click", function(){ enterEl.hidden = true; showBoard(); });
 document.getElementById("again").addEventListener("click", function(){ boardEl.hidden = true; cv.focus(); start(); });
