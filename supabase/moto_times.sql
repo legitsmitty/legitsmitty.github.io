@@ -1,0 +1,3 @@
+-- Legit Smitty Moto best times (applied to the smitty-pinball project, Dec 7 2026).
+-- Table moto_times(name, location, vehicle bike/atv/truck, ms 15000-600000); anyone can read;
+-- writes only through submit_moto_time(p_name, p_location, p_vehicle, p_ms): no links, 20 a minute max.

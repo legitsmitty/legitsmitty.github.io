@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Legit Smitty Moto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  body{display:flex;align-items:center;justify-content:center;font-family:"Press Start 2P",monospace}
+  .wrap{position:relative}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;outline:none}
+  .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,3,15,.6);overflow:auto}
+  .ov[hidden]{display:none}
+  .card{text-align:center;color:#e9d5ff;background:#120728;border:3px solid #7c3aed;box-shadow:0 0 0 3px #000,0 0 24px rgba(124,58,237,.6);padding:12px 14px;width:min(92%,560px);box-sizing:border-box;max-height:96%;overflow:auto}
+  .card h1{margin:0 0 6px;font-size:clamp(10px,3.2vmin,20px);color:#ffd23f;font-weight:400;line-height:1.4;text-shadow:2px 2px 0 #7a2e00}
+  .card p{margin:0 0 8px;font-size:clamp(6px,1.7vmin,10px);line-height:1.8}
+  .card .big{color:#ff9b3d;font-size:clamp(14px,5vmin,34px);margin:4px 0 8px}
+  .pick{display:flex;gap:8px;justify-content:center;margin:6px 0 8px}
+  .pick button{flex:1;max-width:170px;font:inherit;font-size:clamp(6px,1.6vmin,10px);line-height:1.7;color:#e9d5ff;background:#2a1457;border:0;padding:8px 4px 6px;cursor:pointer;box-shadow:inset -3px -3px 0 #170a33,inset 3px 3px 0 #5b2fb8}
+  .pick button:hover,.pick button:focus-visible{background:#5b2fb8;outline:none}
+  .pick button.on{background:#ffd23f;color:#120728;box-shadow:inset -3px -3px 0 #b8860b}
+  .pick canvas{width:100%;height:auto;margin:0 auto 4px;max-width:96px}
+  .pick b{display:block;font-weight:400;font-size:clamp(7px,1.9vmin,12px);margin-bottom:3px}
+  .pick i{display:block;font-style:normal;opacity:.85}
+  .go{font:inherit;font-size:clamp(8px,2.2vmin,13px);color:#120728;background:#ffd23f;border:0;padding:10px 18px;cursor:pointer;box-shadow:inset -3px -3px 0 #b8860b;margin:4px 4px 0}
+  .go.alt{background:#5b2fb8;color:#e9d5ff;box-shadow:inset -3px -3px 0 #3b1d73}
+  .go:focus-visible{outline:2px dashed #fff;outline-offset:2px}
+  .how{font-size:clamp(5px,1.4vmin,8px);line-height:1.9;color:#a78bfa;margin:8px 0 0}
+  .card input{font:inherit;font-size:clamp(7px,1.8vmin,11px);width:100%;box-sizing:border-box;color:#fff;background:#000;border:2px solid #5b2fb8;padding:7px;margin:3px 0;outline:none;text-align:center;text-transform:uppercase}
+  .card input:focus{border-color:#ffd23f}
+  .err{color:#ff6b6b;font-size:clamp(6px,1.5vmin,9px);min-height:1.4em}
+  ol.lb{list-style:none;margin:6px 0 6px;padding:0;text-align:left;font-size:clamp(6px,1.6vmin,9px);line-height:1.6}
+  ol.lb li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:2px dotted #3b1d73}
+  ol.lb li.me{color:#7cf27c}
+  ol.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  ol.lb .sc{color:#ff9b3d;white-space:nowrap}
+  ol.lb .lc{color:#a78bfa}
+  /* touch controls */
+  .pad{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:none}
+  .pad.l{left:calc(8px + env(safe-area-inset-left))}.pad.r{right:calc(8px + env(safe-area-inset-right))}
+  .pad button{pointer-events:auto;width:clamp(46px,13vmin,74px);height:clamp(46px,13vmin,74px);border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(18,7,40,.45);color:#fff;
+    font:clamp(14px,4vmin,24px)/1 "Press Start 2P",monospace;touch-action:none;display:flex;align-items:center;justify-content:center;padding:0}
+  .pad button.on{background:rgba(255,210,63,.55);border-color:#ffd23f}
+  .pad button small{font-size:clamp(5px,1.4vmin,8px);display:block;margin-top:3px}
+  .pad[hidden]{display:none}
+  .hud-btn{position:fixed;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));font:clamp(6px,1.6vmin,9px) "Press Start 2P",monospace;color:#e9d5ff;background:rgba(18,7,40,.6);border:2px solid #5b2fb8;padding:5px 7px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <canvas id="c" width="320" height="180" tabindex="0" aria-label="Legit Smitty Moto. Right arrow or D: gas. Left arrow or A: brake. Up or W: lean back. Down or S: lean forward."></canvas>
+  <button type="button" class="hud-btn" id="mute" aria-label="Sound on or off">SOUND ON</button>
+  <div class="pad l" id="padl" hidden>
+    <button type="button" data-k="back" aria-label="Lean back">&#8630;<small>BACK</small></button>
+    <button type="button" data-k="fwd" aria-label="Lean forward">&#8631;<small>FWD</small></button>
+  </div>
+  <div class="pad r" id="padr" hidden>
+    <button type="button" data-k="brake" aria-label="Brake">&#9664;<small>BRAKE</small></button>
+    <button type="button" data-k="gas" aria-label="Gas">&#9654;<small>GAS</small></button>
+  </div>
+
+  <div class="ov" id="menu">
+    <div class="card">
+      <h1>LEGIT SMITTY MOTO</h1>
+      <p>PICK YOUR RIDE</p>
+      <div class="pick" id="pick"></div>
+      <button type="button" class="go" id="start">RIDE!</button>
+      <button type="button" class="go alt" id="board">BEST TIMES</button>
+      <p class="how" id="how"></p>
+      <p class="how" id="turn" hidden>TIP: TURN YOUR PHONE SIDEWAYS FOR A BIGGER TRACK</p>
+    </div>
+  </div>
+
+  <div class="ov" id="done" hidden>
+    <div class="card">
+      <h1 id="dtitle">FINISHED!</h1>
+      <div class="big" id="dtime">0:00.00</div>
+      <form id="dform" autocomplete="off">
+        <input id="dname" maxlength="14" placeholder="YOUR NAME" required>
+        <input id="dloc" maxlength="24" placeholder="WHERE YA FROM? (OPTIONAL)">
+        <div class="err" id="derr"></div>
+        <button type="submit" class="go">SAVE TIME</button>
+        <button type="button" class="go alt" id="dskip">SKIP</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="ov" id="lb" hidden>
+    <div class="card">
+      <h1>BEST TIMES</h1>
+      <p id="lbtrack"></p>
+      <ol class="lb" id="lblist"><li>LOADING...</li></ol>
+      <button type="button" class="go" id="again">RIDE AGAIN</button>
+      <button type="button" class="go alt" id="lbmenu">CHANGE RIDE</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var W = 320, H = 180;
+var cv = document.getElementById("c"), ctx = cv.getContext("2d"), wrap = document.getElementById("wrap");
+ctx.imageSmoothingEnabled = false;
+var touch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+
+function fit(){
+  var vw = innerWidth, vh = innerHeight;
+  var t = document.getElementById("turn"); if (t) t.hidden = !(touch && vh > vw && window === window.top);
+  var s = Math.min(vw / W, vh / H);
+  if (s >= 2) s = Math.floor(s * 2) / 2;
+  var w = Math.floor(W * s), h = Math.floor(H * s);
+  cv.style.width = w + "px"; cv.style.height = h + "px"; wrap.style.width = w + "px"; wrap.style.height = h + "px";
+}
+addEventListener("resize", fit); fit();
+
+// ---------- the three rides ----------
+var RIDES = {
+  bike:  {name: "DIRT BIKE", acc: 230, top: 205, brake: 300, lean: 9.5, tol: 0.62, drag: 0.35, bounce: .28, desc: "FAST, FLIPPY, TOUCHY LANDINGS"},
+  atv:   {name: "ATV",       acc: 190, top: 180, brake: 320, lean: 6.5, tol: 0.95, drag: 0.40, bounce: .22, desc: "STEADY, FORGIVING"},
+  truck: {name: "TRUCK",     acc: 175, top: 195, brake: 340, lean: 3.8, tol: 1.35, drag: 0.32, bounce: .16, desc: "SLOW OFF THE LINE, LANDS ANYTHING"}
+};
+var ride = "bike";
+try { var sr = localStorage.getItem("smittyMotoRide"); if (RIDES[sr]) ride = sr; } catch(e){}
+
+// ---------- pixel sprites (drawn once, rotated as images) ----------
+// each sprite is drawn into its own little canvas; wheels are separate so they can spin
+function sprite(w, h, draw){ var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); draw(function(px, py, pw, ph, col){ x.fillStyle = col; x.fillRect(px, py, pw, ph); }); return c; }
+var K = "#1a1420", SKIN = "#f1c19a", CAP = "#d62828", SHIRT = "#f4f1ea", JEANS = "#2f5aa8";
+function rider(r, x, y){ // x,y = seat position (bottom of the hips)
+  r(x - 1, y - 12, 5, 2, CAP); r(x + 3, y - 11, 3, 1, CAP);           // cap + bill
+  r(x, y - 10, 4, 3, SKIN); r(x + 2, y - 9, 1, 1, K);                    // face + eye
+  r(x - 1, y - 7, 5, 5, SHIRT); r(x + 3, y - 6, 4, 2, SHIRT);            // body + arm forward
+  r(x + 6, y - 6, 1, 2, SKIN);                                           // hand
+  r(x - 1, y - 2, 5, 2, JEANS); r(x + 3, y - 1, 2, 3, JEANS);            // lap + shin
+  r(x + 3, y + 2, 3, 1, K);                                              // boot
+}
+var SPR = {
+  bike: {body: sprite(26, 20, function(r){
+      r(5, 12, 16, 2, "#c8102e"); r(14, 9, 6, 3, "#c8102e"); r(8, 10, 7, 2, "#e8e8e8");   // frame, tank, seat
+      r(19, 7, 2, 6, "#8d8a7c"); r(18, 6, 4, 1, K);                                        // fork + bars
+      r(4, 13, 3, 1, "#8d8a7c"); r(9, 14, 6, 1, "#6b6f78");                               // swingarm, engine
+      r(20, 11, 4, 2, "#c8102e");                                                          // front fender
+      rider(r, 9, 10);
+    }), wheel: 6, wx: [6, 20], wy: 15, cx: 13, cy: 15},
+  atv: {body: sprite(28, 20, function(r){
+      r(3, 11, 22, 4, "#2e9e4f"); r(5, 10, 6, 1, "#2e9e4f"); r(18, 10, 6, 1, "#2e9e4f");   // body + fenders
+      r(9, 9, 8, 2, "#1a1420"); r(20, 7, 2, 4, "#8d8a7c"); r(19, 6, 4, 1, K);              // seat, steering
+      r(2, 14, 24, 1, "#1f6b33"); r(24, 11, 2, 2, "#ffd23f");                              // skid + headlight
+      rider(r, 11, 9);
+    }), wheel: 7, wx: [6, 22], wy: 15, cx: 14, cy: 15},
+  truck: {body: sprite(40, 22, function(r){
+      r(2, 10, 36, 6, "#b22222"); r(2, 9, 16, 1, "#b22222");                               // bed + body
+      r(17, 3, 12, 7, "#b22222"); r(19, 4, 8, 5, "#9ad0ec"); r(22, 5, 3, 3, SKIN); r(21, 4, 5, 1, CAP); // cab, window, driver
+      r(29, 7, 9, 3, "#b22222"); r(36, 9, 2, 2, "#ffd23f"); r(1, 11, 1, 2, "#ff3b3b");    // hood, headlight, tail
+      r(2, 13, 36, 1, "#e8e8e8"); r(3, 16, 34, 1, "#6b6f78");                              // stripe, frame
+      r(4, 8, 12, 1, "#7a1414");                                                           // bed rail
+    }), wheel: 8, wx: [9, 31], wy: 17, cx: 20, cy: 17}
+};
+function wheelSprite(d){ return sprite(d, d, function(r){
+  var R = d / 2;
+  for (var y = 0; y < d; y++) for (var x = 0; x < d; x++){
+    var dx = x + .5 - R, dy = y + .5 - R, q = Math.sqrt(dx*dx + dy*dy);
+    if (q <= R) r(x, y, 1, 1, q > R - 1.6 ? "#1a1420" : q > R - 2.4 ? "#3a3d45" : "#8d8a7c");
+  }
+  r(Math.floor(R) - 1, 0, 2, 2, "#5a3a1e");                           // a mud chunk so you can see it spin
+}); }
+Object.keys(SPR).forEach(function(k){ SPR[k].wimg = wheelSprite(SPR[k].wheel); });
+
+// ---------- the track (same every time so times compare) ----------
+var STEP = 4, BASE = 150, pts = [], FINISH = 0;
+(function build(){
+  var segs = [];
+  function seg(len, fn){ segs.push({len: len, fn: fn}); }
+  function flat(len){ seg(len, function(t, h0){ return h0; }); }
+  function slope(len, rise){ seg(len, function(t, h0){ return h0 + rise * t; }); }
+  function ramp(len, rise){ seg(len, function(t, h0){ return h0 + rise * (t * t * .35 + t * .65); }); }
+  function bumps(len, amp, per){ seg(len, function(t, h0){ return h0 + Math.abs(Math.sin(t * len / per * Math.PI)) * amp; }); }
+  function hill(len, amp){ seg(len, function(t, h0){ return h0 + Math.sin(t * Math.PI) * amp; }); }
+  // the course: warm-up, whoops, a couple kickers, a tabletop, a step-up, a big double, and home
+  flat(260); hill(160, 18); flat(80); bumps(240, 7, 34); flat(60);
+  ramp(70, 30); slope(40, -10); slope(30, -20); flat(120);                 // first kicker into a soft landing
+  hill(200, 34); flat(70);
+  ramp(80, 42); flat(110); slope(70, -42); flat(100);                      // tabletop
+  bumps(200, 9, 40); flat(50);
+  ramp(60, 26); flat(30); flat(120); slope(60, 18); flat(60); slope(60, -44); flat(100);   // step-up and down
+  hill(140, -16); flat(60); hill(240, 46); flat(80);
+  ramp(90, 50); slope(18, -10); flat(150); slope(26, 4); slope(90, -44); flat(120);   // the big double
+  bumps(300, 8, 30); flat(60); hill(180, 26); flat(70);
+  ramp(70, 34); slope(40, -14); slope(50, -20); flat(260 + W);             // last jump to the line
+  var h = 0, total = 0;
+  segs.forEach(function(sg){
+    var n = Math.round(sg.len / STEP);
+    for (var j = 0; j < n; j++) pts.push(BASE - sg.fn(j / n, h));
+    h = sg.fn(1, h); total += n * STEP;
+  });
+  pts.push(BASE - h);
+  FINISH = total - W - 200;
+})();
+function groundY(x){ var i = Math.max(0, Math.min(pts.length - 2, Math.floor(x / STEP))), f = x / STEP - i; f = Math.max(0, Math.min(1, f)); return pts[i] * (1 - f) + pts[i + 1] * f; }
+function groundA(x){ return Math.atan2(groundY(x + 3) - groundY(x - 3), 6); }
+
+// ---------- state ----------
+var state = "menu", p = null, t0 = 0, elapsed = 0, crashT = 0, countT = 0, camX = 0, best = null;
+var keys = {gas: false, brake: false, back: false, fwd: false};
+var dust = [], flips = 0, airSpin = 0, msg = "", msgT = 0;
+function reset(){
+  var r = RIDES[ride];
+  p = {x: 40, y: groundY(40), vx: 0, vy: 0, s: 0, a: 0, av: 0, ground: true, spin: 0, r: r, lastSafe: 40, crashed: false};
+  elapsed = 0; camX = 0; dust = []; flips = 0; airSpin = 0; msg = ""; msgT = 0;
+}
+function wrapA(a){ while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+function say(t, d){ msg = t; msgT = d || 1.2; }
+
+// ---------- physics (fixed 120 Hz steps) ----------
+var G = 430, DT = 1 / 120;
+function step(){
+  if (state === "count"){ countT -= DT; if (countT <= 0){ state = "race"; t0 = performance.now(); sfx.go(); } return; }
+  if (state !== "race" && state !== "crash") return;
+  if (state === "race") elapsed += DT;
+  if (state === "crash"){
+    crashT -= DT; p.vx *= .97; p.vy += G * DT; p.x += p.vx * DT; p.y = Math.min(p.y + p.vy * DT, groundY(p.x)); p.a += p.av * DT; p.av *= .97;
+    if (crashT <= 0){ // back on the bike, a little behind where it went wrong
+      var bx = Math.max(40, p.lastSafe - 30);
+      while (bx > 40 && Math.abs(groundA(bx)) > .12) bx -= 4;   // restart somewhere flat
+      p.x = bx; p.y = groundY(bx); p.vx = p.vy = p.s = 0; p.a = groundA(bx); p.av = 0; p.ground = true; p.crashed = false; state = "race";
+    }
+    return;
+  }
+  var r = p.r, ga, gy;
+  if (p.ground){
+    ga = groundA(p.x);
+    var thr = keys.gas ? r.acc : 0, br = keys.brake ? (p.s > 0 ? r.brake : r.acc * .5) : 0;
+    p.s += (thr - br + G * Math.sin(ga) * .5 - r.drag * p.s - (p.s > 0 ? 6 : p.s < 0 ? -6 : 0)) * DT;
+    if (Math.abs(p.s) < 2 && !keys.gas && !keys.brake) p.s = 0;
+    p.s = Math.max(-60, Math.min(r.top, p.s));
+    p.vx = p.s * Math.cos(ga); p.vy = p.s * Math.sin(ga);
+    // wheelies and nose-downs on the ground (looks only, eases back)
+    var want = ga + (keys.back ? -.32 : 0) + (keys.fwd ? .12 : 0);
+    p.a += (want - p.a) * Math.min(1, 10 * DT);
+    p.av = 0;
+    p.lastSafe = p.x;
+  } else {
+    // in the air: lean to rotate
+    var lean = (keys.back ? -1 : 0) + (keys.fwd ? 1 : 0);
+    p.av += lean * r.lean * DT * 6; p.av *= .985; p.av = Math.max(-7, Math.min(7, p.av));
+    p.a += p.av * DT; airSpin += p.av * DT;
+  }
+  p.vy += G * DT;
+  p.x += p.vx * DT; p.y += p.vy * DT;
+  if (p.x < 20){ p.x = 20; p.vx = Math.max(0, p.vx); p.s = Math.max(0, p.s); }
+  gy = groundY(p.x); ga = groundA(p.x);
+  var leave = false;
+  if (p.ground){
+    // the dirt drops away faster than the ride can follow (a lip or a crest): launch
+    var need = Math.tan(ga) * p.vx;
+    if (p.vy < need - 28 && p.y < gy) leave = true;
+  }
+  if (!leave && p.y >= gy - (p.ground ? 2.5 : 0)){
+    if (!p.ground){
+      // landing: is the ride lined up with the dirt?
+      var off = Math.abs(wrapA(p.a - ga)), impact = p.vy * Math.cos(ga) - p.vx * Math.sin(ga);
+      if (off > r.tol || impact > 330 + r.tol * 120){ crash(); return; }
+      var sp = p.vx * Math.cos(ga) + p.vy * Math.sin(ga);
+      p.s = sp * (1 - off * .6); p.a = ga + (p.a - ga) * .3;
+      var n = Math.round(Math.abs(airSpin) / (Math.PI * 2));
+      if (n >= 1){ say(n > 1 ? n + "X FLIP!!" : "FLIP!", 1.6); sfx.flip(); }
+      else if (off < .12 && impact > 120) say("CLEAN!", .9);
+      airSpin = 0; sfx.land(Math.min(1, impact / 300));
+      for (var i = 0; i < 6; i++) dust.push({x: p.x + (Math.random() - .5) * 16, y: gy, vx: (Math.random() - .5) * 60 - p.vx * .1, vy: -Math.random() * 50, l: 1});
+    }
+    p.y = gy; p.ground = true;
+  } else if (p.ground){
+    p.ground = false; airSpin = 0; p.av = 0;
+  }
+  // tipping over backwards on the ground also counts as a wreck
+  if (p.ground && Math.abs(wrapA(p.a - groundA(p.x))) > 1.4){ crash(); return; }
+  if (p.ground && keys.gas && Math.random() < .3 && p.s > 40) dust.push({x: p.x - 10, y: gy, vx: -p.s * .25, vy: -Math.random() * 30, l: .7});
+  p.spin += p.s * DT / (SPR[ride].wheel / 2);
+  if (p.x >= FINISH){ finish(); }
+}
+function crash(){
+  state = "crash"; crashT = 1.3; p.crashed = true; p.av = (Math.random() < .5 ? -1 : 1) * 8; p.vx *= .4; p.vy = -80;
+  say(["WIPEOUT!", "EAT DIRT", "OOF", "THAT'LL LEAVE A MARK"][Math.floor(Math.random() * 4)], 1.3); sfx.crash();
+  for (var i = 0; i < 14; i++) dust.push({x: p.x, y: groundY(p.x), vx: (Math.random() - .5) * 140, vy: -Math.random() * 110, l: 1.2});
+}
+function finish(){
+  state = "done"; sfx.finish();
+  var ms = Math.round(elapsed * 1000);
+  document.getElementById("dtime").textContent = fmt(ms);
+  document.getElementById("dtitle").textContent = RIDES[ride].name + " FINISHED!";
+  lastMs = ms;
+  var n = document.getElementById("dname"), l = document.getElementById("dloc");
+  try { n.value = localStorage.getItem("smittyUser") || localStorage.getItem("smittyMotoName") || ""; l.value = localStorage.getItem("smittyPinballLoc") || ""; } catch(e){}
+  document.getElementById("derr").textContent = "";
+  document.getElementById("done").hidden = false; setPads(false);
+}
+var lastMs = 0;
+function fmt(ms){ var m = Math.floor(ms / 60000), s = (ms % 60000) / 1000; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(2); }
+
+// ---------- drawing ----------
+var STARS = []; for (var i = 0; i < 60; i++) STARS.push([Math.random() * W * 3, Math.random() * 90, Math.random() < .2 ? 2 : 1]);
+var FAR = [], NEAR = []; for (var i = 0; i < 400; i++){ FAR.push(60 + Math.sin(i * .21) * 10 + Math.sin(i * .07) * 14); NEAR.push(92 + Math.sin(i * .33 + 1) * 8 + Math.sin(i * .11) * 10); }
+function draw(){
+  var target = p ? p.x - 110 + Math.max(0, p.vx) * .25 : 0;
+  camX += (target - camX) * .12; camX = Math.max(0, camX);
+  // sky
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#120728"); g.addColorStop(1, "#3b1d73");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#e9d5ff"; STARS.forEach(function(s){ var x = ((s[0] - camX * .05) % (W * 3) + W * 3) % (W * 3); if (x < W) ctx.fillRect(Math.floor(x), s[1], s[2], s[2]); });
+  ctx.fillStyle = "#ffe8a3"; for (var my = -6; my <= 6; my++){ var mw = Math.round(Math.sqrt(36 - my * my)); ctx.fillRect(256 - mw, 24 + my, mw * 2, 1); }   // moon
+  ctx.fillStyle = "#e8cf86"; ctx.fillRect(253, 21, 2, 2); ctx.fillRect(258, 26, 3, 2);
+  // far hills + near hills (parallax)
+  hills(FAR, .15, "#2a1457", 8); hills(NEAR, .35, "#1d0f3d", 6);
+  // ground
+  var x0 = Math.floor(camX / STEP), xs;
+  ctx.fillStyle = "#5a3418";
+  for (var i = x0; i < x0 + W / STEP + 2 && i < pts.length; i++){ xs = Math.floor(i * STEP - camX); ctx.fillRect(xs, Math.floor(pts[i]), STEP, H); }
+  ctx.fillStyle = "#3e2210";
+  for (var i = x0; i < x0 + W / STEP + 2 && i < pts.length; i++){ if (i % 3) continue; xs = Math.floor(i * STEP - camX); ctx.fillRect(xs, Math.floor(pts[i]) + 8 + (i * 7) % 11, 2, 2); }
+  ctx.fillStyle = "#2e9e4f";
+  for (var i = x0; i < x0 + W / STEP + 2 && i < pts.length; i++){ xs = Math.floor(i * STEP - camX); ctx.fillRect(xs, Math.floor(pts[i]) - 1, STEP, 2); }
+  // fence posts, start banner, finish line
+  ctx.fillStyle = "#6b4220";
+  for (var fx = Math.floor(camX / 60) * 60; fx < camX + W; fx += 60){ var gy = groundY(fx + 30); ctx.fillRect(Math.floor(fx + 30 - camX), Math.floor(gy) - 12, 2, 11); }
+  banner(30, "LEGIT SMITTY MOTO");
+  flag(FINISH);
+  // dust
+  dust.forEach(function(d){ ctx.fillStyle = "rgba(160,110,60," + Math.max(0, d.l).toFixed(2) + ")"; ctx.fillRect(Math.floor(d.x - camX), Math.floor(d.y), 2, 2); });
+  // the ride
+  if (p) drawRide();
+  // HUD
+  ctx.font = "8px 'Press Start 2P', monospace"; ctx.textBaseline = "top";
+  if (state === "race" || state === "crash" || state === "count"){
+    txt(fmt(Math.round(elapsed * 1000)), 6, 6, "#ffd23f");
+    var prog = Math.max(0, Math.min(1, (p.x - 40) / (FINISH - 40)));
+    ctx.fillStyle = "#120728"; ctx.fillRect(6, 18, 80, 5); ctx.fillStyle = "#7cf27c"; ctx.fillRect(7, 19, Math.round(78 * prog), 3);
+    if (best) txt("BEST " + fmt(best), 6, 27, "#a78bfa", 6);
+  }
+  if (state === "count"){ var n = Math.ceil(countT); ctx.font = "24px 'Press Start 2P', monospace"; txt(n > 0 ? String(n) : "GO!", W / 2 - 12, 60, "#ffd23f"); }
+  if (msgT > 0){ ctx.font = "10px 'Press Start 2P', monospace"; var w = ctx.measureText(msg).width; txt(msg, Math.floor(W / 2 - w / 2), 44, "#ff9b3d"); }
+}
+function txt(t, x, y, c, size){ if (size) ctx.font = size + "px 'Press Start 2P', monospace"; ctx.fillStyle = "#000"; ctx.fillText(t, x + 1, y + 1); ctx.fillStyle = c; ctx.fillText(t, x, y); if (size) ctx.font = "8px 'Press Start 2P', monospace"; }
+function hills(arr, k, col, w){
+  ctx.fillStyle = col; var off = camX * k;
+  for (var x = 0; x < W + w; x += w){ var i = Math.floor((x + off) / w) % arr.length; ctx.fillRect(x - (off % w), Math.floor(arr[(i + arr.length) % arr.length]), w, H); }
+}
+function banner(wx, text){
+  var x = Math.floor(wx - camX); if (x > W || x < -160) return;
+  var gy = Math.floor(groundY(wx)), gy2 = Math.floor(groundY(wx + 140));
+  ctx.fillStyle = "#8d8a7c"; ctx.fillRect(x, gy - 46, 2, 46); ctx.fillRect(x + 140, gy2 - 46, 2, 46);
+  ctx.fillStyle = "#c8102e"; ctx.fillRect(x, gy - 46, 142, 12);
+  ctx.font = "6px 'Press Start 2P', monospace"; ctx.fillStyle = "#ffd23f"; ctx.fillText(text, x + 21, gy - 43);
+}
+function flag(wx){
+  var x = Math.floor(wx - camX); if (x > W + 10 || x < -40) return;
+  var gy = Math.floor(groundY(wx));
+  for (var yy = 0; yy < 70; yy += 4) for (var xx = 0; xx < 4; xx += 2){ ctx.fillStyle = ((yy / 4 + xx / 2) % 2) ? "#fff" : "#111"; ctx.fillRect(x + xx, gy - 70 + yy, 2, 4); }
+  ctx.fillStyle = "#8d8a7c"; ctx.fillRect(x + 30, gy - 56, 2, 56);
+  for (var yy = 0; yy < 12; yy += 3) for (var xx = 0; xx < 18; xx += 3){ ctx.fillStyle = ((yy / 3 + xx / 3) % 2) ? "#fff" : "#111"; ctx.fillRect(x + 32 + xx, gy - 56 + yy, 3, 3); }
+  ctx.font = "6px 'Press Start 2P', monospace"; ctx.fillStyle = "#ffd23f"; ctx.fillText("FINISH", x - 4, gy - 80);
+}
+function drawRide(){
+  var S = SPR[ride], b = S.body, x = p.x - camX, y = p.y;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.rotate(p.a);
+  // body sits so its wheel line touches the ground
+  ctx.drawImage(b, -S.cx, -S.cy - S.wheel / 2);
+  S.wx.forEach(function(wx){
+    ctx.save(); ctx.translate(wx - S.cx, S.wy - S.cy - S.wheel / 2); ctx.rotate(p.spin);
+    ctx.drawImage(S.wimg, -S.wheel / 2, -S.wheel / 2); ctx.restore();
+  });
+  ctx.restore();
+}
+
+// ---------- sound ----------
+var ac = null, eng = null, engG = null, muted = false;
+try { muted = localStorage.getItem("smittyMotoMute") === "1"; } catch(e){}
+function audio(){
+  if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; } }
+  if (ac.state === "suspended") ac.resume();
+  if (!eng){
+    eng = ac.createOscillator(); eng.type = "sawtooth"; var lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700;
+    engG = ac.createGain(); engG.gain.value = 0; eng.connect(lp); lp.connect(engG); engG.connect(ac.destination); eng.start();
+  }
+}
+function tone(f, d, type, vol, slide){
+  if (!ac || muted) return; var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type || "square"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(vol || .05, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+function noise(d, vol){
+  if (!ac || muted) return; var n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0);
+  for (var i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol || .08; s.connect(g); g.connect(ac.destination); s.start();
+}
+var sfx = {
+  beep: function(){ tone(440, .12, "square", .05); },
+  go: function(){ tone(880, .25, "square", .06); },
+  land: function(k){ noise(.08 + k * .1, .05 + k * .1); tone(90, .1, "triangle", .08 * k + .02, 50); },
+  crash: function(){ noise(.45, .18); tone(160, .4, "sawtooth", .06, 40); },
+  flip: function(){ [659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .1, "square", .05); }, i * 70); }); },
+  finish: function(){ [523, 659, 784, 1047, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .14, "square", .05); }, i * 100); }); }
+};
+function engine(){
+  if (!eng || !ac) return;
+  var on = !muted && (state === "race" || state === "count") && p, sp = p ? Math.abs(p.ground ? p.s : Math.hypot(p.vx, p.vy)) : 0;
+  var base = ride === "truck" ? 38 : ride === "atv" ? 52 : 62;
+  eng.frequency.setTargetAtTime(base + sp * (ride === "truck" ? .35 : .55) + (keys.gas ? 18 : 0), ac.currentTime, .05);
+  engG.gain.setTargetAtTime(on ? (keys.gas ? .05 : .025) : 0, ac.currentTime, .08);
+}
+var muteBtn = document.getElementById("mute");
+function showMute(){ muteBtn.textContent = muted ? "SOUND OFF" : "SOUND ON"; }
+showMute();
+muteBtn.addEventListener("click", function(e){ e.stopPropagation(); muted = !muted; try { localStorage.setItem("smittyMotoMute", muted ? "1" : "0"); } catch(err){} showMute(); audio(); cv.focus(); });
+window.setVolume = function(v){ /* the desktop window can turn it down; here it just mutes at zero */ muted = v <= 0; showMute(); };
+
+// ---------- loop ----------
+var last = performance.now(), acc = 0;
+function frame(now){
+  var dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt;
+  while (acc >= DT){ step(); acc -= DT; }
+  dust.forEach(function(d){ d.vy += 200 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.l -= dt * 1.4; }); dust = dust.filter(function(d){ return d.l > 0; });
+  if (msgT > 0) msgT -= dt;
+  draw(); engine();
+  requestAnimationFrame(frame);
+}
+reset(); requestAnimationFrame(frame);
+document.addEventListener("visibilitychange", function(){ if (document.hidden && ac) ac.suspend(); else if (ac && !muted) ac.resume(); });
+
+// ---------- input: keyboard ----------
+var KEYMAP = {ArrowRight: "gas", KeyD: "gas", Space: "gas", ArrowLeft: "brake", KeyA: "brake", ArrowUp: "back", KeyW: "back", ArrowDown: "fwd", KeyS: "fwd"};
+function typing(e){ var t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"); }
+addEventListener("keydown", function(e){
+  if (typing(e)) return;
+  var k = KEYMAP[e.code]; if (k){ keys[k] = true; e.preventDefault(); audio(); }
+  if (e.code === "Enter" && !document.getElementById("menu").hidden){ startRace(); e.preventDefault(); }
+  if (e.code === "KeyR" && (state === "race" || state === "crash")){ startRace(); }
+});
+addEventListener("keyup", function(e){ var k = KEYMAP[e.code]; if (k){ keys[k] = false; e.preventDefault(); } });
+addEventListener("blur", function(){ for (var k in keys) keys[k] = false; });
+
+// ---------- input: touch buttons (multi-touch, iPhone friendly) ----------
+var padl = document.getElementById("padl"), padr = document.getElementById("padr");
+function setPads(on){ padl.hidden = padr.hidden = !(on && touch); }
+[].forEach.call(document.querySelectorAll(".pad button"), function(b){
+  var k = b.dataset.k;
+  function down(e){ e.preventDefault(); keys[k] = true; b.classList.add("on"); audio(); try { b.setPointerCapture(e.pointerId); } catch(err){} }
+  function up(e){ e.preventDefault(); keys[k] = false; b.classList.remove("on"); }
+  b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up);
+  b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+});
+// no pinch-zoom or double-tap zoom while racing on iPhone
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+var lastTap = 0; document.addEventListener("touchend", function(e){ var n = Date.now(); if (n - lastTap < 350 && !typing(e)) e.preventDefault(); lastTap = n; }, {passive: false});
+
+// ---------- menus ----------
+var pick = document.getElementById("pick");
+Object.keys(RIDES).forEach(function(k){
+  var r = RIDES[k], b = document.createElement("button"); b.type = "button"; b.dataset.r = k;
+  var pc = document.createElement("canvas"), S = SPR[k]; pc.width = 44; pc.height = 26; var x = pc.getContext("2d"); x.imageSmoothingEnabled = false;
+  var ox = Math.floor((44 - S.body.width) / 2), oy = 26 - S.body.height - 2; x.drawImage(S.body, ox, oy);
+  S.wx.forEach(function(wx){ x.drawImage(S.wimg, ox + wx - S.wheel / 2, oy + S.wy - S.wheel / 2); });
+  b.appendChild(pc);
+  b.insertAdjacentHTML("beforeend", "<b>" + r.name + "</b><i>" + r.desc + "</i>");
+  b.addEventListener("click", function(){ choose(k); sfx.beep(); });
+  pick.appendChild(b);
+});
+function choose(k){ ride = k; try { localStorage.setItem("smittyMotoRide", k); } catch(e){} [].forEach.call(pick.children, function(b){ b.classList.toggle("on", b.dataset.r === k); }); reset(); loadBest(); }
+choose(ride);
+document.getElementById("how").innerHTML = touch
+  ? "GAS &#9654; AND BRAKE &#9664; ON THE RIGHT. LEAN BACK &#8630; AND FORWARD &#8631; ON THE LEFT.<br>LAND WITH YOUR WHEELS ON THE DIRT OR YOU EAT IT."
+  : "&#8594; / D GAS &nbsp; &#8592; / A BRAKE &nbsp; &#8593; / W LEAN BACK &nbsp; &#8595; / S LEAN FORWARD<br>LAND WITH YOUR WHEELS ON THE DIRT OR YOU EAT IT. R RESTARTS.";
+function startRace(){
+  audio(); reset(); hideAll(); state = "count"; countT = 3; sfx.beep();
+  var n = 3; (function tick(){ setTimeout(function(){ if (state !== "count") return; n--; if (n > 0) sfx.beep(); else return; tick(); }, 1000); })();
+  setPads(true); cv.focus();
+}
+function hideAll(){ ["menu", "done", "lb"].forEach(function(id){ document.getElementById(id).hidden = true; }); }
+function toMenu(){ hideAll(); state = "menu"; reset(); setPads(false); document.getElementById("menu").hidden = false; }
+document.getElementById("start").addEventListener("click", startRace);
+document.getElementById("board").addEventListener("click", function(){ showBoard(null); });
+document.getElementById("again").addEventListener("click", startRace);
+document.getElementById("lbmenu").addEventListener("click", toMenu);
+document.getElementById("dskip").addEventListener("click", function(){ showBoard(null); });
+window.smittyMoto = {menu: toMenu, ride: startRace, choose: choose, _finish: function(ms){ elapsed = ms / 1000; finish(); },
+    _peek: function(){ return {state: state, x: p.x, y: p.y, a: p.a, ground: p.ground, t: elapsed, fin: FINISH, ga: groundA(p.x), s: p.s, vy: p.vy}; }, _keys: keys};
+
+// ---------- shared best times ----------
+var SB = "https://xrodirstkmajihdfjmoe.supabase.co", KEY = "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC", HDR = {"apikey": KEY, "Content-Type": "application/json"};
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function loadBest(){
+  best = null; try { var b = JSON.parse(localStorage.getItem("smittyMotoBest") || "{}"); best = b[ride] || null; } catch(e){}
+}
+function saveLocalBest(ms){ try { var b = JSON.parse(localStorage.getItem("smittyMotoBest") || "{}"); if (!b[ride] || ms < b[ride]){ b[ride] = ms; localStorage.setItem("smittyMotoBest", JSON.stringify(b)); } } catch(e){} loadBest(); }
+var LABEL = {bike: "BIKE", atv: "ATV", truck: "TRUCK"};
+function showBoard(mine){
+  hideAll(); setPads(false); state = state === "done" ? "done" : "menu";
+  document.getElementById("lb").hidden = false;
+  document.getElementById("lbtrack").textContent = "ALL RIDES, ONE TRACK";
+  var ol = document.getElementById("lblist"); ol.innerHTML = "<li>LOADING...</li>";
+  fetch(SB + "/rest/v1/moto_times?select=name,location,vehicle,ms,created_at&order=ms.asc,created_at.asc&limit=10", {headers: HDR})
+    .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
+    .then(function(rows){
+      ol.innerHTML = rows.length ? rows.map(function(t, i){
+        var me = mine && t.ms === mine.ms && t.name === mine.name;
+        return '<li' + (me ? ' class="me"' : '') + '><span class="nm">' + (i + 1) + '. ' + esc(t.name) + (t.location ? ' <span class="lc">' + esc(t.location) + '</span>' : '') +
+          '</span><span class="sc">' + LABEL[t.vehicle] + ' ' + fmt(t.ms) + '</span></li>';
+      }).join("") : "<li>NO TIMES YET. BE THE FIRST.</li>";
+    }).catch(function(){ ol.innerHTML = "<li>TIMES WON'T LOAD RIGHT NOW.</li>"; });
+}
+var BAD = /(fuck|fuk|shit|bitch|cunt|dick|cock|puss|asshole|whore|slut|fag|nigg|retard|twat|porn|penis|vagina|rape|nazi|hitler)/i;
+function spammy(t){ return /(https?:\/\/|www\.|\.(com|net|org|io|co|xyz|ru|ly|gg|me)\b|@)/i.test(t) || /(\d[\s().-]*){7,}/.test(t); }
+document.getElementById("dform").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = document.getElementById("dname").value.trim().slice(0, 14) || "ANON";
+  var loc = document.getElementById("dloc").value.trim().replace(/\s+/g, " ").slice(0, 24);
+  var err = document.getElementById("derr");
+  if (BAD.test(name.replace(/[^a-z]/gi, "")) || BAD.test(loc.replace(/[^a-z]/gi, ""))){ err.textContent = "KEEP IT CLEAN. TRY AGAIN."; return; }
+  if (spammy(name) || spammy(loc)){ err.textContent = "NO LINKS OR NUMBERS."; return; }
+  try { localStorage.setItem("smittyMotoName", name); if (loc) localStorage.setItem("smittyPinballLoc", loc); } catch(err2){}
+  saveLocalBest(lastMs);
+  var mine = {name: name.toUpperCase() === name ? name : name, ms: lastMs};
+  fetch(SB + "/rest/v1/rpc/submit_moto_time", {method: "POST", headers: HDR, body: JSON.stringify({p_name: name, p_location: loc, p_vehicle: ride, p_ms: lastMs})})
+    .then(function(r){ if (!r.ok) throw r.status; }).catch(function(){})
+    .then(function(){ showBoard(mine); try { if (parent !== window) parent.postMessage("moto-times", location.origin); } catch(err3){} });
+});
+document.getElementById("dskip").addEventListener("click", function(){ saveLocalBest(lastMs); });
+})();
+</script>
+</body>
+</html>
