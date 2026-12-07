@@ -241,6 +241,10 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .snip[aria-pressed=true]{background:#7cf07c;box-shadow:inset 0 -2px 0 #3a8a3a,0 0 0 3px var(--ink)}
 .snip.sm{min-width:44px;min-height:36px;font-size:11px;padding:0 8px;flex:none}
 .snav{display:flex;align-items:center;gap:8px;margin:0 50px 12px 0;flex-wrap:wrap}.snav .b{max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.snav .b span{font-size:8px}.snav .lbl{margin-left:auto}.snav .b:last-child{margin-left:0}
+.snip.busy{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:#2a1452;box-shadow:0 0 0 3px var(--ink);cursor:progress;color:var(--gold)}
+.snip.busy i{width:6px;height:6px;background:var(--gold);animation:bub 1s steps(2) infinite}.snip.busy i:nth-child(2){animation-delay:.2s}.snip.busy i:nth-child(3){animation-delay:.4s}
+@keyframes bub{50%{transform:translateY(-4px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.snip.busy i{animation:none}}
 .snip.off{display:grid;place-items:center;background:none;box-shadow:none;color:var(--mut,#8a84a0);cursor:default}
 .pick1 .pick.on{background:#2fbf4f;box-shadow:inset -5px -5px 0 #1e7d36,inset 5px 5px 0 #8cf29a,0 0 0 3px var(--gold);color:var(--ink)}
 </style>
@@ -694,11 +698,14 @@ function pickerHTML(){
 }
 /* 1v1 audio snippets: 20 seconds from about a third of the way in */
 const SN={id:null,src:null,g:null,busy:null};
-function snipBtn(id,full){const s=songs[id],v=s&&curVer(s);if(!v)return full?'<span class="snip sm off" aria-label="No audio yet">--</span>':'<span class="snip off">NO AUDIO YET</span>';const on=SN.id===id;
-  if(full)return '<button class="snip sm" type="button" data-snip="'+esc(id)+'" data-full="1" aria-pressed="'+on+'" aria-label="'+(on?'Stop ':'Play ')+esc(s.title)+'">'+(on?(SN.busy===id?'...':'■'):'▶')+'</button>';
-  return '<button class="snip" type="button" data-snip="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Stop the snippet of ':'Hear a snippet of ')+esc(s.title)+'">'+(on?(SN.busy===id?'LOADING...':'■ STOP'):'▶ HEAR 20 SEC')+'</button>'}
+const makingFlac=id=>{const st=typeof wz!=='undefined'&&wz&&wz.stat[id];return !!st&&st.k!=='done'&&st.k!=='bad'};
+function snipBtn(id,full){const s=songs[id],v=s&&curVer(s),a=' data-pbid="'+esc(id)+'"'+(full?' data-full="1"':'');
+  if(!v&&makingFlac(id))return full?'<span class="snip sm busy"'+a+' role="img" aria-label="Making the FLAC for '+esc(s.title)+'"><i></i><i></i><i></i></span>':'<span class="snip off busy"'+a+'><i></i><i></i><i></i> MAKING FLAC</span>';
+  if(!v)return full?'<span class="snip sm off"'+a+' aria-label="No audio yet">--</span>':'<span class="snip off"'+a+'>NO AUDIO YET</span>';const on=SN.id===id;
+  if(full)return '<button class="snip sm" type="button" data-snip="'+esc(id)+'"'+a+' aria-pressed="'+on+'" aria-label="'+(on?'Stop ':'Play ')+esc(s.title)+'">'+(on?(SN.busy===id?'...':'■'):'▶')+'</button>';
+  return '<button class="snip" type="button" data-snip="'+esc(id)+'"'+a+' aria-pressed="'+on+'" aria-label="'+(on?'Stop the snippet of ':'Hear a snippet of ')+esc(s.title)+'">'+(on?(SN.busy===id?'LOADING...':'■ STOP'):'▶ HEAR 20 SEC')+'</button>'}
 const playBtn=id=>snipBtn(id,true);
-function markSnip(){document.querySelectorAll('[data-snip]').forEach(b=>{b.outerHTML=snipBtn(b.dataset.snip,!!b.dataset.full)})}
+function markSnip(id){document.querySelectorAll(id?'[data-pbid="'+id+'"]':'[data-pbid]').forEach(b=>{b.outerHTML=snipBtn(b.dataset.pbid,!!b.dataset.full)})}
 function stopSnip(){if(SN.src){const g=SN.g,src=SN.src,c=P.ctx;try{g.gain.setTargetAtTime(0,c.currentTime,.06);setTimeout(()=>{try{src.stop()}catch(e){}},250)}catch(e){}}SN.id=null;SN.src=null;SN.busy=null;markSnip()}
 async function snip(id,full){
   if(SN.id===id){stopSnip();return}stopSnip();
@@ -1275,7 +1282,7 @@ function drawWiz(){
       '<p class="lbl" style="margin-top:10px">'+L.length+' SONG'+(L.length===1?'':'S')+' IN THE PILE</p>';
     next=L.length>0}
   else if(st===1){title='WHICH SONGS GO ON THE RECORD?';
-    if(!wz.picking){h='<p>Got your tracklist figured out? Put everything on and get going. You can battle songs in the Arena later if you want help deciding.</p><div class="pick1" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><button class="pick on" type="button" data-wall="1">LETS KEEP EM ALL FOR NOW</button><button class="pick bb" type="button" data-wpick="rank">LETS TRY TO RANK EM ON A SLIDING SCALE</button><button class="pick" type="button" data-wpick="1v1">BATTLE THEM 1V1</button></div>'+'<ol class="lst" style="margin-top:12px">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+(s.inAlbum?'<span class="lbl" style="color:var(--grn,#7cf07c)">ON THE RECORD</span>':'')+'</li>').join('')+'</ol>'}
+    if(!wz.picking){h='<p>Got your tracklist figured out? Keep em all and get going. Starting tomorrow, a quick daily gut check pops up so you can see how you’re feeling about your songs, and you can change the record anytime.</p><div class="pick1" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><button class="pick on" type="button" data-wall="1">LETS KEEP EM ALL FOR NOW</button><button class="pick bb" type="button" data-wpick="rank">LETS TRY TO RANK EM ON A SLIDING SCALE</button><button class="pick" type="button" data-wpick="1v1">BATTLE THEM 1V1</button></div>'+'<ol class="lst" style="margin-top:12px">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<span class="nm">'+esc(s.title)+'</span>'+(s.inAlbum?'<span class="lbl" style="color:var(--grn,#7cf07c)">ON THE RECORD</span>':'')+'</li>').join('')+'</ol>'}
     else h=pickerHTML();
     next=T.length>0}
   else if(st===2){title='WHEN DO YOU WANT IT OUT?';
@@ -1303,7 +1310,7 @@ async function wzRun(){
   if(wz.running)return;wz.running=true;
   while(wz.q.length){const {id,file}=wz.q.shift();if(!songs[id])continue;
     await new Promise(res=>{const t=setInterval(()=>{if(!upBusy){clearInterval(t);res()}},300)});
-    await uploadAudio(id,file,(m,k)=>{const short=/SAVED AS/.test(m)?'AUDIO SAVED':m.replace(/^READING .*$/,'READING...');wz.stat[id]={m:short,k};const el=document.getElementById('ws_'+id);if(el){el.textContent=short;el.style.color=k==='bad'?'#ff8a96':k==='done'?'var(--grn)':''}});
+    await uploadAudio(id,file,(m,k)=>{const short=/SAVED AS/.test(m)?'AUDIO SAVED':m.replace(/^READING .*$/,'READING...');wz.stat[id]={m:short,k};const el=document.getElementById('ws_'+id);if(el){el.textContent=short;el.style.color=k==='bad'?'#ff8a96':k==='done'?'var(--grn)':''}if(k==='done'||k==='bad')markSnip(id)});
   }
   wz.running=false;
 }
