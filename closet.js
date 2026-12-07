@@ -11,7 +11,7 @@
     skin:      [["s1","Light",0],["s2","Fair",0],["s3","Tan",0],["s4","Brown",0],["s5","Deep",0]],
     hairColor: [["brown","Brown",0],["black","Black",0],["blonde","Blonde",0],["ginger","Ginger",0],["gray","Gray",0]],
     hair:      [["shaggy","Shaggy",0],["buzz","Buzz",0],["bald","Bald",0],["long","Long",0],["mullet","Mullet",1],["wild","Screamin' Hair",4]],
-    hat:       [["none","No Hat",0],["beanie","Beanie",0],["trucker","Trucker Hat",0],["cowboy","Cowboy Hat",2],["lstrucker","Legit Smitty Trucker",3],["legithat","Green LEGIT Hat",2],["partyhat","Party Hat",5]],
+    hat:       [["none","No Hat",0],["beanie","Beanie",0],["trucker","Red Smitty Hat",0],["cowboy","Cowboy Hat",2],["legithat","Green LEGIT Hat",2],["partyhat","Party Hat",5]],
     top:       [["tee","White Tee",0],["hoodie","Hoodie",0],["flannel","Flannel",1],["pearlsnap","Pearl Snap",2],["lovels","I \u2665 LS Tee",2],["albumtee","Album Tee",3],["redshirt","Screamin' Red Shirt",4],["rhinestone","Rhinestone Jacket",5]],
     bottom:    [["jeans","Jeans",0],["shorts","Shorts",0],["blackjeans","Black Jeans",1],["overalls","Overalls",3],["rhinepants","Rhinestone Pants",5]],
     shoes:     [["sneakers","Sneakers",0],["boots","Cowboy Boots",2],["muddy","Muddy Boots",4]],
@@ -105,8 +105,7 @@
     // hats
     var hat = o.hat;
     if (hat === "beanie"){ R(10, 2, 12, 6, "#2563eb"); R(10, 6, 12, 2, "#1e40af"); P(15, 1, "#ffd23f"); P(16, 1, "#ffd23f"); }
-    if (hat === "trucker" || hat === "lstrucker"){ R(11, 2, 10, 5, hat === "lstrucker" ? "#1a1420" : "#c8102e"); R(12, 3, 8, 3, "#f4efe2"); R(9, 7, 14, 1, hat === "lstrucker" ? "#1a1420" : "#7a0a1c");
-      if (hat === "lstrucker"){ R(13, 3, 1, 3, "#c8102e"); R(13, 5, 2, 1, "#c8102e"); R(16, 3, 3, 1, "#c8102e"); P(16, 4, "#c8102e"); R(16, 5, 3, 1, "#c8102e"); P(18, 4, "#f4efe2"); } }
+    if (hat === "trucker"){ R(11, 2, 10, 5, "#c8102e"); R(12, 3, 8, 3, "#f4efe2"); R(9, 7, 14, 1, "#7a0a1c"); }
     if (hat === "legithat"){ R(11, 2, 10, 5, "#2e9e4f"); R(12, 3, 8, 3, "#f4efe2"); R(9, 7, 14, 1, "#1f6b33"); }
     if (hat === "cowboy"){ R(12, 0, 8, 6, "#8a5a2b"); R(14, 0, 4, 1, "#6b4220"); R(12, 5, 8, 1, "#3d2614"); R(5, 6, 22, 2, "#8a5a2b"); P(5, 5, "#8a5a2b"); P(26, 5, "#8a5a2b"); R(6, 7, 20, 1, "#6b4220"); }
     if (hat === "partyhat"){ R(15, 0, 2, 1, "#ffd23f"); R(14, 1, 4, 2, "#ff5a8a"); R(13, 3, 6, 2, "#5ad1ff"); R(12, 5, 8, 2, "#ff5a8a"); P(15, 3, "#ffd23f"); P(14, 5, "#ffd23f"); P(17, 5, "#ffd23f"); }
