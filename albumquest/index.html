@@ -685,7 +685,7 @@ function pickerHTML(){
   }
   if(pair&&!(songs[pair[0]]&&songs[pair[1]]))pair=null;if(!pair)nextPair();
   const prog=tgt?Math.min(100,Math.round(played/tgt*100)):0;
-  return tabs+'<p class="mut" style="margin:0 0 6px">Two songs enter. Pick the one you would rather hear on the record. The standings move as you go, so add the ones that keep winning, and change your mind whenever.</p>'+
+  return tabs+'<p class="mut" style="margin:0 0 6px">A gut check for today. Pick the one you’d rather hear right now. The standings move as you go, so you can see which songs you keep coming back to. Nothing changes on the record unless you tap ADD.</p>'+
     (pair?'<div class="vs"><div class="vsc"><button class="pick" type="button" data-win="0">'+esc(songs[pair[0]].title)+'</button>'+snipBtn(pair[0])+'</div><span class="vsx">VS</span><div class="vsc"><button class="pick bb" type="button" data-win="1">'+esc(songs[pair[1]].title)+'</button>'+snipBtn(pair[1])+'</div></div>'
       :'<p class="mut">Add at least two songs to battle.</p>')+
     '<div class="row" style="gap:8px"><button class="b ghost" type="button" id="skip" '+(pair?'':'disabled')+'>SKIP</button><button class="b alt" type="button" id="addWinners" '+(played?'':'disabled')+'>ADD EVERY SONG WINNING HALF OR MORE</button></div>'+
@@ -824,9 +824,10 @@ const FACES=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function face(n){[...$('#die').children].forEach((d,i)=>d.style.visibility=FACES[n-1].includes(i)?'visible':'hidden')}
 function card(head,html,btns){$('#qcH').textContent=head;$('#qcP').innerHTML=html;$('#qcBtns').innerHTML=btns;$('#card').hidden=false;const f=$('#qcBtns button');if(f)f.focus()}
 function arenaInvite(){
-  if(!acct||album.arenaAsked||(album.matches||0)>0||list().length<3||!album.setupAt||Date.now()-album.setupAt<2*864e5)return false;
-  album.arenaAsked=true;saveAlbum();$('#die').hidden=true;
-  card('THE ARENA IS OPEN','Not sure every song deserves its spot? Put them head to head. Two songs enter, one wins, and the standings show you which ones keep earning it.','<button class="b grn" type="button" data-cc="arena">BATTLE NOW</button><button class="b ghost" type="button" data-cc="no">MAYBE LATER</button>');
+  const d=ymd(today());
+  if(!acct||!album.setup||album.arenaDay===d||list().length<2||!$('#ov').hidden||!$('#wiz').hidden||!$('#card').hidden)return false;
+  album.arenaDay=d;saveAlbum();$('#die').hidden=true;
+  card('DAILY GUT CHECK','How are you feeling about your songs today? You get two at a time and you just pick the one you’d rather hear. Do a few and see which ones keep winning. Nothing gets added to or dropped from the record unless you say so.','<button class="b grn" type="button" data-cc="arena">LET’S GO</button><button class="b ghost" type="button" data-cc="no">NOT TODAY</button>');
   return true;
 }
 function checkClue(){
@@ -1312,7 +1313,7 @@ function squeeze(){
   album.sched.forEach((x,i)=>{x.weeks=Math.max(0,Math.round(base[i]*Math.max(0,wks-1)/16))});saveAlbum();
 }
 function wzFinish(){
-  album.setup=true;album.size=tracks().length;album.setupAt=album.setupAt||Date.now();
+  album.setup=true;album.size=tracks().length;album.setupAt=album.setupAt||Date.now();album.arenaDay=album.arenaDay||ymd(today());
   const s=songs[album.firstUp];
   if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=4?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',sec:'vocals',done:false,at:Date.now()});saveSong(s.id)}
   saveAlbum();reward('first:setup','SETUP DONE');
