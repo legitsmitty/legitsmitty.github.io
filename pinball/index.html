@@ -253,7 +253,7 @@ function gulp(){
   setTimeout(function(){ beep(260, .14, "sine", .07, 80); setTimeout(function(){ beep(120, .1, "square", .04); }, 120); }, 1050);
 }
 function spitOut(){
-  gob.st = "spit"; gob.t = .45; gob.cool = 1.4;
+  gob.st = "spit"; gob.t = .45; gob.cool = 1;
   if (ball){ ball.x = MX - 8; ball.y = MY + 1; ball.vx = -170 - Math.random()*60; ball.vy = -60 + Math.random()*50; }
   for (var i = 0; i < 30; i++){ var a = Math.PI + (Math.random()-.5)*1.3, v = 60 + Math.random()*200;
     parts.push({x:MX - 3, y:MY, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 30, l:1, decay:1.2 + Math.random(), s:Math.random() < .4 ? 2 : 1, kind:"spit"}); }
@@ -406,7 +406,12 @@ function step(dt){
   if (ball.y < 180) slingStreak = 0;
 
   walls.forEach(function(w){ if (!w.off) hitSeg(w.a[0], w.a[1], w.b[0], w.b[1], w.r, w.e); });
-  if (gob.st === "open" && gob.cool <= 0 && Math.hypot(ball.x - MX, ball.y - MY) < 5){ gulp(); ball.x = MX; ball.y = MY; ball.vx = ball.vy = 0; return; }
+  if (gob.st === "open" && gob.cool <= 0){
+    var gdx = MX - ball.x, gdy = MY - ball.y, gd = Math.hypot(gdx, gdy);
+    if (gd < 8){ gulp(); ball.x = MX; ball.y = MY; ball.vx = ball.vy = 0; return; }
+    // he sucks in: a ball rolling near his face gets pulled toward his mouth
+    if (gd < 26){ var pull = 1100 * (1 - gd / 26) * dt; ball.vx += gdx / gd * pull; ball.vy += gdy / gd * pull; }
+  }
   // he faces up off the playfield like a painted-on saucer: the ball rolls over his face and drops into his mouth
   if (gob.st !== "open" || gob.cool > 0) hitCircle(MX, MY, 3, .5);
   if (gate.off && ball.x < 138 && ball.y < 120) gate.off = false;
@@ -954,13 +959,13 @@ var GUY_OPEN = [
 "..kdsssssskddkssssssdk..",
 "..kksssssssssssssssskk..",
 "....ksssbbbbbbbbsssk....",
-"....ksssbkkkkkkbsssk....",
-"....ksssskwwwwkssssk....",
-".....kssskmmmmksssk.....",
-".....kssskmmmmksssk.....",
-"......kssktTttkssk......",
-".......kskwwwwksk.......",
-"........kkkkkkkk........",
+"....ksssbsLLLLsbsssk....",
+"....kssssLwwwwLssssk....",
+".....ksssLmmmmLsssk.....",
+".....ksssLmmmmLsssk.....",
+"......kssLtTttLssk......",
+".......ksLwwwwLsk.......",
+"........ksLLLLsk........",
 ".........kssssk.........",
 ".........kddddk.........",
 ".........kddddk.........",
@@ -991,8 +996,8 @@ var GUY_CHOKE = [
 "....kPPpbbbbbbbbpPPk....",
 "....kPPppppppppbpPPk....",
 "....kPPppppppppppPPk....",
-"....kPPpppkkkkpppPPk....",
-".....kppppPPPPppppk.....",
+"....kPPpppPQQQpppPPk....",
+".....kppppQQQPppppk.....",
 "......kppppppppppk......",
 ".......kppppppppk.......",
 "........kppppppk........",
@@ -1005,7 +1010,7 @@ var GUY_CHOKE = [
 "...krrrrrrrrrrrrrrrrk...",
 "...krrrrrrrrrrrrrrrrk...",
 "...kkkkkkkkkkkkkkkkkk..."];
-var GUY_PAL = {k:"#1a1420", s:"#f2c29b", d:"#d79a72", h:"#5a3a22", H:"#8a5a36", b:"#3d2616", w:"#f4efe2", m:"#4a0b18", t:"#e0385a", T:"#ff7a90", r:"#d62839", q:"#ff5a6a", R:"#a3122a"};
+var GUY_PAL = {k:"#1a1420", s:"#f2c29b", d:"#d79a72", h:"#5a3a22", H:"#8a5a36", b:"#3d2616", L:"#d9607a", Q:"#a8344e", w:"#f4efe2", m:"#4a0b18", t:"#e0385a", T:"#ff7a90", r:"#d62839", q:"#ff5a6a", R:"#a3122a"};
 function drawGuy(){
   var hold = gob.st === "hold", k = hold ? 1 - gob.t / 1.5 : 0;           // k: how long he's been choking
   var ox = HX - 11, oy = HY - 17;                                       // sprite top-left (mouth lands on MX, MY)
