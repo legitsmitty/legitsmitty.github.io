@@ -37,6 +37,7 @@
   .box li .nm{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .box li .sc{color:#ff9b3d}
   .box li .nt{color:#a78bfa;font-size:8px;margin-top:3px;word-break:break-word}
+  .box li .dt{color:#6d4bb5;font-size:7px;margin-top:3px}
   .box .empty{color:#a78bfa;text-align:center}
   .box .hint{color:#6d4bb5;font-size:8px;text-align:center;margin-top:10px}
 </style>
@@ -514,7 +515,7 @@ var Board = {
     return fetch(SB_URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc", {headers:this.hdr()})
       .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
       .then(function(rows){
-        var list = rows.map(function(r){ return {name:r.name, note:r.note || "", score:r.score, date:String(r.created_at).slice(0,10)}; });
+        var list = rows.map(function(r){ return {name:r.name, note:r.note || "", score:r.score, date:r.created_at}; });
         self.save(list); return list;
       }).catch(function(){ return null; });
   },
@@ -563,11 +564,20 @@ function gameOver(){
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function showBoard(){ renderBoard(); boardEl.hidden = false; document.getElementById("again").focus(); refreshBoard().then(function(){ if (!boardEl.hidden) renderBoard(); }); }
+function stamp(iso){
+  // "12/6/26 11:23 PM" in the visitor's own time zone; old date-only entries show just the date
+  if (!iso) return "";
+  var d = new Date(iso); if (isNaN(d)) return "";
+  var day = (d.getMonth() + 1) + "/" + d.getDate() + "/" + String(d.getFullYear()).slice(2);
+  if (String(iso).length <= 10) return day;
+  var h = d.getHours(), m = d.getMinutes();
+  return day + " " + ((h % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
+}
 function renderBoard(){
   var ol = document.getElementById("list");
   ol.innerHTML = scores.length ? scores.map(function(s, i){
     return '<li><div class="top"><span class="nm">' + (i+1) + '. ' + esc(s.name) + '</span><span class="sc">' + s.score + '</span></div>' +
-      (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '</li>';
+      (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '<div class="dt">' + stamp(s.date) + '</div></li>';
   }).join("") : '<li class="empty">No scores yet. Be the first.</li>';
 }
 // Keep the board clean: no cussing, slurs, links, emails, phone numbers or keyboard mashing
@@ -608,7 +618,7 @@ document.getElementById("form").addEventListener("submit", function(e){
   if (opt && !email && !phone){ ferr.textContent = "ADD AN EMAIL OR PHONE, OR UNCHECK THE BOX."; beep(150,.2,"square",.05); return; }
   try { localStorage.setItem("smittyPinballMe", JSON.stringify(opt ? {email:email, phone:phone, opt:true} : {})); } catch(e){}
   ferr.textContent = "";
-  var entry = {name:name, note:note, score:score, date:new Date().toISOString().slice(0,10), email:email, phone:phone, opt:opt};
+  var entry = {name:name, note:note, score:score, date:new Date().toISOString(), email:email, phone:phone, opt:opt};
   scores.push({name:name, note:note, score:score, date:entry.date});
   scores.sort(function(a,b){ return b.score - a.score; }); Board.save(scores);
   enterEl.hidden = true; say("SAVED!", 1.5); jingle();

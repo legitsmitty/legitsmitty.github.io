@@ -119,6 +119,7 @@
   .hs-body li:first-child .nm{color:#ffd23f}
   .hs-body .sc{color:#ff9b3d}
   .hs-body .nt{color:#a78bfa;font-size:7px;margin-top:3px;word-break:break-word}
+  .hs-body .dt{color:#6d4bb5;font-size:6px;margin-top:3px}
   .hs-body .empty{color:#a78bfa;text-align:center;border:0;padding:14px 0}
   .hs-play{display:block;width:100%;margin-top:10px;font:9px "Press Start 2P",monospace;color:#120728;background:#ffd23f;border:0;padding:8px 6px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b}
   .hs-play:hover,.hs-play:focus-visible{background:#fff;outline:none}
@@ -697,7 +698,7 @@
   function gameWidth(){ var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     return Math.max(240, Math.min(486, vw - 16, Math.floor((vh - 34 - 110) * 0.8) + 6)); }
   var openPinball = app("pbwin", "pbtask", ["pbbtn", "pbmenu"], {width: 486,
-    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=29");
+    onOpen: function(w, auto){ w.style.height = ""; w.classList.remove("sized"); w.style.width = gameWidth() + "px"; if (!game.getAttribute("src")) game.setAttribute("src", "/pinball/?v=30");
       if (!auto){ if (window.smittyMusic) window.smittyMusic.pause(); setTimeout(function(){ try { game.contentWindow.focus(); } catch(e){} }, 200); } },
     onClose: function(w){ game.removeAttribute("src");
       // leaving "Bigger" mode on close, so it comes back at normal size
@@ -811,13 +812,22 @@
     var URL = "https://xrodirstkmajihdfjmoe.supabase.co", KEY = "sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC";
     var list = document.getElementById("hslist"), stat = document.getElementById("hsstat");
     function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+    function stamp(iso){
+      // "12/6/26 11:23 PM" in the visitor's own time zone; old date-only entries show just the date
+      if (!iso) return "";
+      var d = new Date(iso); if (isNaN(d)) return "";
+      var day = (d.getMonth() + 1) + "/" + d.getDate() + "/" + String(d.getFullYear()).slice(2);
+      if (String(iso).length <= 10) return day;
+      var h = d.getHours(), m = d.getMinutes();
+      return day + " " + ((h % 12) || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
+    }
     function load(){
-      fetch(URL + "/rest/v1/pinball_scores?select=name,note,score&order=score.desc,created_at.asc", {headers: {apikey: KEY}})
+      fetch(URL + "/rest/v1/pinball_scores?select=name,note,score,created_at&order=score.desc,created_at.asc", {headers: {apikey: KEY}})
         .then(function(r){ if (!r.ok) throw r.status; return r.json(); })
         .then(function(rows){
           list.innerHTML = rows.length ? rows.map(function(s, i){
             return '<li><div class="top"><span class="nm">' + (i+1) + '. ' + esc(s.name) + '</span><span class="sc">' + s.score + '</span></div>' +
-              (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '</li>';
+              (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') + '<div class="dt">' + stamp(s.created_at) + '</div></li>';
           }).join("") : '<li class="empty">NO SCORES YET.<br><br>BE THE FIRST.</li>';
           stat.textContent = rows.length + (rows.length === 1 ? " score" : " scores");
         })
