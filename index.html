@@ -31,8 +31,6 @@
     grid-template-rows:repeat(auto-fill,112px);grid-auto-columns:112px;height:calc(100vh - 34px - 28px);gap:4px 8px}
   .icon{position:relative;display:flex;justify-content:center}
   @media (min-width:700px){.icons ul{margin-top:38px;height:calc(100vh - 34px - 28px - 38px)}}
-  /* Slots sits on its own, low and toward the middle of the desktop */
-  @media (min-width:1000px){.icon.slots-icon{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:20}}
   .icon > a,.icon > button{width:108px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;
     text-decoration:none;color:#fff;background:none;border:0;cursor:pointer;font:14px/1.2 Tahoma,"Segoe UI",sans-serif;text-align:center}
   .icon > a svg,.icon > button svg{width:66px;height:56px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
@@ -362,7 +360,6 @@
 <main class="desk">
   <nav class="icons" aria-label="Links">
     <ul>
-      <li class="icon slots-icon"><a href="/tips/" id="tipbtn"><svg class="pxi" aria-hidden="true"><use href="#px-slots"/></svg><span class="lbl">Slots</span></a></li>
       <li class="icon"><button type="button" id="tokbtn" aria-controls="tokwin"><svg class="pxi" aria-hidden="true"><use href="#px-coin"/></svg><span class="lbl">Get Tokens</span></button></li>
       <li class="icon"><a href="https://open.spotify.com/artist/1jzrVsvcSp4J1n5OctWBEu" target="_blank" rel="noopener"><svg class="pxi" aria-hidden="true"><use href="#px-radio"/></svg><span class="lbl">Spotify</span></a></li>
       <li class="icon"><a href="https://music.apple.com/us/artist/1194560504" target="_blank" rel="noopener"><svg class="pxi" aria-hidden="true"><use href="#px-apple"/></svg><span class="lbl">Apple Music</span></a></li>
@@ -370,6 +367,7 @@
       <li class="icon"><a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener"><svg class="pxi" aria-hidden="true"><use href="#px-book"/></svg><span class="lbl">Substack</span></a></li>
       <li class="icon"><button type="button" id="plbtn" aria-controls="plwin"><svg class="pxi" aria-hidden="true"><use href="#px-cassette"/></svg><span class="lbl">Playlists</span></button></li>
       <li class="icon"><button type="button" id="pbbtn" aria-controls="pbwin"><img class="appico" src="/img/pinball-icon.png?v=2" alt=""><span class="lbl">Pinball</span></button></li>
+      <li class="icon"><a href="/tips/" id="tipbtn"><svg class="pxi" aria-hidden="true"><use href="#px-slots"/></svg><span class="lbl">Slots</span></a></li>
       <li class="icon"><button type="button" id="poolbtn" aria-controls="poolwin"><svg class="pxi" aria-hidden="true"><use href="#px-8ball"/></svg><span class="lbl">100 Ball Pool</span></button></li>
       <li class="icon"><button type="button" id="dcbtn" aria-controls="dcwin"><svg class="pxi" aria-hidden="true"><use href="#px-records"/></svg><span class="lbl">Discography</span></button></li>
       <li class="icon"><button type="button" id="recbtn" aria-controls="recwin"><img class="appico recico" src="/img/vinyl-icon.png" alt=""><span class="lbl">New Record</span></button></li>
@@ -660,6 +658,7 @@
     <li><a href="/pinball/" id="pbmenu"><img src="/img/pinball-icon-32.png?v=2" alt="" style="width:22px;height:22px;border-radius:2px">Pinball</a></li>
     <li><a href="/pool/" id="poolmenu"><svg aria-hidden="true" style="width:22px;height:22px"><use href="#px-8ball"/></svg>100 Ball Pool</a></li>
     <li><a href="https://www.instagram.com/legit.smitty/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#px-camera"/></svg>Instagram</a></li>
+    <li><a href="#" id="icontidy"><svg aria-hidden="true"><use href="#px-smile"/></svg>Line Up Icons</a></li>
   </ul>
   <div class="ft">Nashville, TN</div>
 </div>
@@ -1165,29 +1164,6 @@
   })();
 })();
 
-// Slots icon: low on the desktop, as close to the middle as it can get without hiding behind a window
-(function(){
-  var li = document.querySelector(".icon.slots-icon");
-  if (!li) return;
-  function place(){
-    if (document.documentElement.clientWidth < 1000){ li.style.left = ""; li.style.bottom = ""; return; }
-    var vw = document.documentElement.clientWidth, deskH = window.innerHeight - 34;
-    var w = li.offsetWidth || 112, h = li.offsetHeight || 100, y = deskH - h - 12;
-    var wins = [].filter.call(document.querySelectorAll(".xp"), function(el){ return !el.hidden && !el.classList.contains("min"); })
-      .map(function(el){ return el.getBoundingClientRect(); });
-    var icons = document.querySelector(".icons ul"), minX = icons ? icons.getBoundingClientRect().right + 8 : 0;
-    function clear(x){ return wins.every(function(r){ return x + w <= r.left || x >= r.right || y + h <= r.top || y >= r.bottom; }); }
-    var cx = Math.round(vw / 2 - w / 2), best = cx;
-    for (var d = 0; d < vw; d += 4){
-      if (cx - d >= minX && clear(cx - d)){ best = cx - d; break; }
-      if (cx + d + w <= vw - 8 && clear(cx + d)){ best = cx + d; break; }
-    }
-    li.style.left = best + "px"; li.style.transform = "none"; li.style.bottom = (window.innerHeight - 34 - y - h + 34) + "px";
-  }
-  setTimeout(place, 300);
-  addEventListener("resize", function(){ clearTimeout(place.t); place.t = setTimeout(place, 200); });
-})();
-
 // Start menu + clock
 (function(){
   var btn = document.getElementById("start"), menu = document.getElementById("smenu");
@@ -1205,6 +1181,7 @@
 <script src="/wall.js?v=4"></script>
 <script src="/party.js?v=3"></script>
 <script src="/xmas.js?v=1"></script>
+<script src="/icons.js?v=1"></script>
 <script src="/trail.js?v=1"></script>
 <script src="/guestbook.js?v=2"></script>
 <script src="/closet.js?v=2"></script>
