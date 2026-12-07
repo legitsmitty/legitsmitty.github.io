@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/xp.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
   .desk{min-height:calc(100vh - 34px);display:flex;gap:24px;padding:14px 14px 48px}
 
@@ -149,6 +149,31 @@
   .slot-tip[hidden]{display:none}
   .slot-own{display:inline-block;margin-top:10px;color:#a78bfa;font-size:7px;text-underline-offset:3px}
   .slot-own:hover{color:#fff}
+  /* Guest book: a cork bulletin board covered in flyers */
+  #gbwin{max-width:400px}
+  .gb-board{background:#b5834f;background-image:radial-gradient(#8a5a2b 1px,transparent 1.5px),radial-gradient(#d4a56c 1px,transparent 1.5px),radial-gradient(#6e4520 .8px,transparent 1.2px);background-size:7px 7px,11px 11px,5px 5px;background-position:0 0,3px 5px,2px 1px;
+    border:6px solid #5b3a1e;border-top-color:#7a4f29;border-left-color:#7a4f29;box-shadow:inset 0 0 18px rgba(0,0,0,.45);
+    height:min(44vh,380px);overflow:auto;padding:16px 10px 10px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:14px 10px}
+  .flyer{position:relative;width:calc(50% - 10px);min-height:96px;padding:16px 9px 26px;font:13px/1.35 "Special Elite","Courier New",monospace;color:#1f1b16;box-shadow:2px 3px 0 rgba(0,0,0,.28),inset 0 0 14px rgba(120,90,40,.12);word-break:break-word}
+  .flyer .pin{position:absolute;left:50%;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:inset -2px -2px 0 rgba(0,0,0,.35),1px 2px 1px rgba(0,0,0,.4)}
+  .flyer .pin::after{content:"";position:absolute;left:3px;top:2px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.7)}
+  .flyer h3{margin:0 0 5px;font:400 17px/1.1 "Permanent Marker","Comic Sans MS",cursive;text-transform:uppercase;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .flyer .dt{position:absolute;right:7px;bottom:13px;font-size:9px;opacity:.6}
+  .flyer .tabs{position:absolute;left:3px;right:3px;bottom:-1px;height:11px;display:flex;gap:2px}
+  .flyer .tabs i{flex:1;border:1px dashed rgba(0,0,0,.35);border-bottom:0;font:5px/10px "Courier New",monospace;font-style:normal;text-align:center;overflow:hidden;color:rgba(0,0,0,.5)}
+  .flyer .tabs i.gone{visibility:hidden}
+  .gb-empty{align-self:center;margin:auto;font:400 18px/1.3 "Permanent Marker",cursive;color:#fff8e0;text-align:center;text-shadow:2px 2px 0 #4a2c12;padding:30px 10px}
+  .gb-form{background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;padding:10px 12px 12px;font:8px/1.6 "Press Start 2P",monospace;color:#e9d5ff}
+  .gb-form label{display:block;color:#ffd23f;margin:0 0 4px}
+  .gb-form input,.gb-form textarea{width:100%;box-sizing:border-box;font:13px "Special Elite","Courier New",monospace;background:#fff8e0;color:#1f1b16;border:0;box-shadow:inset 2px 2px 0 #b9a77a;padding:5px 7px;margin:0 0 8px;resize:none}
+  .gb-form input:focus,.gb-form textarea:focus{outline:2px solid #ffd23f}
+  .gb-form .row{display:flex;gap:8px;align-items:center}
+  .gb-form .row input{margin:0}
+  .gb-pin{flex:none;font:8px "Press Start 2P",monospace;color:#120728;background:#ffd23f;border:0;padding:8px 10px;cursor:pointer;box-shadow:inset -2px -2px 0 #b8860b}
+  .gb-pin:hover,.gb-pin:focus-visible{background:#fff;outline:none}
+  .gb-pin:disabled{opacity:.5;cursor:default}
+  .gb-err{min-height:12px;margin-top:6px;color:#ff6b6b}
+  .gb-err.ok{color:#7cf27c}
   /* New record pop-up */
   .promo-body{display:block;background:#120728;border-left:3px solid #0831d9;border-right:3px solid #0831d9;text-decoration:none;text-align:center;padding-bottom:14px}
   .promo-body img{display:block;width:100%;height:auto}
@@ -326,6 +351,26 @@
   <div class="xp-status"><span id="hsstat">Top 10</span><span class="wide">Legit Smitty Pinball</span></div>
 </div>
 
+<div class="xp floating" id="gbwin" hidden role="dialog" aria-label="Guest Book">
+  <div class="xp-title">
+    <svg class="ico" aria-hidden="true"><use href="#px-cassette"/></svg>
+    <span class="t">Guest Book</span>
+    <span class="xp-btns">
+      <button type="button" class="xp-b" data-act="min" aria-label="Minimize Guest Book">_</button>
+      <button type="button" class="xp-b x" data-act="close" aria-label="Close Guest Book">×</button>
+    </span>
+  </div>
+  <div class="xp-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+  <div class="gb-board" id="gbboard" aria-live="polite"><div class="gb-empty">PINNING UP FLYERS...</div></div>
+  <form class="gb-form" id="gbform" autocomplete="off">
+    <label for="gbnote">PIN UP A FLYER</label>
+    <textarea id="gbnote" maxlength="120" rows="2" placeholder="say hey, tell me where you heard about me..."></textarea>
+    <div class="row"><input id="gbname" maxlength="14" placeholder="your name" aria-label="Your name"><button type="submit" class="gb-pin" id="gbsend">PIN IT UP</button></div>
+    <div class="gb-err" id="gberr" aria-live="polite"></div>
+  </form>
+  <div class="xp-status"><span id="gbstat">Loading...</span><span class="wide">Sign the guest book</span></div>
+</div>
+
 <div class="xp floating" id="tipwin" hidden role="dialog" aria-label="Tip jar slot machine">
   <div class="xp-title">
     <svg class="ico" aria-hidden="true"><use href="#px-jar"/></svg>
@@ -381,7 +426,7 @@
 
 <div class="taskbar">
   <button type="button" class="start" id="start" aria-expanded="false" aria-controls="smenu"><span class="dot" aria-hidden="true">❤️</span>legit smitty</button>
-  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="tiptask" hidden aria-pressed="true">Tip Jar</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button><button type="button" class="task" id="rectask" hidden aria-pressed="true">New Record</button><button type="button" class="task" id="hstask" hidden aria-pressed="true">High Scores</button></div>
+  <div class="tasks"><button type="button" class="task" id="task" aria-pressed="true">♪ Indie Twang &amp; Beyond</button><button type="button" class="task" id="pltask" hidden aria-pressed="true">Playlists</button><button type="button" class="task" id="tiptask" hidden aria-pressed="true">Tip Jar</button><button type="button" class="task" id="gbtask" hidden aria-pressed="true">Guest Book</button><button type="button" class="task" id="pbtask" hidden aria-pressed="true">Pinball</button><button type="button" class="task" id="rectask" hidden aria-pressed="true">New Record</button><button type="button" class="task" id="hstask" hidden aria-pressed="true">High Scores</button></div>
   <div class="tray"><span id="clock"></span></div>
 </div>
 
@@ -616,6 +661,14 @@
       if (!go()) game.addEventListener("load", function once(){ game.removeEventListener("load", once); setTimeout(go, 50); });
     });
   })();
+  // Guest Book: open on every visit, to the left of High Scores on wide screens
+  var openGuest = app("gbwin", "gbtask", [], {width: 400, place: function(w){
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    if (vw < 1000){ w.moveTo((vw - w.offsetWidth) / 2, Math.max(8, (vh - 34 - w.offsetHeight) / 2)); return; }
+    var hs = document.getElementById("hswin"), hsw = hs && !hs.hidden ? hs.offsetWidth + 32 : 300;
+    w.moveTo(Math.max(250, vw - w.offsetWidth - hsw), Math.max(8, vh - 34 - w.offsetHeight - 16));
+  }});
+  openGuest(true);
   openScores(true);
 
   // Tip Jar: a slot machine. Pull the lever, the reels land on a tip amount, then tip that amount through Stripe.
@@ -780,5 +833,6 @@
 <script src="/party.js?v=2"></script>
 <script src="/xmas.js?v=1"></script>
 <script src="/trail.js?v=1"></script>
+<script src="/guestbook.js?v=1"></script>
 </body>
 </html>
