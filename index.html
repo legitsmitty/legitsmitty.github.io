@@ -75,6 +75,13 @@
   .game{background:#000;border-left:3px solid #0831d9;border-right:3px solid #0831d9}
   .game iframe{display:block;width:100%;aspect-ratio:4/5;border:0;background:#000}
   #poolwin .game iframe{aspect-ratio:1/1}
+  #poolwin.sized,#chwin.sized{max-width:none}
+  .resizing iframe{pointer-events:none}
+  .resizing,.resizing *{cursor:nwse-resize !important;user-select:none}
+  #poolwin .xp-status,#chwin .ch-body{padding-right:24px}
+  #chwin.sized .ch-stage{width:36%}
+  #chwin.sized .ch-stage canvas{width:100%;height:auto;box-sizing:border-box}
+  #chwin.sized .ch-items{max-height:none}
   .menu-btn{font:inherit;color:#000;background:none;border:0;padding:0 2px;cursor:pointer}
   .menu-btn:hover,.menu-btn:focus-visible{background:#316ac5;color:#fff;outline:none}
   /* maximized pinball fills the desktop above the taskbar */
@@ -362,6 +369,7 @@
   <div class="xp-menu"><span aria-hidden="true">Game</span><button type="button" class="menu-btn" id="poolrack">New Game</button><span aria-hidden="true">Help</span></div>
   <div class="game"><iframe id="poolframe" title="100 Ball Pool"></iframe></div>
   <div class="xp-status"><span>Drag back from the white ball, let go</span><span class="wide">100 balls, 8 pockets</span></div>
+  <div class="xp-grip" title="Drag to resize" aria-hidden="true"></div>
 </div>
 
 <div class="xp floating" id="pbwin" hidden role="dialog" aria-label="Pinball">
@@ -474,6 +482,7 @@
     </div>
   </div>
   <div class="xp-status"><span id="chstat">Not logged in</span><span class="wide">Earn tokens in Pinball</span></div>
+  <div class="xp-grip" title="Drag to resize" aria-hidden="true"></div>
 </div>
 
 <div class="xp floating" id="tipwin" hidden role="dialog" aria-label="Tip jar slot machine">
@@ -763,6 +772,26 @@
     });
     document.getElementById("poolrack").addEventListener("click", function(){ try { pf.contentWindow.smittyPool.rack(); pf.contentWindow.focus(); } catch(e){} });
   })();
+  // Corner grip: drag to make 100 Ball Pool or My Character bigger or smaller
+  [["poolwin", 300, function(w, nw, nh){ return Math.min(nw, nh + w.offsetWidth - w.offsetHeight); }],   // pool keeps its square table
+   ["chwin", 340, function(w, nw){ return nw; }]].forEach(function(c){
+    var w = document.getElementById(c[0]), grip = w && w.querySelector(".xp-grip"), rs = null;
+    if (!grip) return;
+    grip.addEventListener("pointerdown", function(e){
+      if (e.button !== 0) return;
+      var r = w.getBoundingClientRect(); rs = {x: e.clientX, y: e.clientY, w: r.width, h: r.height, l: r.left, t: r.top};
+      w.classList.add("sized", "resizing"); grip.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation();
+    });
+    grip.addEventListener("pointermove", function(e){
+      if (!rs) return;
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      var nw = Math.min(rs.w + e.clientX - rs.x, vw - rs.l - 4), nh = Math.min(rs.h + e.clientY - rs.y, vh - 34 - rs.t - 2);
+      w.style.width = Math.max(c[1], Math.round(c[2](w, nw, nh))) + "px";
+    });
+    function stop(){ if (!rs) return; rs = null; w.classList.remove("resizing"); }
+    grip.addEventListener("pointerup", stop); grip.addEventListener("pointercancel", stop);
+  });
+
   var openRecord = app("recwin", "rectask", ["recbtn", "recmenu"], {width: 400,
     place: function(w){
       var vw = document.documentElement.clientWidth, vh = window.innerHeight;

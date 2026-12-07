@@ -12,7 +12,7 @@
     hairColor: [["brown","Brown",0],["black","Black",0],["blonde","Blonde",0],["ginger","Ginger",0],["gray","Gray",0]],
     hair:      [["shaggy","Shaggy",0],["buzz","Buzz",0],["bald","Bald",0],["long","Long",0],["mullet","Mullet",1],["wild","Screamin' Hair",4]],
     hat:       [["none","No Hat",0],["beanie","Beanie",0],["trucker","Trucker Hat",0],["cowboy","Cowboy Hat",2],["lstrucker","Legit Smitty Trucker",3],["partyhat","Party Hat",5]],
-    top:       [["tee","White Tee",0],["hoodie","Hoodie",0],["flannel","Flannel",1],["pearlsnap","Pearl Snap",2],["albumtee","Album Tee",3],["redshirt","Screamin' Red Shirt",4],["rhinestone","Rhinestone Jacket",5]],
+    top:       [["tee","White Tee",0],["hoodie","Hoodie",0],["flannel","Flannel",1],["pearlsnap","Pearl Snap",2],["lovels","I \u2665 LS Tee",2],["albumtee","Album Tee",3],["redshirt","Screamin' Red Shirt",4],["rhinestone","Rhinestone Jacket",5]],
     bottom:    [["jeans","Jeans",0],["shorts","Shorts",0],["blackjeans","Black Jeans",1],["overalls","Overalls",3],["rhinepants","Rhinestone Pants",5]],
     shoes:     [["sneakers","Sneakers",0],["boots","Cowboy Boots",2],["muddy","Muddy Boots",4]],
     face:      [["none","Nothing",0],["glasses","Glasses",0],["shades","Sunglasses",1],["stache","Mustache",2],["bandana","Bandana",2]],
@@ -58,7 +58,7 @@
 
     // tops
     var t = o.top, full = {hoodie:1, flannel:1, pearlsnap:1, rhinestone:1};
-    var TC = {tee:["#f4efe2","#d8d2c2"], hoodie:["#6b7a8f","#55637a"], flannel:["#c8102e","#7a0a1c"], pearlsnap:["#9ac4e8","#6f9fcb"], albumtee:["#2b2530","#1a1420"], redshirt:["#d62839","#a3122a"], rhinestone:["#f4efe2","#d8cfb8"]}[t];
+    var TC = {tee:["#f4efe2","#d8d2c2"], hoodie:["#6b7a8f","#55637a"], flannel:["#c8102e","#7a0a1c"], pearlsnap:["#9ac4e8","#6f9fcb"], albumtee:["#2b2530","#1a1420"], lovels:["#f4efe2","#d8d2c2"], redshirt:["#d62839","#a3122a"], rhinestone:["#f4efe2","#d8cfb8"]}[t];
     R(10, 18, 12, 12, TC[0]);
     if (full[t]){ R(7, 18, 3, 12, TC[0]); R(22, 18, 3, 12, TC[0]); } else { R(7, 18, 3, 4, TC[0]); R(22, 18, 3, 4, TC[0]); }
     R(13, 18, 6, 1, TC[1]);                                   // collar line
@@ -67,6 +67,13 @@
     if (t === "pearlsnap"){ R(10, 18, 12, 3, TC[1]); for (i = 21; i < 30; i += 2) P(15, i, "#ffffff"); P(12, 22, "#ffffff"); P(19, 22, "#ffffff"); }
     if (t === "albumtee"){ R(12, 21, 8, 5, "#7cc4e8"); R(12, 24, 8, 2, "#4f8a3a"); R(14, 22, 3, 2, "#8a3a2a"); P(15, 21, "#c9ced6"); }
     if (t === "redshirt"){ P(13, 18, "#ffffff"); P(18, 18, "#ffffff"); P(14, 19, "#ffffff"); P(17, 19, "#ffffff"); }
+    if (t === "lovels"){   // I <3 LS, stacked like the classic tourist tee
+      var RD = "#c8102e";
+      R(12, 20, 1, 4, K);                                                        // I
+      P(15, 20, RD); P(17, 20, RD); R(14, 21, 5, 1, RD); R(15, 22, 3, 1, RD); P(16, 23, RD);   // heart
+      R(13, 25, 1, 5, K); R(13, 29, 3, 1, K);                                    // L
+      R(17, 25, 3, 1, K); P(17, 26, K); R(17, 27, 3, 1, K); P(19, 28, K); R(17, 29, 3, 1, K);  // S
+    }
     if (t === "rhinestone"){ for (i = 19; i < 30; i += 2){ P(11, i, "#ffd23f"); P(20, i, "#ffd23f"); P(8, i, "#ff5a8a"); P(23, i, "#5ad1ff"); } R(15, 18, 2, 12, "#d8cfb8"); P(13, 22, "#e11d48"); P(18, 22, "#e11d48"); }
 
     // overalls bib goes over the top
@@ -121,6 +128,19 @@
     canvas.width = W * scale; canvas.height = H * scale;
     var ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (i = 0; i < W * H; i++) if (out[i]){ ctx.fillStyle = out[i]; ctx.fillRect((i % W) * scale, Math.floor(i / W) * scale, scale, scale); }
+    if (hat === "trucker") hatText(ctx, "SMITTY", 12 * scale, 3 * scale, 8 * scale, 3 * scale, "#c8102e");
+  }
+
+  // tiny 3x5 letters for writing on clothes
+  var GLYPH = {S:["111","100","111","001","111"], M:["101","111","111","101","101"], I:["111","010","010","010","111"],
+               T:["111","010","010","010","010"], Y:["101","101","010","010","010"]};
+  function hatText(ctx, word, x, y, w, h, col){
+    var cols = word.length * 4 - 1, p = Math.max(1, Math.floor(Math.min(w / cols, h / 5)));
+    if (cols * p > w + 2) return;                     // too small to read (desktop icon): leave the panel plain
+    var x0 = Math.round(x + (w - cols * p) / 2), y0 = Math.round(y + (h - 5 * p) / 2);
+    ctx.fillStyle = col;
+    for (var c = 0; c < word.length; c++){ var g = GLYPH[word[c]];
+      for (var r = 0; r < 5; r++) for (var k = 0; k < 3; k++) if (g[r][k] === "1") ctx.fillRect(x0 + (c * 4 + k) * p, y0 + r * p, p, p); }
   }
 
   window.SmittyCloset = {CATALOG: CATALOG, SLOTS: SLOTS, LABELS: LABELS, DEFAULT: DEFAULT, priceOf: priceOf, clean: clean, render: render, SKIN: SKIN, HAIR: HAIR};
