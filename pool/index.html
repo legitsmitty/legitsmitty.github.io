@@ -11,16 +11,28 @@
   html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   body{display:flex;align-items:center;justify-content:center;font-family:"Press Start 2P",monospace}
   canvas{display:block;outline:none;cursor:crosshair}
+  .wrap{position:relative}
+  .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,3,15,.55)}
+  .ov[hidden]{display:none}
+  .card{text-align:center;color:#e9d5ff;background:#120728;border:3px solid #7c3aed;box-shadow:0 0 0 3px #000,0 0 24px rgba(124,58,237,.6);padding:18px 22px;max-width:80%}
+  .card h1{margin:0 0 10px;font-size:clamp(12px,3.4vmin,22px);color:#ffd23f;font-weight:400;line-height:1.4}
+  .card p{margin:0 0 8px;font-size:clamp(7px,1.8vmin,11px);line-height:1.8}
+  .card .big{color:#ff9b3d;font-size:clamp(16px,6vmin,40px);margin:6px 0 10px}
+  .card button{font:inherit;font-size:clamp(10px,2.6vmin,16px);color:#120728;background:#ffd23f;border:0;padding:12px 22px;margin-top:8px;cursor:pointer;box-shadow:inset -3px -3px 0 #b8860b}
+  .card button:hover,.card button:focus-visible{background:#fff;outline:none}
 </style>
 </head>
 <body>
-<canvas id="c" width="720" height="720" tabindex="0" aria-label="100 Ball Pool: an octagon table with 100 balls. Press on the table, drag back away from the white ball to aim, and let go to shoot. R racks them up again. M mutes."></canvas>
+<div class="wrap" id="wrap">
+<canvas id="c" width="720" height="720" tabindex="0" aria-label="100 Ball Pool: an octagon table with 100 balls. Press on the table, drag back away from the white ball to aim, and let go to shoot. R starts over. M mutes."></canvas>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+</div>
 <script>
 (function(){
 "use strict";
 var S = 360, SC = 2;                       // logical table size, drawn at 2x for crisp circles
 var cv = document.getElementById("c"), ctx = cv.getContext("2d");
-function fit(){ var s = Math.min(innerWidth, innerHeight); cv.style.width = cv.style.height = Math.floor(s) + "px"; }
+function fit(){ var s = Math.floor(Math.min(innerWidth, innerHeight)); cv.style.width = cv.style.height = s + "px"; }
 addEventListener("resize", fit); fit();
 
 // ---------- table: a regular octagon with flat sides, a pocket at every corner ----------
@@ -41,7 +53,9 @@ function inside(x, y){ // inside the octagon?
 // ---------- balls ----------
 var COLORS = ["#ffd23f", "#2563eb", "#e11d48", "#7c3aed", "#f97316", "#16a34a", "#7a2e12", "#111111", "#ec4899", "#06b6d4"];
 var balls, cue, sunk, shots, msg, msgT, won, best = 0;
-try { best = +localStorage.getItem("smittyPoolBest") || 0; } catch(e){}
+var GAME = 60, state = "ready", timeLeft = GAME, lastBeep = 0;   // ready -> play -> ending (time's up, balls still rolling) -> over
+try { best = +localStorage.getItem("smittyPool60") || 0; } catch(e){}
+var ov = document.getElementById("ov"), card = document.getElementById("card");
 var START = {x: 72, y: 180};
 function rack(){
   balls = []; sunk = 0; shots = 0; won = false;
@@ -57,7 +71,27 @@ function rack(){
     }
     row++;
   }
-  say("100 BALLS. GO.", 2);
+  msgT = 0;
+}
+function ready(){
+  rack(); state = "ready"; timeLeft = GAME; aim = null;
+  card.innerHTML = '<h1>100 BALL POOL</h1><p>SINK AS MANY AS YOU CAN<br>IN 60 SECONDS.</p><p>DRAG BACK FROM THE WHITE BALL,<br>LET GO TO SHOOT.</p>' +
+    (best ? '<p style="color:#a78bfa">YOUR BEST: ' + best + ' BALLS</p>' : '') + '<button type="button" id="go">START</button>';
+  ov.hidden = false; document.getElementById("go").addEventListener("click", start);
+}
+function start(){
+  audio(); rack(); state = "play"; timeLeft = GAME; lastBeep = 0; ov.hidden = true; cv.focus();
+  say("GO!", 1); tone(880, .15, "square", .05);
+}
+function finish(){
+  state = "over"; aim = null;
+  var newBest = sunk > best;
+  if (newBest){ best = sunk; try { localStorage.setItem("smittyPool60", best); } catch(e){} }
+  card.innerHTML = '<h1>' + (sunk === 100 ? "ALL 100 DOWN!" : "TIME!") + '</h1><div class="big">' + sunk + '</div><p>' + (sunk === 1 ? "BALL" : "BALLS") + ' IN ' +
+    (sunk === 100 ? (GAME - Math.ceil(timeLeft)) + ' SECONDS' : '60 SECONDS') + ' &middot; ' + shots + ' SHOTS</p>' +
+    '<p style="color:' + (newBest ? '#7cf27c' : '#a78bfa') + '">' + (newBest ? 'NEW BEST!' : 'YOUR BEST: ' + best) + '</p><button type="button" id="go">PLAY AGAIN</button>';
+  ov.hidden = false; var b = document.getElementById("go"); b.addEventListener("click", start); setTimeout(function(){ b.focus(); }, 50);
+  [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .18, "square", .05); }, i * 120); });
 }
 function say(t, s){ msg = t; msgT = s; }
 
@@ -114,11 +148,7 @@ function pot(b){
   b.on = false; b.vx = b.vy = 0;
   if (b.cue){ say("SCRATCH!", 1.5); tone(200, .3, "sawtooth", .05, 70); return; }
   sunk++; tone(520 + (sunk % 12) * 40, .09, "square", .04, 260);
-  if (sunk === 100){
-    won = true; say("ALL 100 DOWN IN " + shots + " SHOTS!", 99);
-    if (!best || shots < best){ best = shots; try { localStorage.setItem("smittyPoolBest", best); } catch(e){} }
-    [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .18, "square", .05); }, i * 120); });
-  }
+  if (sunk === 100 && (state === "play" || state === "ending")){ won = true; finish(); }
 }
 function respot(){ // put the white ball back on the start spot, nudged until it's clear
   for (var r = 0; r < 200; r += 3){
@@ -136,7 +166,7 @@ var aim = null, MAXP = 1500;
 function pt(e){ var r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width * S, y: (e.clientY - r.top) / r.height * S}; }
 cv.addEventListener("pointerdown", function(e){
   audio(); cv.focus();
-  if (moving || won || !cue.on) return;
+  if (state !== "play" || moving || won || !cue.on) return;
   var p = pt(e); aim = {x0: p.x, y0: p.y, x: p.x, y: p.y}; cv.setPointerCapture(e.pointerId); e.preventDefault();
 });
 cv.addEventListener("pointermove", function(e){ if (aim){ var p = pt(e); aim.x = p.x; aim.y = p.y; } });
@@ -147,6 +177,7 @@ function power(){ // direction from the pointer toward the white ball, strength 
 }
 cv.addEventListener("pointerup", function(){
   if (!aim) return; var s = power(); aim = null;
+  if (state !== "play") return;
   if (s.p < .04) return;
   cue.vx = s.ux * s.p * MAXP; cue.vy = s.uy * s.p * MAXP; shots++; moving = true;
   tone(140 + s.p * 200, .06, "square", .06);
@@ -154,10 +185,11 @@ cv.addEventListener("pointerup", function(){
 cv.addEventListener("pointercancel", function(){ aim = null; });
 addEventListener("keydown", function(e){
   audio();
-  if (e.key === "r" || e.key === "R"){ rack(); }
+  if (e.key === "r" || e.key === "R"){ ready(); }
+  if ((e.key === " " || e.key === "Enter") && (state === "ready" || state === "over") && e.target.tagName !== "BUTTON"){ e.preventDefault(); start(); }
   if (e.key === "m" || e.key === "M"){ muted = !muted; say(muted ? "MUTED" : "SOUND ON", 1); }
 });
-window.smittyPool = {rack: rack, mute: function(m){ muted = !!m; }};
+window.smittyPool = {rack: ready, mute: function(m){ muted = !!m; }};
 
 // ---------- drawing ----------
 function drawBall(b){
@@ -207,9 +239,13 @@ function draw(){
   }
   text("SUNK " + sunk + "/100", 8, 14, 7, "#ffd23f");
   text("SHOTS " + shots, 352, 14, 7, "#ff9b3d", "right");
-  text(best ? "BEST " + best : "R RACK", 352, 354, 6, "#a78bfa", "right");
+  var tl = Math.ceil(timeLeft), clock = "0:" + (tl < 10 ? "0" : "") + tl;
+  if (tl >= 60) clock = "1:00";
+  text(clock, CX, 18, 12, tl <= 10 && state !== "ready" ? "#e11d48" : "#fff", "center");
+  text(best ? "BEST " + best : "R RESTART", 352, 354, 6, "#a78bfa", "right");
   if (msgT > 0) text(msg, CX, CY + 4, msg.length > 16 ? 9 : 12, "#fff", "center");
-  if (!moving && !aim && !won && cue.on && shots === 0 && msgT <= 0) text("DRAG BACK, LET GO", CX, 344, 6, "#e9d5ff", "center");
+  if (state === "ending") text("TIME! WAITING ON THE ROLL...", CX, 344, 6, "#ffd23f", "center");
+  else if (state === "play" && !moving && !aim && cue.on && shots === 0 && msgT <= 0) text("DRAG BACK, LET GO", CX, 344, 6, "#e9d5ff", "center");
 }
 
 // ---------- loop ----------
@@ -224,10 +260,17 @@ function frame(now){
   balls.forEach(function(b){ if (!b.on) return; b.vx *= fr; b.vy *= fr; var sp = Math.hypot(b.vx, b.vy);
     if (sp < 6){ b.vx = b.vy = 0; } else any = true; });
   if (moving && !any){ moving = false; if (!cue.on && !won) respot(); }
+  if (state === "play"){
+    timeLeft = Math.max(0, timeLeft - dt);
+    var sec = Math.ceil(timeLeft);
+    if (sec <= 10 && sec > 0 && sec !== lastBeep){ lastBeep = sec; tone(sec <= 3 ? 1200 : 900, .07, "square", .04); }
+    if (timeLeft <= 0){ aim = null; state = "ending"; tone(220, .5, "sawtooth", .06, 110); }
+  }
+  if (state === "ending" && !moving) finish();
   draw();
   requestAnimationFrame(frame);
 }
-rack(); requestAnimationFrame(frame);
+ready(); requestAnimationFrame(frame);
 })();
 </script>
 </body>
