@@ -43,13 +43,11 @@
   function flyer(p){
     var h = hash(String(p.id || "") + p.name + p.note + p.created_at);
     var rot = ((h % 9) - 4) * .9, paper = PAPER[h % PAPER.length], pin = PINS[(h >> 4) % PINS.length];
-    var tabs = ""; for (var i = 0; i < 6; i++) tabs += "<i" + (((h >> (8 + i)) & 3) === 0 ? ' class="gone"' : "") + ">SMITTY</i>";
     return '<div class="flyer" style="background:' + paper + ';transform:rotate(' + rot.toFixed(1) + 'deg)">' +
       '<span class="pin" style="background:' + pin + '"></span>' +
       '<h3>' + esc(p.name || "ANON") + '</h3>' +
       '<div class="nt">' + esc(p.note) + '</div>' +
-      '<span class="dt">' + when(p.created_at) + '</span>' +
-      '<div class="tabs" aria-hidden="true">' + tabs + '</div></div>';
+      '<span class="dt">' + when(p.created_at) + '</span></div>';
   }
   var posts = [];
   function render(){
