@@ -252,9 +252,10 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .snip[aria-pressed=true]{background:#7cf07c;box-shadow:inset 0 -2px 0 #3a8a3a,0 0 0 3px var(--ink)}
 .snip.sm{min-width:44px;min-height:36px;font-size:11px;padding:0 8px;flex:none}
 .sq{margin-top:12px}.nsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.nsel select{width:auto;font-size:15px;padding:4px 8px;min-height:34px}.nsel .mut{margin-left:auto;font-size:16px}.nbody{margin-bottom:8px}
-.lobbyBtn{position:static;background:#120728e6;border:0;box-shadow:inset 0 0 0 3px var(--dim);color:var(--gold);font:9px "Press Start 2P",monospace;cursor:pointer;padding:10px 12px}#lobbyBar{position:fixed;left:14px;bottom:14px;z-index:255;transition:bottom .2s;display:flex;align-items:flex-end;gap:10px;background:#120728e6;padding:8px 10px;box-shadow:inset 0 0 0 3px var(--dim)}
-#lobbyBar .lobbyBtn{box-shadow:none;background:none;padding:6px 2px;align-self:center}.lobbyFx{display:flex;gap:8px}.lobbyFx .pk{width:34px;height:34px}.lobbyFx .pk i{height:9px;width:4px;margin-left:-2px;top:4px}.lobbyFx .cl,.lobbyFx .cv{font-size:6px}
-#lobbyBar.mini .lobbyFx{display:none}#lobbyBar.mini{padding:4px 6px}
+.lobbyBtn{position:static;background:#120728e6;border:0;box-shadow:inset 0 0 0 3px var(--dim);color:var(--gold);font:9px "Press Start 2P",monospace;cursor:pointer;padding:10px 12px}#lobbyBar{position:fixed;left:14px;bottom:14px;z-index:255;transition:bottom .2s;display:flex;align-items:flex-end;gap:8px}
+#lobbyBar>.lobbyBtn,.fxBox{background:#120728e6;box-shadow:inset 0 0 0 3px var(--dim);padding:8px 10px}.fxBox{display:flex;align-items:flex-end;gap:10px}
+#lobbyBar>.lobbyBtn{padding:12px 12px}.fxBox .lobbyBtn{box-shadow:none;background:none;padding:6px 2px;align-self:center}.lobbyFx{display:flex;gap:8px}.lobbyFx .pk{width:34px;height:34px}.lobbyFx .pk i{height:9px;width:4px;margin-left:-2px;top:4px}.lobbyFx .cl,.lobbyFx .cv{font-size:6px}
+#lobbyBar.mini .lobbyFx{display:none}#lobbyBar.mini .fxBox{padding:6px 8px}
 body.snOn #lobbyBar,body.playing #lobbyBar{bottom:86px}
 @media(max-width:600px){#lobbyBar:not(.mini){left:6px;right:6px;bottom:6px;justify-content:space-between;flex-wrap:wrap}}.lobbyBtn[aria-pressed=false]{color:#8a84a0}.lobbyBtn:focus-visible{outline:2px solid var(--gold)}
 .demoBox{margin-top:16px;padding-top:12px;border-top:2px dashed #3a2470}.demoBox .mut{font-size:18px;margin:8px 0 0}
@@ -1917,7 +1918,7 @@ function lobbySet(k,v){const sp=PRM_SPEC[k];v=Math.max(sp.min,Math.min(sp.max,v)
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#lobbyBar [data-ctl]')){const L=LOBBY;if(L.ctx&&L.ctx.state==='suspended')L.ctx.resume().catch(()=>{});if(!L.live&&L.on)lobbyStart()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#lobbyBtn'))return;const L=LOBBY;L.on=!L.on;try{localStorage.setItem('aqLobby',L.on?'on':'off')}catch(x){}lobbySync();if(L.on){lobbyStart();if(L.ctx&&L.ctx.state==='suspended')L.ctx.resume()}else lobbyStop(800)});
 $('#lobbyBtn').insertAdjacentHTML('afterend','<button type="button" class="lobbyBtn" id="fxTog" aria-expanded="true" aria-controls="lobbyFx">FX ▾</button><div class="lobbyFx" id="lobbyFx" aria-label="Music effects">'+knob('L:vol','cream')+knob('L:pitch','red')+knob('L:lofi','cream')+knob('L:emix','blk')+knob('L:rev','blk')+'</div>');
-{const bar=document.createElement('div');bar.id='lobbyBar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Background music');document.body.appendChild(bar);bar.append($('#lobbyBtn'),$('#fxTog'),$('#lobbyFx'))}
+{const bar=document.createElement('div');bar.id='lobbyBar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Background music');document.body.appendChild(bar);const fb=document.createElement('div');fb.className='fxBox';fb.append($('#fxTog'),$('#lobbyFx'));bar.append($('#lobbyBtn'),fb)}
 /* the music bar floats over every screen; it folds up to a small button once you are in the game */
 function fxFold(min){const b=$('#lobbyBar'),t=$('#fxTog');b.classList.toggle('mini',min);t.setAttribute('aria-expanded',!min);t.textContent=min?'FX ▸':'FX ▾'}
 document.addEventListener('click',e=>{if(e.target.closest('#fxTog'))fxFold(!$('#lobbyBar').classList.contains('mini'))});
