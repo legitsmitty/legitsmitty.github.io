@@ -182,7 +182,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 @media(max-width:600px){.home{height:min(74vh,135vw)}}
 #homeCan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #stops{position:absolute;inset:0;pointer-events:none}
-.prop{position:absolute;image-rendering:pixelated;pointer-events:none;transition:opacity .4s}#boat{transform:translate(-50%,-88%);animation:boatBob 2.4s steps(4) infinite}#tent{transform:translate(-50%,-96%)}@keyframes boatBob{50%{margin-top:-3px}}
+.prop{position:absolute;image-rendering:pixelated;pointer-events:none;transition:opacity .4s}#boat{transform:translate(-50%,-88%);animation:boatBob 2.4s steps(4) infinite}#tent{transform:translate(-50%,-96%)}#fire{transform:translate(-50%,-92%);filter:drop-shadow(0 0 6px #ff9b3d)}@keyframes boatBob{50%{margin-top:-3px}}
 .stop{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;cursor:pointer;font:8px/1.5 "Press Start 2P",monospace;color:#fff;background:#120728ee;padding:5px 7px 4px;white-space:nowrap;box-shadow:0 0 0 2px var(--edge),0 4px 0 #000;transition:opacity .4s}
 .stop::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:5px solid transparent;border-top:5px solid var(--edge);border-bottom:0}
 .stop small{display:block;font:16px/1 "VT323",monospace;color:var(--mut)}
@@ -218,7 +218,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 #tokCan{position:absolute;image-rendering:pixelated;pointer-events:none;transition:left .9s steps(9),top .9s steps(9);filter:drop-shadow(2px 2px 0 #000)}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
-    <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
+    <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><canvas id="fire" class="prop" width="12" height="14" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
     <div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
     <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
@@ -921,9 +921,57 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
     const L=m.xf*100,T=m.sy/Hs*100;b.style.left=L+'%';b.style.top=(i===cur?T-14/el.clientHeight*100-1:T-1)+'%';b.classList.toggle('far',m.hid);
     if(i===cur){meOn=!m.hid;me.style.left=L+'%';me.style.top=T+'%'}});
   me.style.opacity=meOn?1:0;
-  [['#boat',0,drawBoat,26,20/24,0],['#tent',1,drawTent,22,18/24,9]].forEach(([id,si,draw,ws,ar,dx])=>{const bt=$(id),m=marks.find(q=>q.i===si);if(!bt._drawn){draw(bt);bt._drawn=1}
-   if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){bt.style.display='none';return}bt.style.display='';const w=Math.max(20,Math.min(260,ws*el.clientWidth/(2*m.z)));bt.style.width=w+'px';bt.style.height=w*ar+'px';
-   const lb=dx?document.querySelector('#stops [data-stop="'+si+'"]'):null,off=dx?((lb&&lb.style.display!=='none'?lb.offsetWidth/2:0)+w/2+6):0;bt.style.left='calc('+m.xf*100+'% + '+off+'px)';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1})}
+  let tentEnd=0;
+  [['#boat',0,drawBoat,26,20/24,0],['#tent',1,drawTent,22,18/24,9],['#fire',1,null,8,14/12,2]].forEach(([id,si,draw,ws,ar,dx])=>{const bt=$(id),m=marks.find(q=>q.i===si);if(draw&&!bt._drawn){draw(bt);bt._drawn=1}
+   if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){bt.style.display='none';return}bt.style.display='';const w=Math.max(dx===2?10:20,Math.min(260,ws*el.clientWidth/(2*m.z)));bt.style.width=w+'px';bt.style.height=w*ar+'px';
+   const lb=dx?document.querySelector('#stops [data-stop="'+si+'"]'):null;let off=0;
+   if(dx===9){off=(lb&&lb.style.display!=='none'?lb.offsetWidth/2:0)+w/2+6;tentEnd=off+w/2}else if(dx===2)off=tentEnd+w*.9;
+   if(dx===2){const f=Math.floor(now/140)%3;if(bt._f!==f){bt._f=f;drawFire(bt,f)}}
+   bt.style.left='calc('+m.xf*100+'% + '+off+'px)';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1})}
+function drawFire(cv,f){const g=cv.getContext('2d');g.clearRect(0,0,12,14);const F=[[
+'.....Y......',
+'....YY......',
+'....YO.Y....',
+'...YOOYY....',
+'...OORYO....',
+'..YORRROY...',
+'..ORRWRRO...',
+'..ORWWWRO...',
+'...RWWWR....',
+'............',
+'.LLBLLBLL...',
+'BLLLBBLLLB..',
+'.BB....BB...',
+'............'],[
+'......Y.....',
+'.....YY.....',
+'...Y.OY.....',
+'...YYOO.....',
+'...OYROO....',
+'..YORRROY...',
+'..ORRWRRO...',
+'..ORWWWWO...',
+'...RWWWR....',
+'............',
+'.LLBLLBLL...',
+'BLLLBBLLLB..',
+'.BB....BB...',
+'............'],[
+'............',
+'.....Y......',
+'....YOY.....',
+'....OOY.Y...',
+'...YORROY...',
+'..YORRROO...',
+'..ORRWWRO...',
+'..ORWWWRO...',
+'...RWWWR....',
+'............',
+'.LLBLLBLL...',
+'BLLLBBLLLB..',
+'.BB....BB...',
+'............']][f],P={Y:'#ffd23f',O:'#ff9b3d',R:'#e4384b',W:'#fff3b0',L:'#8a5a32',B:'#4e3420'};
+  F.forEach((r,y)=>[...r].forEach((c,x)=>{if(P[c]){g.fillStyle=P[c];g.fillRect(x,y,1,1)}}))}
 function drawTent(cv){const g=cv.getContext('2d'),R=[
 '...........Y............',
 '...........P............',
@@ -1395,10 +1443,10 @@ setInterval(()=>{const h=$('#wizHead');if(h)h.hidden=!acct||$('#gameScr').hidden
 document.body.insertAdjacentHTML('beforeend','<button type="button" id="globeBtn" aria-label="Fly over the island" title="Fly over the island"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="#0b1830" d="M3 0h4v1h2v2h1v4H9v2H7v1H3V9H1V7H0V3h1V1h2z"/><path fill="#2f8a3a" d="M3 1h2v1h1v2H4v1H2V3h1zM6 5h2v1h1v1H8v1H6V7H5V6h1zM2 6h1v1h1v1H2z"/><path fill="#7fd0ff" d="M6 1h1v1H6z"/></svg></button>');
 let globeWas=null;
 function globeOn(){if(document.body.classList.contains('globe'))return;const t=$('#titleScr');globeWas=t.hidden;t.hidden=false;document.body.classList.add('globe');if(document.activeElement)document.activeElement.blur();
-  const h=document.createElement('div');h.id='globeHint';h.innerHTML=matchMedia('(pointer:coarse)').matches?'DRAG TO FLY · PINCH TO ZOOM<br>HOLD YOUR FINGER DOWN TO HEAD FOR SPACE<br>TAP TO GO BACK':'DRAG OR USE THE ARROW KEYS TO FLY<br>HOLD SPACE TO HEAD FOR SPACE<br>CLICK OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},3500);setTimeout(()=>h.remove(),5200)}
+  const h=document.createElement('div');h.id='globeHint';h.innerHTML=matchMedia('(pointer:coarse)').matches?'DRAG TO FLY · PINCH TO ZOOM<br>PRESS AND HOLD A SECOND TO HEAD FOR SPACE<br>TAP TO GO BACK':'DRAG OR USE THE ARROW KEYS TO FLY<br>PRESS SPACE TO HEAD FOR SPACE<br>CLICK OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},3500);setTimeout(()=>h.remove(),5200)}
 function globeOff(){if(!document.body.classList.contains('globe'))return;document.body.classList.remove('globe');$('#titleScr').hidden=globeWas;const h=$('#globeHint');if(h)h.remove();$('#globeBtn').focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('#globeBtn')){globeOn();return}
-  if(document.body.classList.contains('globe')&&!e.target.closest('#lobbyBar')&&e.target.closest('#titleScr')){if(FLY.moved){FLY.moved=false;return}globeOff()}});
+  if(document.body.classList.contains('globe')&&!e.target.closest('#lobbyBar')&&e.target.closest('#titleScr')){if(FLY.moved||FLY.trip){FLY.moved=false;return}globeOff()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('globe')){e.preventDefault();e.stopPropagation();globeOff()}},true);
 /* buying something in the closet: a confirm box in the middle of the screen instead of "click again" */
 function buyAsk(sl,id,cost){buyClose();const tok=acct.tokens||0;
@@ -2217,16 +2265,16 @@ function attract(){
 /* title backdrop: a pixel voxel flyover circling a mountain island at dusk */
 /* the island flyover can be steered: drag the background, or use the arrow keys (left/right circle it, up/down fly closer or back, shift+up/down climb or dive) */
 let ISLE=null;
-const FLY={a:0,ta:0,r:1,tr:1,h:0,th:0,drag:null,moved:false,sp:0,up:false};
+const FLY={a:0,ta:0,r:1,tr:1,h:0,th:0,drag:null,moved:false,sp:0,up:false,trip:null,until:0};
 const flyBg=e=>{const t=$('#titleScr');return t&&!t.hidden&&t.contains(e.target)&&!e.target.closest('.panel,button,input,label,a,select,textarea,form,#lobbyBar,[data-ctl]')};
 const FPT=new Map();let fpinch=null,fhold=null;
 document.addEventListener('pointerdown',e=>{if(e.button||!flyBg(e))return;FPT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(FPT.size===2){FLY.drag=null;clearTimeout(fhold);const[a,b]=[...FPT.values()];fpinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,r:FLY.tr};return}
   FLY.drag={x:e.clientX,y:e.clientY,a:FLY.ta,h:FLY.th,id:e.pointerId};FLY.moved=false;document.body.classList.add('flying');
-  clearTimeout(fhold);fhold=setTimeout(()=>{if(FLY.drag&&!FLY.moved){FLY.up=true;FLY.held=true;FLY.kick&&FLY.kick()}},450)});
+  clearTimeout(fhold);fhold=setTimeout(()=>{if(FLY.drag&&!FLY.moved){FLY.held=true;spaceTrip()}},450)});
 document.addEventListener('pointermove',e=>{if(!FPT.has(e.pointerId))return;FPT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(fpinch&&FPT.size>=2){const[a,b]=[...FPT.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;FLY.tr=Math.max(.55,Math.min(1.35,fpinch.r*fpinch.d/d));FLY.moved=true;FLY.kick&&FLY.kick()}});
-['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,e=>{clearTimeout(fhold);if(FPT.has(e.pointerId)){FPT.delete(e.pointerId);if(FPT.size<2)fpinch=null}if(FLY.held){FLY.held=false;FLY.up=false;FLY.moved=true}}));
+['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,e=>{clearTimeout(fhold);if(FPT.has(e.pointerId)){FPT.delete(e.pointerId);if(FPT.size<2)fpinch=null}if(FLY.held){FLY.held=false;FLY.moved=true}}));
 document.addEventListener('pointermove',e=>{const d=FLY.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)FLY.moved=true;
   FLY.ta=d.a-dx/innerWidth*3.2;FLY.th=Math.max(-90,Math.min(150,d.h+dy*.6));FLY.kick&&FLY.kick()});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(FLY.drag){FLY.drag=null;document.body.classList.remove('flying')}}));
@@ -2237,9 +2285,9 @@ document.addEventListener('keydown',e=>{const t=$('#titleScr');if(!t||t.hidden||
   else if(e.shiftKey)FLY.th=Math.max(-90,Math.min(150,FLY.th+(e.key==='ArrowUp'?20:-20)));
   else FLY.tr=Math.max(.55,Math.min(1.35,FLY.tr+(e.key==='ArrowUp'?-.07:.07)));FLY.kick&&FLY.kick()});
 document.addEventListener('keydown',e=>{if(e.key!==' ')return;const t=$('#titleScr');if(!t||t.hidden)return;const a=document.activeElement;
-  if(a&&a!==document.body&&!a.closest('#titleScr')||a&&a.closest('button,input,textarea,select,a,[data-ctl],[role=slider]'))return;e.preventDefault();FLY.up=true;FLY.kick&&FLY.kick()});
-document.addEventListener('keyup',e=>{if(e.key===' '&&FLY.up){FLY.up=false;FLY.kick&&FLY.kick()}});
-addEventListener('blur',()=>{FLY.up=false});
+  if(a&&a!==document.body&&!a.closest('#titleScr')||a&&a.closest('button,input,textarea,select,a,[data-ctl],[role=slider]'))return;e.preventDefault();spaceTrip()});
+function spaceTrip(){if(FLY.trip)return;FLY.trip='up';FLY.up=true;FLY.kick&&FLY.kick();if(reduce){setTimeout(()=>{FLY.trip='pause';FLY.until=performance.now()+9000},50)}}
+/* a trip to space runs on its own once it starts */
 const SPACE_MSGS=['YOU’VE GOT THIS. TAKE A DEEP BREATH.','IS IT REALLY THAT DEEP? RECONNECT WITH YOUR INNER CHILD.','CLOSE YOUR EYES. LET’S TAKE A BEAT.','THE SONGS WILL STILL BE HERE WHEN YOU GET BACK.','BREATHE IN. BREATHE OUT. KEEP ON LIVIN’.'];
 let spaceI=Math.floor(Math.random()*SPACE_MSGS.length);
 function spaceMsg(v){let m=$('#spaceMsg');
@@ -2272,7 +2320,8 @@ function flyover(){
   let t0=performance.now(),last=0;
   const frame=(now)=>{if($('#titleScr').hidden){requestAnimationFrame(frame);return}
     if(!reduce)requestAnimationFrame(frame);if(now-last<50&&!reduce)return;last=now;
-    {const k=reduce?1:.25;FLY.a+=(FLY.ta-FLY.a)*k;FLY.r+=(FLY.tr-FLY.r)*k;FLY.h+=(FLY.th-FLY.h)*k;FLY.sp=FLY.up?Math.min(1,FLY.sp+(reduce?1:.012)):Math.max(0,FLY.sp-(reduce?1:.008))}
+    {const k=reduce?1:.25;FLY.a+=(FLY.ta-FLY.a)*k;FLY.r+=(FLY.tr-FLY.r)*k;FLY.h+=(FLY.th-FLY.h)*k;if(FLY.trip==='up'&&FLY.sp>=1){FLY.trip='pause';FLY.until=performance.now()+9000}else if(FLY.trip==='pause'&&performance.now()>FLY.until){FLY.trip='down';FLY.up=false}else if(FLY.trip==='down'&&FLY.sp<=0)FLY.trip=null;
+    FLY.sp=FLY.up?Math.min(1,FLY.sp+(reduce?1:.012)):Math.max(0,FLY.sp-(reduce?1:.008))}
     const SP=FLY.sp*FLY.sp*(3-2*FLY.sp);spaceMsg(FLY.sp);
     const tt=(now-t0)/1000,ang=tt*.04+FLY.a,R=N*.62*FLY.r*(1+SP*SP*9),px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
     const lx=N/2+Math.cos(ang+.5)*R*.06-px,ly=N/2+Math.sin(ang+.5)*R*.06-py,phi=Math.atan2(-lx,-ly),sp=Math.sin(phi),cp=Math.cos(phi);
