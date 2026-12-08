@@ -278,6 +278,19 @@ body.snOn #lobbyBar,body.playing #lobbyBar{bottom:86px}
 body.globe #titleScr{position:fixed;inset:0;z-index:300;display:block!important;min-height:0}body.globe #titleScr .crt{display:none}
 body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #tipBtn,body.globe #tipPop,body.globe #toast{display:none}
 #globeHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:310;font:9px "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000;transition:opacity 1.5s;pointer-events:none;text-align:center}
+#wizScene{position:fixed;inset:0;z-index:380;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 2.4s linear;padding:20px}
+#wizScene.ask{background:#05030cdd;transition-duration:.5s}#wizScene.dark{opacity:1}
+#wizScene .wzIn{display:grid;justify-items:center;gap:18px;max-width:560px;text-align:center;opacity:0;transform:translateY(12px);transition:opacity 1.6s steps(8),transform 1.6s steps(8)}
+#wizScene.show .wzIn{opacity:1;transform:none}
+#wizArt{width:180px;height:252px;image-rendering:pixelated;filter:drop-shadow(0 0 18px #6d3fd888);animation:wzBob 3s steps(4) infinite}
+#wizScene.ask #wizArt{width:120px;height:168px}
+@keyframes wzBob{50%{transform:translateY(-6px)}}
+#wizSay{margin:0;min-height:3.2em;font:clamp(12px,2.2vw,18px)/1.9 "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000}#wizScene.ask #wizSay{font:24px/1.25 "VT323",monospace;color:#fff;min-height:4em}
+#wizScene .wzB{justify-content:center;gap:10px}
+#wizHead{position:fixed;top:6px;right:82px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;padding:0;background:#2a1452;box-shadow:inset -3px -3px 0 #120728,0 0 0 3px #1a1420;display:grid;place-items:center}
+#wizHead canvas{width:22px;height:20px;image-rendering:pixelated}#wizHead:hover{filter:brightness(1.3)}#wizHead:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body.globe #wizHead{display:none}
+@media(prefers-reduced-motion:reduce){#wizScene,#wizScene .wzIn{transition:none}#wizArt{animation:none}}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
 .wave{margin:12px 4px 4px;background:#07030f;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 3px #05030c;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
@@ -770,7 +783,7 @@ function sprite(g,k,x,y){
   }
 }
 /* the Jumanji-style question in the middle of the board */
-let mqSnooze=0,mqFirst=null;
+let mqSnooze=0,mqFirst=null,firstVisit=false;
 /* draw the orb as real pixel art: carved frame, dithered green glass, a glint */
 (function drawOrb(){const c=document.getElementById('orbCan');if(!c)return;const g=c.getContext('2d'),N=64,cx=31.5,cy=31.5,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
   const glass=['#7ee08a','#3fae50','#24803a','#16602a','#0e4520','#082e13','#041a0a'];
@@ -783,7 +796,7 @@ let mqSnooze=0,mqFirst=null;
     g.fillStyle=col;g.fillRect(x,y,1,1)}
   g.fillStyle='#e8ffe8';g.fillRect(18,15,5,2);g.fillRect(16,17,3,2);g.fillStyle='#bff5c4';g.fillRect(23,15,2,1);g.fillRect(15,19,2,2);g.fillRect(44,44,2,2);
 })();
-function moveQTick(){const q=$('#moveQ');if(!q)return;const ready=acct&&album.setup&&!$('#gameScr').hidden&&$('#ov').hidden&&$('#wiz').hidden&&$('#card').hidden&&$('#throwL').hidden&&!document.querySelector('.sadf');
+function moveQTick(){const q=$('#moveQ');if(!q)return;const ready=!firstVisit&&!$('#wizScene')&&acct&&album.setup&&!$('#gameScr').hidden&&$('#ov').hidden&&$('#wiz').hidden&&$('#card').hidden&&$('#throwL').hidden&&!document.querySelector('.sadf');
   /* the first time the board comes up, let it breathe for a minute before the orb shows */
   if(!acct||$('#gameScr').hidden){mqFirst=null}else if(ready&&mqFirst==null)mqFirst=Date.now();
   const on=ready&&Date.now()>mqSnooze&&mqFirst!=null&&Date.now()-mqFirst>=60000;
@@ -1158,6 +1171,76 @@ async function waveSeek(id,f){
     if(t==null)return;e.preventDefault();waveSeek(W.s.id,Math.max(0,Math.min(1,t/W.dur)))});}
 
 
+
+/* the wizard: blesses you at the end of setup, then lives in the corner as a head you can ask for advice */
+const WIZ_ART=[
+'..........H.........',
+'.........HH.........',
+'........HHHh........',
+'........HSHh........',
+'.......HHHHHh.......',
+'.......HHHHHh.......',
+'......HHHHSHHh......',
+'......HHHHHHHh......',
+'.....HSHHHHHHHh.....',
+'.....HHHHHHHHHh.....',
+'....HHHHHHHHSHHh....',
+'..hhhhhhhhhhhhhhhh..',
+'...hhhhhhhhhhhhhh...',
+'.....FFFFFFFFFF.....',
+'.....FEEFFFFEEF.....',
+'.....FFFFFnFFFF.....',
+'.....BFFFFFFFFB.....',
+'....BBBFFFFFFBBB....',
+'...RBBBBBbbBBBBBR...',
+'..RRBBBBBBBBBBBBRR..',
+'.RRRbBBBBBBBBBBbRRR.',
+'.RRRRBBBBBBBBBBRRRR.',
+'.RRRRbBBBBBBBBbRRRR.',
+'.RRRRRBBBBBBBBRRRRR.',
+'.RRRRRRbBBBBbRRRRRR.',
+'.RRRRRRRBBBBRRRRRRR.',
+'.RRRRRRRRbbRRRRRRRR.',
+'.RRRRRRRRRRRRRRRRRR.'];
+const WIZ_COL={H:'#6d3fd8',h:'#3b1d73',S:'#ffd23f',F:'#f2c79a',E:'#1a1420',n:'#c99a72',B:'#eeeaf6',b:'#b9b7c8',R:'#2a1452'};
+function drawWiz8(cv,rows){const g=cv.getContext('2d');cv.width=20;cv.height=rows;g.clearRect(0,0,20,rows);
+  WIZ_ART.slice(0,rows).forEach((r,y)=>[...r].forEach((ch,x)=>{if(WIZ_COL[ch]){g.fillStyle=WIZ_COL[ch];g.fillRect(x,y,1,1)}}))}
+const WIZ_BOOK=['Finish writing your songs before you get deep into recording. It is a lot easier to plan a record when you know what is on it.',
+ 'Pretend a label is waiting on you. Give yourself a real date and treat it like somebody is counting on it.',
+ 'The keeper is usually in the first three takes. After that you are probably just thinking too hard.',
+ 'Throw paint first, then cut the fat. Get every idea down, then take away what the song does not need.',
+ 'A record is never finished, only abandoned. Pick a point where it is good and let it go.',
+ 'Step away from a mix for a week. Your ears come back honest.',
+ 'Record it yourself, and spend the money on mixing and mastering if you can.',
+ 'Keep a roster of folks you like working with. A good collaborator saves you weeks.',
+ 'Keep the record under wraps until you are ready to roll it out. It lands harder that way.',
+ 'Take the mix out to the car and write down what bugs you. Then fix only that.',
+ 'Keep writing while you record. Some of the best songs show up when you are busy with others.'];
+function wizAdvice(){const out=[],T=tracks(),ph=phase();
+  if(ph&&ph.tip)out.push('Where you are right now: '+ph.name.toLowerCase()+'. '+ph.tip);
+  const B=behindList();if(B.length)out.push(B.length+' song'+(B.length>1?'s are':' is')+' running behind. '+esc(B[0].s.title)+' is still at '+LV[B[0].at].toLowerCase()+'. I would start there.');
+  const st=topStoked();if(st&&songs[st])out.push('You are most stoked on '+esc(songs[st].title)+'. Ride that feeling and give it some time today.');
+  const open=T.map(s=>(s.tasks||[]).filter(t=>!t.done).map(t=>({s,t}))).flat();if(open.length){const o=open[Math.floor(Math.random()*open.length)];out.push('A task is waiting on '+esc(o.s.title)+': '+esc(o.t.text))}
+  else if(T.length)out.push('None of your songs have tasks right now. Open one up and write down what it still needs, even something small.');
+  const rel=parse(album.release);if(rel){const d=dayDiff(today(),rel);if(d>0)out.push(d+' days until release. That is more time than it feels like, and less than you think.')}
+  return out.concat(WIZ_BOOK)}
+let wizPool=[],wizLast='';
+function wizNext(){if(!wizPool.length){wizPool=wizAdvice().sort(()=>Math.random()-.5);const ctx=wizAdvice().slice(0,2);wizPool=ctx.concat(wizPool.filter(x=>!ctx.includes(x)))}let t=wizPool.shift();if(t===wizLast&&wizPool.length)t=wizPool.shift();wizLast=t;return t}
+function wizType(el,text,done){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){el.innerHTML=text;if(done)done();return}
+  const plain=text.replace(/<[^>]+>/g,'');let i=0;el.textContent='';clearInterval(el._t);el._t=setInterval(()=>{i++;el.textContent=plain.slice(0,i);if(i>=plain.length){clearInterval(el._t);el.innerHTML=text;if(done)done()}},28)}
+function wizScene(bless){if($('#wizScene'))return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.insertAdjacentHTML('beforeend','<div id="wizScene" class="'+(bless?'bless':'ask')+'" role="dialog" aria-modal="true" aria-labelledby="wizSay"><div class="wzIn"><canvas id="wizArt" aria-hidden="true"></canvas><p id="wizSay" aria-live="polite"></p><div class="row wzB" hidden></div></div></div>');
+  const S=$('#wizScene'),say=$('#wizSay'),B=S.querySelector('.wzB');drawWiz8($('#wizArt'),WIZ_ART.length);
+  const showBtns=()=>{B.innerHTML=bless?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, WIZARD</button>';B.hidden=false;B.querySelector('button').focus()};
+  requestAnimationFrame(()=>S.classList.add('dark'));
+  setTimeout(()=>{S.classList.add('show');setTimeout(()=>wizType(say,bless?'MAY YOUR JOURNEY BE BLESSED, WEARY TRAVELER.':wizNext(),showBtns),reduce?0:900)},reduce?0:(bless?2600:500))}
+function wizClose(){const S=$('#wizScene');if(!S)return;S.classList.remove('show','dark');const was=S.classList.contains('bless');setTimeout(()=>{S.remove();if(was)render();const h=$('#wizHead');if(h&&!was)h.focus({preventScroll:true})},700)}
+document.body.insertAdjacentHTML('beforeend','<button type="button" id="wizHead" aria-label="Ask the wizard for advice" title="Ask the wizard for advice"><canvas width="20" height="18" aria-hidden="true"></canvas></button>');
+drawWiz8($('#wizHead canvas'),18);
+document.addEventListener('click',e=>{if(e.target.closest('#wizHead')){wizScene(false);return}const b=e.target.closest('[data-wz]');if(!b)return;
+  if(b.dataset.wz==='bye')wizClose();else{const say=$('#wizSay'),B=$('#wizScene .wzB');B.hidden=true;wizType(say,wizNext(),()=>{B.hidden=false;B.querySelector('button').focus()})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#wizScene')&&$('#wizScene .wzB:not([hidden])')){e.preventDefault();e.stopPropagation();wizClose()}},true);
+setInterval(()=>{const h=$('#wizHead');if(h)h.hidden=!acct||$('#gameScr').hidden},500);
 /* globe: just the island flyover and the music, nothing else on screen */
 document.body.insertAdjacentHTML('beforeend','<button type="button" id="globeBtn" aria-label="Fly over the island" title="Fly over the island"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="#0b1830" d="M3 0h4v1h2v2h1v4H9v2H7v1H3V9H1V7H0V3h1V1h2z"/><path fill="#2f8a3a" d="M3 1h2v1h1v2H4v1H2V3h1zM6 5h2v1h1v1H8v1H6V7H5V6h1zM2 6h1v1h1v1H2z"/><path fill="#7fd0ff" d="M6 1h1v1H6z"/></svg></button>');
 let globeWas=null;
@@ -1256,7 +1339,7 @@ function arenaInvite(){
   return true;
 }
 function checkClue(){
-  if(!acct||$('#gameScr').hidden||!$('#card').hidden||!$('#ov').hidden||!$('#wiz').hidden)return;
+  if($('#wizScene')||!acct||$('#gameScr').hidden||!$('#card').hidden||!$('#ov').hidden||!$('#wiz').hidden)return;
   const pr=progress();
   if(pr.k<=(album.seen??-1)){behindCheck()||arenaInvite();return}
   if(pr.k>(album.seen??-1)){
@@ -1903,8 +1986,9 @@ function wzFinish(){
   album.setup=true;album.size=tracks().length;album.setupAt=album.setupAt||Date.now();album.arenaDay=album.arenaDay||ymd(today());
   const s=songs[album.firstUp];
   if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=4?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',sec:'vocals',done:false,at:Date.now()});saveSong(s.id)}
+  {const pr=progress(),from=album.seen??-1;if(pr.k>from){for(let k=Math.max(1,from+1);k<=Math.min(pr.k,9);k++)reward('landmark:'+album.sched[k-1].id,'LANDMARK');album.seen=pr.k}}
   saveAlbum();reward('first:setup','SETUP DONE');
-  $('#wiz').hidden=true;render();toast('FIRST UP: '+(s?s.title.toUpperCase():''));
+  $('#wiz').hidden=true;wizScene(true);render();
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('#wiz button');if(!t)return;const d=t.dataset;
@@ -2044,7 +2128,7 @@ $('#lobbyBtn').insertAdjacentHTML('afterend','<button type="button" class="lobby
 {const bar=document.createElement('div');bar.id='lobbyBar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Background music');document.body.appendChild(bar);const fb=document.createElement('div');fb.className='fxBox';fb.append($('#fxTog'),$('#lobbyFx'));bar.append($('#lobbyBtn'),fb)}
 /* the music bar floats over every screen; it folds up to a small button once you are in the game */
 function fxFold(min){const b=$('#lobbyBar'),t=$('#fxTog');b.classList.toggle('mini',min);t.setAttribute('aria-expanded',!min);t.textContent=min?'FX ▸':'FX ▾'}
-document.addEventListener('click',e=>{if(e.target.closest('#fxTog'))fxFold(!$('#lobbyBar').classList.contains('mini'))});
+document.addEventListener('click',e=>{if(e.target.closest('#fxTog'))fxFold(!$('#lobbyBar').classList.contains('mini'))});fxFold(true);
 /* the lobby music keeps looping through the whole game, fades out whenever anything else plays, and fades back in after */
 setInterval(()=>{const L=LOBBY;if(!L.live||!L.out||!L.ctx)return;const busy=(typeof P!=='undefined'&&P.playing)||(typeof SN!=='undefined'&&(!!SN.src||!!SN.busy));
   const want=busy?0:.6;if(L.level===want)return;const first=L.level==null;L.level=want;const t=L.ctx.currentTime;L.out.gain.cancelScheduledValues(t);L.out.gain.setValueAtTime(L.out.gain.value,t);L.out.gain.linearRampToValueAtTime(want,t+(busy?1:first?4:3))},250);
@@ -2084,7 +2168,7 @@ function startDemo(){
   $('#pressStart').click();
 }
 document.addEventListener('click',e=>{if(e.target.closest('#demoBtn'))startDemo();else if(e.target.closest('#demoX'))location.reload()});
-$('#pressStart').addEventListener('click',()=>{fxFold(true);$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
 function boot(){
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
   if(!token()){$('#loading').hidden=true;$('#loginF').hidden=false;try{setMode(localStorage.getItem('smittyUser')||localStorage.getItem('smittySeen')?'in':'up')}catch(x){setMode('up')}return}
