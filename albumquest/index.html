@@ -305,6 +305,11 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 @media(prefers-reduced-motion:reduce){.sadf{animation:none}}
 #die::before{left:-4px;bottom:100%;width:calc(100% + 8px);height:16px;margin-bottom:4px;background:#fffbea;transform:skewX(-45deg);transform-origin:bottom left;box-shadow:0 0 0 4px var(--ink)}
 #die::after{left:100%;top:-4px;width:16px;height:calc(100% + 8px);margin-left:4px;background:#bfa46c;transform:skewY(-45deg);transform-origin:top left;box-shadow:0 0 0 4px var(--ink)}
+.hud{padding-right:52px!important}
+#tipBtn{position:fixed;top:6px;right:6px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;font:12px "Press Start 2P",monospace;color:#1a1420;background:#7cf07c;box-shadow:inset -3px -3px 0 #3a8a3a,0 0 0 3px #1a1420;padding:0}
+#tipBtn:hover{background:#a8ffa8}#tipBtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#tipPop{position:fixed;top:46px;right:6px;z-index:260;width:min(320px,calc(100vw - 12px));background:#1a0f33;box-shadow:0 0 0 4px #7cf07c,6px 6px 0 #000;padding:14px;display:grid;gap:10px}
+#tipPop[hidden]{display:none}#tipPop b{font:10px "Press Start 2P",monospace;color:#7cf07c}#tipPop p{margin:0;font-size:20px;line-height:1.25;color:#e8e4dc}#tipPop .b{text-align:center;text-decoration:none}
 #throwL{position:fixed;inset:0;z-index:150;background:rgba(10,4,24,.6)}
 #throwL[hidden]{display:none}
 .thint{position:absolute;left:50%;top:16%;transform:translateX(-50%);margin:0;text-align:center;font:13px/1.8 "Press Start 2P",monospace;color:var(--gold);text-shadow:3px 3px 0 #000;pointer-events:none;width:90%}
@@ -836,6 +841,12 @@ document.addEventListener('keydown',e=>{
   if(!inS&&scope===W&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const b=W.querySelector(e.key==='ArrowRight'?'[data-wgo=next]:not([disabled]),[data-wgo=done]:not([disabled])':'[data-wgo=back]');if(b){e.preventDefault();b.click()}return}
   e.preventDefault();arrowMove(scope,inS?a:null,e.key);
 });
+/* tip jar: a little $ in the corner */
+document.body.insertAdjacentHTML('beforeend','<button type="button" id="tipBtn" aria-label="Leave Legit Smitty a tip for building Album Quest" aria-expanded="false" aria-controls="tipPop">$</button><div id="tipPop" hidden role="dialog" aria-labelledby="tipH"><b id="tipH">TIP THE BUILDER</b><p>Album Quest is made by Legit Smitty, a songwriter in Nashville. If it helps you finish your record, you can leave him a tip. Any amount, no pressure.</p><a class="b grn" id="tipGo" href="https://buy.stripe.com/5kQ6oH6VD7yK0xv2iV28800" target="_blank" rel="noopener">LEAVE A TIP</a><button class="b ghost" type="button" id="tipX">MAYBE LATER</button></div>');
+{const tb=$('#tipBtn'),tp=$('#tipPop'),set=o=>{tp.hidden=!o;tb.setAttribute('aria-expanded',o);if(o)$('#tipGo').focus()};
+ tb.addEventListener('click',()=>set(tp.hidden));$('#tipX').addEventListener('click',()=>{set(false);tb.focus()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tp.hidden){set(false);tb.focus()}});
+ document.addEventListener('click',e=>{if(!tp.hidden&&!e.target.closest('#tipPop,#tipBtn'))set(false)});}
 /* listening bar: whatever you hit play on shows up at the bottom with a playhead you can drag */
 document.body.insertAdjacentHTML('beforeend','<div id="snBar" hidden><button class="snip sm" type="button" id="snPP" aria-label="Pause">■</button><span id="snName"></span><div id="snSeek" role="slider" tabindex="0" aria-label="Playhead" aria-valuemin="0"><i id="snFill"></i><b id="snHead"></b></div><span id="snTime">0:00 / 0:00</span><button class="b alt" type="button" id="snDeck" title="Keep listening on the tape deck from right here">OPEN IN TAPE DECK</button><button class="sx" type="button" id="snX" aria-label="Close the player">X</button></div>');
 const snPos=()=>SN.src?Math.min(SN.end,SN.at+(P.ctx.currentTime-SN.t0)):(SN.pos||0);
