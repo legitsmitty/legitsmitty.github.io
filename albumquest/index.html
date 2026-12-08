@@ -323,6 +323,9 @@ body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #ti
 #wizHead canvas{width:22px;height:20px;image-rendering:pixelated}#wizHead:hover{filter:brightness(1.3)}#wizHead:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 body.globe #wizHead{display:none}
 @media(prefers-reduced-motion:reduce){#wizScene,#wizScene .wzIn{transition:none}#wizArt{animation:none}}
+.vsel{width:auto!important;font:18px "VT323",monospace!important;padding:2px 6px!important;margin-left:6px;background:#1d0f3d!important;color:var(--gold)!important;border:2px solid var(--dim)!important;cursor:pointer;flex:none}
+.vtag{font:16px "VT323",monospace;color:var(--mut);margin-left:6px;flex:none}
+.wave .wvSel{grid-column:2;justify-self:end;margin:0 0 2px}.wave .vtag.wvSel{grid-column:2;justify-self:end}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
 .wave{margin:12px 4px 4px;background:#07030f;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 3px #05030c;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
@@ -1241,7 +1244,7 @@ function pChar(b,first){
 const WV={peaks:new Map(),busy:new Set(),drag:null};
 function waveHTML(s){const v=curVer(s);
   if(!v)return '<div class="wave"><span class="snip sm off">--</span><div class="wt"><i>NO AUDIO YET · ADD A VERSION UNDER NOTES › AUDIO TO SEE THE WAVEFORM</i></div></div>';
-  return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span></div></div>'}
+  return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+verSel(s,'wvSel')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span></div></div>'}
 const mm2=t=>{t=Math.max(0,Math.floor(t||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function peaksOf(b,n){const out=new Float32Array(n),ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c));
   const step=b.length/n;let mx=0;for(let i=0;i<n;i++){const a=Math.floor(i*step),z=Math.min(b.length,Math.floor((i+1)*step)),st=Math.max(1,Math.floor((z-a)/400));let m=0,sq=0,k=0;
@@ -1372,6 +1375,13 @@ function buyAsk(sl,id,cost){buyClose();const tok=acct.tokens||0;
 function buyClose(){const q=$('#buyQ');if(q)q.remove()}
 document.addEventListener('click',e=>{const q=$('#buyQ');if(!q)return;if(e.target.closest('#buyNo')||e.target===q){buyClose();const b=document.querySelector('#pan [data-item]');if(b)b.focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#buyQ')){e.stopPropagation();buyClose()}},true);
+
+/* versions: a little dropdown on each track to flip between bounces */
+function verSel(s,cls){const a=s&&s.audio||[];if(a.length<2)return a.length===1?'<span class="vtag'+(cls?' '+cls:'')+'">V'+(a[0].v||1)+'</span>':'';const cur=curVer(s);
+  return '<label class="sr" for="vs_'+esc(s.id)+(cls||'')+'">Version of '+esc(s.title)+'</label><select class="vsel'+(cls?' '+cls:'')+'" id="vs_'+esc(s.id)+(cls||'')+'" data-vsel="'+esc(s.id)+'">'+a.map(v=>'<option value="'+esc(v.path)+'"'+(cur&&cur.path===v.path?' selected':'')+'>V'+(v.v||1)+(v.fx?' FX':'')+' · '+mmss(v.dur)+'</option>').slice().reverse().join('')+'</select>'}
+document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-vsel]');if(!el)return;const s=songs[el.dataset.vsel];if(!s)return;
+  s.play=el.value;saveSong(s.id);if(SN.id===s.id)stopSnip();if(P.id===s.id)loadTrack(s.id,P.playing);toast('NOW PLAYING '+el.options[el.selectedIndex].text.split(' ·')[0]+' OF '+s.title.toUpperCase());
+  if(typeof waveMount==='function'&&document.querySelector('.wave[data-wv]'))waveMount(s);refreshPanel(true);const n=document.getElementById(el.id);if(n)n.focus()});
 /* ---------- song page (progress tracker) ---------- */
 let songTab='',moodImgs={},moodLoading=null;
 function songNav(){const T=tracks();const s=songs[openSong];return s&&s.inAlbum&&T.length?T:list().slice().sort((a,b)=>(a.created||0)-(b.created||0))}
@@ -1982,7 +1992,7 @@ function pTape(b){
   '<p class="mut" style="text-align:center;margin:10px 0">Drag knobs up and down, drag faders, scroll on either, or use the arrow keys. Double-click to reset. Bounces print everything you hear: EQ, lo-fi, pitch and level.</p>'+
    '<h3 class="lbl" style="color:var(--gold)">'+(tracks().length?'TRACKLIST':'SONG PILE')+' · '+withA.length+'/'+L.length+' WITH AUDIO · '+mmss(tot)+' · '+mb(audioUsed)+' OF 900 MB USED</h3>'+
    '<ol class="lst">'+(L.length?L.map((s,i)=>{const v=curVer(s);return '<li><span class="n">'+(i+1)+'</span>'+(v?'<button class="chip" type="button" data-tplay="'+esc(s.id)+'" aria-label="Play">▶</button>':'<span class="chip" style="opacity:.35" aria-hidden="true">--</span>')+
-     '<span class="nm">'+esc(s.title)+(v?' <span class="mut">· v'+(v.v||1)+' · '+mmss(v.dur)+' · '+v.bps+'-bit '+Math.round(v.sr/100)/10+'k</span>':'')+'</span><label class="chip" style="cursor:pointer">'+(v?'NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label></li>'}).join(''):'<li class="mut">Add songs to the pile first.</li>')+'</ol>'+
+     '<span class="nm">'+esc(s.title)+(v?' <span class="mut">· '+mmss(v.dur)+' · '+v.bps+'-bit '+Math.round(v.sr/100)/10+'k</span>':'')+'</span>'+verSel(s)+'<label class="chip" style="cursor:pointer">'+(v?'NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label></li>'}).join(''):'<li class="mut">Add songs to the pile first.</li>')+'</ol>'+
    '<p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
   ctlSync();drawDeck();if(P.playing)meterLoop();
 }
