@@ -1603,8 +1603,8 @@ function checkClue(){
   if(pr.k>(album.seen??-1)){
     const from=album.seen??-1;album.seen=pr.k;saveAlbum();
     for(let k=Math.max(1,from+1);k<=Math.min(pr.k,9);k++)reward('landmark:'+album.sched[k-1].id,'LANDMARK');
-    const k=Math.max(0,Math.min(pr.k,9)),key=k===0?'start':album.sched[k-1].id;
-    $('#die').hidden=true;card(k===0?'THE ROAD BEGINS':'YOU REACHED '+NAMES[k],esc(CLUE[key]),'<button class="b" type="button" data-cc="ok">CONTINUE</button>');
+    /* no "you reached" card any more: the landmark just pays out quietly */
+    behindCheck()||arenaInvite();
   }
 }
 /* the dice: two pixel dice. grab them, fling them, they bounce around the screen and land on your task */
