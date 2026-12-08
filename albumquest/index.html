@@ -172,13 +172,12 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .mapw{position:relative;padding:8px;background:#05030c;overflow:hidden}
 #moveQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:5;opacity:0;pointer-events:none;transition:opacity 1.2s steps(6),transform 1.2s steps(6)}
 #moveQ.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.orbF{width:min(236px,54vw);aspect-ratio:1;padding:12px;clip-path:polygon(30% 0,70% 0,70% 3%,80% 3%,80% 7%,87% 7%,87% 13%,93% 13%,93% 20%,97% 20%,97% 30%,100% 30%,100% 70%,97% 70%,97% 80%,93% 80%,93% 87%,87% 87%,87% 93%,80% 93%,80% 97%,70% 97%,70% 100%,30% 100%,30% 97%,20% 97%,20% 93%,13% 93%,13% 87%,7% 87%,7% 80%,3% 80%,3% 70%,0 70%,0 30%,3% 30%,3% 20%,7% 20%,7% 13%,13% 13%,13% 7%,20% 7%,20% 3%,30% 3%);background:repeating-linear-gradient(90deg,#6b4a1f 0 8px,#8a6a35 8px 12px,#3a2814 12px 16px);filter:drop-shadow(6px 6px 0 #000)}
-.orb{position:relative;width:100%;height:100%;clip-path:polygon(30% 0,70% 0,70% 3%,80% 3%,80% 7%,87% 7%,87% 13%,93% 13%,93% 20%,97% 20%,97% 30%,100% 30%,100% 70%,97% 70%,97% 80%,93% 80%,93% 87%,87% 87%,87% 93%,80% 93%,80% 97%,70% 97%,70% 100%,30% 100%,30% 97%,20% 97%,20% 93%,13% 93%,13% 87%,7% 87%,7% 80%,3% 80%,3% 70%,0 70%,0 30%,3% 30%,3% 20%,7% 20%,7% 13%,13% 13%,13% 7%,20% 7%,20% 3%,30% 3%);display:grid;place-content:center;justify-items:center;gap:12px;padding:30px;text-align:center;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px),radial-gradient(circle at 40% 34%,#5fd46a 0 10%,#2a8a3a 10% 26%,#16602a 26% 46%,#0b3a18 46% 70%,#04170a 70%);animation:orbGlow 2.4s steps(2) infinite}
-.orb::after{content:"";position:absolute;left:24%;top:16%;width:14%;height:8%;background:#c8ffc8;opacity:.55;box-shadow:12px 10px 0 -2px rgba(200,255,200,.35)}
-.orb p{margin:0;font:9px/1.9 "Press Start 2P",monospace;color:#f2ffe8;text-shadow:2px 2px 0 #031208,0 0 6px #7cf07c;letter-spacing:1px}
-.orbBtns{display:flex;gap:8px;position:relative;z-index:1}.orbBtns .b{font-size:8px;padding:7px 12px}
-@keyframes orbGlow{50%{filter:brightness(1.15)}}
+.orbW{position:relative;width:256px;height:256px;max-width:58vw;max-height:58vw;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.7))}
+#orbCan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;animation:orbGlow 2.4s steps(2) infinite}
+.orbIn{position:absolute;inset:22%;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
+.orbIn p{margin:0;font:8px/1.9 "Press Start 2P",monospace;color:#f2ffe8;text-shadow:2px 2px 0 #031208,0 0 6px #7cf07c;letter-spacing:1px}
+.orbBtns{display:flex;gap:8px}.orbBtns .b{font-size:8px;padding:7px 12px}.orbBtns .ghost{background:#041a0a;color:#f2ffe8}
+@keyframes orbGlow{50%{filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){#moveQ{transition:none}.orb{animation:none}}
 @media(max-width:600px){.mk{font-size:6px;padding:3px 4px}.mk small{font-size:14px}}
 .mapw canvas.m{display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -191,7 +190,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 </style>
   <section class="mapw box" aria-label="Quest map">
     <canvas class="m" id="mapCan" role="img" aria-label="Quest map"></canvas>
-    <div id="marks" hidden></div><div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbF"><div class="orb"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
+    <div id="marks" hidden></div><div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
     <canvas id="tokCan" width="32" height="48" aria-hidden="true"></canvas>
   </section>
   <p class="msg box" id="hint" aria-live="polite"></p>
@@ -720,6 +719,18 @@ function sprite(g,k,x,y){
 }
 /* the Jumanji-style question in the middle of the board */
 let mqSnooze=0;
+/* draw the orb as real pixel art: carved frame, dithered green glass, a glint */
+(function drawOrb(){const c=document.getElementById('orbCan');if(!c)return;const g=c.getContext('2d'),N=64,cx=31.5,cy=31.5,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const glass=['#7ee08a','#3fae50','#24803a','#16602a','#0e4520','#082e13','#041a0a'];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);let col=null;
+    if(r>31.6)continue;
+    if(r>29)col=(Math.round((a+Math.PI)/(Math.PI*2)*28)%2)?'#3a2814':'#24180a';/* notched outer frame */
+    else if(r>26.5){const lit=dx+dy<-6;col=r>28?(lit?'#d4a050':'#8a6a35'):(lit?'#a8742a':'#6b4a1f');if(Math.round((a+Math.PI)/(Math.PI*2)*12)%3===0&&r>27&&r<28.5)col='#f2c94c'}/* bronze band with studs */
+    else if(r>25)col='#140c04';/* inner lip */
+    else{const d=Math.hypot(x-(cx-12),y-(cy-13))/30,t=Math.min(.999,d+(B[(y%4)*4+x%4]/16-.5)*.12);col=glass[Math.floor(t*glass.length)]}
+    g.fillStyle=col;g.fillRect(x,y,1,1)}
+  g.fillStyle='#e8ffe8';g.fillRect(18,15,5,2);g.fillRect(16,17,3,2);g.fillStyle='#bff5c4';g.fillRect(23,15,2,1);g.fillRect(15,19,2,2);g.fillRect(44,44,2,2);
+})();
 function moveQTick(){const q=$('#moveQ');if(!q)return;const on=acct&&album.setup&&!$('#gameScr').hidden&&$('#ov').hidden&&$('#wiz').hidden&&$('#card').hidden&&$('#throwL').hidden&&Date.now()>mqSnooze&&!document.querySelector('.sadf');
   if(on!==q.classList.contains('show')){q.classList.toggle('show',on);q.setAttribute('aria-hidden',!on);q.querySelectorAll('button').forEach(b=>b.tabIndex=on?0:-1)}}
 setInterval(moveQTick,500);
