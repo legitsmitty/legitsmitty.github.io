@@ -307,3 +307,127 @@ begin
   );
 end $$;
 grant execute on function public.aq_share_get(text) to anon, authenticated;
+
+-- Share options, listeners' notes and mixes (added Dec 2026)
+alter table public.aq_shares add column if not exists comments boolean not null default false;
+alter table public.aq_shares add column if not exists opts jsonb not null default '{"downloads":true,"release":true,"progress":true,"songprog":true}'::jsonb;
+
+create table if not exists public.aq_share_comments (
+  id bigserial primary key,
+  account_id bigint not null references public.accounts(id) on delete cascade,
+  song_id text not null,
+  t numeric,
+  name text not null,
+  body text not null default '',
+  fx jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists aq_share_comments_acct on public.aq_share_comments(account_id, created_at);
+alter table public.aq_share_comments enable row level security;
+revoke all on public.aq_share_comments from anon, authenticated;
+
+drop function if exists public.aq_share_status(text);
+create or replace function public.aq_share_status(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); r record;
+begin
+  select slug, comments, opts into r from aq_shares where account_id = a.id;
+  if r.slug is null then return null; end if;
+  return jsonb_build_object('slug', r.slug, 'comments', r.comments, 'opts', r.opts);
+end $$;
+
+create or replace function public.aq_share_set_comments(p_token text, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  update aq_shares set comments = coalesce(p_on, false) where account_id = a.id;
+end $$;
+
+create or replace function public.aq_share_set_opts(p_token text, p_opts jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  update aq_shares set opts = jsonb_build_object(
+    'downloads', coalesce((p_opts->>'downloads')::boolean, true),
+    'release',   coalesce((p_opts->>'release')::boolean, true),
+    'progress',  coalesce((p_opts->>'progress')::boolean, true),
+    'songprog',  coalesce((p_opts->>'songprog')::boolean, true))
+  where account_id = a.id;
+end $$;
+
+create or replace function public.aq_share_comment(p_slug text, p_song text, p_t numeric, p_name text, p_body text, p_fx jsonb default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare aid bigint; on_ boolean; n text := btrim(coalesce(p_name, '')); b text := btrim(coalesce(p_body, '')); new_id bigint;
+begin
+  if p_slug !~ '^[a-f0-9]{16}$' then raise exception 'That share link does not work'; end if;
+  select account_id, comments into aid, on_ from aq_shares where slug = p_slug;
+  if aid is null then raise exception 'That share link is turned off'; end if;
+  if not on_ then raise exception 'Comments are turned off for this record'; end if;
+  if length(n) < 1 or length(n) > 30 then raise exception 'Add your name (up to 30 letters)'; end if;
+  if p_fx is not null and (jsonb_typeof(p_fx) <> 'object' or length(p_fx::text) > 2000) then raise exception 'Those settings did not come through'; end if;
+  if p_fx is null and (length(b) < 1) then raise exception 'Write something first'; end if;
+  if length(b) > 500 then raise exception 'Comments can be up to 500 letters'; end if;
+  if not exists (select 1 from aq_songs where account_id = aid and id = p_song and (data->>'inAlbum')::boolean is true) then raise exception 'That song is not on the record'; end if;
+  if (select count(*) from aq_share_comments where account_id = aid) >= 2000 then raise exception 'This record has a full guest book'; end if;
+  if (select count(*) from aq_share_comments where account_id = aid and created_at > now() - interval '1 minute') >= 20 then raise exception 'Slow down a little and try again in a minute'; end if;
+  insert into aq_share_comments(account_id, song_id, t, name, body, fx)
+  values (aid, p_song, case when p_t is null or p_t < 0 then null else round(p_t, 1) end, n, b, p_fx) returning id into new_id;
+  return jsonb_build_object('id', new_id);
+end $$;
+
+create or replace function public.aq_comments_mine(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'song', song_id, 't', t, 'name', name, 'body', body, 'fx', fx, 'at', created_at) order by created_at)
+    from aq_share_comments where account_id = a.id), '[]'::jsonb);
+end $$;
+
+create or replace function public.aq_comment_delete(p_token text, p_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  delete from aq_share_comments where id = p_id and account_id = a.id;
+end $$;
+
+create or replace function public.aq_share_get(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare aid bigint; al jsonb; on_ boolean; o jsonb; showlv boolean;
+begin
+  if p_slug !~ '^[a-f0-9]{16}$' then raise exception 'That share link does not work'; end if;
+  select account_id, comments, opts into aid, on_, o from aq_shares where slug = p_slug;
+  if aid is null then raise exception 'That share link is turned off'; end if;
+  o := coalesce(o, '{}'::jsonb);
+  showlv := coalesce((o->>'progress')::boolean, true) or coalesce((o->>'songprog')::boolean, true);
+  select data into al from aq_albums where account_id = aid;
+  return jsonb_build_object(
+    'artist', (select username from accounts where id = aid),
+    'outfit', (select outfit from accounts where id = aid),
+    'opts', jsonb_build_object('downloads', coalesce((o->>'downloads')::boolean, true), 'release', coalesce((o->>'release')::boolean, true),
+                               'progress', coalesce((o->>'progress')::boolean, true), 'songprog', coalesce((o->>'songprog')::boolean, true)),
+    'comments_on', on_,
+    'comments', case when on_ then coalesce((select jsonb_agg(jsonb_build_object('id', id, 'song', song_id, 't', t, 'name', name, 'body', body, 'fx', fx is not null, 'at', created_at) order by created_at)
+                  from aq_share_comments where account_id = aid), '[]'::jsonb) else '[]'::jsonb end,
+    'album', jsonb_build_object('title', al->'title',
+                                'release', case when coalesce((o->>'release')::boolean, true) then al->'release' else null end,
+                                'sched', case when showlv then al->'sched' else null end),
+    'songs', coalesce((select jsonb_agg(jsonb_build_object(
+        'id', id, 'title', data->'title', 'order', data->'order', 'lead', data->'lead', 'inAlbum', true,
+        'lv', case when showlv then data->'lv' else null end, 'lvv', case when showlv then data->'lvv' else null end, 'p', case when showlv then data->'p' else null end,
+        'fx', coalesce(data->'shareFx', data->'fx'),
+        'audio', coalesce((select jsonb_build_array(v - 'name') from jsonb_array_elements(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) v
+                           where v->>'path' = data->>'play' limit 1),
+                          case when jsonb_array_length(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) > 0
+                               then jsonb_build_array((data->'audio'->-1) - 'name') else '[]'::jsonb end)
+      ) order by (data->>'order')::numeric nulls last)
+      from aq_songs where account_id = aid and (data->>'inAlbum')::boolean is true), '[]'::jsonb)
+  );
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['aq_share_status(text)','aq_share_set_comments(text,boolean)','aq_share_set_opts(text,jsonb)',
+    'aq_share_comment(text,text,numeric,text,text,jsonb)','aq_comments_mine(text)','aq_comment_delete(text,bigint)'] loop
+    execute format('revoke all on function public.%s from public', f);
+    execute format('grant execute on function public.%s to anon, authenticated', f);
+  end loop;
+end $$;
