@@ -1274,13 +1274,13 @@ async function removeVersion(id,path){
 }
 
 /* --- the Porta: Web Audio deck with Portastudio-style EQ, faders, LED meters and bounce-out --- */
-const PRM_DEF={hi:0,midf:1000,mid:0,lo:0,pitch:0,lofi:0,vol:80,warble:0,etime:330,erep:35,emix:0,rev:0,tape:'normal'};
+const PRM_DEF={hi:0,midf:1000,mid:0,lo:0,pitch:0,lofi:0,vol:80,warble:0,hiss:0,etime:330,erep:35,emix:0,rev:0,tape:'normal'};
 const TAPES={normal:{lab:'TYPE I',sub:'NORMAL',lp:1,hp:0,sat:1,satB:0,hiss:1,hissB:0,wob:0,tone:0},
   chrome:{lab:'TYPE II',sub:'CHROME',lp:1.3,hp:0,sat:.7,satB:0,hiss:.55,hissB:0,wob:0,tone:-1},
   metal:{lab:'TYPE IV',sub:'METAL',lp:1.5,hp:0,sat:.45,satB:0,hiss:.4,hissB:0,wob:0,tone:-.5},
   worn:{lab:'WORN',sub:'THRIFT STORE',lp:.55,hp:40,sat:1.4,satB:.25,hiss:1.6,hissB:.004,wob:.22,tone:2.5},
   micro:{lab:'MICRO',sub:'DICTAPHONE',lp:.3,hp:280,sat:1.7,satB:.45,hiss:2.2,hissB:.008,wob:.32,tone:5}};
-const PRM_SPEC={hi:{min:-12,max:12,step:.5,u:'dB',lab:'HIGH',sub:'10k'},midf:{min:250,max:5000,log:1,u:'Hz',lab:'MID FREQ',sub:'250-5k'},mid:{min:-12,max:12,step:.5,u:'dB',lab:'MID',sub:''},lo:{min:-12,max:12,step:.5,u:'dB',lab:'LOW',sub:'100'},pitch:{min:-12,max:12,step:.5,u:'%',lab:'PITCH',sub:'\u00b112%'},warble:{min:0,max:100,step:1,u:'%',lab:'WARBLE'},etime:{min:60,max:1000,log:1,u:'ms',lab:'TIME'},erep:{min:0,max:92,step:1,u:'%',lab:'REPEATS'},emix:{min:0,max:100,step:1,u:'%',lab:'ECHO'},rev:{min:0,max:100,step:1,u:'%',lab:'REVERB'},lofi:{min:0,max:100,step:1,u:'%',lab:'LO-FI'},vol:{min:0,max:100,step:1,u:'',lab:'MASTER'}};
+const PRM_SPEC={hi:{min:-12,max:12,step:.5,u:'dB',lab:'HIGH',sub:'10k'},midf:{min:250,max:5000,log:1,u:'Hz',lab:'MID FREQ',sub:'250-5k'},mid:{min:-12,max:12,step:.5,u:'dB',lab:'MID',sub:''},lo:{min:-12,max:12,step:.5,u:'dB',lab:'LOW',sub:'100'},pitch:{min:-12,max:12,step:.5,u:'%',lab:'PITCH',sub:'\u00b112%'},warble:{min:0,max:100,step:1,u:'%',lab:'WARBLE'},hiss:{min:0,max:100,step:1,u:'%',lab:'HISS'},etime:{min:60,max:1000,log:1,u:'ms',lab:'TIME'},erep:{min:0,max:92,step:1,u:'%',lab:'REPEATS'},emix:{min:0,max:100,step:1,u:'%',lab:'ECHO'},rev:{min:0,max:100,step:1,u:'%',lab:'REVERB'},lofi:{min:0,max:100,step:1,u:'%',lab:'LO-FI'},vol:{min:0,max:100,step:1,u:'',lab:'MASTER'}};
 let PRM={...PRM_DEF};try{Object.assign(PRM,JSON.parse(localStorage.getItem('aqPorta')||'{}'))}catch(e){}if(!TAPES[PRM.tape])PRM.tape='normal';
 function makeIR(c,sec){const n=Math.round(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp=lp*.55+(Math.random()*2-1)*.45;d[i]=lp*Math.pow(1-t,2.6)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}return b}
 const savePrm=()=>{try{localStorage.setItem('aqPorta',JSON.stringify(PRM))}catch(e){}};
@@ -1292,7 +1292,7 @@ function buildChain(c){
   N.hp=B('highpass');N.lp=B('lowpass');N.tone=B('peaking');N.tone.frequency.value=1400;N.tone.Q.value=.7;
   N.sat=c.createWaveShaper();N.sat.oversample='2x';N.dry=c.createGain();N.wet=c.createGain();N.sum=c.createGain();
   N.lo=B('lowshelf');N.lo.frequency.value=100;N.mid=B('peaking');N.mid.Q.value=.9;N.hi=B('highshelf');N.hi.frequency.value=10000;N.vol=c.createGain();
-  N.hp.connect(N.lp);N.lp.connect(N.tone);N.tone.connect(N.dry);N.tone.connect(N.sat);N.sat.connect(N.wet);N.dry.connect(N.sum);N.wet.connect(N.sum);
+  N.hp.connect(N.lp);N.lp.connect(N.tone);N.crush=c.createWaveShaper();N.tone.connect(N.crush);N.crush.connect(N.dry);N.crush.connect(N.sat);N.sat.connect(N.wet);N.dry.connect(N.sum);N.wet.connect(N.sum);
   N.sum.connect(N.lo);N.lo.connect(N.mid);N.mid.connect(N.hi);N.hi.connect(N.vol);
   /* echoplex-style tape echo: a wobbly delay with a dirty, darkening feedback loop */
   N.eSend=c.createGain();N.dl=c.createDelay(2);N.eHp=B('highpass');N.eHp.frequency.value=180;N.eLp=B('lowpass');N.eLp.frequency.value=3200;N.eSat=c.createWaveShaper();N.eSat.curve=satCurve(2.2);N.fb=c.createGain();N.eOut=c.createGain();
@@ -1311,10 +1311,11 @@ function buildChain(c){
 }
 function applyPrm(N,c,on,instant){
   const a=PRM.lofi/100,t=c.currentTime,set=(p,v)=>instant?p.setValueAtTime(v,0):p.setTargetAtTime(v,t,.04);
-  const T=TAPES[PRM.tape]||TAPES.normal,w=Math.min(1.3,PRM.warble/100+T.wob),wet=Math.min(.9,a*.85*T.sat+T.satB);
-  set(N.lp.frequency,Math.min(20000,20000*Math.pow(2600/20000,a)*T.lp));set(N.hp.frequency,20+a*160+T.hp);set(N.tone.gain,a*3+T.tone);
-  N.sat.curve=satCurve(1+a*5*T.sat+T.satB*4);set(N.wet.gain,wet);set(N.dry.gain,1-wet*.65);
-  set(N.hissG.gain,on?(a*a*.05+T.hissB)*T.hiss:0);set(N.wowG.gain,a*.002+w*.007);set(N.fltG.gain,a*.001+w*.0028);
+  const T=TAPES[PRM.tape]||TAPES.normal,w=Math.min(1.3,PRM.warble/100+T.wob+a*.25),wet=Math.min(.95,a*.95*T.sat+T.satB);
+  set(N.lp.frequency,Math.min(20000,20000*Math.pow(1300/20000,a)*T.lp));set(N.hp.frequency,20+a*300+T.hp);set(N.tone.gain,a*5+T.tone);
+  N.sat.curve=satCurve(1+a*9*T.sat+T.satB*4);set(N.wet.gain,wet);set(N.dry.gain,1-wet*.7);
+  const bits=a<.35?0:Math.round(16-(a-.35)/.65*11);if(N.crushBits!==bits){N.crushBits=bits;if(!bits)N.crush.curve=null;else{const L=Math.pow(2,bits-1),n=8192,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.round(x*L)/L}N.crush.curve=cv}}
+  set(N.hissG.gain,on?Math.pow(PRM.hiss/100,1.4)*.22*T.hiss+T.hissB*T.hiss:0);set(N.wowG.gain,a*.002+w*.007);set(N.fltG.gain,a*.001+w*.0028);
   if(instant)N.dl.delayTime.setValueAtTime(PRM.etime/1000,0);else N.dl.delayTime.setTargetAtTime(PRM.etime/1000,t,.25);
   set(N.dlwG.gain,.0006+w*.0025);set(N.fb.gain,PRM.erep/100);set(N.eSend.gain,PRM.emix>0?1:0);set(N.eOut.gain,PRM.emix/100*.9);set(N.rOut.gain,Math.pow(PRM.rev/100,1.5)*.7);
   set(N.lo.gain,PRM.lo);set(N.mid.gain,PRM.mid);set(N.mid.frequency,PRM.midf);set(N.hi.gain,PRM.hi);
@@ -1408,7 +1409,7 @@ function wav24(ab){
   for(let i=0;i<n;i++)for(let c=0;c<ch;c++){let x=Math.max(-1,Math.min(1,C[c][i]));let s=Math.round(x*8388607);v.setUint8(o,s&255);v.setUint8(o+1,(s>>8)&255);v.setUint8(o+2,(s>>16)&255);o+=3}
   return new Blob([b],{type:'audio/wav'});
 }
-const bounceName=s=>{const bits=[];if(PRM.lofi)bits.push('lofi '+PRM.lofi);if(PRM.pitch)bits.push('pitch '+(PRM.pitch>0?'+':'')+PRM.pitch);if(PRM.hi||PRM.mid||PRM.lo)bits.push('eq');if(PRM.tape!=='normal')bits.push(TAPES[PRM.tape].sub.toLowerCase());if(PRM.warble)bits.push('warble '+PRM.warble);if(PRM.emix)bits.push('echo');if(PRM.rev)bits.push('verb');return (s.title.replace(/[^\w\s.-]/g,'')||'bounce')+(bits.length?' - '+bits.join(', '):' - porta')+'.wav'};
+const bounceName=s=>{const bits=[];if(PRM.lofi)bits.push('lofi '+PRM.lofi);if(PRM.pitch)bits.push('pitch '+(PRM.pitch>0?'+':'')+PRM.pitch);if(PRM.hi||PRM.mid||PRM.lo)bits.push('eq');if(PRM.tape!=='normal')bits.push(TAPES[PRM.tape].sub.toLowerCase());if(PRM.warble)bits.push('warble '+PRM.warble);if(PRM.hiss)bits.push('hiss '+PRM.hiss);if(PRM.emix)bits.push('echo');if(PRM.rev)bits.push('verb');return (s.title.replace(/[^\w\s.-]/g,'')||'bounce')+(bits.length?' - '+bits.join(', '):' - porta')+'.wav'};
 async function bounce(){
   if(!P.buf||!P.id){toast('LOAD A SONG ON THE DECK FIRST');return null}
   const src=P.buf,r=tRate(),sr=src.sampleRate,len=Math.ceil(src.length/r)+Math.round(sr*(.3+(PRM.emix?Math.min(6,PRM.etime/1000*Math.log(.002)/Math.log(Math.max(.05,PRM.erep/100))):0)+(PRM.rev?2.6:0)));
@@ -1462,7 +1463,7 @@ function pTape(b){
     '<div class="psec mstr"><div class="ph">MASTER</div><div class="frow">'+fader('lofi')+fader('vol')+meterHTML()+'</div></div>'+
    '</div>'+
    '<div class="pgrid fx">'+
-    '<div class="psec"><div class="ph">TAPE TYPE</div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+'</div></div>'+
+    '<div class="psec"><div class="ph">TAPE TYPE</div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+knob('hiss','red')+'</div></div>'+
     '<div class="psec echo"><div class="ph">TAPE ECHO</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'</div><p class="mut" style="font-size:16px;text-align:center;margin:8px 0 0">Push the repeats past 80 and it runs away on you, like the real one.</p></div>'+
     '<div class="psec"><div class="ph">SPACE</div><div class="krow">'+knob('rev','blk')+'</div></div>'+
    '</div>'+
