@@ -2986,7 +2986,7 @@ function groundAt(x,y){const I=ISLE,N=I.N;if(x>=0&&y>=0&&x<N&&y<N)return I.H[(y|
 function loadFriends(){let F=[];try{F=JSON.parse(localStorage.getItem('aqFriends')||'[]')}catch(_){}if(acct&&!SHARE){const mine=album.friends||[];const all=[...mine];F.forEach(f=>{if(!all.some(x=>x.slug===f.slug))all.push(f)});if(all.length!==mine.length){album.friends=all.slice(-24);saveAlbum()}F=album.friends||[]}return F}
 function islandsLoad(){if(!ISLE){setTimeout(islandsLoad,500);return}worldSetup();
   const F=SHARE?[]:loadFriends();
-  rpcNet('aq_islands',{p_slugs:F.map(f=>f.slug)}).then(j=>{const me=acct&&String(acct.username).toLowerCase();
+  Promise.resolve().then(()=>rpc('aq_islands',{p_slugs:F.map(f=>f.slug)})).then(j=>{j=j||{};const me=acct&&String(acct.username).toLowerCase();
     WORLD.friends=(j.friends||[]).filter(f=>f.slug!==SHARE&&String(f.artist).toLowerCase()!==me);
     WORLD.pub=(j.public||[]).filter(f=>f.slug!==SHARE&&String(f.artist).toLowerCase()!==me&&!WORLD.friends.some(x=>x.slug===f.slug)).slice(0,4);worldSetup()}).catch(()=>{})}
 function rememberFriend(slug,artist,title){try{const F=JSON.parse(localStorage.getItem('aqFriends')||'[]').filter(f=>f.slug!==slug);F.push({slug,artist,title});localStorage.setItem('aqFriends',JSON.stringify(F.slice(-24)))}catch(_){}}
