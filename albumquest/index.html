@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 /* Album Quest: 8-bit, same palette as the pinball high-score and My Character windows */
 :root{--bg:#0b0618;--pan:#120728;--pan2:#1d0f3d;--edge:#5b2fb8;--dim:#3b1d73;--gold:#ffd23f;--org:#ff9b3d;--red:#e4384b;--grn:#7cf27c;--blu:#3fa9ff;--lav:#e9d5ff;--mut:#a78bfa;--ink:#1a1420}
@@ -161,6 +161,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
   <nav class="menu" aria-label="Game menu">
     <button class="b" type="button" data-open="roll">🎲 ROLL</button>
     <button class="b alt" type="button" data-open="songs">SONGS</button>
+    <button class="b alt" type="button" data-open="sheet">TRACK SHEET</button>
     <button class="b alt" type="button" data-open="tape">TAPE DECK</button>
     <button class="b alt" type="button" data-open="arena">ARENA</button>
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
@@ -254,6 +255,21 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .lobbyBtn{margin-left:10px;background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:2px 4px}.lobbyBtn[aria-pressed=false]{color:#8a84a0}.lobbyBtn:focus-visible{outline:2px solid var(--gold)}
 .demoBox{margin-top:16px;padding-top:12px;border-top:2px dashed #3a2470}.demoBox .mut{font-size:18px;margin:8px 0 0}
 #demoBar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:270;background:#ff9b3d;color:#1a1420;font:9px "Press Start 2P",monospace;padding:6px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 0 0 3px #1a1420}#demoBar .b{font-size:8px;padding:4px 8px}
+.wbWrap{overflow-x:auto;background:#f4f2ec;padding:12px;box-shadow:inset 0 0 0 6px #c8ccd2,inset 0 0 0 8px #8a8f98,0 6px 0 #000}
+.wb{border-collapse:collapse;font-family:"Permanent Marker","Comic Sans MS",cursive;color:#1f3fb0}
+.wb th,.wb td{border:2px solid #2a2a30;padding:0;text-align:center}
+.wb thead th{height:118px;width:44px;min-width:44px;max-width:44px;position:relative;border-top:0;border-left:0;border-right:0;border-bottom:2px solid #2a2a30}.wb thead th:not(.corner) span{position:absolute;left:50%;bottom:8px;transform:rotate(-62deg);transform-origin:left center;white-space:nowrap;font-size:15px;line-height:1;margin-left:-4px}
+.wb thead th:not(.corner)::after{content:"";position:absolute;left:-1px;bottom:0;height:8px;border-left:2px solid #2a2a30}
+.wb .corner{position:relative;min-width:150px;max-width:none;width:auto;border:2px solid #2a2a30!important;background:linear-gradient(to top right,transparent calc(50% - 1px),#2a2a30 50%,transparent calc(50% + 1px))}.wb .corner span{position:absolute;transform:none;width:auto;font-size:12px;color:#2a2a30}.wb .ci{right:6px;top:8px}.wb .cs{left:6px;bottom:6px}
+.wb tbody th{text-align:left;padding:4px 8px}.sname{background:none;border:0;font:inherit;font-size:19px;color:#1f3fb0;cursor:pointer;padding:0;text-align:left}.sname:hover{text-decoration:underline}
+.pc{width:44px;height:38px;border:0;background:none;cursor:pointer;position:relative;padding:0}
+.pc:hover{background:rgba(31,63,176,.08)}.pc:focus-visible{outline:3px solid #ffb03d;outline-offset:-3px}
+.pc.done::before,.pc.done::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:4px;margin-top:-2px;background:#2a9a3a;border-radius:2px}.pc.done::before{transform:rotate(38deg)}.pc.done::after{transform:rotate(-38deg)}
+.pc.na::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:4px;margin-top:-2px;background:#2a2a30;border-radius:2px}
+.wb .ch{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;position:absolute;inset:0}.wb .ch:hover span{color:#c8102e}.wb .ch:focus-visible{outline:3px solid #ffb03d}
+.wb thead th.addc{vertical-align:bottom;padding-bottom:6px}.wb .addc .b{font-size:14px;padding:4px 10px}.wb .addc::after{display:none}
+.colF{gap:8px;margin-top:10px;align-items:center}.colF input{flex:1;min-width:140px}
+.wb .pct{font-size:17px;padding:0 8px;min-width:56px;text-shadow:0 0 1px #000}.wb tfoot th,.wb tfoot td{font-size:13px;color:#2a2a30;padding:6px 4px}
 .snav{display:flex;align-items:center;gap:8px;margin:0 50px 12px 0;flex-wrap:wrap}.snav .b{max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.snav .b span{font-size:8px}.snav .lbl{margin-left:auto}.snav .b:last-child{margin-left:0}
 .snip.busy{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:#2a1452;box-shadow:0 0 0 3px var(--ink);cursor:progress;color:var(--gold)}
 .snip.busy i{width:6px;height:6px;background:var(--gold);animation:bub 1s steps(2) infinite}.snip.busy i:nth-child(2){animation-delay:.2s}.snip.busy i:nth-child(3){animation-delay:.4s}
@@ -417,7 +433,7 @@ body.playing .game{padding-bottom:90px}
 .stk.sad .stm{animation:sad .8s steps(4)}@keyframes sad{30%{transform:translateY(4px)}60%{transform:translateY(2px) rotate(-4deg)}}
 .sfx{position:fixed;z-index:9999;pointer-events:none;font:14px "Press Start 2P",monospace;animation:sfxUp 1s steps(8) forwards}
 .sfx-heart{color:#ff5a8a;text-shadow:2px 2px 0 #7a0a3c}.sfx-spark{color:#ffd23f}.sfx-fire{font-size:16px}
-.sfx-tear,.sfx-drop{animation-name:sfxDown;color:#5aa0ff}.sfx-drop{font-size:22px}
+.sfx-tear,.sfx-drop{animation-name:sfxDown;color:#5aa0ff;font-size:16px}.sfx-drop{font-size:22px}
 @keyframes sfxUp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
 @keyframes sfxDown{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--dx)/3),40px)}}
 .stk input{width:140px;accent-color:var(--org)}.stv{font:10px "Press Start 2P",monospace;min-width:2.2em;text-align:right}
@@ -501,7 +517,7 @@ function stokeFx(t,v,pv){
   const kind=up?(v>=8?'fire':v>=5?'heart':'spark'):'tear';
   const n=up?(v>=9?7:v>=7?5:3):(v<=2?5:3);
   for(let i=0;i<n;i++){const e=document.createElement('span');e.className='sfx sfx-'+kind;e.setAttribute('aria-hidden','true');
-    e.textContent=kind==='fire'?'🔥':kind==='heart'?'♥':kind==='spark'?'+':kind==='tear'?'💧':'·';
+    e.textContent=kind==='fire'?'🔥':kind==='heart'?'♥':kind==='spark'?'+':(['😭','😭','😢','😟','🙁'][v-1]||'🙁');
     e.style.left=(x+(Math.random()*30-15))+'px';e.style.top=(y-8)+'px';e.style.setProperty('--dx',(Math.random()*40-20)+'px');e.style.animationDelay=(i*45)+'ms';
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
   if(!up&&v<=2){lab.classList.remove('sad');void lab.offsetWidth;lab.classList.add('sad')}
@@ -794,13 +810,13 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 
 /* ---------- panels ---------- */
 let curPanel=null,lastFocus=null;
-const PT={cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK'};
+const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK'};
 function openPanel(p,arg){if(!acct)return;if($('#ov').hidden)lastFocus=document.activeElement;curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
 function closePanel(){mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
-  ({cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape})[curPanel](b,first);
+  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape})[curPanel](b,first);
 }
 /* ---- deadlines: each song's remaining stages get dates from the album milestones; if you're behind, the rest re-spread from today ---- */
 const ANCH={1:'write',2:'demo',4:'track',6:'mix',8:'master'};
@@ -1008,6 +1024,30 @@ function taskListHTML(s){
   return '<form class="row tform" data-tform="'+sid+'" style="gap:4px;margin-top:6px"><label class="sr" for="tn_'+sid+'">New task for '+esc(s.title)+'</label><input id="tn_'+sid+'" name="t" type="text" maxlength="140" placeholder="add a task for this song" style="flex:1;min-width:160px"><label class="sr" for="ts_'+sid+'">Opens</label><select id="ts_'+sid+'" name="sec" style="width:auto;font-size:18px">'+SECT.filter(([k])=>k!=='mood'&&k!=='audio').map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><button class="b" type="submit">ADD</button></form>'+
    '<ul class="lst">'+(tasks.length?tasks.slice().sort((x,y)=>(x.done?1:0)-(y.done?1:0)).map(t=>'<li><input type="checkbox" data-tchk="'+esc(t.id)+'" data-sid="'+sid+'" '+(t.done?'checked':'')+' aria-label="Done: '+esc(t.text)+'" style="width:22px;height:22px;accent-color:#7cf27c;flex:none"><span style="flex:1;'+(t.done?'text-decoration:line-through;opacity:.55':'color:#fff')+'">'+esc(t.text)+' <span class="mut" style="font-size:17px">· '+secName(t.sec)+'</span></span><button class="sx" type="button" data-tdrop="'+esc(t.id)+'" data-sid="'+sid+'" aria-label="Remove task">X</button></li>').join(''):'<li class="mut">No tasks yet. Add what this song needs, and the dice will start handing them out.</li>')+'</ul>';
 }
+/* ---- the track sheet: a whiteboard grid of every song against every part, X it when it is done ---- */
+const COLS_DEF=['DRUMS','BASS','GUITAR 1','GUITAR 2','ACOUSTIC','KEYS','PERCUSSION','VOCALS 1','VOCALS 2','VOCALS 3'];
+function sheetCols(){if(!Array.isArray(album.cols)||!album.cols.length)album.cols=COLS_DEF.map((n,i)=>({id:'c'+i,name:n}));return album.cols}
+const cellOf=(s,c)=>(s.parts||{})[c.id]||'';
+let sheetEdit=null;
+function pSheet(b){
+  const cols=sheetCols(),T=tracks();let all=0,done=0;
+  const rows=T.map(s=>{let n=0,x=0;const cells=cols.map(c=>{const v=cellOf(s,c);if(v!=='na'){n++;if(v==='x')x++}
+      return '<td><button type="button" class="pc '+(v==='x'?'done':v==='na'?'na':'')+'" data-pc="'+esc(s.id)+'" data-c="'+esc(c.id)+'" aria-label="'+esc(s.title)+', '+esc(c.name)+': '+(v==='x'?'done':v==='na'?'not needed':'to do')+'"></button></td>'}).join('');
+    all+=n;done+=x;const pct=n?Math.round(x/n*100):0;
+    return '<tr><th scope="row"><button type="button" class="sname" data-song="'+esc(s.id)+'">'+esc(s.title)+'</button></th>'+cells+'<td></td><td class="pct" style="color:'+LVC[Math.round(pct/100*8)]+'">'+pct+'%</td></tr>'}).join('');
+  const foot=cols.map(c=>{const need=T.filter(s=>cellOf(s,c)!=='na').length,x=T.filter(s=>cellOf(s,c)==='x').length;return '<td class="cf">'+x+'/'+need+'</td>'}).join('')+'<td></td>';
+  b.innerHTML='<p class="mut" style="margin:0 0 8px">Tap a box to X it out when that part is recorded. Tap again for a dash if the song doesn’t need that part, and once more to clear it. <b style="color:var(--gold)">'+done+' of '+all+'</b> parts done.</p>'+
+   (T.length?'<div class="wbWrap"><table class="wb"><caption class="sr">Track sheet</caption><thead><tr><th class="corner"><span class="ci">PART</span><span class="cs">SONG</span></th>'+cols.map(c=>'<th scope="col"><button type="button" class="ch" data-cedit="'+esc(c.id)+'" aria-label="Rename or remove '+esc(c.name)+'"><span>'+esc(c.name)+'</span></button></th>').join('')+'<th scope="col" class="addc"><button type="button" class="b alt" data-cadd="1" aria-label="Add a part">+</button></th><th scope="col"><span>DONE</span></th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">PARTS DONE</th>'+foot+'<td></td></tr></tfoot></table></div>':'<p class="mut">Put some songs on the record first.</p>')+
+   '';
+  const ec=sheetEdit&&sheetEdit!=='new'?cols.find(c=>c.id===sheetEdit):null;if(sheetEdit&&sheetEdit!=='new'&&!ec)sheetEdit=null;
+  const form=sheetEdit?'<form id="colF" class="row colF"><label for="colN" class="lbl">'+(ec?'RENAME PART':'NEW PART')+'</label><input id="colN" type="text" maxlength="20" value="'+esc(ec?ec.name:'')+'" placeholder="strings, horns, synth pad..."><button class="b grn" type="submit">'+(ec?'SAVE':'ADD')+'</button>'+(ec?'<button class="b red" type="button" data-crm="'+esc(ec.id)+'">REMOVE</button>':'')+'<button class="b ghost" type="button" data-cx="1">CANCEL</button></form>':'<p class="mut" style="margin:8px 0 0">Tap + to add a part. Tap any part name to rename it or take it off.</p>';
+  b.insertAdjacentHTML('beforeend',form);if(sheetEdit){const n=$('#colN');if(n){n.focus();n.select()}}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pc],[data-crm],[data-cedit],[data-cadd],[data-cx]');if(!t)return;
+  if(t.dataset.cedit){sheetEdit=t.dataset.cedit;refreshPanel(true);return}if(t.dataset.cadd){sheetEdit='new';refreshPanel(true);return}if(t.dataset.cx){sheetEdit=null;refreshPanel(true);return}
+  if(t.dataset.pc){const s=songs[t.dataset.pc];if(!s)return;s.parts=s.parts||{};const v=s.parts[t.dataset.c]||'',nv=v===''?'x':v==='x'?'na':'';if(nv)s.parts[t.dataset.c]=nv;else delete s.parts[t.dataset.c];saveSong(s.id);if(nv==='x'){worked();sfx('up')}refreshPanel(true);const f=document.querySelector('[data-pc="'+CSS.escape(t.dataset.pc)+'"][data-c="'+CSS.escape(t.dataset.c)+'"]');if(f)f.focus()}
+  else if(t.dataset.crm){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}album.cols=sheetCols().filter(c=>c.id!==t.dataset.crm);sheetEdit=null;saveAlbum();refreshPanel(true)}});
+document.addEventListener('submit',e=>{if(e.target.id!=='colF')return;e.preventDefault();const v=$('#colN').value.trim().toUpperCase().slice(0,20);if(!v)return;const ec=sheetEdit&&sheetEdit!=='new'?sheetCols().find(c=>c.id===sheetEdit):null;if(ec)ec.name=v;else sheetCols().push({id:'c'+uid(),name:v});sheetEdit=null;saveAlbum();refreshPanel(true)});
 function pSongs(b){
   const T=tracks();
   const ph=phase(),behindN=T.filter(s=>lvlOf(s)<ph.gate).length;
@@ -1751,12 +1791,50 @@ function showQuote(i){qi=(i+SAYINGS.length)%SAYINGS.length;const[k,t,w]=SAYINGS[
 function attract(){
   showQuote(Math.floor(Math.random()*SAYINGS.length));
   if(!reduce)qT=setInterval(()=>{if(!$('#titleScr').hidden)showQuote(qi+1)},6000);
-  const c=$('#starsBg'),g=c.getContext('2d');let st=[];
-  const size=()=>{c.width=Math.ceil(innerWidth/4);c.height=Math.ceil(innerHeight/4);st=Array.from({length:110},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.5+.3])};
+  flyover();
+}
+/* title backdrop: a pixel voxel flyover circling a mountain island at dusk */
+function flyover(){
+  const c=$('#starsBg'),g=c.getContext('2d'),N=512,M=N-1,H=new Uint8Array(N*N),C=new Uint32Array(N*N);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const lat=(sz)=>{const a=new Float32Array(sz*sz);for(let k=0;k<a.length;k++)a[k]=rnd();return a};
+  const oct=[[8,.5],[16,.25],[32,.14],[64,.07],[128,.04]].map(([sz,amp])=>({sz,amp,a:lat(sz)}));
+  const sm=t=>t*t*(3-2*t);
+  const noise=(x,y)=>{let v=0;for(const o of oct){const fx=x/N*o.sz,fy=y/N*o.sz,x0=Math.floor(fx),y0=Math.floor(fy),tx=sm(fx-x0),ty=sm(fy-y0),A=o.a,S=o.sz,
+    q=(i,j)=>A[((j%S+S)%S)*S+((i%S+S)%S)];v+=o.amp*((q(x0,y0)*(1-tx)+q(x0+1,y0)*tx)*(1-ty)+(q(x0,y0+1)*(1-tx)+q(x0+1,y0+1)*tx)*ty)}return v};
+  const hx=h=>{const n=parseInt(h.slice(1),16);return 0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16)};
+  const WL=40,PAL={deep:hx('#0b1830'),water:hx('#13284f'),foam:hx('#2a4a80'),sand:hx('#6a6150'),grass:hx('#2f5a28'),grass2:hx('#22451f'),forest:hx('#173a1b'),rock:hx('#5a5660'),rock2:hx('#45424c'),snow:hx('#e8e6f0'),snow2:hx('#b9b7c8')};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=(x-N/2)/(N*.38),dy=(y-N/2)/(N*.38),d=Math.hypot(dx,dy);
+    let n=noise(x,y),m=Math.max(0,1-d*d);const ridge=1-Math.abs(noise(x*1.7+90,y*1.7+40)*2-1);
+    let h=WL-12+m*18+m*Math.pow(n,1.5)*150+Math.pow(ridge,3)*80*m*m;h=Math.max(0,Math.min(250,h));H[y*N+x]=h|0}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const h=H[y*N+x],sl=h-H[((y-1)&M)*N+((x-1)&M)],r=rnd();let col;
+    if(h<=WL)col=h<WL-10?PAL.deep:PAL.water;else if(h<WL+4)col=PAL.sand;else if(h<WL+45)col=r<.4?PAL.grass2:r<.7?PAL.forest:PAL.grass;else if(h<WL+75)col=r<.55?PAL.forest:PAL.grass2;else if(h<WL+135)col=r<.15?PAL.forest:PAL.rock2;else col=PAL.snow2;
+    const lit=Math.max(.55,Math.min(1.25,1+sl*.06));if(h>WL)col=0xff000000|(Math.min(255,((col>>16)&255)*lit)<<16)|(Math.min(255,((col>>8)&255)*lit)<<8)|Math.min(255,(col&255)*lit);
+    C[y*N+x]=col}
+  for(let k=0;k<N*N;k++)if(H[k]<WL)H[k]=WL;
+  let img,buf,W=0,Hs=0,stars=[];
+  const size=()=>{W=c.width=Math.ceil(innerWidth/4);Hs=c.height=Math.ceil(innerHeight/4);img=g.createImageData(W,Hs);buf=new Uint32Array(img.data.buffer);stars=Array.from({length:70},()=>[Math.random()*W|0,Math.random()*Hs*.45|0,Math.random()])};
   size();addEventListener('resize',size);
-  const tick=()=>{if($('#titleScr').hidden)return;g.fillStyle='#05030c';g.fillRect(0,0,c.width,c.height);
-    st.forEach(s=>{s[0]-=s[2]*.35;if(s[0]<0){s[0]=c.width;s[1]=Math.random()*c.height}g.fillStyle=s[2]>1.4?'#ffd23f':s[2]>.9?'#e9d5ff':'#5b2fb8';g.fillRect(s[0]|0,s[1]|0,s[2]>1.2?2:1,1)});
-    if(!reduce)requestAnimationFrame(tick)};tick();
+  const sky=[hx('#05030c'),hx('#120728'),hx('#2a1452'),hx('#4a1f5a'),hx('#7a2e5a'),hx('#b8505a')],fogC=[122,46,90];
+  const mix=(col,t)=>{const r=col&255,gg=(col>>8)&255,b=(col>>16)&255;return 0xff000000|(Math.round(b+(fogC[2]-b)*t)<<16)|(Math.round(gg+(fogC[1]-gg)*t)<<8)|Math.round(r+(fogC[0]-r)*t)};
+  let t0=performance.now(),last=0;
+  const frame=(now)=>{if($('#titleScr').hidden){requestAnimationFrame(frame);return}
+    if(!reduce)requestAnimationFrame(frame);if(now-last<50&&!reduce)return;last=now;
+    const tt=(now-t0)/1000,ang=tt*.04,R=N*.62,px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
+    const lx=N/2+Math.cos(ang+.5)*R*.3-px,ly=N/2+Math.sin(ang+.5)*R*.3-py,phi=Math.atan2(-lx,-ly),sp=Math.sin(phi),cp=Math.cos(phi);
+    const camH=260+Math.sin(tt*.3)*15,hor=Hs*.3,scale=Hs*.75;
+    const band=Math.ceil(hor/sky.length);for(let y=0;y<Hs;y++){const col=sky[Math.min(sky.length-1,Math.floor(y/band))];buf.fill(col,y*W,y*W+W)}
+    stars.forEach(([x,y,b])=>{if(y<hor*.8)buf[y*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
+    const yb=new Int32Array(W).fill(Hs);let z=1,dz=1;const far=700,shimmer=Math.floor(tt*2)%2;
+    while(z<far){const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.85,Math.max(0,(z-300)/(far-300)));
+      let x=plx,y=ply;for(let i=0;i<W;i++){const mx=x|0,my=y|0;let h,col;
+        if(mx<0||my<0||mx>=N||my>=N){h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}else{const k=my*N+mx;h=H[k];col=C[k];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
+        let sy=((camH-h)*inv+hor)|0;if(sy<0)sy=0;
+        if(sy<yb[i]){const cc=fog?mix(col,fog):col;for(let yy=sy;yy<yb[i];yy++)buf[yy*W+i]=cc;yb[i]=sy}
+        x+=dx;y+=dy}
+      z+=dz;dz*=1.012}
+    g.putImageData(img,0,0)};
+  requestAnimationFrame(frame);
 }
 let mode='in';
 function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#mIn').className='b'+(up?' alt':'');$('#mUp').className='b'+(up?'':' alt');$('#lMail').hidden=!up;$('#lMailL').hidden=!up;$('#lUserL').textContent=up?'PLAYER NAME (3-14 LETTERS)':'PLAYER NAME OR EMAIL';$('#loginH').textContent=up?'NEW GAME':'INSERT COIN';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'START NEW GAME':'CONTINUE';$('#lErr').textContent=''}
