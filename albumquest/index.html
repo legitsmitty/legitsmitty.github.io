@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1420">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Album Quest">
 <title>Album Quest — Legit Smitty</title>
-<meta name="description" content="Album Quest: gamify your album creation process. An 8-bit game for finishing a record. Pick a release date, battle your songs in the arena, roll for quests, and walk your character to release day.">
+<meta name="description" content="Album Quest: gamify your album creation process. An 8-bit game for finishing a record. Pick a release date, roll for quests, and walk your character to release day.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Legit Smitty">
 <meta property="og:title" content="Album Quest">
@@ -183,7 +191,6 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="songs">SONGS</button>
     <button class="b alt" type="button" data-open="sheet">TRACK SHEET</button>
     <button class="b alt" type="button" data-open="tape">TAPE DECK</button>
-    <button class="b alt" type="button" data-open="arena">ARENA</button>
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
     <button class="b alt" type="button" id="shareBtn">SHARE</button>
@@ -392,6 +399,14 @@ body.rowdrag{user-select:none;cursor:grabbing}.srow.dropA{box-shadow:inset 0 4px
 .srow .stkrow{flex-basis:100%;justify-content:stretch;margin-top:8px}.srow .stkrow .stk{width:100%;display:flex;align-items:center;gap:10px}.srow .stkrow .stk input{flex:1}
 .sortL{display:flex;align-items:center;gap:8px}.sortL select{width:auto!important;font:8px "Press Start 2P",monospace!important;padding:8px!important}
 .shDeckNote{font-size:17px!important;margin:0 0 10px}
+.fxsaved{font-size:16px!important;flex-basis:100%;text-align:center}
+.gdeck{margin-top:12px;padding:10px;background:#120728;box-shadow:inset 0 0 0 2px #5fd8ff}.gdeck .lbl{color:#5fd8ff;margin:0 0 8px;text-align:center}.gdf{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}.gdf input,.gdf textarea{font-size:17px!important;background:#fff8e1!important;color:#1a1420!important}.gdeck .err{margin:6px 0 0;text-align:center;font:7px/1.6 "Press Start 2P",monospace!important}.gdeck .b{font-size:8px;padding:8px 8px}
+@media(max-width:600px){.gdf{grid-template-columns:1fr}}.mkt.gcl{background:#a78bfa;font-size:16px}
+.shOpts{display:grid;gap:2px;margin:12px 0 0;justify-items:start;padding-left:20%}.shOpts .shCm{margin:4px 0;color:#e9d5ff}.shDl{flex:none;font-size:11px;padding:6px 9px}
+@media(max-width:600px){.shOpts{padding-left:0}}
+.mpitch{margin:0 0 8px}.mstr .ph+.mpitch{margin-top:4px}.ksep{width:2px;align-self:stretch;background:#0005;margin:0 4px}
+.shCta{text-align:center;padding:18px}.shCta p{margin:6px auto 12px;max-width:560px}.shCta .b{display:inline-block;max-width:100%;text-decoration:none;font-size:10px;padding:14px 16px;line-height:1.7;white-space:normal}.shCta p{font-size:18px}.shCta p.lbl{font-size:9px}
+.betaNote{text-align:center;font:7px/1.8 "Press Start 2P",monospace;color:#8a7fa8;margin:18px auto 90px;padding:0 16px;max-width:700px}body.globe .betaNote{display:none}
 .phSub{font:6px "Press Start 2P",monospace;color:#a8a2b0}.mlim .ctl{transform:scale(.78);margin:-6px 0}.mlim .pkv{font:7px "Press Start 2P",monospace!important;white-space:nowrap;margin-top:2px;color:var(--gold)}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
@@ -575,7 +590,7 @@ body.playing .game{padding-bottom:90px}
 @keyframes sfxUp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
 @keyframes sfxDown{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--dx)/3),40px)}}
 .stk input{width:140px;accent-color:var(--org)}.stv{font:10px "Press Start 2P",monospace;min-width:2.2em;text-align:right}
-.pgrid.fx{margin-top:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,.6fr)}
+.pgrid.fx{margin-top:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .echo{background:#2c2620;box-shadow:inset 0 0 0 2px #1c1a20,inset 0 3px 0 #c8a24a}
 .pk.blk::before{background:radial-gradient(circle at 40% 35%,#4a4650,#141218 70%);box-shadow:inset 0 -2px 0 #000}.pk.blk i{background:#f4efe2}
 .ttype{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px}
@@ -956,16 +971,16 @@ function homeSpots(){const I=ISLE;if(!I||HOME.spots)return;const{N,H,WL}=I,cx=N/
     const ang=-2.6+k*1.45;
     if(st.id==='write'){for(let r=N*.2;r<N*.49;r+=2){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r);if(H[y*N+x]<=WL){const x2=Math.round(cx+Math.cos(ang)*(r+16)),y2=Math.round(cy+Math.sin(ang)*(r+16));return{x:x2,y:y2,h:WL,boat:true}}}}
     const r0=N*[0,.3,.235,.17,.105][k];for(let r=r0;r>8;r-=3){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r),h=H[y*N+x];if(h>WL+5)return{x,y,h}}return{x:cx,y:cy,h:H[(cy|0)*N+(cx|0)]}})}
-function homeState(){const T=tracks(),ph=phase();let cur=STOPS.findIndex(s=>s.gate===ph.gate);if(cur<0)cur=5;if(!T.length)cur=0;
+function homeState(){if(SHARE&&!SHOPT.progress)return STOPS.map((st,k)=>({k,st,cur:false,done:false,lit:true,n:0,of:0}));const T=tracks(),ph=phase();let cur=STOPS.findIndex(s=>s.gate===ph.gate);if(cur<0)cur=5;if(!T.length)cur=0;
   return STOPS.map((st,k)=>{const n=T.filter(s=>lvlOf(s)>=st.gate).length;return{k,st,cur:k===cur,done:k<cur,n,of:T.length}})}
 function homeCurIdx(){return homeState().findIndex(x=>x.cur)}
 function homeMarks(){const box=$('#stops');if(!box)return;const S=homeState();
-  box.innerHTML=S.map(x=>'<button type="button" class="stop'+(x.done?' done':x.cur?' cur':' lock')+'" data-stop="'+x.k+'" aria-label="'+x.st.lab+(x.done?', done':x.cur?', you are here':'')+'">'+x.st.lab+'<small>'+(x.done?'✓ DONE':x.st.id==='release'?(x.cur?'ALMOST THERE':'THE SUMMIT'):x.of?x.n+'/'+x.of+' '+x.st.w:'NOT YET')+'</small></button>').join('');
+  box.innerHTML=S.map(x=>'<button type="button" class="stop'+(x.done?' done':x.cur?' cur':' lock')+'" data-stop="'+x.k+'" aria-label="'+x.st.lab+(x.done?', done':x.cur?', you are here':'')+'">'+x.st.lab+'<small>'+(x.lit?'':x.done?'✓ DONE':x.st.id==='release'?(x.cur?'ALMOST THERE':'THE SUMMIT'):x.of?x.n+'/'+x.of+' '+x.st.w:'NOT YET')+'</small></button>').join('');
 }
 function homeFrame(now){requestAnimationFrame(homeFrame);
   const el=$('#home');if(!el||!ISLE||$('#gameScr').hidden&&!SHARE||document.body.classList.contains('mapView')||document.hidden)return;
   if(now-HOME.last<(reduce?250:50))return;HOME.last=now;homeSpots();
-  if(!HOME.ready){HOME.ready=true;HOME.sel=homeCurIdx();const p=HOME.spots[HOME.sel];HOME.fx=p.x;HOME.fy=p.y;HOME.fh=p.h;homeMarks();setTimeout(()=>{const t=$('#hTip');if(t)t.style.opacity=0},6000)}
+  if(!HOME.ready){HOME.ready=true;HOME.sel=Math.max(0,homeCurIdx());const p=HOME.spots[HOME.sel];HOME.fx=p.x;HOME.fy=p.y;HOME.fh=p.h;homeMarks();setTimeout(()=>{const t=$('#hTip');if(t)t.style.opacity=0},6000)}
   const cv=$('#homeCan'),cw=Math.max(80,Math.round(el.clientWidth/3)),ch=Math.max(80,Math.round(el.clientHeight/3));
   if(cv.width!==cw||cv.height!==ch||!HOME.img){cv.width=cw;cv.height=ch;HOME.img=cv.getContext('2d').createImageData(cw,ch);HOME.buf=new Uint32Array(HOME.img.data.buffer);HOME.W=cw;HOME.Hh=ch;HOME.stars=Array.from({length:50},()=>[Math.random()*cw|0,Math.random()*ch*.28|0,Math.random()])}
   const{N,H,C:CC,WL,PAL,hx}=ISLE,W=HOME.W,Hs=HOME.Hh,buf=HOME.buf,tt=(now-HOME.t0)/1000,tg=HOME.spots[HOME.sel];
@@ -996,7 +1011,7 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
     if(i===cur){meOn=!m.hid;me.style.left=L+'%';me.style.top=T+'%'}});
   me.style.opacity=meOn?1:0;
   let tentEnd=0;
-  const reached=homeState().map(x=>x.done||x.cur);
+  const reached=homeState().map(x=>x.done||x.cur||x.lit);
   [['#boat',0,drawBoat,26,20/24,0],['#tent',1,drawTent,13,18/24,9],['#fire',1,null,6,14/12,2],['#hut',2,c=>drawArt(c,ART.hut),16,1,9],['#house',3,c=>drawArt(c,ART.house),20,1,9],['#farm',4,drawBigHouse,30,1,9],['#castle',5,c=>drawArt(c,ART.castle),42,1,9]].forEach(([id,si,draw,ws,ar,dx])=>{const bt=$(id),m=marks.find(q=>q.i===si);if(draw&&!bt._drawn){draw(bt);bt._drawn=1;if(bt.width&&bt.height&&ar===1)bt._ar=bt.height/bt.width}if(bt._ar)ar=bt._ar;const lit=reached[si];bt.classList.toggle('dark',!lit);if(dx===2&&!lit){bt.style.display='none';return}
    if(!(si===0&&homeState()[0].done)&&(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1)){bt.style.display='none';return}bt.style.display='';const w=!m?20:Math.max(dx===2?10:20,Math.min(260,ws*el.clientWidth/(2*m.z)));if(m){bt.style.width=w+'px';bt.style.height=w*ar+'px'}
    const lb=dx?document.querySelector('#stops [data-stop="'+si+'"]'):null;let off=0;
@@ -1213,7 +1228,7 @@ function drawBoat(cv){const g=cv.getContext('2d'),R=[
 requestAnimationFrame(homeFrame);
 function homeGo(i){HOME.sel=(i+STOPS.length)%STOPS.length;HOME.ta=0;HOME.tz=1.9}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(b){const i=+b.dataset.stop;if(HOME.sel===i&&!SHARE){const si=album.sched.findIndex(x=>x.id===STOPS[i].id);if(si>=0)openMs(si)}else homeGo(i);return}
-  if(e.target.closest('#hPrev'))homeGo(HOME.sel-1);else if(e.target.closest('#hNext'))homeGo(HOME.sel+1);else if(e.target.closest('#hHere'))homeGo(homeCurIdx());
+  if(e.target.closest('#hPrev'))homeGo(HOME.sel-1);else if(e.target.closest('#hNext'))homeGo(HOME.sel+1);else if(e.target.closest('#hHere'))homeGo(Math.max(0,homeCurIdx()));
   else if(e.target.closest('#mapBtn')){const on=!document.body.classList.contains('mapView');document.body.classList.toggle('mapView',on);const mb=$('#mapBtn');mb.setAttribute('aria-pressed',on);mb.textContent=on?'ISLAND':'MAP';if(on)buildMap()}});
 {const el=()=>$('#home');
   const PT=new Map();let pinch=null;const pd=()=>{const[a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
@@ -1551,10 +1566,10 @@ function waveHTML(s){const v=curVer(s),a=s.audio||[];
   if(!v)return '<div class="wave nowave"><span class="snip sm off">--</span><div class="wt"><i>NO AUDIO YET</i><label class="b vup">UPLOAD WAV<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label></div></div><p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
   return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span><button type="button" class="vbtn mbtn" data-mkadd="1" title="Add a note at the playhead (N)">+ NOTE</button><button type="button" class="vbtn dbtn" data-deck="'+esc(s.id)+'" title="Listen on the tape deck">TAPE DECK</button><button type="button" class="vbtn" data-wvv="1" aria-expanded="'+wvOpen+'" aria-controls="wvPanel" title="Versions">V'+(v.v||1)+(a.length>1?' OF '+a.length:'')+' '+(wvOpen?'▴':'▾')+'</button></div></div>'+
    marksHTML(s)+(wvOpen?'<div class="wvPanel" id="wvPanel">'+audioTab(s)+'</div>':'')}
-function marksHTML(s){const M=(s.marks||[]).map(m=>({...m,own:1})).concat((GC[s.id]||[]).map(c=>({id:'c'+c.id,cid:c.id,t:c.t,n:c.body,who:c.name}))).sort((a,b)=>(a.t??-1)-(b.t??-1));if(!M.length)return '';
+function marksHTML(s){const M=(s.marks||[]).map(m=>({...m,own:1})).concat((GC[s.id]||[]).map(c=>({id:'c'+c.id,cid:c.id,t:c.t,n:c.body,who:c.name,fx:c.fx}))).sort((a,b)=>(a.t??-1)-(b.t??-1));if(!M.length)return '';
   return '<p class="lbl mkh">TIMESTAMPED NOTES'+((GC[s.id]||[]).length?' · <span style="color:#5fd8ff">'+(GC[s.id].length)+' FROM LISTENERS</span>':'')+'</p><ol class="marks" aria-label="Timestamped notes">'+M.map(m=>m.own?
     '<li><button type="button" class="mkt" data-mkgo="'+m.t+'" title="Jump to '+mm2(m.t)+'">▼ '+mm2(m.t)+'</button><label class="sr" for="mk_'+m.id+'">Note at '+mm2(m.t)+'</label><input id="mk_'+m.id+'" class="mkn" data-mkn="'+m.id+'" value="'+esc(m.n||'')+'" maxlength="300" placeholder="what happens here?"><button type="button" class="mkx" data-mkdel="'+m.id+'" aria-label="Remove note at '+mm2(m.t)+'">✕</button></li>':
-    '<li class="gc">'+(m.t!=null?'<button type="button" class="mkt" data-mkgo="'+m.t+'" title="Jump to '+mm2(m.t)+'">▼ '+mm2(m.t)+'</button>':'<span class="mkt">ALL</span>')+'<span class="gcb"><b>'+esc(m.who)+':</b> '+esc(m.n)+'</span><button type="button" class="mkx" data-gcdel="'+m.cid+'" aria-label="Delete comment from '+esc(m.who)+'">✕</button></li>').join('')+'</ol>'}
+    '<li class="gc">'+(m.t!=null?'<button type="button" class="mkt" data-mkgo="'+m.t+'" title="Jump to '+mm2(m.t)+'">▼ '+mm2(m.t)+'</button>':'<span class="mkt">ALL</span>')+'<span class="gcb"><b>'+esc(m.who)+(m.fx?'\'s mix':'')+':</b> '+esc(m.n)+'</span>'+(m.fx?'<button type="button" class="mkt gcl" data-gcmix="'+m.cid+'">LOAD MIX</button>':'')+'<button type="button" class="mkx" data-gcdel="'+m.cid+'" aria-label="Delete comment from '+esc(m.who)+'">✕</button></li>').join('')+'</ol>'}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-wvv]'))return;wvOpen=!wvOpen;refreshPanel(true);const b=document.querySelector('[data-wvv]');if(b)b.focus()});
 const mm2=t=>{t=Math.max(0,Math.floor(t||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function peaksOf(b,n){const out=new Float32Array(n),ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c));
@@ -1706,6 +1721,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tstep]');i
 /* listen on the tape deck from the song page or the songs list */
 async function deckOpen(id){if(SN.id===id&&SN.buf){toDeck();return}openPanel('tape');await loadTrack(id,true)}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-deck]');if(!d)return;deckOpen(d.dataset.deck)});
+
+/* saved settings: what people hear on your share link, no bounce needed */
+document.addEventListener('click',e=>{if(!e.target.closest('#saveFx'))return;const s=songs[P.id];if(!s){toast('PUT A SONG ON THE DECK FIRST');return}s.fx={...PRM};s.shareFx={...PRM};s.shareFxAt=Date.now();saveSong(s.id);toast('SAVED. LISTENERS HEAR THESE SETTINGS ON '+s.title.toUpperCase());refreshPanel(true)});
+/* listeners: leave a note at the playhead or send their own mix back */
+let SHARE_CM=false;
+function guestDeckHTML(){let nm='';try{nm=localStorage.getItem('aqGuestName')||''}catch(e){}
+  return '<div class="gdeck"><p class="lbl">LEAVE A NOTE OR SEND YOUR MIX</p><div class="gdf"><label class="sr" for="gdN">Your name</label><input id="gdN" maxlength="30" placeholder="your name" value="'+esc(nm)+'"><label class="sr" for="gdB">Note</label><textarea id="gdB" maxlength="500" rows="2" placeholder="what did you hear?"></textarea></div><div class="row" style="gap:6px;justify-content:center"><button type="button" class="b" data-gdpost="note">+ NOTE AT <span id="gdT">0:00</span></button><button type="button" class="b grn" data-gdpost="mix">SEND MY MIX</button></div><p class="err" id="gdE" aria-live="polite"></p></div>'}
+setInterval(()=>{const t=$('#gdT');if(t&&P.buf)t.textContent=mm2(tapePos())},300);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gdpost]');if(!b||!SHARE)return;const n=$('#gdN'),tx=$('#gdB'),er=$('#gdE'),mix=b.dataset.gdpost==='mix',id=P.id;if(!id)return;
+  if(!n.value.trim()){er.textContent='ADD YOUR NAME FIRST.';n.focus();return}if(!mix&&!tx.value.trim()){er.textContent='WRITE SOMETHING FIRST.';tx.focus();return}
+  const t=mix?null:Math.round(tapePos()*10)/10,fx=mix?{...PRM}:null,body=tx.value.trim()||(mix?'my mix':'');try{localStorage.setItem('aqGuestName',n.value.trim())}catch(_){}
+  b.disabled=true;rpcNet('aq_share_comment',{p_slug:SHARE,p_song:id,p_t:t,p_name:n.value.trim(),p_body:body,p_fx:fx}).then(r=>{SHC.push({id:r&&r.id,song:id,t,name:n.value.trim(),body,fx:!!fx});tx.value='';er.className='err ok';er.textContent=mix?'MIX SENT. THE ARTIST CAN LOAD IT ON THEIR DECK.':'NOTE POSTED AT '+mm2(t)+'.';b.disabled=false;
+    const c=document.querySelector('[data-shc="'+id+'"] span');if(c)c.textContent=SHC.filter(x=>x.song===id).length})
+   .catch(x=>{b.disabled=false;er.className='err';er.textContent=String(x.message||'Could not send that').toUpperCase()})});
+/* owner: load a listener's mix onto the deck */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gcmix]');if(!b)return;const id=+b.dataset.gcmix;let c=null,sid=null;Object.keys(GC).forEach(k=>{const f=GC[k].find(x=>x.id===id);if(f){c=f;sid=k}});if(!c||!c.fx)return;
+  openPanel('tape');loadTrack(sid,true).then(()=>{Object.keys(PRM).forEach(k=>delete PRM[k]);Object.assign(PRM,PRM_DEF,c.fx);try{ctlSync();applyLive()}catch(_){}toast(c.name.toUpperCase()+'\'S MIX IS ON THE DECK. SAVE SETTINGS TO KEEP IT.')})});
 /* markers: drop one at the playhead, name it, tap it to jump back */
 function markAdd(){const W=waveState();if(!W||!W.dur)return;const s=W.s;s.marks=s.marks||[];const t=Math.round(W.t*10)/10;
   if(s.marks.some(m=>Math.abs(m.t-t)<.5)){toast('THERE IS ALREADY A NOTE THERE');const ex=s.marks.find(m=>Math.abs(m.t-t)<.5),i=document.getElementById('mk_'+ex.id);if(i)i.focus();return}
@@ -1740,16 +1772,18 @@ document.addEventListener('change',e=>{const el=e.target.closest&&e.target.close
 const shareURL=slug=>location.origin+location.pathname+'?share='+slug;
 function shareAsk(){if(DEMOQ){toast('SHARING IS OFF IN THE DEMO');return}shareClose();
   document.body.insertAdjacentHTML('beforeend','<div id="shareQ" role="dialog" aria-modal="true" aria-labelledby="shareQt"><div class="buyIn shIn"><p id="shareQt">SHARE YOUR RECORD</p><div id="shareB"><p class="mut">Checking...</p></div><button type="button" class="b ghost" id="shareX" style="margin-top:12px">CLOSE</button></div></div>');
-  rpc('aq_share_status',{p_token:token()}).then(r=>shareDraw(r&&typeof r==='object'?r.slug:r,r&&typeof r==='object'?!!r.comments:false)).catch(e=>{$('#shareB').innerHTML='<p class="err">'+esc(String(e.message).toUpperCase())+'</p>'})}
-function shareDraw(slug,cm){const b=$('#shareB');if(!b)return;const cmBox='<label class="shCm"><input type="checkbox" id="shareCm"'+(cm?' checked':'')+'> LET FRIENDS LEAVE COMMENTS</label><p class="mut" style="font-size:16px!important">Comments get pinned to a moment in the song and show up on your waveform.</p>';
+  rpc('aq_share_status',{p_token:token()}).then(r=>shareDraw(r&&typeof r==='object'?r.slug:r,r&&typeof r==='object'?!!r.comments:false,r&&typeof r==='object'&&r.opts||{downloads:true,release:true,progress:true,songprog:true})).catch(e=>{$('#shareB').innerHTML='<p class="err">'+esc(String(e.message).toUpperCase())+'</p>'})}
+let versOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='pversD')versOpen=e.target.open},true);
+let SHOPTS={downloads:true,release:true,progress:true,songprog:true};
+function shareDraw(slug,cm,op){if(op)SHOPTS={...SHOPTS,...op};const b=$('#shareB');if(!b)return;const cmBox='<div class="shOpts">'+[['downloads','ALLOW DOWNLOADS'],['release','SHOW THE RELEASE DATE'],['progress','SHOW ALBUM PROGRESS'],['songprog','SHOW SONG PROGRESS']].map(([k,l])=>'<label class="shCm"><input type="checkbox" data-shopt="'+k+'"'+(SHOPTS[k]!==false?' checked':'')+'> '+l+'</label>').join('')+'</div><label class="shCm"><input type="checkbox" id="shareCm"'+(cm?' checked':'')+'> LET FRIENDS LEAVE COMMENTS</label><p class="mut" style="font-size:16px!important">Comments get pinned to a moment in the song and show up on your waveform.</p>';
   if(!slug){b.innerHTML='<p class="mut">Make a link anyone can open. Friends see how far along the record is and can listen to the current version of every song on the tracklist, played through your tape deck settings.</p><p class="mut" style="color:var(--mut)">Lyrics, notes, tasks and mood board pictures stay private. You can turn the link off any time.</p>'+cmBox+'<button type="button" class="b grn" id="shareOn">MAKE A LINK</button>';$('#shareOn').focus();return}
   const u=shareURL(slug);b.innerHTML='<p class="mut">Anyone with this link can see your progress and hear your album.</p><label class="sr" for="shareU">Share link</label><input id="shareU" type="text" readonly value="'+esc(u)+'"><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button type="button" class="b grn" id="shareCopy">COPY LINK</button><a class="b alt" href="'+esc(u)+'" target="_blank" rel="noopener">OPEN IT</a><button type="button" class="b ghost" id="shareOff">TURN THE LINK OFF</button></div>'+cmBox+'<p class="err ok" id="shareMsg" aria-live="polite"></p>';$('#shareCopy').focus()}
 function shareClose(){const q=$('#shareQ');if(q)q.remove()}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('#shareBtn')){shareAsk();return}if(!$('#shareQ'))return;
   if(t.closest('#shareX')||t.id==='shareQ'){shareClose();$('#shareBtn').focus();return}
-  if(t.closest('#shareOn')){t.disabled=true;const cm=!!($('#shareCm')||{}).checked;rpc('aq_share_start',{p_token:token()}).then(slug=>rpc('aq_share_set_comments',{p_token:token(),p_on:cm}).then(()=>shareDraw(slug,cm))).catch(er=>toast(String(er.message).toUpperCase()));return}
-  if(t.closest('#shareOff')){rpc('aq_share_stop',{p_token:token()}).then(()=>{shareDraw(null,false);toast('SHARE LINK TURNED OFF')}).catch(er=>toast(String(er.message).toUpperCase()));return}
+  if(t.closest('#shareOn')){t.disabled=true;const cm=!!($('#shareCm')||{}).checked;const op=shOptsRead();rpc('aq_share_start',{p_token:token()}).then(slug=>rpc('aq_share_set_comments',{p_token:token(),p_on:cm}).then(()=>rpc('aq_share_set_opts',{p_token:token(),p_opts:op})).then(()=>shareDraw(slug,cm,op))).catch(er=>toast(String(er.message).toUpperCase()));return}
+  if(t.closest('#shareOff')){rpc('aq_share_stop',{p_token:token()}).then(()=>{shareDraw(null,false,{downloads:true,release:true,progress:true,songprog:true});toast('SHARE LINK TURNED OFF')}).catch(er=>toast(String(er.message).toUpperCase()));return}
   if(t.closest('#shareCopy')){const i=$('#shareU');i.select();const done=()=>{$('#shareMsg').textContent='COPIED. SEND IT TO A FRIEND.'};
     if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(done,()=>{try{document.execCommand('copy');done()}catch(_){}});else{try{document.execCommand('copy');done()}catch(_){}}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#shareQ')){e.stopPropagation();shareClose()}},true);
@@ -1758,29 +1792,34 @@ function shareView(slug){document.body.classList.add('shareMode');$('#titleScr')
   document.body.insertAdjacentHTML('beforeend','<main class="game" id="shareScr" aria-live="polite"><p class="lbl" style="text-align:center;margin-top:30vh">LOADING THE RECORD...</p></main>');
   rpcNet('aq_share_get',{p_slug:slug}).then(j=>{
     album={...newAlbum(),...(j.album||{})};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;album.setup=true;
-    SHC=(j.comments||[]).map(c=>({...c,t:c.t==null?null:+c.t}));
+    SHC=(j.comments||[]).map(c=>({...c,t:c.t==null?null:+c.t}));SHARE_CM=!!j.comments_on;SHOPT={downloads:true,release:true,progress:true,songprog:true,...(j.opts||{})};
     songs={};(j.songs||[]).forEach((x,i)=>{songs[x.id]={...x,order:x.order??i,inAlbum:true,saved:true,tasks:[],notes:{}}});
     const T=tracks(),st=stats(),rel=parse(album.release),dl=rel?dayDiff(today(),rel):null,withA=T.filter(x=>curVer(x)),who=String(j.artist||'someone').toUpperCase();
     document.title=(album.title||'Untitled record')+' by '+(j.artist||'someone')+' · Album Quest';
     const sc=$('#shareScr');
     sc.innerHTML='<header class="hud box shHud"><canvas class="me" id="shMe" width="32" height="48" aria-label="'+esc(j.artist||'')+'"></canvas><div><h1 class="alb shTitle">'+esc(album.title||'UNTITLED RECORD')+'</h1><div class="lbl" style="margin-top:8px">A RECORD BY '+esc(who)+'</div></div>'+
-      '<div class="days"><b>'+(dl==null?'--':Math.max(0,dl))+'</b><span class="lbl">'+(dl==null?'NO DATE YET':dl>0?'DAYS LEFT':'OUT NOW')+'</span></div>'+
-      '<div class="stats"><div class="row" style="justify-content:space-between"><span class="lbl">'+(rel?'OUT '+fmt(rel).toUpperCase():'RELEASE TBA')+'</span><span class="lbl">'+T.length+' SONG'+(T.length===1?'':'S')+'</span></div>'+
-      '<div class="row" style="justify-content:space-between;margin-top:8px"><span class="lbl">RECORD '+st.pct+'% DONE</span></div><div class="bar g" aria-hidden="true"><i style="width:'+st.pct+'%"></i></div></div></header>'+
+      (SHOPT.release&&rel?'<div class="days"><b>'+Math.max(0,dl)+'</b><span class="lbl">'+(dl>0?'DAYS LEFT':'OUT NOW')+'</span></div>':'')+
+      '<div class="stats"><div class="row" style="justify-content:space-between"><span class="lbl">'+(SHOPT.release&&rel?'OUT '+fmt(rel).toUpperCase():'')+'</span><span class="lbl">'+T.length+' SONG'+(T.length===1?'':'S')+'</span></div>'+
+      (SHOPT.progress?'<div class="row" style="justify-content:space-between;margin-top:8px"><span class="lbl">RECORD '+st.pct+'% DONE</span></div><div class="bar g" aria-hidden="true"><i style="width:'+st.pct+'%"></i></div>':'')+'</div></header>'+
       '<div class="shIsle"></div>'+
       '<section class="box shList"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="t" style="margin:0">THE SONGS</h2>'+(withA.length?'<span class="row" style="gap:8px"><button type="button" class="b alt" id="shDeck">OPEN THE TAPE DECK</button><button type="button" class="b grn" id="shAll">▶ PLAY THE ALBUM</button></span>':'')+'</div>'+
-      (phase()?'<div class="chap"><p class="lbl" style="color:var(--gold)">'+esc(phase().name)+'</p><p>'+esc(phase().tip)+'</p></div>':'')+
-      '<ol class="lst">'+(T.length?T.map((x,i)=>{const v=curVer(x);return '<li><span class="n">'+(i+1)+'</span>'+playBtn(x.id)+'<span class="nm b ghost shNm">'+(x.lead?'★ ':'')+esc(x.title)+'</span>'+pbar(x)+'<span class="lbl shDur">'+(v?mmss(v.dur):'--:--')+'</span>'+(j.comments_on?'<button type="button" class="b ghost shCbtn" data-shc="'+esc(x.id)+'" aria-expanded="false">💬 <span>'+SHC.filter(c=>c.song===x.id).length+'</span></button><div class="shCwrap" id="shcw_'+esc(x.id)+'" hidden></div>':'')+'</li>'}).join(''):'<li class="mut">No songs on the tracklist yet.</li>')+'</ol>'+
+      (SHOPT.progress&&phase()?'<div class="chap"><p class="lbl" style="color:var(--gold)">'+esc(phase().name)+'</p><p>'+esc(phase().tip)+'</p></div>':'')+
+      '<ol class="lst">'+(T.length?T.map((x,i)=>{const v=curVer(x);return '<li><span class="n">'+(i+1)+'</span>'+playBtn(x.id)+'<span class="nm b ghost shNm">'+(x.lead?'★ ':'')+esc(x.title)+'</span>'+(SHOPT.songprog?pbar(x):'')+'<span class="lbl shDur">'+(v?mmss(v.dur):'--:--')+'</span>'+(SHOPT.downloads&&v?'<button type="button" class="b ghost shDl" data-shdl="'+esc(x.id)+'" aria-label="Download '+esc(x.title)+'">⬇</button>':'')+(j.comments_on?'<button type="button" class="b ghost shCbtn" data-shc="'+esc(x.id)+'" aria-expanded="false">💬 <span>'+SHC.filter(c=>c.song===x.id).length+'</span></button><div class="shCwrap" id="shcw_'+esc(x.id)+'" hidden></div>':'')+'</li>'}).join(''):'<li class="mut">No songs on the tracklist yet.</li>')+'</ol>'+
       '<p class="mut" style="font-size:17px;margin:10px 0 0">'+(withA.length?'Each song plays its current version through the tape deck settings '+esc(j.artist||'the artist')+' picked.':'No audio yet. Check back soon.')+(j.comments_on?' Tap 💬 on a song to leave a comment. If the song is playing, it gets pinned to that moment.':'')+'</p></section>'+
-      '<p class="shFoot"><a class="b" href="./">MAKE YOUR OWN RECORD WITH ALBUM QUEST</a></p>';
+      '<section class="box shCta"><p class="lbl" style="color:var(--gold)">GOT A RECORD OF YOUR OWN?</p><p>Album Quest turns finishing an album into an 8-bit game: a release date, an island to climb, and a tape deck for your demos.</p><a class="b grn" href="./?signup=1">SIGN UP FREE AND START FINISHING YOUR RECORD</a></section>';
     // the same 3D island as the game, read-only
     const isle=$('#home');if(isle){sc.querySelector('.shIsle').replaceWith(isle);HOME.ready=false;HOME.spots=null;homeMarks()}
     try{C.render($('#shMe'),j.outfit||C.DEFAULT,1)}catch(e){}
   }).catch(e=>{$('#shareScr').innerHTML='<div class="box shErr"><h1>HMM.</h1><p>'+esc(String(e.message||'That share link does not work.'))+'</p><p class="shFoot"><a class="b" href="./">GO TO ALBUM QUEST</a></p></div>'})}
 
+function shOptsRead(){const o={};document.querySelectorAll('[data-shopt]').forEach(c=>o[c.dataset.shopt]=c.checked);return o}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-shopt]');if(!c)return;const o=shOptsRead();SHOPTS={...SHOPTS,...o};if(!$('#shareU'))return;rpc('aq_share_set_opts',{p_token:token(),p_opts:o}).then(()=>{const m=$('#shareMsg');if(m)m.textContent='SAVED. YOUR LINK SHOWS THE NEW SETTINGS.'}).catch(er=>toast(String(er.message).toUpperCase()))});
+let SHOPT={downloads:true,release:true,progress:true,songprog:true};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shdl]');if(!b)return;const s=songs[b.dataset.shdl],v=s&&curVer(s);if(!v)return;b.disabled=true;const t=b.textContent;b.textContent='...';
+  fetch(audioURL(v.path)).then(r=>{if(!r.ok)throw new Error('Could not get the file');return r.blob()}).then(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=(s.title||'song').replace(/[^\w\s.-]/g,'').trim()+'.'+((v.path.split('.').pop()||'flac').toLowerCase());document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}).catch(er=>toast(String(er.message).toUpperCase())).finally(()=>{b.disabled=false;b.textContent=t})});
 let SHC=[];
 function shcHTML(id){const L=SHC.filter(c=>c.song===id).sort((a,b)=>(a.t??-1)-(b.t??-1));let nm='';try{nm=localStorage.getItem('aqGuestName')||''}catch(e){}
-  return '<ol class="marks shcl">'+(L.length?L.map(c=>'<li class="gc">'+(c.t!=null?'<button type="button" class="mkt" data-shgo="'+esc(id)+'|'+c.t+'">▼ '+mm2(c.t)+'</button>':'<span class="mkt">ALL</span>')+'<span class="gcb"><b>'+esc(c.name)+':</b> '+esc(c.body)+'</span></li>').join(''):'<li class="mut" style="box-shadow:none;background:none;font-size:17px">No comments yet. Be the first.</li>')+'</ol>'+
+  return '<ol class="marks shcl">'+(L.length?L.map(c=>'<li class="gc">'+(c.t!=null?'<button type="button" class="mkt" data-shgo="'+esc(id)+'|'+c.t+'">▼ '+mm2(c.t)+'</button>':'<span class="mkt">ALL</span>')+'<span class="gcb"><b>'+esc(c.name)+(c.fx?'\'s mix':'')+':</b> '+esc(c.body)+'</span></li>').join(''):'<li class="mut" style="box-shadow:none;background:none;font-size:17px">No comments yet. Be the first.</li>')+'</ol>'+
    '<div class="shcf"><label class="sr" for="shcN_'+esc(id)+'">Your name</label><input id="shcN_'+esc(id)+'" maxlength="30" placeholder="your name" value="'+esc(nm)+'"><label class="sr" for="shcB_'+esc(id)+'">Comment</label><textarea id="shcB_'+esc(id)+'" maxlength="500" rows="2" placeholder="what did you hear?"></textarea><button type="button" class="b grn" data-shpost="'+esc(id)+'">POST <span class="shcT" data-for="'+esc(id)+'"></span></button><p class="err" id="shcE_'+esc(id)+'" aria-live="polite"></p></div>'}
 function shcTimes(){document.querySelectorAll('.shcT').forEach(el=>{const id=el.dataset.for;el.textContent=SN.id===id&&SN.buf?'AT '+mm2(snPos()):'ON THE WHOLE SONG'})}
 setInterval(()=>{if(SHARE)shcTimes()},400);
@@ -1870,7 +1909,7 @@ function behindCheck(){
   card('FALLING BEHIND',B.length+' song'+(B.length>1?'s are':' is')+' behind. By now every track should be <b>'+LV[B[0].want]+'</b>.<br>'+B.slice(0,4).map(b=>esc(b.s.title)+' is at '+LV[b.at]).join('<br>')+(B.length>4?'<br>+'+(B.length-4)+' more':''),'<button class="b grn" type="button" data-cc="cal">SEE THE CALENDAR</button><button class="b ghost" type="button" data-cc="no">GOT IT</button>');
   return true;
 }
-function arenaInvite(){
+function arenaInvite(){return false;/* the arena is resting for now */
   const d=ymd(today());
   if(!acct||!album.setup||album.arenaDay===d||list().length<2||!$('#ov').hidden||!$('#wiz').hidden||!$('#card').hidden)return false;
   album.arenaDay=d;saveAlbum();$('#die').hidden=true;
@@ -2401,16 +2440,15 @@ function pTape(b){
       '<div class="row" style="justify-content:space-between;margin-top:10px;align-items:center"><div class="ctr"><span class="lbl" style="color:#a8a2b0">COUNTER</span><b id="ptCount">000</b></div><span class="ptime" id="ptTime">--:--</span></div>'+
       '<div class="pprog" id="ptSeek" role="presentation"><i id="ptFill" style="width:0"></i></div>'+
       '<div class="keys"><button class="key" type="button" data-tp="prev" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="key" type="button" data-tp="stop" aria-label="Stop">■</button><button class="key play" type="button" data-tp="play" aria-label="Play or pause">▶</button><button class="key" type="button" data-tp="next" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button><button class="key rev'+(PRM.reverse?' down':'')+'" type="button" id="revKey" aria-pressed="'+!!PRM.reverse+'" aria-label="Reverse the tape">⇆ REV</button></div>'+
-      (withA.length?'<div class="tsel"><button type="button" class="key sm" data-tstep="-1" aria-label="Previous song">◀</button><label class="sr" for="tSel">Song on the deck</label><select id="tSel" data-tsel="1">'+(P.id&&curVer(songs[P.id]||{})?'':'<option value="">PICK A SONG...</option>')+withA.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===P.id?' selected':'')+'>'+esc(x.title.toUpperCase())+'</option>').join('')+'</select><button type="button" class="key sm" data-tstep="1" aria-label="Next song">▶</button></div>':'')+'</div>'+
-    '<div class="psec mstr"><div class="ph">MASTER</div><div class="frow">'+fader('lofi')+'<div class="mlim"><span class="lbl">LIMITER</span><span class="phSub">(MASTERING)</span>'+knob('limit','blk')+knob('ceil','blk')+'<div class="pkv" id="grv">GR 0.0 dB</div></div>'+fader('vol')+meterHTML()+'</div></div>'+
+      (withA.length?'<div class="tsel"><button type="button" class="key sm" data-tstep="-1" aria-label="Previous song">◀</button><label class="sr" for="tSel">Song on the deck</label><select id="tSel" data-tsel="1">'+(P.id&&curVer(songs[P.id]||{})?'':'<option value="">PICK A SONG...</option>')+withA.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===P.id?' selected':'')+'>'+esc(x.title.toUpperCase())+'</option>').join('')+'</select><button type="button" class="key sm" data-tstep="1" aria-label="Next song">▶</button></div>':'')+(SHARE&&SHARE_CM&&P.id?guestDeckHTML():'')+'</div>'+
+    '<div class="psec mstr"><div class="ph">PITCH</div><div class="krow mpitch">'+knob('pitch','red')+'</div><div class="ph">MASTER</div><div class="frow">'+fader('lofi')+'<div class="mlim"><span class="lbl">LIMITER</span><span class="phSub">(MASTERING)</span>'+knob('limit','blk')+knob('ceil','blk')+'<div class="pkv" id="grv">GR 0.0 dB</div></div>'+fader('vol')+meterHTML()+'</div></div>'+
    '</div>'+
    '<div class="pgrid fx">'+
-    '<div class="psec tsec"><div class="ph">TAPE TYPE<button type="button" class="tbyp" id="tbyp" aria-pressed="false" title="Bypass the tape: no tape color, warble or hiss">TAPE IN</button></div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+knob('hiss','red')+'</div></div>'+
-    '<div class="psec echo"><div class="ph">TAPE ECHO</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'</div><p class="mut" style="font-size:16px;text-align:center;margin:8px 0 0">Push the repeats past 80 and it runs away on you, like the real one.</p></div>'+
-    '<div class="psec"><div class="ph">SPACE</div><div class="krow">'+knob('rev','blk')+'</div></div>'+
+    '<div class="psec tsec"><div class="ph">TAPE TYPE<button type="button" class="tbyp" id="tbyp" aria-pressed="false" title="Bypass the tape: no tape color, warble or hiss">TAPE IN</button></div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('warble','red')+knob('hiss','red')+'</div></div>'+
+    '<div class="psec echo"><div class="ph">TAPE ECHO + SPACE</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'<span class="ksep" aria-hidden="true"></span>'+knob('rev','blk')+'</div><p class="mut" style="font-size:15px;text-align:center;margin:6px 0 0">Push the repeats past 80 and it runs away on you.</p></div>'+
    '</div>'+
-   (SHARE?'':'<div class="bounce"><button class="b grn" type="button" id="bnSave">BOUNCE WITH FX AS NEW VERSION</button><button class="b ghost" type="button" id="zeroC">ZERO THE CONSOLE</button><button class="b alt" type="button" id="snapC">SNAPSHOT TO NOTES + MOOD BOARD</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span></div>')+
-  (P.id&&songs[P.id]&&!SHARE?'<div class="pvers"><h3 class="lbl" style="color:var(--gold);margin:12px 0 6px">VERSIONS OF '+esc(songs[P.id].title).toUpperCase()+'</h3>'+versionsHTML(songs[P.id])+'</div>':'')+
+   (SHARE?'':'<div class="bounce"><button class="b grn" type="button" id="bnSave">BOUNCE WITH FX AS NEW VERSION</button><button class="b" type="button" id="saveFx" title="Save these knobs as the mix listeners hear on your share link">SAVE SETTINGS</button><button class="b ghost" type="button" id="zeroC">ZERO THE CONSOLE</button><button class="b alt" type="button" id="snapC">SNAPSHOT TO NOTES + MOOD BOARD</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span>'+(P.id&&songs[P.id]?'<span class="mut fxsaved">'+(songs[P.id].shareFx?'Listeners hear the settings you saved'+(songs[P.id].shareFxAt?' on '+fmt(new Date(songs[P.id].shareFxAt)):'')+'.':'Nothing saved yet, so listeners hear your current knobs.')+'</span>':'')+'</div>')+
+  (P.id&&songs[P.id]&&!SHARE?'<details class="pvers" id="pversD"'+(versOpen?' open':'')+'><summary class="lbl" style="color:var(--gold);margin:12px 0 6px;cursor:pointer">VERSIONS OF '+esc(songs[P.id].title).toUpperCase()+' · '+((songs[P.id].audio||[]).length)+'</summary>'+versionsHTML(songs[P.id])+'</details>':'')+
   '</div>'+
   '<p class="mut" style="text-align:center;margin:10px 0">Drag knobs up and down, drag faders, scroll on either, or use the arrow keys. Double-click to reset. Bounces print everything you hear: EQ, lo-fi, pitch and level.</p>'+
    '<h3 class="lbl" style="color:var(--gold)">'+(tracks().length?'TRACKLIST':'SONG PILE')+' · '+withA.length+'/'+L.length+' WITH AUDIO · '+mmss(tot)+(SHARE?'':' · '+mb(audioUsed)+' OF 900 MB USED')+'</h3>'+
@@ -2704,6 +2742,7 @@ function flyover(){
   requestAnimationFrame(frame);
 }
 let mode='in';
+setTimeout(()=>{try{if(new URLSearchParams(location.search).get('signup')&&!SHARE&&typeof setMode==='function'){setMode('up');const n=$('#lUser');if(n)n.focus()}}catch(e){}},300);
 function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#mIn').className='b'+(up?' alt':'');$('#mUp').className='b'+(up?'':' alt');$('#lMail').hidden=!up;$('#lMailL').hidden=!up;$('#lUserL').textContent=up?'PLAYER NAME (3-14 LETTERS)':'PLAYER NAME OR EMAIL';$('#loginH').textContent=up?'NEW GAME':'INSERT COIN';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'START NEW GAME':'CONTINUE';$('#lErr').textContent=''}
 $('#mIn').addEventListener('click',()=>setMode('in'));$('#mUp').addEventListener('click',()=>setMode('up'));
 $('#loginF').addEventListener('submit',e=>{
@@ -2822,5 +2861,6 @@ boot();
 }
 
 </script>
+<p class="betaNote">ALBUM QUEST (BETA) · Still being built, so things may change or break. Thanks for playing early.</p>
 </body>
 </html>
