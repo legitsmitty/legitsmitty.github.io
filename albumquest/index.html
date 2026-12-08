@@ -182,7 +182,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 @media(max-width:600px){.home{height:min(74vh,135vw)}}
 #homeCan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #stops{position:absolute;inset:0;pointer-events:none}
-#boat{position:absolute;image-rendering:pixelated;transform:translate(-50%,-88%);pointer-events:none;animation:boatBob 2.4s steps(4) infinite;transition:opacity .4s}@keyframes boatBob{50%{margin-top:-3px}}
+.prop{position:absolute;image-rendering:pixelated;pointer-events:none;transition:opacity .4s}#boat{transform:translate(-50%,-88%);animation:boatBob 2.4s steps(4) infinite}#tent{transform:translate(-50%,-96%)}@keyframes boatBob{50%{margin-top:-3px}}
 .stop{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;cursor:pointer;font:8px/1.5 "Press Start 2P",monospace;color:#fff;background:#120728ee;padding:5px 7px 4px;white-space:nowrap;box-shadow:0 0 0 2px var(--edge),0 4px 0 #000;transition:opacity .4s}
 .stop::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:5px solid transparent;border-top:5px solid var(--edge);border-bottom:0}
 .stop small{display:block;font:16px/1 "VT323",monospace;color:var(--mut)}
@@ -195,7 +195,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .hNav{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:3}.hNav .b{font-size:9px;padding:8px 10px}
 .hTip{position:absolute;left:12px;top:10px;margin:0;font:8px "Press Start 2P",monospace;color:#e9d5ffcc;text-shadow:0 2px 0 #000;pointer-events:none;transition:opacity 1.5s}
 body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
-@media(prefers-reduced-motion:reduce){.stop.cur,#homeMe i,#boat{animation:none}}
+@media(prefers-reduced-motion:reduce){.stop.cur,#homeMe i,.prop{animation:none}}
 </style>
 <style>
 .mapw{position:relative;padding:8px;background:#05030c;overflow:hidden}
@@ -218,7 +218,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 #tokCan{position:absolute;image-rendering:pixelated;pointer-events:none;transition:left .9s steps(9),top .9s steps(9);filter:drop-shadow(2px 2px 0 #000)}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
-    <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" width="24" height="20" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
+    <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
     <div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
     <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
@@ -916,8 +916,29 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
     const L=m.xf*100,T=m.sy/Hs*100;b.style.left=L+'%';b.style.top=(i===cur?T-14/el.clientHeight*100-1:T-1)+'%';b.classList.toggle('far',m.hid);
     if(i===cur){meOn=!m.hid;me.style.left=L+'%';me.style.top=T+'%'}});
   me.style.opacity=meOn?1:0;
-  {const bt=$('#boat'),wi=HOME.spots.findIndex(q=>q.boat),m=marks.find(q=>q.i===wi);if(!bt._drawn){drawBoat(bt);bt._drawn=1}
-   if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){bt.style.display='none'}else{bt.style.display='';const w=Math.max(24,Math.min(260,26*el.clientWidth/(2*m.z)));bt.style.width=w+'px';bt.style.height=w*20/24+'px';bt.style.left=m.xf*100+'%';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1}}}
+  [['#boat',0,drawBoat,26,20/24,0],['#tent',1,drawTent,22,18/24,9]].forEach(([id,si,draw,ws,ar,dx])=>{const bt=$(id),m=marks.find(q=>q.i===si);if(!bt._drawn){draw(bt);bt._drawn=1}
+   if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){bt.style.display='none';return}bt.style.display='';const w=Math.max(20,Math.min(260,ws*el.clientWidth/(2*m.z)));bt.style.width=w+'px';bt.style.height=w*ar+'px';
+   const lb=dx?document.querySelector('#stops [data-stop="'+si+'"]'):null,off=dx?((lb&&lb.style.display!=='none'?lb.offsetWidth/2:0)+w/2+6):0;bt.style.left='calc('+m.xf*100+'% + '+off+'px)';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1})}
+function drawTent(cv){const g=cv.getContext('2d'),R=[
+'...........Y............',
+'...........P............',
+'..........KPK...........',
+'.........KOPoK..........',
+'........KOOPooK.........',
+'.......KOOOPoooK........',
+'......KOOOODooooK.......',
+'.....KOOOODDDooooK......',
+'....KOOOODDDDDooooK.....',
+'...KOOOODDDDDDDooooK....',
+'..KOOOODDDLLDDDDooooK...',
+'.KOOOODDDLLLLDDDDooooK..',
+'KOOOOODDDLLLLDDDDoooooK.',
+'KKKKKKKKKKKKKKKKKKKKKKKK',
+'.G.GG..GG.G...GG.GG.G.G.',
+'GGGGGGGGGGGGGGGGGGGGGGGG',
+'.f..f.....f......f...f..',
+'........................'],P={Y:'#ffd23f',P:'#5a3a22',K:'#1a1420',O:'#e4384b',o:'#a8243a',D:'#2a1020',L:'#ffb347',G:'#3f8a3a',f:'#7cf27c'};
+  R.forEach((r,y)=>[...r].forEach((c,x)=>{if(P[c]){g.fillStyle=P[c];g.fillRect(x,y,1,1)}}))}
 function drawBoat(cv){const g=cv.getContext('2d'),R=[
 '...........Y............',
 '...........YY...........',
