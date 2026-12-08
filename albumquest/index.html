@@ -268,6 +268,17 @@ body.snOn #lobbyBar,body.playing #lobbyBar{bottom:86px}
 #buyQ .buyIn{background:var(--pan);box-shadow:inset 0 0 0 3px var(--gold),0 0 0 4px #05030c,0 16px 40px #000;padding:20px 22px;text-align:center;max-width:340px;width:100%}
 #buyQ canvas{width:128px;height:128px;image-rendering:pixelated;display:block;margin:0 auto 10px;background:#0b0618}
 #buyQ #buyQt{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.6;color:var(--gold);margin:0 0 6px}#buyQ .mut{margin:0 0 14px}
+.tsec .ph{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.tbyp{border:0;cursor:pointer;font-family:"Press Start 2P",monospace;font-size:7px;padding:5px 7px;background:#2a2a2a;color:var(--grn);box-shadow:inset 0 -3px 0 #111,0 0 0 2px #000}
+.tbyp::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;vertical-align:middle;background:var(--grn);box-shadow:0 0 6px var(--grn)}
+.tbyp.down{color:var(--red);box-shadow:inset 0 3px 0 #111,0 0 0 2px #000}.tbyp.down::before{background:var(--red);box-shadow:0 0 6px var(--red)}
+.tsec.byp .ttype,.tsec.byp .ctl:has([data-ctl="warble"]),.tsec.byp .ctl:has([data-ctl="hiss"]){opacity:.35;filter:grayscale(1)}
+#globeBtn{position:fixed;top:6px;right:44px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;padding:0;background:#3fa9ff;box-shadow:inset -3px -3px 0 #1d5f99,0 0 0 3px #1a1420;display:grid;place-items:center}
+#globeBtn svg{width:20px;height:20px;shape-rendering:crispEdges}#globeBtn:hover{filter:brightness(1.15)}#globeBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body.globe #titleScr{position:fixed;inset:0;z-index:300;display:block!important;min-height:0}body.globe #titleScr .crt{display:none}
+body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #tipBtn,body.globe #tipPop,body.globe #toast{display:none}
+#globeHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:310;font:9px "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000;transition:opacity 1.5s;pointer-events:none;text-align:center}
+.phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
 .wave{margin:12px 4px 4px;background:#07030f;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 3px #05030c;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
 .wave .wpp{grid-row:1/3;grid-column:1;align-self:center;width:44px;height:44px;padding:0}.wave canvas,.wave .wt{grid-column:2;min-width:0}.wave canvas{width:100%;height:64px;display:block;image-rendering:pixelated;cursor:ew-resize;touch-action:none;outline:none}
@@ -497,7 +508,7 @@ body.playing .game{padding-bottom:90px}
 
 </style>
 <div class="tbar" id="tapeBar" hidden>
-  <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Previous track">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Next track">▶▶</button></div>
+  <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
   <div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="tn" id="tbName"></span><span class="tt" id="tbTime"></span></div><div class="prog" id="tbFillWrap" role="presentation"><i id="tbFill" style="width:0"></i></div></div>
   <div class="row" style="gap:6px"><span class="cnt" id="tbCount" aria-label="Tape counter">000</span><button class="b alt" type="button" data-open="tape">DECK</button></div>
 </div>
@@ -991,7 +1002,7 @@ function snDraw(){const B=$('#snBar');if(!SN.id||!SN.buf&&!SN.busy){B.hidden=tru
 setInterval(()=>{if(SN.src)snDraw()},200);
 function snStart(at,len,fade){
   const c=P.ctx,b=SN.buf;len=Math.max(.05,Math.min(len,b.duration-at));const src=c.createBufferSource(),g=c.createGain(),t=c.currentTime,r=SN.rate||1,rl=len/r;
-  src.buffer=SN.fx&&SN.fx.reverse?revBuf(b):b;src.playbackRate.value=r;if(SN.N){SN.N.wowG.connect(src.playbackRate);SN.N.fltG.connect(src.playbackRate);src.connect(g);g.connect(SN.N.hp);SN.gate.gain.setTargetAtTime(1,t,.02);applyPrm(SN.N,c,true,false,SN.fx)}else{src.connect(g);g.connect(c.destination)}
+  src.buffer=SN.fx&&SN.fx.reverse?revBuf(b):b;src.playbackRate.value=r;if(SN.N){SN.N.wowG.connect(src.playbackRate);SN.N.fltG.connect(src.playbackRate);src.connect(g);g.connect(SN.N.hp);SN.gate.gain.cancelScheduledValues(t);SN.gate.gain.setValueAtTime(SN.gate.gain.value,t);SN.gate.gain.setTargetAtTime(1,t,.02);applyPrm(SN.N,c,true,false,SN.fx)}else{src.connect(g);g.connect(c.destination)}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+fade);
   if(rl>2){g.gain.setValueAtTime(.9,t+rl-(len<b.duration-at-.1?1.2:.05));g.gain.linearRampToValueAtTime(0,t+rl)}
   src.start(t,at,len);SN.src=src;SN.g=g;SN.at=at;SN.t0=t;SN.end=at+len;
@@ -1042,10 +1053,11 @@ function onRec(id,on){
 function pArena(b){b.innerHTML=pickerHTML()}
 /* ---------- per-song tasks (these are what the dice rolls) ---------- */
 const tkOpen=new Set();
-const secName=k=>(SECT.find(x=>x[0]===k)||['','LYRICS'])[1];
+const TSECT=[['general','GENERAL'],...SECT.filter(([k])=>k!=='mood'&&k!=='audio')];
+const secName=k=>(TSECT.find(x=>x[0]===k)||['','LYRICS'])[1];
 function taskListHTML(s){
   const tasks=s.tasks||[],sid=esc(s.id);
-  return '<form class="row tform" data-tform="'+sid+'" style="gap:4px;margin-top:6px"><label class="sr" for="tn_'+sid+'">New task for '+esc(s.title)+'</label><input id="tn_'+sid+'" name="t" type="text" maxlength="140" placeholder="add a task for this song" style="flex:1;min-width:160px"><label class="sr" for="ts_'+sid+'">Opens</label><select id="ts_'+sid+'" name="sec" style="width:auto;font-size:18px">'+SECT.filter(([k])=>k!=='mood'&&k!=='audio').map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><button class="b" type="submit">ADD</button></form>'+
+  return '<form class="row tform" data-tform="'+sid+'" style="gap:4px;margin-top:6px"><label class="sr" for="tn_'+sid+'">New task for '+esc(s.title)+'</label><input id="tn_'+sid+'" name="t" type="text" maxlength="140" placeholder="add a task for this song" style="flex:1;min-width:160px"><label class="sr" for="ts_'+sid+'">Opens</label><select id="ts_'+sid+'" name="sec" style="width:auto;font-size:18px">'+TSECT.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><button class="b" type="submit">ADD</button></form>'+
    '<ul class="lst">'+(tasks.length?tasks.slice().sort((x,y)=>(x.done?1:0)-(y.done?1:0)).map(t=>'<li><input type="checkbox" data-tchk="'+esc(t.id)+'" data-sid="'+sid+'" '+(t.done?'checked':'')+' aria-label="Done: '+esc(t.text)+'" style="width:22px;height:22px;accent-color:#7cf27c;flex:none"><span style="flex:1;'+(t.done?'text-decoration:line-through;opacity:.55':'color:#fff')+'">'+esc(t.text)+' <span class="mut" style="font-size:17px">· '+secName(t.sec)+'</span></span><button class="sx" type="button" data-tdrop="'+esc(t.id)+'" data-sid="'+sid+'" aria-label="Remove task">X</button></li>').join(''):'<li class="mut">No tasks yet. Add what this song needs, and the dice will start handing them out.</li>')+'</ul>';
 }
 /* ---- the track sheet: a whiteboard grid of every song against every part, X it when it is done ---- */
@@ -1075,14 +1087,14 @@ document.addEventListener('submit',e=>{if(e.target.id!=='colF')return;e.preventD
 function pSongs(b){
   const T=tracks();
   const ph=phase(),behindN=T.filter(s=>lvlOf(s)<ph.gate).length;
-  b.innerHTML='<div class="chap"><b>CHAPTER '+ph.ch+' · '+ph.name+'</b><p>'+esc(ph.tip)+'</p>'+(T.length&&ph.gate<9?'<p class="lbl" style="margin:6px 0 0">'+(T.length-behindN)+' OF '+T.length+' SONGS ARE '+({1:'WRITTEN',2:'DEMOED',4:'TRACKED',6:'MIXED',8:'MASTERED'}[ph.gate]||LV[ph.gate])+'. THE NEXT STAGE UNLOCKS ONCE ALL SONGS ARE '+(GATEW[ph.gate]||LV[ph.gate])+'.</p>':'')+'</div><div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="b alt" type="button" id="addSongs">+ ADD OR REMOVE SONGS</button></div>'+(T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span><button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button>'+pbar(s)+'<button class="chip" type="button" data-lead=""'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
+  b.innerHTML='<div class="chap"><b>CHAPTER '+ph.ch+' · '+ph.name+'</b><p>'+esc(ph.tip)+'</p>'+(T.length&&ph.gate<9?'<p class="lbl" style="margin:6px 0 0">'+(T.length-behindN)+' OF '+T.length+' SONGS ARE '+({1:'WRITTEN',2:'DEMOED',4:'TRACKED',6:'MIXED',8:'MASTERED'}[ph.gate]||LV[ph.gate])+'. THE NEXT STAGE UNLOCKS ONCE ALL SONGS ARE '+(GATEW[ph.gate]||LV[ph.gate])+'.</p>':'')+'</div><div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="b alt" type="button" id="addSongs">+ ADD OR REMOVE SONGS</button></div>'+(T.length?'<ol class="lst">'+T.map((s,i)=>'<li style="flex-wrap:wrap"><span class="n">'+(i+1)+'</span>'+playBtn(s.id)+'<button class="nm b ghost" style="text-align:left;flex:1;font-size:9px" type="button" data-song="'+esc(s.id)+'">'+(s.lead?'★ ':'')+esc(s.title)+'</button>'+pbar(s)+'<button class="chip" type="button" data-lead="'+esc(s.id)+'" aria-pressed="'+!!s.lead+'" aria-label="Lead single">★</button><button class="chip" type="button" data-up="'+esc(s.id)+'" aria-label="Move up">▲</button><button class="chip" type="button" data-dn="'+esc(s.id)+'" aria-label="Move down">▼</button>'+
     '<span class="row" style="flex-basis:100%;padding-left:3em">'+ladderHTML(s)+stokeHTML(s,'data-sst')+'</span><details class="tk" data-tk="'+esc(s.id)+'" '+(tkOpen.has(s.id)?'open':'')+' style="flex-basis:100%;padding-left:3em"><summary class="lbl" style="cursor:pointer;color:var(--gold);padding:6px 0">TASKS · '+(s.tasks||[]).filter(t=>!t.done).length+' TO DO</summary>'+taskListHTML(s)+'</details></li>').join('')+'</ol>'
     :'<p class="mut">No tracklist yet. Add some songs to the record first.</p>');
 }
 function pDeck(b){
   const d=album.deck||[];
   b.innerHTML='<p>The dice rolls from the tasks you add to each song. When no song has a task left, it rolls from these ideas instead. Write <b style="color:var(--gold)">{song}</b> where a track name should go, and pick which part of the song page it opens.</p><ul class="lst">'+
-  d.map((q,i)=>'<li><label class="sr" for="dq'+i+'">Quest '+(i+1)+'</label><input id="dq'+i+'" type="text" data-dq="'+i+'" value="'+esc(q.text)+'" maxlength="140"><label class="sr" for="ds'+i+'">Opens</label><select id="ds'+i+'" data-ds="'+i+'" style="width:auto">'+SECT.map(([k,l])=>'<option value="'+k+'"'+(q.sec===k?' selected':'')+'>'+l+'</option>').join('')+'</select><button class="sx" type="button" data-dqx="'+i+'" aria-label="Remove quest">X</button></li>').join('')+
+  d.map((q,i)=>'<li><label class="sr" for="dq'+i+'">Quest '+(i+1)+'</label><input id="dq'+i+'" type="text" data-dq="'+i+'" value="'+esc(q.text)+'" maxlength="140"><label class="sr" for="ds'+i+'">Opens</label><select id="ds'+i+'" data-ds="'+i+'" style="width:auto">'+TSECT.map(([k,l])=>'<option value="'+k+'"'+(q.sec===k?' selected':'')+'>'+l+'</option>').join('')+'</select><button class="sx" type="button" data-dqx="'+i+'" aria-label="Remove quest">X</button></li>').join('')+
   '</ul><div class="row" style="margin-top:10px"><button class="b" type="button" id="dqAdd">ADD A QUEST</button><span class="mut">'+d.length+' quests in the deck</span></div>';
 }
 let closetSlot='hat',pendBuy=null,draft=null;
@@ -1145,6 +1157,16 @@ async function waveSeek(id,f){
     else if(e.key===' '||e.key==='Enter'){e.preventDefault();snip(W.s.id,true).then(waveDraw);return}
     if(t==null)return;e.preventDefault();waveSeek(W.s.id,Math.max(0,Math.min(1,t/W.dur)))});}
 
+
+/* globe: just the island flyover and the music, nothing else on screen */
+document.body.insertAdjacentHTML('beforeend','<button type="button" id="globeBtn" aria-label="Fly over the island" title="Fly over the island"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="#0b1830" d="M3 0h4v1h2v2h1v4H9v2H7v1H3V9H1V7H0V3h1V1h2z"/><path fill="#2f8a3a" d="M3 1h2v1h1v2H4v1H2V3h1zM6 5h2v1h1v1H8v1H6V7H5V6h1zM2 6h1v1h1v1H2z"/><path fill="#7fd0ff" d="M6 1h1v1H6z"/></svg></button>');
+let globeWas=null;
+function globeOn(){if(document.body.classList.contains('globe'))return;const t=$('#titleScr');globeWas=t.hidden;t.hidden=false;document.body.classList.add('globe');
+  const h=document.createElement('div');h.id='globeHint';h.textContent='CLICK ANYWHERE OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},2500);setTimeout(()=>h.remove(),4200)}
+function globeOff(){if(!document.body.classList.contains('globe'))return;document.body.classList.remove('globe');$('#titleScr').hidden=globeWas;const h=$('#globeHint');if(h)h.remove();$('#globeBtn').focus({preventScroll:true})}
+document.addEventListener('click',e=>{if(e.target.closest('#globeBtn')){globeOn();return}
+  if(document.body.classList.contains('globe')&&!e.target.closest('#lobbyBar')&&e.target.closest('#titleScr'))globeOff()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('globe')){e.preventDefault();e.stopPropagation();globeOff()}},true);
 /* buying something in the closet: a confirm box in the middle of the screen instead of "click again" */
 function buyAsk(sl,id,cost){buyClose();const tok=acct.tokens||0;
   document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><canvas id="buyCan" width="64" height="64" aria-hidden="true"></canvas><p id="buyQt">BUY THIS FOR '+cost+' TOKEN'+(cost===1?'':'S')+'?</p><p class="mut">You have '+tok+'. You will have '+(tok-cost)+' left.</p><div class="row" style="justify-content:center;gap:10px"><button class="b grn" type="button" data-item="'+esc(id)+'" data-buyok="1">BUY IT</button><button class="b ghost" type="button" id="buyNo">NOT NOW</button></div></div></div>');
@@ -1301,7 +1323,7 @@ function startQuest(){
   const s=songs[L.s];s.tasks=s.tasks||[];
   if(L.task){const t=s.tasks.find(x=>x.id===L.task);if(t){t.q=true;s.active=t.id}}
   else{const id=uid();s.tasks.push({id,text:L.text,sec:L.q.sec,q:true,qid:L.q.id,done:false,at:Date.now()});s.active=id}
-  saveSong(s.id);$('#card').hidden=true;songTab=L.task?L.sec:(L.q.sec||'lyrics');lastQuestFocus=true;openPanel('song',s.id);
+  saveSong(s.id);$('#card').hidden=true;songTab=L.task?L.sec:(L.q.sec||'lyrics');if(songTab==='general')songTab='';lastQuestFocus=true;openPanel('song',s.id);
 }
 
 /* ---------- events ---------- */
@@ -1322,7 +1344,7 @@ function stageToggle(id,k){const s=songs[id];const on=!(s.p&&s.p[k]);s.p={...(s.
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-cp]');if(!t)return;const d=t.dataset;
   if(d.open){d.open==='roll'?roll():openPanel(d.open)}
-  else if(d.tp){d.tp==='play'?playPause():d.tp==='stop'?stopTape():nextTrack(d.tp==='next'?1:-1);if(curPanel==='tape')refreshPanel(true)}
+  else if(d.tp){if(d.tp==='prev'||d.tp==='next'){if(e.detail===0)cueJump(d.tp==='next'?10:-10);return}d.tp==='play'?playPause():stopTape();if(curPanel==='tape')refreshPanel(true)}
   else if(d.tplay){if(P.id===d.tplay&&P.buf)playPause();else loadTrack(d.tplay,true)}
   else if(d.vdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}removeVersion(d.sid||openSong,d.vdel)}
   else if(t.id==='tbPlay')playPause();
@@ -1366,7 +1388,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
   const f=e.target;
-  if(f.dataset&&f.dataset.asf){e.preventDefault();const s=songs[f.dataset.asf],inp=f.querySelector('input'),v=inp.value.trim();if(!s||!v)return;(s.tasks=s.tasks||[]).push({id:uid(),text:v.slice(0,140),sec:'lyrics',done:false,at:Date.now()});saveSong(s.id);worked();drawWiz();const n=document.querySelector('[data-asf="'+CSS.escape(s.id)+'"] input');if(n)n.focus();return}
+  if(f.dataset&&f.dataset.asf){e.preventDefault();const s=songs[f.dataset.asf],inp=f.querySelector('input'),v=inp.value.trim();if(!s||!v)return;(s.tasks=s.tasks||[]).push({id:uid(),text:v.slice(0,140),sec:'general',done:false,at:Date.now()});saveSong(s.id);worked();drawWiz();const n=document.querySelector('[data-asf="'+CSS.escape(s.id)+'"] input');if(n)n.focus();return}
   if(f.id==='wzNames'){e.preventDefault();const v=$('#wzName').value.trim();if(!v)return;const id=uid();songs[id]={id,title:v.slice(0,120),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()};saveSong(id);worked();drawWiz();$('#wzName').focus();return}
   if(f.id==='addF'){e.preventDefault();const have=new Set(list().map(s=>String(s.title).toLowerCase()));let n=0;
     $('#addTx').value.split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase())&&(have.add(x.toLowerCase()),true)).forEach(x=>{const id=uid();songs[id]={id,title:x.slice(0,120),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()+n++};saveSong(id)});
@@ -1490,7 +1512,7 @@ async function removeVersion(id,path){
 }
 
 /* --- the Porta: Web Audio deck with Portastudio-style EQ, faders, LED meters and bounce-out --- */
-const PRM_DEF={hi:0,midf:1000,mid:0,lo:0,pitch:0,lofi:0,vol:80,warble:0,hiss:0,limit:0,ceil:-1,reverse:0,etime:330,erep:35,emix:0,rev:0,tape:'normal'};
+const PRM_DEF={hi:0,midf:1000,mid:0,lo:0,pitch:0,lofi:0,vol:80,warble:0,hiss:0,limit:0,ceil:-1,reverse:0,etime:330,erep:35,emix:0,rev:0,tape:'normal',tbyp:0};
 /* every song starts flat; ZERO THE CONSOLE puts it back to flat any time */
 const STARTER={...PRM_DEF};
 const TAPES={normal:{lab:'TYPE I',sub:'NORMAL',lp:1,hp:0,sat:1,satB:0,hiss:1,hissB:0,wob:0,tone:0},
@@ -1498,6 +1520,7 @@ const TAPES={normal:{lab:'TYPE I',sub:'NORMAL',lp:1,hp:0,sat:1,satB:0,hiss:1,his
   metal:{lab:'TYPE IV',sub:'METAL',lp:1.5,hp:0,sat:.45,satB:0,hiss:.4,hissB:0,wob:0,tone:-.5},
   worn:{lab:'WORN',sub:'THRIFT STORE',lp:.55,hp:40,sat:1.4,satB:.25,hiss:1.6,hissB:.004,wob:.22,tone:2.5},
   micro:{lab:'MICRO',sub:'DICTAPHONE',lp:.3,hp:280,sat:1.7,satB:.45,hiss:2.2,hissB:.008,wob:.32,tone:5}};
+const TAPE_FLAT={lp:1,hp:0,sat:1,satB:0,hiss:0,hissB:0,wob:0,tone:0};
 const PRM_SPEC={hi:{min:-12,max:12,step:.5,u:'dB',lab:'HIGH',sub:'10k'},midf:{min:250,max:5000,log:1,u:'Hz',lab:'MID FREQ',sub:'250-5k'},mid:{min:-12,max:12,step:.5,u:'dB',lab:'MID',sub:''},lo:{min:-12,max:12,step:.5,u:'dB',lab:'LOW',sub:'100'},pitch:{min:-12,max:12,step:.5,u:'%',lab:'PITCH',sub:'\u00b112%'},warble:{min:0,max:100,step:1,u:'%',lab:'WARBLE'},hiss:{min:0,max:100,step:1,u:'%',lab:'HISS'},etime:{min:60,max:1000,log:1,u:'ms',lab:'TIME'},erep:{min:0,max:92,step:1,u:'%',lab:'REPEATS'},emix:{min:0,max:100,step:1,u:'%',lab:'ECHO'},rev:{min:0,max:100,step:1,u:'%',lab:'REVERB'},lofi:{min:0,max:100,step:1,u:'%',lab:'LO-FI'},limit:{min:0,max:12,step:.5,u:'dB',lab:'LIMIT'},ceil:{min:-6,max:0,step:.1,u:'dB',lab:'CEILING'},vol:{min:0,max:100,step:1,u:'',lab:'MASTER'}};
 let PRM={...PRM_DEF};try{Object.assign(PRM,JSON.parse(localStorage.getItem('aqPorta')||'{}'))}catch(e){}if(!TAPES[PRM.tape])PRM.tape='normal';
 function makeIR(c,sec){const n=Math.round(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp=lp*.55+(Math.random()*2-1)*.45;d[i]=lp*Math.pow(1-t,2.6)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}return b}
@@ -1528,12 +1551,12 @@ function buildChain(c){
   return N;
 }
 function applyPrm(N,c,on,instant,R){R=R||PRM;
-  const a=R.lofi/100,t=c.currentTime,set=(p,v)=>instant?p.setValueAtTime(v,0):p.setTargetAtTime(v,t,.04);
-  const T=TAPES[R.tape]||TAPES.normal,w=Math.min(1.3,R.warble/100+T.wob+a*.25),wet=Math.min(.95,a*.95*T.sat+T.satB);
+  const a=R.lofi/100,t=c.currentTime,set=(p,v)=>instant?p.setValueAtTime(v,0):p.setTargetAtTime(v,t,.04),byp=!!R.tbyp;
+  const T=byp?TAPE_FLAT:TAPES[R.tape]||TAPES.normal,w=Math.min(1.3,(byp?0:R.warble/100+T.wob)+a*.25),wet=Math.min(.95,a*.95*T.sat+T.satB);
   set(N.lp.frequency,Math.min(20000,20000*Math.pow(1300/20000,a)*T.lp));set(N.hp.frequency,20+a*300+T.hp);set(N.tone.gain,a*5+T.tone);
   N.sat.curve=satCurve(1+a*9*T.sat+T.satB*4);set(N.wet.gain,wet);set(N.dry.gain,1-wet*.7);
   const bits=a<.35?0:Math.round(16-(a-.35)/.65*11);if(N.crushBits!==bits){N.crushBits=bits;if(!bits)N.crush.curve=null;else{const L=Math.pow(2,bits-1),n=8192,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.round(x*L)/L}N.crush.curve=cv}}
-  set(N.hissG.gain,on?Math.pow(R.hiss/100,1.4)*.22*T.hiss+T.hissB*T.hiss:0);set(N.wowG.gain,a*.002+w*.007);set(N.fltG.gain,a*.001+w*.0028);
+  set(N.hissG.gain,on&&!byp?Math.pow(R.hiss/100,1.4)*.22*T.hiss+T.hissB*T.hiss:0);set(N.wowG.gain,a*.002+w*.007);set(N.fltG.gain,a*.001+w*.0028);
   if(instant)N.dl.delayTime.setValueAtTime(R.etime/1000,0);else N.dl.delayTime.setTargetAtTime(R.etime/1000,t,.25);
   set(N.dlwG.gain,.0006+w*.0025);set(N.fb.gain,R.erep/100);set(N.eSend.gain,R.emix>0?1:0);set(N.eOut.gain,R.emix/100*.9);set(N.rOut.gain,Math.pow(R.rev/100,1.5)*.7);
   set(N.lo.gain,R.lo);set(N.mid.gain,R.mid);set(N.mid.frequency,R.midf);set(N.hi.gain,R.hi);
@@ -1584,7 +1607,7 @@ function seek(f){if(!P.buf)return;const at=f*P.buf.duration;if(P.playing)startSr
 const fxT={};
 function fxSummary(R){const T=TAPES[R.tape]||TAPES.normal,f=v=>(v>0?'+':'')+v,out=[];
   if(R.hi||R.mid||R.lo)out.push('EQ: high '+f(R.hi)+' dB, mid '+f(R.mid)+' dB at '+(R.midf>=1000?(R.midf/1000).toFixed(1)+'k':R.midf)+', low '+f(R.lo)+' dB');
-  out.push('Tape: '+T.lab+' '+T.sub.toLowerCase()+(R.pitch?', pitch '+f(R.pitch)+'%':'')+(R.warble?', warble '+R.warble+'%':'')+(R.hiss?', hiss '+R.hiss+'%':''));
+  if(R.tbyp)out.push('Tape: bypassed'+(R.pitch?', pitch '+f(R.pitch)+'%':''));else out.push('Tape: '+T.lab+' '+T.sub.toLowerCase()+(R.pitch?', pitch '+f(R.pitch)+'%':'')+(R.warble?', warble '+R.warble+'%':'')+(R.hiss?', hiss '+R.hiss+'%':''));
   if(R.lofi)out.push('Lo-fi '+R.lofi+'%');if(R.reverse)out.push('Reversed');
   if(R.emix)out.push('Tape echo: '+R.etime+' ms, repeats '+R.erep+'%, mix '+R.emix+'%');
   if(R.rev)out.push('Reverb '+R.rev+'%');
@@ -1622,7 +1645,8 @@ function setPrm(k,v){
 const fmtPrm=K=>{const k=bk(K),v=OBJ(K)[k],u=PRM_SPEC[k].u;if(k==='etime')return v+'ms';if(k==='midf')return v>=1000?(v/1000).toFixed(v>=2000?1:2).replace(/\.?0+$/,'')+'k':String(v);if(k==='vol')return String(v);return (v>0&&(u==='dB'||k==='pitch')?'+':'')+(Number.isInteger(v)?v:v.toFixed(1))+u};
 const toFrac=K=>{const k=bk(K),s=PRM_SPEC[k],v=OBJ(K)[k];return s.log?Math.log(v/s.min)/Math.log(s.max/s.min):(v-s.min)/(s.max-s.min)};
 const fromFrac=(K,f)=>{const s=PRM_SPEC[bk(K)];f=Math.max(0,Math.min(1,f));return s.log?s.min*Math.pow(s.max/s.min,f):s.min+f*(s.max-s.min)};
-function ctlSync(){
+function tbypSync(){const b=$('#tbyp');if(!b)return;const on=!!PRM.tbyp;b.setAttribute('aria-pressed',on);b.classList.toggle('down',on);b.textContent=on?'BYPASSED':'TAPE IN';const sec=b.closest('.psec');if(sec)sec.classList.toggle('byp',on)}
+function ctlSync(){tbypSync();
   document.querySelectorAll('[data-ctl]').forEach(el=>{const k=el.dataset.ctl,f=toFrac(k);
     if(el.classList.contains('pk'))el.style.setProperty('--r',(Math.round((-135+f*270)/15)*15)+'deg');else el.style.setProperty('--f',f);
     el.setAttribute('aria-valuenow',OBJ(k)[bk(k)]);el.setAttribute('aria-valuetext',fmtPrm(k));
@@ -1636,6 +1660,25 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-ctl
 document.addEventListener('pointermove',e=>{if(!cDrag)return;const{el,k}=cDrag;if(cDrag.fd){const r=el.getBoundingClientRect();setPrm(k,fromFrac(k,1-(e.clientY-r.top-10)/(r.height-20)))}else setPrm(k,fromFrac(k,cDrag.f+(cDrag.y-e.clientY)/160))});
 document.addEventListener('pointerup',()=>{cDrag=null});
 document.addEventListener('click',e=>{if(!e.target.closest('#zeroC'))return;Object.keys(PRM).forEach(k=>delete PRM[k]);Object.assign(PRM,PRM_DEF);savePrm();ensureCtx();applyLive();ctlSync();if(P.buf&&P.playing&&P.revd)startSrc(tapePos());{const k=$('#revKey');if(k){k.classList.remove('down');k.setAttribute('aria-pressed','false')}}document.querySelectorAll('[data-tape]').forEach(x=>x.setAttribute('aria-checked',x.dataset.tape===PRM.tape));rememberFx();toast('CONSOLE ZEROED')});
+
+/* rewind and fast forward: hold the key and the tape scrubs, with that chipmunk cue sound while it is rolling */
+const CUE={t:null,dir:0,pos:0,was:false,t0:0,last:0};
+function cueGrain(pos,dir){const c=P.ctx;if(!c||!P.ch)return;const b=dir<0?revBuf(P.buf):P.buf,src=c.createBufferSource(),g=c.createGain(),t=c.currentTime;
+  src.buffer=b;src.playbackRate.value=2.6;const off=dir<0?P.buf.duration-pos:pos;src.connect(g);g.connect(P.ch.hp);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.008);g.gain.setValueAtTime(.45,t+.05);g.gain.linearRampToValueAtTime(0,t+.065);
+  try{src.start(t,Math.max(0,Math.min(off,P.buf.duration-.1)),.2);src.stop(t+.08)}catch(e){}}
+function cueStart(dir,btn){if(!P.buf||CUE.t)return;ensureCtx();if(P.ctx.state==='suspended')P.ctx.resume();
+  CUE.dir=dir;CUE.was=P.playing;CUE.pos=tapePos();CUE.t0=performance.now();CUE.last=CUE.t0;CUE.btn=btn;btn.classList.add('down');
+  if(P.playing){stopSrc();P.playing=false;applyLive()}
+  CUE.t=setInterval(()=>{const now=performance.now(),held=(now-CUE.t0)/1000,sp=Math.min(24,4+held*12),dt=(now-CUE.last)/1000;CUE.last=now;
+    CUE.pos=Math.max(0,Math.min(P.buf.duration-.05,CUE.pos+CUE.dir*sp*dt));P.pos=CUE.pos;if(CUE.was)cueGrain(CUE.pos,CUE.dir);drawDeck();
+    if(CUE.pos<=0&&CUE.dir<0||CUE.pos>=P.buf.duration-.05&&CUE.dir>0)cueEnd()},60)}
+function cueEnd(){if(!CUE.t)return;clearInterval(CUE.t);CUE.t=null;if(CUE.btn)CUE.btn.classList.remove('down');
+  const atEnd=CUE.dir>0&&CUE.pos>=P.buf.duration-.05;P.pos=atEnd?0:CUE.pos;if(CUE.was&&!atEnd)startSrc(P.pos);drawDeck()}
+function cueJump(sec){if(!P.buf)return;const at=Math.max(0,Math.min(P.buf.duration-.05,tapePos()+sec));if(P.playing)startSrc(at);else P.pos=at;drawDeck()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tp="prev"],[data-tp="next"]');if(!b||e.button)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}cueStart(b.dataset.tp==='next'?1:-1,b)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>document.addEventListener(ev,()=>{if(CUE.t)cueEnd()}));
+document.addEventListener('click',e=>{if(!e.target.closest('#tbyp'))return;PRM.tbyp=PRM.tbyp?0:1;savePrm();ensureCtx();applyLive();rememberFx();tbypSync();toast(PRM.tbyp?'TAPE BYPASSED':'TAPE BACK IN')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tape]');if(!b)return;PRM.tape=b.dataset.tape;savePrm();ensureCtx();applyLive();rememberFx();document.querySelectorAll('[data-tape]').forEach(x=>x.setAttribute('aria-checked',x===b))});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('[data-ctl]');if(el){const k=el.dataset.ctl;setPrm(k,k.startsWith('L:')?LDEF[bk(k)]:PRM_DEF[k])}});
 document.addEventListener('wheel',e=>{const el=e.target.closest('[data-ctl]');if(!el)return;e.preventDefault();const k=el.dataset.ctl;setPrm(k,fromFrac(k,toFrac(k)+(e.deltaY<0?1:-1)/40))},{passive:false});
@@ -1716,11 +1759,11 @@ function pTape(b){
     '<div class="psec deckw"><div class="cass"><div class="lab"><span class="px" style="font-size:8px">'+esc(album.title||'UNTITLED').toUpperCase().slice(0,26)+'</span><span id="tpNow">--</span></div><div class="win"><div class="reel"></div><div class="tape"></div><div class="reel"></div></div></div>'+
       '<div class="row" style="justify-content:space-between;margin-top:10px;align-items:center"><div class="ctr"><span class="lbl" style="color:#a8a2b0">COUNTER</span><b id="ptCount">000</b></div><span class="ptime" id="ptTime">--:--</span></div>'+
       '<div class="pprog" id="ptSeek" role="presentation"><i id="ptFill" style="width:0"></i></div>'+
-      '<div class="keys"><button class="key" type="button" data-tp="prev" aria-label="Previous track">◀◀</button><button class="key" type="button" data-tp="stop" aria-label="Stop">■</button><button class="key play" type="button" data-tp="play" aria-label="Play or pause">▶</button><button class="key" type="button" data-tp="next" aria-label="Next track">▶▶</button><button class="key rev'+(PRM.reverse?' down':'')+'" type="button" id="revKey" aria-pressed="'+!!PRM.reverse+'" aria-label="Reverse the tape">⇆ REV</button></div></div>'+
-    '<div class="psec mstr"><div class="ph">MASTER</div><div class="frow">'+fader('lofi')+fader('vol')+meterHTML()+'</div><div class="ph" style="margin-top:10px">MASTERING LIMITER</div><div class="krow">'+knob('limit','blk')+knob('ceil','blk')+'</div><div class="pkv" id="grv">GR 0.0 dB</div></div>'+
+      '<div class="keys"><button class="key" type="button" data-tp="prev" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="key" type="button" data-tp="stop" aria-label="Stop">■</button><button class="key play" type="button" data-tp="play" aria-label="Play or pause">▶</button><button class="key" type="button" data-tp="next" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button><button class="key rev'+(PRM.reverse?' down':'')+'" type="button" id="revKey" aria-pressed="'+!!PRM.reverse+'" aria-label="Reverse the tape">⇆ REV</button></div></div>'+
+    '<div class="psec mstr"><div class="ph">MASTER</div><div class="frow">'+fader('lofi')+fader('vol')+meterHTML()+'</div><div class="ph" style="margin-top:10px">LIMITER <span class="phSub">(MASTERING)</span></div><div class="krow">'+knob('limit','blk')+knob('ceil','blk')+'</div><div class="pkv" id="grv">GR 0.0 dB</div></div>'+
    '</div>'+
    '<div class="pgrid fx">'+
-    '<div class="psec"><div class="ph">TAPE TYPE</div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+knob('hiss','red')+'</div></div>'+
+    '<div class="psec tsec"><div class="ph">TAPE TYPE<button type="button" class="tbyp" id="tbyp" aria-pressed="false" title="Bypass the tape: no tape color, warble or hiss">TAPE IN</button></div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+knob('hiss','red')+'</div></div>'+
     '<div class="psec echo"><div class="ph">TAPE ECHO</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'</div><p class="mut" style="font-size:16px;text-align:center;margin:8px 0 0">Push the repeats past 80 and it runs away on you, like the real one.</p></div>'+
     '<div class="psec"><div class="ph">SPACE</div><div class="krow">'+knob('rev','blk')+'</div></div>'+
    '</div>'+
