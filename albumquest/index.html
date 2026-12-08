@@ -1443,12 +1443,14 @@ let wizPool=[],wizLast='';
 function wizNext(){if(!wizPool.length){wizPool=wizAdvice().sort(()=>Math.random()-.5);const ctx=wizAdvice().slice(0,2);wizPool=ctx.concat(wizPool.filter(x=>!ctx.includes(x)))}let t=wizPool.shift();if(t===wizLast&&wizPool.length)t=wizPool.shift();wizLast=t;return t}
 function wizType(el,text,done){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){el.innerHTML=text;if(done)done();return}
   const plain=text.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'');let i=0;el.textContent='';clearInterval(el._t);el._t=setInterval(()=>{i++;el.textContent=plain.slice(0,i);if(i>=plain.length){clearInterval(el._t);el.innerHTML=text;if(done)done()}},28)}
-function wizScene(bless){if($('#wizScene'))return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function smizVisit(){if(!acct||!album.setup)return false;const ph=phase();if(album.wizPh==null){album.wizPh=ph.gate;saveAlbum();return false}if(album.wizPh===ph.gate)return false;
+  album.wizPh=ph.gate;saveAlbum();wizScene('visit','A NEW SECTION, TRAVELER.<br>'+ph.name+'. '+ph.tip);return true}
+function wizScene(bless,said){if($('#wizScene'))return;const visit=bless==='visit';if(visit)bless=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="wizScene" class="'+(bless?'bless':'ask')+'" role="dialog" aria-modal="true" aria-labelledby="wizSay"><div class="wzIn"><canvas id="wizArt" aria-hidden="true"></canvas><p class="wzName">SMIZZARD</p><p id="wizSay" aria-live="polite"></p><div class="row wzB" hidden></div></div></div>');
   const S=$('#wizScene'),say=$('#wizSay'),B=S.querySelector('.wzB');drawWiz8($('#wizArt'),WIZ_ART.length);
-  const showBtns=()=>{B.innerHTML=bless?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, SMIZZARD</button>';B.hidden=false;B.querySelector('button').focus()};
+  const showBtns=()=>{B.innerHTML=bless||visit?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, SMIZZARD</button>';B.hidden=false;B.querySelector('button').focus()};
   requestAnimationFrame(()=>S.classList.add('dark'));
-  setTimeout(()=>{S.classList.add('show');setTimeout(()=>wizType(say,bless?'MAY YOUR JOURNEY BE BLESSED, WEARY TRAVELER.':wizNext(),showBtns),reduce?0:900)},reduce?0:(bless?2600:500))}
+  setTimeout(()=>{S.classList.add('show');setTimeout(()=>wizType(say,bless?'MAY YOUR JOURNEY BE BLESSED, WEARY TRAVELER.':said||wizNext(),showBtns),reduce?0:900)},reduce?0:(bless?2600:500))}
 function wizClose(){const S=$('#wizScene');if(!S)return;S.classList.remove('show','dark');const was=S.classList.contains('bless');setTimeout(()=>{S.remove();if(was)render();const h=$('#wizHead');if(h&&!was)h.focus({preventScroll:true})},700)}
 document.body.insertAdjacentHTML('beforeend','<button type="button" id="wizHead" aria-label="Ask Smizzard for advice" title="Ask Smizzard for advice"><canvas width="20" height="18" aria-hidden="true"></canvas></button>');
 drawWiz8($('#wizHead canvas'),18);
@@ -1599,12 +1601,12 @@ function arenaInvite(){
 function checkClue(){
   if($('#wizScene')||!acct||$('#gameScr').hidden||!$('#card').hidden||!$('#ov').hidden||!$('#wiz').hidden)return;
   const pr=progress();
-  if(pr.k<=(album.seen??-1)){behindCheck()||arenaInvite();return}
+  if(pr.k<=(album.seen??-1)){smizVisit()||behindCheck()||arenaInvite();return}
   if(pr.k>(album.seen??-1)){
     const from=album.seen??-1;album.seen=pr.k;saveAlbum();
     for(let k=Math.max(1,from+1);k<=Math.min(pr.k,9);k++)reward('landmark:'+album.sched[k-1].id,'LANDMARK');
     /* no "you reached" card any more: the landmark just pays out quietly */
-    behindCheck()||arenaInvite();
+    if(!smizVisit())behindCheck()||arenaInvite();
   }
 }
 /* the dice: two pixel dice. grab them, fling them, they bounce around the screen and land on your task */
@@ -2262,7 +2264,7 @@ function wzFinish(){
   const s=songs[album.firstUp];
   if(s&&!(s.tasks||[]).some(t=>t.qid==='setup'&&!t.done)){(s.tasks=s.tasks||[]).push({id:uid(),text:(lvlOf(s)>=4?'Get a rough mix going on ':'Start recording ')+s.title+'.',q:true,qid:'setup',sec:'vocals',done:false,at:Date.now()});saveSong(s.id)}
   {const pr=progress(),from=album.seen??-1;if(pr.k>from){for(let k=Math.max(1,from+1);k<=Math.min(pr.k,9);k++)reward('landmark:'+album.sched[k-1].id,'LANDMARK');album.seen=pr.k}}
-  saveAlbum();reward('first:setup','SETUP DONE');
+  album.wizPh=phase().gate;saveAlbum();reward('first:setup','SETUP DONE');
   $('#wiz').hidden=true;wizScene(true);render();
 }
 document.addEventListener('click',e=>{
