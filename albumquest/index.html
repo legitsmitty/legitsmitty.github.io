@@ -983,9 +983,16 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
   let tentEnd=0;
   const reached=homeState().map(x=>x.done||x.cur);
   [['#boat',0,drawBoat,26,20/24,0],['#tent',1,drawTent,13,18/24,9],['#fire',1,null,6,14/12,2],['#hut',2,c=>drawArt(c,ART.hut),16,1,9],['#house',3,c=>drawArt(c,ART.house),20,1,9],['#farm',4,drawBigHouse,30,1,9],['#castle',5,c=>drawArt(c,ART.castle),42,1,9]].forEach(([id,si,draw,ws,ar,dx])=>{const bt=$(id),m=marks.find(q=>q.i===si);if(draw&&!bt._drawn){draw(bt);bt._drawn=1;if(bt.width&&bt.height&&ar===1)bt._ar=bt.height/bt.width}if(bt._ar)ar=bt._ar;const lit=reached[si];bt.classList.toggle('dark',!lit);if(dx===2&&!lit){bt.style.display='none';return}
-   if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){bt.style.display='none';return}bt.style.display='';const w=Math.max(dx===2?10:20,Math.min(260,ws*el.clientWidth/(2*m.z)));bt.style.width=w+'px';bt.style.height=w*ar+'px';
+   if(!(si===0&&homeState()[0].done)&&(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1)){bt.style.display='none';return}bt.style.display='';const w=!m?20:Math.max(dx===2?10:20,Math.min(260,ws*el.clientWidth/(2*m.z)));if(m){bt.style.width=w+'px';bt.style.height=w*ar+'px'}
    const lb=dx?document.querySelector('#stops [data-stop="'+si+'"]'):null;let off=0;
    if(dx===9){off=0;if(si===1)tentEnd=w/2;if(lb&&lb.style.display!=='none'){const hpx=w*ar*.96;lb.style.top='calc('+(m.sy/Hs*100)+'% - '+(hpx+(si===homeCurIdx()?16:2))+'px)'}}else if(dx===2)off=tentEnd+w*.9;
+   if(si===0){const wd=homeState()[0].done;
+     if(wd){/* writing done: the boat sails laps around the island */const q=HOME.spots[0],ang0=Math.atan2(q.y-N/2,q.x-N/2),rr=Math.hypot(q.x-N/2,q.y-N/2),ang=ang0+tt*.045,bx=N/2+Math.cos(ang)*rr,by=N/2+Math.sin(ang)*rr;
+       const ddx=bx-px,ddy=by-py,z=ddx*fx+ddy*fy;if(z<8){bt.style.display='none';return}const lat=ddx*cp-ddy*sp,xf=(lat/z+1)/2,sy=(camH-WL)*scale/z+hor,col=Math.round(xf*W),zc=(N/2-px)*fx+(N/2-py)*fy;
+       if(xf<-.1||xf>1.1||sy>Hs*1.1){bt.style.display='none';return}bt.style.display='';const bw=Math.max(16,Math.min(200,26*el.clientWidth/(2*z)));bt.style.width=bw+'px';bt.style.height=bw*20/24+'px';bt.style.left=xf*100+'%';bt.style.top=sy/Hs*100+'%';
+       const nx=bx-Math.sin(ang)*2,ny=by+Math.cos(ang)*2,nz=(nx-px)*fx+(ny-py)*fy,nxf=((nx-px)*cp-(ny-py)*sp)/nz;bt.style.transform='translate(-50%,-88%)'+(nxf<lat/z?' scaleX(-1)':'');
+       bt.style.opacity=(z>zc&&col>=0&&col<W&&yb[col]<sy-3)?0:1;return}
+     else{bt.style.transform='';const lb0=document.querySelector('#stops [data-stop="0"]');if(lb0&&lb0.style.display!=='none'&&m){const bw=Math.max(24,Math.min(260,ws*el.clientWidth/(2*m.z)));lb0.style.top='calc('+(m.sy/Hs*100)+'% - '+(bw*ar*.9+(homeCurIdx()===0?16:2))+'px)'}}}
    if(dx===2){const f=Math.floor(now/140)%3;if(bt._f!==f){bt._f=f;drawFire(bt,f)}}
    bt.style.left='calc('+m.xf*100+'% + '+off+'px)';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1})}
 
