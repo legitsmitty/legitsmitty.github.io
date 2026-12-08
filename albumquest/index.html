@@ -416,8 +416,8 @@ body.playing .game{padding-bottom:90px}
 .stk.hot .stv{animation:hot .5s steps(4)}@keyframes hot{25%{transform:scale(1.5) rotate(-8deg)}75%{transform:scale(1.3) rotate(8deg)}}
 .stk.sad .stm{animation:sad .8s steps(4)}@keyframes sad{30%{transform:translateY(4px)}60%{transform:translateY(2px) rotate(-4deg)}}
 .sfx{position:fixed;z-index:9999;pointer-events:none;font:14px "Press Start 2P",monospace;animation:sfxUp 1s steps(8) forwards}
-.sfx.heart{color:#ff5a8a;text-shadow:2px 2px 0 #7a0a3c}.sfx.spark{color:#ffd23f}.sfx.fire{font-size:16px}
-.sfx.tear,.sfx.drop{animation-name:sfxDown;color:#5aa0ff}.sfx.drop{font-size:22px}
+.sfx-heart{color:#ff5a8a;text-shadow:2px 2px 0 #7a0a3c}.sfx-spark{color:#ffd23f}.sfx-fire{font-size:16px}
+.sfx-tear,.sfx-drop{animation-name:sfxDown;color:#5aa0ff}.sfx-drop{font-size:22px}
 @keyframes sfxUp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
 @keyframes sfxDown{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--dx)/3),40px)}}
 .stk input{width:140px;accent-color:var(--org)}.stv{font:10px "Press Start 2P",monospace;min-width:2.2em;text-align:right}
@@ -497,9 +497,10 @@ function stokeFx(t,v,pv){
   const m=lab.querySelector('.stm');if(m){m.textContent=stkMood(v);m.style.color=stkCol(v)}
   if(reduce||v===pv)return;
   const r=t.getBoundingClientRect(),x=r.left+(v-1)/9*r.width,y=r.top+r.height/2,up=v>pv;
-  const kind=up?(v>=8?'fire':v>=5?'heart':'spark'):(v<=4?'tear':'drop');
+  if(!up&&v>4)return;
+  const kind=up?(v>=8?'fire':v>=5?'heart':'spark'):'tear';
   const n=up?(v>=9?7:v>=7?5:3):(v<=2?5:3);
-  for(let i=0;i<n;i++){const e=document.createElement('span');e.className='sfx '+kind;e.setAttribute('aria-hidden','true');
+  for(let i=0;i<n;i++){const e=document.createElement('span');e.className='sfx sfx-'+kind;e.setAttribute('aria-hidden','true');
     e.textContent=kind==='fire'?'🔥':kind==='heart'?'♥':kind==='spark'?'+':kind==='tear'?'💧':'·';
     e.style.left=(x+(Math.random()*30-15))+'px';e.style.top=(y-8)+'px';e.style.setProperty('--dx',(Math.random()*40-20)+'px');e.style.animationDelay=(i*45)+'ms';
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
