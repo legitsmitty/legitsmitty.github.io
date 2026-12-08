@@ -160,7 +160,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <div class="stats">
       <div class="row" style="justify-content:space-between"><span class="lbl">LV <span id="lvl">1</span> · <span id="xp">0</span> XP</span><span class="lbl"><span class="coin"></span><span id="tok">0</span></span></div>
       <div class="bar" aria-hidden="true"><i id="xpBar" style="width:0"></i></div>
-      <div class="row" style="justify-content:space-between"><span class="lbl">RECORD <span id="pct">0%</span></span><span class="lbl" id="streak">STREAK 0</span></div>
+      <div class="row" style="justify-content:space-between"><span class="lbl">RECORD <span id="pct">0%</span> DONE</span><span class="lbl" id="streak">STREAK 0</span></div>
       <div class="bar g" aria-hidden="true"><i id="pctBar" style="width:0"></i></div>
     </div>
   </header>
@@ -177,8 +177,8 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 
 <style>
 .mapw{position:relative;padding:8px;background:#05030c;overflow:hidden}
-#moveQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:5;opacity:0;pointer-events:none;transition:opacity 1.2s steps(6),transform 1.2s steps(6)}
-#moveQ.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#moveQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:5;opacity:0;visibility:hidden;pointer-events:none;transition:none}
+#moveQ.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1);transition:opacity 1.2s steps(6),transform 1.2s steps(6)}
 .orbW{position:relative;width:256px;height:256px;max-width:58vw;max-height:58vw;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.7))}
 #orbCan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;animation:orbGlow 2.4s steps(2) infinite}
 .orbIn{position:absolute;inset:16%;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
@@ -853,7 +853,7 @@ function renderHud(){
   const x=album.sched[pr.k],due=addDays(rel,-7*x.weeks),left=dayDiff(today(),due);
   const fu=songs[album.firstUp],fuTxt=fu&&fu.inAlbum&&lvlOf(fu)<4?'First up: <b>'+esc(fu.title)+'</b>. ':'';
   const ph=phase(),T=tracks(),there=T.filter(s=>lvlOf(s)>=ph.gate).length,stageGoal={write:1,demo:2,track:4,mix:6,master:8}[x.id];
-  $('#hint').innerHTML='<b style="color:var(--gold)">CHAPTER '+ph.ch+' · '+ph.name+'.</b> Up next: <b>'+esc(x.name.toLowerCase())+'</b> by <b>'+fmt(due)+'</b> ('+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+')'+(stageGoal&&T.length?'. <b>'+T.filter(s=>lvlOf(s)>=stageGoal).length+' of '+T.length+'</b> songs are '+({1:'written',2:'demoed',4:'tracked',6:'mixed',8:'mastered'}[stageGoal]):'')+'. '+esc(ph.tip)+' '+fuTxt;
+  $('#hint').innerHTML='<b style="color:var(--gold)">CHAPTER '+ph.ch+' · '+ph.name+'.</b> Up next: '+(x.id==='release'?'<b>release day</b> on':'get <b>'+esc(({pick:'your tracklist picked',write:'every song written',demo:'every song demoed',track:'tracking done',mix:'the mixes done',master:'the masters done',art:'artwork and files ready',upload:'it uploaded to your distributor'})[x.id]||x.name.toLowerCase())+'</b> by')+' <b>'+fmt(due)+'</b> ('+(left<0?'<b style="color:#ff8a96">'+(-left)+' days late</b>':left+' days left')+')'+(stageGoal&&T.length?'. <b>'+T.filter(s=>lvlOf(s)>=stageGoal).length+' of '+T.length+'</b> songs are '+({1:'written',2:'demoed',4:'tracked',6:'mixed',8:'mastered'}[stageGoal]):'')+'. '+esc(ph.tip)+' '+fuTxt;
 }
 function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar();if(!$('#ov').hidden)refreshPanel();checkClue()}
 
@@ -1245,8 +1245,8 @@ setInterval(()=>{const h=$('#wizHead');if(h)h.hidden=!acct||$('#gameScr').hidden
 /* globe: just the island flyover and the music, nothing else on screen */
 document.body.insertAdjacentHTML('beforeend','<button type="button" id="globeBtn" aria-label="Fly over the island" title="Fly over the island"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="#0b1830" d="M3 0h4v1h2v2h1v4H9v2H7v1H3V9H1V7H0V3h1V1h2z"/><path fill="#2f8a3a" d="M3 1h2v1h1v2H4v1H2V3h1zM6 5h2v1h1v1H8v1H6V7H5V6h1zM2 6h1v1h1v1H2z"/><path fill="#7fd0ff" d="M6 1h1v1H6z"/></svg></button>');
 let globeWas=null;
-function globeOn(){if(document.body.classList.contains('globe'))return;const t=$('#titleScr');globeWas=t.hidden;t.hidden=false;document.body.classList.add('globe');
-  const h=document.createElement('div');h.id='globeHint';h.innerHTML='DRAG OR USE THE ARROW KEYS TO FLY<br>CLICK OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},3500);setTimeout(()=>h.remove(),5200)}
+function globeOn(){if(document.body.classList.contains('globe'))return;const t=$('#titleScr');globeWas=t.hidden;t.hidden=false;document.body.classList.add('globe');if(document.activeElement)document.activeElement.blur();
+  const h=document.createElement('div');h.id='globeHint';h.innerHTML='DRAG OR USE THE ARROW KEYS TO FLY<br>HOLD SPACE TO HEAD FOR SPACE<br>CLICK OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},3500);setTimeout(()=>h.remove(),5200)}
 function globeOff(){if(!document.body.classList.contains('globe'))return;document.body.classList.remove('globe');$('#titleScr').hidden=globeWas;const h=$('#globeHint');if(h)h.remove();$('#globeBtn').focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('#globeBtn')){globeOn();return}
   if(document.body.classList.contains('globe')&&!e.target.closest('#lobbyBar')&&e.target.closest('#titleScr')){if(FLY.moved){FLY.moved=false;return}globeOff()}});
@@ -2043,7 +2043,7 @@ function attract(){
 }
 /* title backdrop: a pixel voxel flyover circling a mountain island at dusk */
 /* the island flyover can be steered: drag the background, or use the arrow keys (left/right circle it, up/down fly closer or back, shift+up/down climb or dive) */
-const FLY={a:0,ta:0,r:1,tr:1,h:0,th:0,drag:null,moved:false};
+const FLY={a:0,ta:0,r:1,tr:1,h:0,th:0,drag:null,moved:false,sp:0,up:false};
 const flyBg=e=>{const t=$('#titleScr');return t&&!t.hidden&&t.contains(e.target)&&!e.target.closest('.panel,button,input,label,a,select,textarea,form,#lobbyBar,[data-ctl]')};
 document.addEventListener('pointerdown',e=>{if(e.button||!flyBg(e))return;FLY.drag={x:e.clientX,y:e.clientY,a:FLY.ta,h:FLY.th,id:e.pointerId};FLY.moved=false;document.body.classList.add('flying')});
 document.addEventListener('pointermove',e=>{const d=FLY.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)FLY.moved=true;
@@ -2055,6 +2055,10 @@ document.addEventListener('keydown',e=>{const t=$('#titleScr');if(!t||t.hidden||
   e.preventDefault();if(e.key==='ArrowLeft')FLY.ta+=.18;else if(e.key==='ArrowRight')FLY.ta-=.18;
   else if(e.shiftKey)FLY.th=Math.max(-90,Math.min(150,FLY.th+(e.key==='ArrowUp'?20:-20)));
   else FLY.tr=Math.max(.55,Math.min(1.35,FLY.tr+(e.key==='ArrowUp'?-.07:.07)));FLY.kick&&FLY.kick()});
+document.addEventListener('keydown',e=>{if(e.key!==' ')return;const t=$('#titleScr');if(!t||t.hidden)return;const a=document.activeElement;
+  if(a&&a!==document.body&&!a.closest('#titleScr')||a&&a.closest('button,input,textarea,select,a,[data-ctl],[role=slider]'))return;e.preventDefault();FLY.up=true;FLY.kick&&FLY.kick()});
+document.addEventListener('keyup',e=>{if(e.key===' '&&FLY.up){FLY.up=false;FLY.kick&&FLY.kick()}});
+addEventListener('blur',()=>{FLY.up=false});
 function flyover(){
   const c=$('#starsBg'),g=c.getContext('2d'),N=512,M=N-1,H=new Uint8Array(N*N),C=new Uint32Array(N*N);
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -2081,14 +2085,15 @@ function flyover(){
   let t0=performance.now(),last=0;
   const frame=(now)=>{if($('#titleScr').hidden){requestAnimationFrame(frame);return}
     if(!reduce)requestAnimationFrame(frame);if(now-last<50&&!reduce)return;last=now;
-    {const k=reduce?1:.25;FLY.a+=(FLY.ta-FLY.a)*k;FLY.r+=(FLY.tr-FLY.r)*k;FLY.h+=(FLY.th-FLY.h)*k}
-    const tt=(now-t0)/1000,ang=tt*.04+FLY.a,R=N*.62*FLY.r,px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
-    const lx=N/2+Math.cos(ang+.5)*R*.3-px,ly=N/2+Math.sin(ang+.5)*R*.3-py,phi=Math.atan2(-lx,-ly),sp=Math.sin(phi),cp=Math.cos(phi);
-    const camH=260+FLY.h+Math.sin(tt*.3)*15,hor=Hs*.3,scale=Hs*.75;
-    const band=Math.ceil(hor/sky.length);for(let y=0;y<Hs;y++){const col=sky[Math.min(sky.length-1,Math.floor(y/band))];buf.fill(col,y*W,y*W+W)}
-    stars.forEach(([x,y,b])=>{if(y<hor*.8)buf[y*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
-    const yb=new Int32Array(W).fill(Hs);let z=1,dz=1;const far=700,shimmer=Math.floor(tt*2)%2;
-    while(z<far){const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.85,Math.max(0,(z-300)/(far-300)));
+    {const k=reduce?1:.25;FLY.a+=(FLY.ta-FLY.a)*k;FLY.r+=(FLY.tr-FLY.r)*k;FLY.h+=(FLY.th-FLY.h)*k;FLY.sp=FLY.up?Math.min(1,FLY.sp+(reduce?1:.012)):Math.max(0,FLY.sp-(reduce?1:.008))}
+    const SP=FLY.sp*FLY.sp*(3-2*FLY.sp);
+    const tt=(now-t0)/1000,ang=tt*.04+FLY.a,R=N*.62*FLY.r*(1+SP*SP*9),px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
+    const lx=N/2+Math.cos(ang+.5)*R*.06-px,ly=N/2+Math.sin(ang+.5)*R*.06-py,phi=Math.atan2(-lx,-ly),sp=Math.sin(phi),cp=Math.cos(phi);
+    const camH=260+FLY.h*(1-SP)+SP*900+Math.sin(tt*.3)*15,hor=Hs*(.3+SP*.1),scale=Hs*.75;
+    const band=Math.ceil(hor/sky.length),dim=c=>SP?0xff000000|(Math.round(((c>>16)&255)*(1-SP*.9))<<16)|(Math.round(((c>>8)&255)*(1-SP*.9))<<8)|Math.round((c&255)*(1-SP*.9)):c;for(let y=0;y<Hs;y++){const col=dim(sky[Math.min(sky.length-1,Math.floor(y/band))]);buf.fill(col,y*W,y*W+W)}
+    stars.forEach(([x,y,b])=>{y=Math.round(y*(1+SP*1.2));if(y<hor*(.8+SP*.15)&&y<Hs)buf[y*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
+    const yb=new Int32Array(W).fill(Hs);let z=1,dz=1;const far=700+SP*SP*3600,shimmer=Math.floor(tt*2)%2;
+    while(z<far){const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.85*(1-SP*.7),Math.max(0,(z-300-SP*900)/(far-300-SP*900)));
       let x=plx,y=ply;for(let i=0;i<W;i++){const mx=x|0,my=y|0;let h,col;
         if(mx<0||my<0||mx>=N||my>=N){h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}else{const k=my*N+mx;h=H[k];col=C[k];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
         let sy=((camH-h)*inv+hor)|0;if(sy<0)sy=0;
