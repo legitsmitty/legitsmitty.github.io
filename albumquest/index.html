@@ -166,7 +166,6 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="arena">ARENA</button>
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
-    <button class="b ghost" type="button" id="gMusic" aria-pressed="true" aria-label="Background music">♪ ON</button>
     <button class="b ghost" type="button" id="logout">LOG OUT</button>
   </nav>
 
@@ -253,9 +252,11 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .snip[aria-pressed=true]{background:#7cf07c;box-shadow:inset 0 -2px 0 #3a8a3a,0 0 0 3px var(--ink)}
 .snip.sm{min-width:44px;min-height:36px;font-size:11px;padding:0 8px;flex:none}
 .sq{margin-top:12px}.nsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.nsel select{width:auto;font-size:15px;padding:4px 8px;min-height:34px}.nsel .mut{margin-left:auto;font-size:16px}.nbody{margin-bottom:8px}
-.lobbyBtn{position:static;background:#120728e6;border:0;box-shadow:inset 0 0 0 3px var(--dim);color:var(--gold);font:9px "Press Start 2P",monospace;cursor:pointer;padding:10px 12px}#lobbyBar{position:fixed;left:14px;bottom:14px;z-index:20;display:flex;align-items:flex-end;gap:10px;background:#120728e6;padding:8px 10px;box-shadow:inset 0 0 0 3px var(--dim)}
+.lobbyBtn{position:static;background:#120728e6;border:0;box-shadow:inset 0 0 0 3px var(--dim);color:var(--gold);font:9px "Press Start 2P",monospace;cursor:pointer;padding:10px 12px}#lobbyBar{position:fixed;left:14px;bottom:14px;z-index:255;transition:bottom .2s;display:flex;align-items:flex-end;gap:10px;background:#120728e6;padding:8px 10px;box-shadow:inset 0 0 0 3px var(--dim)}
 #lobbyBar .lobbyBtn{box-shadow:none;background:none;padding:6px 2px;align-self:center}.lobbyFx{display:flex;gap:8px}.lobbyFx .pk{width:34px;height:34px}.lobbyFx .pk i{height:9px;width:4px;margin-left:-2px;top:4px}.lobbyFx .cl,.lobbyFx .cv{font-size:6px}
-@media(max-width:600px){#lobbyBar{left:6px;right:6px;bottom:6px;justify-content:space-between}}.lobbyBtn[aria-pressed=false]{color:#8a84a0}.lobbyBtn:focus-visible{outline:2px solid var(--gold)}
+#lobbyBar.mini .lobbyFx{display:none}#lobbyBar.mini{padding:4px 6px}
+body.snOn #lobbyBar,body.playing #lobbyBar{bottom:86px}
+@media(max-width:600px){#lobbyBar:not(.mini){left:6px;right:6px;bottom:6px;justify-content:space-between;flex-wrap:wrap}}.lobbyBtn[aria-pressed=false]{color:#8a84a0}.lobbyBtn:focus-visible{outline:2px solid var(--gold)}
 .demoBox{margin-top:16px;padding-top:12px;border-top:2px dashed #3a2470}.demoBox .mut{font-size:18px;margin:8px 0 0}
 #demoBar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:270;background:#ff9b3d;color:#1a1420;font:9px "Press Start 2P",monospace;padding:6px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 0 0 3px #1a1420}#demoBar .b{font-size:8px;padding:4px 8px}
 .wbWrap{overflow-x:auto;background:#f4f2ec;padding:12px;box-shadow:inset 0 0 0 6px #c8ccd2,inset 0 0 0 8px #8a8f98,0 6px 0 #000}
@@ -1915,8 +1916,11 @@ function lobbySet(k,v){const sp=PRM_SPEC[k];v=Math.max(sp.min,Math.min(sp.max,v)
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#lobbyBar,#gMusic'))return;const L=LOBBY;if(L.ctx&&L.ctx.state==='suspended')L.ctx.resume().catch(()=>{});if(!L.live)lobbyStart()},{passive:true}));
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#lobbyBar [data-ctl]')){const L=LOBBY;if(L.ctx&&L.ctx.state==='suspended')L.ctx.resume().catch(()=>{});if(!L.live&&L.on)lobbyStart()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#lobbyBtn'))return;const L=LOBBY;L.on=!L.on;try{localStorage.setItem('aqLobby',L.on?'on':'off')}catch(x){}lobbySync();if(L.on){lobbyStart();if(L.ctx&&L.ctx.state==='suspended')L.ctx.resume()}else lobbyStop(800)});
-$('#lobbyBtn').insertAdjacentHTML('afterend','<div class="lobbyFx" aria-label="Lobby music effects">'+knob('L:pitch','red')+knob('L:lofi','cream')+knob('L:emix','blk')+knob('L:rev','blk')+'</div>');
-{const bar=document.createElement('div');bar.id='lobbyBar';$('#lobbyBtn').before(bar);bar.append($('#lobbyBtn'),document.querySelector('.lobbyFx'))}
+$('#lobbyBtn').insertAdjacentHTML('afterend','<button type="button" class="lobbyBtn" id="fxTog" aria-expanded="true" aria-controls="lobbyFx">FX ▾</button><div class="lobbyFx" id="lobbyFx" aria-label="Music effects">'+knob('L:vol','cream')+knob('L:pitch','red')+knob('L:lofi','cream')+knob('L:emix','blk')+knob('L:rev','blk')+'</div>');
+{const bar=document.createElement('div');bar.id='lobbyBar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Background music');document.body.appendChild(bar);bar.append($('#lobbyBtn'),$('#fxTog'),$('#lobbyFx'))}
+/* the music bar floats over every screen; it folds up to a small button once you are in the game */
+function fxFold(min){const b=$('#lobbyBar'),t=$('#fxTog');b.classList.toggle('mini',min);t.setAttribute('aria-expanded',!min);t.textContent=min?'FX ▸':'FX ▾'}
+document.addEventListener('click',e=>{if(e.target.closest('#fxTog'))fxFold(!$('#lobbyBar').classList.contains('mini'))});
 /* the lobby music keeps looping through the whole game, fades out whenever anything else plays, and fades back in after */
 setInterval(()=>{const L=LOBBY;if(!L.live||!L.out||!L.ctx)return;const busy=(typeof P!=='undefined'&&P.playing)||(typeof SN!=='undefined'&&(!!SN.src||!!SN.busy));
   const want=busy?0:.6;if(L.level===want)return;const first=L.level==null;L.level=want;const t=L.ctx.currentTime;L.out.gain.cancelScheduledValues(t);L.out.gain.setValueAtTime(L.out.gain.value,t);L.out.gain.linearRampToValueAtTime(want,t+(busy?1:first?4:3))},250);
@@ -1956,7 +1960,7 @@ function startDemo(){
   $('#pressStart').click();
 }
 document.addEventListener('click',e=>{if(e.target.closest('#demoBtn'))startDemo();else if(e.target.closest('#demoX'))location.reload()});
-$('#pressStart').addEventListener('click',()=>{$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{fxFold(true);$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
 function boot(){
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
   if(!token()){$('#loading').hidden=true;$('#loginF').hidden=false;try{setMode(localStorage.getItem('smittyUser')||localStorage.getItem('smittySeen')?'in':'up')}catch(x){setMode('up')}return}
