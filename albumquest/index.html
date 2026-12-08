@@ -598,7 +598,7 @@ const DEF=[['pick','Tracklist picked',22],['write','Every song written',20],['de
 const WHY={pick:'Lock the tracklist about two weeks before your writing deadline so you know exactly which songs you are finishing, and stop spending time on the ones that will not make it.',
  write:'Every song finished before you demo anything. Starting to record before the songs are done is the number one mistake in the book. Give writing the biggest chunk of time.',
  demo:'About three weeks to get a voice memo or rough demo of every song and list the parts each one needs, so tracking runs like clockwork.',
- track:'Roughly a month of tracking before mixing starts. If you practiced, the keeper is probably in the first three takes, so this is plenty for most home records.',
+ track:'Roughly a month of tracking before mixing starts. If you practiced, the keeper is probably in the first handful of takes, so this is plenty for most home records.',
  mix:'Two weeks between mixes and masters leaves room for car tests, one round of notes and stepping away before you sign off.',
  master:'Release guides suggest 8 to 12 weeks from finished masters to release day for an album. That covers artwork, credits, distribution and telling people it is coming.',
  art:'Cover art (3000 x 3000), credits, lyrics and final WAVs should be ready about 6 weeks out so nothing holds up your distributor. It is also your week to step away and let the record sit.',
@@ -610,7 +610,7 @@ const CPCH=['pile','arena','songs','songs','songs','songs','songs','cal','cal','
 const SECT=[['lyrics','LYRICS'],['chords','CHORDS'],['vocals','VOCAL NOTES'],['inst','MUSICAL NOTES'],['prod','PRODUCTION NOTES'],['mix','MIX NOTES'],['mood','MOOD BOARD'],['audio','AUDIO'],['details','DETAILS']];
 const DECK=[['Record a rough vocal for {song}.','vocals'],['Write one more verse for {song}.','lyrics'],['Finish the chord chart for {song}.','chords'],['Re-sing the line you keep avoiding in {song}.','vocals'],['Lay down a scratch guitar for {song}.','inst'],['Pick a reference track for {song}.','prod'],['Do a rough mix of {song} and listen in the car.','mix'],['Pin five pictures to the mood board for {song}.','mood'],['Fix one lyric in {song} that does not sound like you.','lyrics'],['Write down what {song} is really about.','prod'],['Set the key and tempo for {song}.','details'],['Bounce a fresh rough of {song} and send it to a friend.','mix']];
 const RANKS=['BEDROOM HUMMER','VOICE MEMO HOARDER','DEMO WRANGLER','FOUR-TRACK HERO','SESSION RAT','FADER RIDER','MIX WIZARD','MASTERING SAGE','RECORD MAKER','LEGIT LEGEND'];
-const CLUE={start:'Name the day your record lands, and the road runs backward from your hands.',pick:'A crate of songs all want the crown. Keep the ones that wear it, and set the rest down.',write:'Fill the songbook, line by line. Finish every song before you go ahead this time.',demo:'Roll the tape and hum it through. Demo them all and plan the parts for each one too.',track:'Practice it up, then hit the red. The keeper’s in the first three takes, it’s said.',mix:'Throw paint, then cut the fat away. Pull back the faders, let it play.',master:'Up on the stack the songs must go, loud enough to shine, not blow.',art:'Step away a week or two. Then the cover, the credits and the files come through.',upload:'Headphones on, one last listen. Send the files off on their mission.',release:'The vortex spins, the doors swing wide. The world can hear what you held inside.'};
+const CLUE={start:'Name the day your record lands, and the road runs backward from your hands.',pick:'A crate of songs all want the crown. Keep the ones that wear it, and set the rest down.',write:'Fill the songbook, line by line. Finish every song before you go ahead this time.',demo:'Roll the tape and hum it through. Demo them all and plan the parts for each one too.',track:'Practice it up, then hit the red. The keeper’s probably in the first handful of takes.',mix:'Throw paint, then cut the fat away. Pull back the faders, let it play.',master:'Up on the stack the songs must go, loud enough to shine, not blow.',art:'Step away a week or two. Then the cover, the credits and the files come through.',upload:'Headphones on, one last listen. Send the files off on their mission.',release:'The vortex spins, the doors swing wide. The world can hear what you held inside.'};
 const uid=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).replace(/[^a-z0-9]/g,'');
 const newAlbum=()=>({title:'',release:'',size:10,matches:0,seen:-1,quests:0,bonus:0,streak:{last:'',n:0,best:0},sched:DEF.map(([id,name,weeks])=>({id,name,weeks,done:false})),deck:DECK.map(([text,sec])=>({id:uid()+Math.random().toString(36).slice(2,5),text,sec}))});
 let acct=null,album=newAlbum(),songs={},imgCount={},earnedToday=0,openSong=null,lastQuest=null;
@@ -1321,7 +1321,7 @@ function drawWiz8(cv,rows){const g=cv.getContext('2d');cv.width=20;cv.height=row
   WIZ_ART.slice(0,rows).forEach((r,y)=>[...r].forEach((ch,x)=>{if(WIZ_COL[ch]){g.fillStyle=WIZ_COL[ch];g.fillRect(x,y,1,1)}}))}
 const WIZ_BOOK=['Finish writing your songs before you get deep into recording. It is a lot easier to plan a record when you know what is on it.',
  'Pretend a label is waiting on you. Give yourself a real date and treat it like somebody is counting on it.',
- 'The keeper is usually in the first three takes. After that you are probably just thinking too hard.',
+ 'The keeper is probably in the first handful of takes. After that you are probably just thinking too hard.',
  'Throw paint first, then cut the fat. Get every idea down, then take away what the song does not need.',
  'A record is never finished, only abandoned. Pick a point where it is good and let it go.',
  'Step away from a mix for a week. Your ears come back honest.',
@@ -1538,7 +1538,7 @@ function startQuest(){
 /* ---------- events ---------- */
 const PH=[{gate:1,ch:3,name:'THE SONGS COME FIRST',tip:'Finish writing every song before you demo anything. Could you play it around a campfire and have folks get it?'},
  {gate:2,ch:6,name:'DEMOS AND PLANNING',tip:'Get a voice memo or demo of every song, then list the parts each one needs.'},
- {gate:4,ch:7,name:'TRACKING',tip:'Practice, practice, then hit record. The keeper is probably in the first three takes.'},
+ {gate:4,ch:7,name:'TRACKING',tip:'Practice, practice, then hit record. The keeper is probably in the first handful of takes.'},
  {gate:6,ch:8,name:'PRODUCING AND MIXING',tip:'Throw paint, then cut the fat. Focus on levels, or hand it to a mixer you love.'},
  {gate:8,ch:9,name:'MASTERING',tip:'Fresh ears on the finish line. Check it on a few speakers and send your notes.'},
  {gate:9,ch:10,name:'CALLING IT DONE',tip:'Step away for at least a week. Then artwork, credits and files ready to go.'}];
@@ -1730,7 +1730,7 @@ const TAPES={normal:{lab:'TYPE I',sub:'NORMAL',lp:1,hp:0,sat:1,satB:0,hiss:1,his
   worn:{lab:'WORN',sub:'THRIFT STORE',lp:.55,hp:40,sat:1.4,satB:.25,hiss:1.6,hissB:.004,wob:.22,tone:2.5},
   micro:{lab:'MICRO',sub:'DICTAPHONE',lp:.3,hp:280,sat:1.7,satB:.45,hiss:2.2,hissB:.008,wob:.32,tone:5}};
 const TAPE_FLAT={lp:1,hp:0,sat:1,satB:0,hiss:0,hissB:0,wob:0,tone:0};
-const PRM_SPEC={hi:{min:-12,max:12,step:.5,u:'dB',lab:'HIGH',sub:'10k'},midf:{min:250,max:5000,log:1,u:'Hz',lab:'MID FREQ',sub:'250-5k'},mid:{min:-12,max:12,step:.5,u:'dB',lab:'MID',sub:''},lo:{min:-12,max:12,step:.5,u:'dB',lab:'LOW',sub:'100'},pitch:{min:-12,max:12,step:.5,u:'%',lab:'PITCH',sub:'\u00b112%'},warble:{min:0,max:100,step:1,u:'%',lab:'WARBLE'},hiss:{min:0,max:100,step:1,u:'%',lab:'HISS'},etime:{min:60,max:1000,log:1,u:'ms',lab:'TIME'},erep:{min:0,max:92,step:1,u:'%',lab:'REPEATS'},emix:{min:0,max:100,step:1,u:'%',lab:'ECHO'},rev:{min:0,max:100,step:1,u:'%',lab:'REVERB'},lofi:{min:0,max:100,step:1,u:'%',lab:'LO-FI'},limit:{min:0,max:12,step:.5,u:'dB',lab:'LIMIT'},ceil:{min:-6,max:0,step:.1,u:'dB',lab:'CEILING'},vol:{min:0,max:100,step:1,u:'',lab:'MASTER'}};
+const PRM_SPEC={hi:{min:-12,max:12,step:.5,u:'dB',lab:'HIGH',sub:'10k'},midf:{min:250,max:5000,log:1,u:'Hz',lab:'MID FREQ',sub:'250-5k'},mid:{min:-12,max:12,step:.5,u:'dB',lab:'MID',sub:''},lo:{min:-12,max:12,step:.5,u:'dB',lab:'LOW',sub:'100'},pitch:{min:-12,max:12,step:.5,u:'%',lab:'PITCH',sub:'\u00b112%'},warble:{min:0,max:100,step:1,u:'%',lab:'WARBLE'},hiss:{min:0,max:100,step:1,u:'%',lab:'HISS'},etime:{min:60,max:1000,log:1,u:'ms',lab:'TIME'},erep:{min:0,max:120,step:1,u:'%',lab:'REPEATS'},emix:{min:0,max:100,step:1,u:'%',lab:'ECHO'},rev:{min:0,max:100,step:1,u:'%',lab:'REVERB'},lofi:{min:0,max:100,step:1,u:'%',lab:'LO-FI'},limit:{min:0,max:12,step:.5,u:'dB',lab:'LIMIT'},ceil:{min:-6,max:0,step:.1,u:'dB',lab:'CEILING'},vol:{min:0,max:100,step:1,u:'',lab:'MASTER'}};
 let PRM={...PRM_DEF};try{Object.assign(PRM,JSON.parse(localStorage.getItem('aqPorta')||'{}'))}catch(e){}if(!TAPES[PRM.tape])PRM.tape='normal';
 function makeIR(c,sec){const n=Math.round(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp=lp*.55+(Math.random()*2-1)*.45;d[i]=lp*Math.pow(1-t,2.6)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}return b}
 const savePrm=()=>{try{localStorage.setItem('aqPorta',JSON.stringify(PRM))}catch(e){}};
@@ -1767,7 +1767,7 @@ function applyPrm(N,c,on,instant,R){R=R||PRM;
   const bits=a<.35?0:Math.round(16-(a-.35)/.65*11);if(N.crushBits!==bits){N.crushBits=bits;if(!bits)N.crush.curve=null;else{const L=Math.pow(2,bits-1),n=8192,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.round(x*L)/L}N.crush.curve=cv}}
   set(N.hissG.gain,on&&!byp?Math.pow(R.hiss/100,1.4)*.22*T.hiss+T.hissB*T.hiss:0);set(N.wowG.gain,a*.002+w*.007);set(N.fltG.gain,a*.001+w*.0028);
   if(instant)N.dl.delayTime.setValueAtTime(R.etime/1000,0);else N.dl.delayTime.setTargetAtTime(R.etime/1000,t,.25);
-  set(N.dlwG.gain,.0006+w*.0025);set(N.fb.gain,R.erep/100);set(N.eSend.gain,R.emix>0?1:0);set(N.eOut.gain,R.emix/100*.9);set(N.rOut.gain,Math.pow(R.rev/100,1.5)*.7);
+  set(N.dlwG.gain,.0006+w*.0025);set(N.fb.gain,(R.erep<=80?R.erep/100:.8+(R.erep-80)/100*1.8)*Math.tanh(2.2)/2.2);set(N.eSend.gain,R.emix>0?1:0);set(N.eOut.gain,R.emix/100*.9);set(N.rOut.gain,Math.pow(R.rev/100,1.5)*.7);
   set(N.lo.gain,R.lo);set(N.mid.gain,R.mid);set(N.mid.frequency,R.midf);set(N.hi.gain,R.hi);
   set(N.vol.gain,Math.pow(R.vol/80,2)*(1-a*.15));set(N.drv.gain,Math.pow(10,(R.limit||0)/20));N.lim.threshold.value=R.limit>0?-1.5:0;N.lim.ratio.value=R.limit>0?20:1;N.lim.attack.value=.003;set(N.lim.release,.04+(R.lrel??110)/1000);set(N.out.gain,Math.pow(10,(R.ceil??-1)/20));
 }
