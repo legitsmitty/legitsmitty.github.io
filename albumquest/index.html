@@ -182,6 +182,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 @media(max-width:600px){.home{height:min(74vh,135vw)}}
 #homeCan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #stops{position:absolute;inset:0;pointer-events:none}
+#boat{position:absolute;image-rendering:pixelated;transform:translate(-50%,-88%);pointer-events:none;animation:boatBob 2.4s steps(4) infinite;transition:opacity .4s}@keyframes boatBob{50%{margin-top:-3px}}
 .stop{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;cursor:pointer;font:8px/1.5 "Press Start 2P",monospace;color:#fff;background:#120728ee;padding:5px 7px 4px;white-space:nowrap;box-shadow:0 0 0 2px var(--edge),0 4px 0 #000;transition:opacity .4s}
 .stop::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:5px solid transparent;border-top:5px solid var(--edge);border-bottom:0}
 .stop small{display:block;font:16px/1 "VT323",monospace;color:var(--mut)}
@@ -194,7 +195,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .hNav{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:3}.hNav .b{font-size:9px;padding:8px 10px}
 .hTip{position:absolute;left:12px;top:10px;margin:0;font:8px "Press Start 2P",monospace;color:#e9d5ffcc;text-shadow:0 2px 0 #000;pointer-events:none;transition:opacity 1.5s}
 body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
-@media(prefers-reduced-motion:reduce){.stop.cur,#homeMe i{animation:none}}
+@media(prefers-reduced-motion:reduce){.stop.cur,#homeMe i,#boat{animation:none}}
 </style>
 <style>
 .mapw{position:relative;padding:8px;background:#05030c;overflow:hidden}
@@ -217,7 +218,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 #tokCan{position:absolute;image-rendering:pixelated;pointer-events:none;transition:left .9s steps(9),top .9s steps(9);filter:drop-shadow(2px 2px 0 #000)}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
-    <canvas id="homeCan" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
+    <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" width="24" height="20" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
     <div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
     <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
@@ -875,7 +876,9 @@ const HOME={sel:null,a:0,ta:0,z:1,tz:1,fx:0,fy:0,fh:0,ready:false,drag:null,t0:p
 function homeSpots(){const I=ISLE;if(!I||HOME.spots)return;const{N,H,WL}=I,cx=N/2,cy=N/2;let pk=0,pi=0;
   for(let y=N*.25|0;y<N*.75;y++)for(let x=N*.25|0;x<N*.75;x++){const h=H[y*N+x];if(h>pk){pk=h;pi=y*N+x}}
   HOME.spots=STOPS.map((st,k)=>{if(st.id==='release')return{x:pi%N,y:Math.floor(pi/N),h:pk};
-    const ang=-2.4+k*1.2,r0=N*(.31-.05*k);for(let r=r0;r>8;r-=3){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r),h=H[y*N+x];if(h>WL+5)return{x,y,h}}return{x:cx,y:cy,h:H[(cy|0)*N+(cx|0)]}})}
+    const ang=-2.6+k*1.45;
+    if(st.id==='write'){for(let r=N*.2;r<N*.49;r+=2){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r);if(H[y*N+x]<=WL){const x2=Math.round(cx+Math.cos(ang)*(r+16)),y2=Math.round(cy+Math.sin(ang)*(r+16));return{x:x2,y:y2,h:WL,boat:true}}}}
+    const r0=N*[0,.3,.235,.17,.105][k];for(let r=r0;r>8;r-=3){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r),h=H[y*N+x];if(h>WL+5)return{x,y,h}}return{x:cx,y:cy,h:H[(cy|0)*N+(cx|0)]}})}
 function homeState(){const T=tracks(),ph=phase();let cur=STOPS.findIndex(s=>s.gate===ph.gate);if(cur<0)cur=5;if(!T.length)cur=0;
   return STOPS.map((st,k)=>{const n=T.filter(s=>lvlOf(s)>=st.gate).length;return{k,st,cur:k===cur,done:k<cur,n,of:T.length}})}
 function homeCurIdx(){return homeState().findIndex(x=>x.cur)}
@@ -914,7 +917,31 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
     if(!m||m.xf<-.05||m.xf>1.05||m.sy<0||m.sy>Hs*1.05){b.style.display='none';return}b.style.display='';
     const L=m.xf*100,T=m.sy/Hs*100;b.style.left=L+'%';b.style.top=(i===cur?T-14/el.clientHeight*100-1:T-1)+'%';b.classList.toggle('far',m.hid);
     if(i===cur){meOn=!m.hid;me.style.left=L+'%';me.style.top=T+'%'}});
-  me.style.opacity=meOn?1:0}
+  me.style.opacity=meOn?1:0;
+  {const bt=$('#boat'),wi=HOME.spots.findIndex(q=>q.boat),m=marks.find(q=>q.i===wi);if(!bt._drawn){drawBoat(bt);bt._drawn=1}
+   if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){bt.style.display='none'}else{bt.style.display='';const w=Math.max(24,Math.min(260,26*el.clientWidth/(2*m.z)));bt.style.width=w+'px';bt.style.height=w*20/24+'px';bt.style.left=m.xf*100+'%';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1}}}
+function drawBoat(cv){const g=cv.getContext('2d'),R=[
+'...........Y............',
+'...........YY...........',
+'...........M............',
+'..........SM............',
+'.........SSM............',
+'........SSSMs...........',
+'.......SSSSMss..........',
+'......SSSSSMsss.........',
+'.....SSSSSSMssss........',
+'....SSSSSSSMsssss.......',
+'...SSSSSSSSMssssss......',
+'...........M............',
+'..KKKKKKKKKKKKKKKKKKKK..',
+'..KBBBBBBBBBBBBBBBBBBK..',
+'...KBBBRBBBBBBBRBBBBK...',
+'....KBBBBBBBBBBBBBBK....',
+'.....KKKKKKKKKKKKKK.....',
+'..ww..............ww....',
+'wwwwww..ww..ww..wwwwww..',
+'......wwwwwwwwww........'],P={Y:'#ffd23f',M:'#3a2416',S:'#f4efe2',s:'#d8d2c4',K:'#1a1420',B:'#8a5a32',R:'#c8915a',w:'#9fd4ff'};
+  R.forEach((r,y)=>[...r].forEach((c,x)=>{if(P[c]){g.fillStyle=P[c];g.fillRect(x,y,1,1)}}))}
 requestAnimationFrame(homeFrame);
 function homeGo(i){HOME.sel=(i+STOPS.length)%STOPS.length;HOME.ta=0;HOME.tz=1}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(b){const i=+b.dataset.stop;if(HOME.sel===i){const si=album.sched.findIndex(x=>x.id===STOPS[i].id);if(si>=0)openMs(si)}else homeGo(i);return}
