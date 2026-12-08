@@ -1788,7 +1788,7 @@ document.addEventListener('click',e=>{const t=e.target;
 document.addEventListener('click',e=>{if(!e.target.closest('#shAll'))return;const L=tracks().filter(x=>curVer(x));if(!L.length)return;
   snipDone=id=>{const i=L.findIndex(x=>x.id===id);if(i>=0&&i<L.length-1)snip(L[i+1].id,true);else snipDone=null};snip(L[0].id,true)});
 /* ---------- song page (progress tracker) ---------- */
-let songTab='gen',moodImgs={},moodLoading=null;
+let songTab='',moodImgs={},moodLoading=null;
 function songNav(){const T=tracks();const s=songs[openSong];return s&&s.inAlbum&&T.length?T:list().slice().sort((a,b)=>(a.created||0)-(b.created||0))}
 function pSong(b,first){
   const s=songs[openSong];if(!s){closePanel();return}
@@ -1802,7 +1802,7 @@ function pSong(b,first){
   else if(['vocals','inst','prod','mix'].includes(sec))body='<label class="sr" for="fN">Notes</label><textarea id="fN" data-n="'+sec+'" rows="12" placeholder="'+({vocals:'Mic, takes, harmonies, lines to fix...',inst:'Parts, tones, who plays what...',prod:'References, arrangement ideas, what it is about...',mix:'Rough mix notes, levels, fixes...'})[sec]+'">'+esc(notes[sec])+'</textarea>';
   else if(sec==='details')body='<div class="row"><label style="flex:1">KEY<input type="text" data-f="key" maxlength="12" value="'+esc(s.key)+'" placeholder="G"></label><label style="flex:1">BPM<input type="number" data-f="bpm" min="20" max="300" value="'+esc(s.bpm)+'" placeholder="84"></label></div><label style="display:block;margin-top:10px">DEMO OR VOICE MEMO LINK<input type="url" data-f="memo" value="'+esc(s.memo)+'" placeholder="https://..."></label>'+(/^https:\/\//i.test(s.memo||'')?'<p><a href="'+esc(s.memo)+'" target="_blank" rel="noopener" style="color:var(--blu)">Open the demo</a></p>':'')+'';
   else if(sec==='mood')body=moodHTML(s);
-  else if(sec==='audio'){songTab='gen';wvOpen=true;body=''}
+  else if(sec==='audio'){songTab='';wvOpen=true;body=''}
   const NL=songNav(),ni=NL.indexOf(s),pv=NL[(ni-1+NL.length)%NL.length],nx=NL[(ni+1)%NL.length];
   b.innerHTML=(NL.length>1?'<nav class="snav" aria-label="Page through songs"><button class="b alt" type="button" data-snav="'+esc(pv.id)+'" aria-label="Previous song: '+esc(pv.title)+'">◀ <span>'+esc(pv.title)+'</span></button><span class="lbl">'+(ni+1)+' / '+NL.length+'</span>'+playBtn(s.id)+'<button class="b alt" type="button" data-snav="'+esc(nx.id)+'" aria-label="Next song: '+esc(nx.title)+'"><span>'+esc(nx.title)+'</span> ▶</button></nav>':'')+'<div class="row shead" style="justify-content:space-between;align-items:flex-start;padding-right:50px;flex-wrap:wrap;gap:10px"><div style="flex:1 1 100%;min-width:0"><p class="lbl" style="margin:0">'+(n?'TRACK '+n:'IN THE PILE')+(s.lead?' · LEAD SINGLE':'')+'</p><label class="sr" for="fT">Song title</label><input id="fT" class="alb" data-f="title" type="text" maxlength="120" value="'+esc(s.title)+'" style="font-size:14px!important"></div>'+
    '<div><div class="row" style="justify-content:flex-end;margin-bottom:6px">'+pbar(s,true)+'</div><div class="row">'+ladderHTML(s)+'</div>'+lockNote(s)+'<div class="row" style="justify-content:flex-end;margin-top:6px">'+stokeHTML(s,'data-sst')+'</div></div></div>'+waveHTML(s)+
@@ -1948,7 +1948,7 @@ function startQuest(){
   const s=songs[L.s];s.tasks=s.tasks||[];
   if(L.task){const t=s.tasks.find(x=>x.id===L.task);if(t){t.q=true;s.active=t.id}}
   else{const id=uid();s.tasks.push({id,text:L.text,sec:L.q.sec,q:true,qid:L.q.id,done:false,at:Date.now()});s.active=id}
-  saveSong(s.id);$('#card').hidden=true;songTab=L.task?L.sec:(L.q.sec||'lyrics');if(songTab==='general')songTab='gen';lastQuestFocus=true;openPanel('song',s.id);
+  saveSong(s.id);$('#card').hidden=true;songTab=L.task?L.sec:(L.q.sec||'lyrics');if(songTab==='general')songTab='';lastQuestFocus=true;openPanel('song',s.id);
 }
 
 /* ---------- events ---------- */
@@ -1988,7 +1988,7 @@ document.addEventListener('click',e=>{
   else if(d.onrec){onRec(d.onrec);render()}
   else if(d.pmode){pickMode=d.pmode;if(curPanel)refreshPanel(true)}
   else if(t.id==='addWinners'){ranked().forEach(s=>{const g=(s.w||0)+(s.l||0);if(g&&(s.w||0)/g>=.5&&!s.inAlbum)onRec(s.id,true)});render()}
-  else if(d.song){songTab='gen';openPanel('song',d.song)}
+  else if(d.song){songTab='';openPanel('song',d.song)}
   else if(d.snav&&songs[d.snav]){const nxt=!!t.closest('[data-snav]').querySelector('span:first-child')&&t.closest('[data-snav]').textContent.trim().endsWith('▶');stopSnip();openSong=d.snav;songTab='';refreshPanel(true);$('#ov').scrollTop=0;const bs=document.querySelectorAll('[data-snav]');const f=bs[nxt?bs.length-1:0];if(f)f.focus()}
   else if(d.lv)stageSet(d.lv,+d.k);
   else if(d.lead){const s=songs[d.lead],on=!s.lead;tracks().forEach(x=>{if(x.lead){x.lead=false;saveSong(x.id)}});s.lead=on;saveSong(s.id);render()}
