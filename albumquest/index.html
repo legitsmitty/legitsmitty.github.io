@@ -218,7 +218,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
     <canvas id="homeCan" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
-    <div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere">WHERE I AM</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
+    <div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">WRITE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
     <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
   </section>
@@ -909,7 +909,7 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
     z+=dz;dz*=1.015}
   cv.getContext('2d').putImageData(HOME.img,0,0);
   // place the labels
-  const btns=document.querySelectorAll('#stops .stop'),me=$('#homeMe'),cur=homeCurIdx();let meOn=false;
+  const btns=document.querySelectorAll('#stops .stop'),me=$('#homeMe'),cur=homeCurIdx();let meOn=false;{const hb=$('#hHere'),t=STOPS[HOME.sel].lab+(HOME.sel===cur?' · HERE':'');if(hb.textContent!==t)hb.textContent=t}
   btns.forEach(b=>{const i=+b.dataset.stop,m=marks.find(q=>q.i===i);b.classList.toggle('sel',i===HOME.sel);
     if(!m||m.xf<-.05||m.xf>1.05||m.sy<0||m.sy>Hs*1.05){b.style.display='none';return}b.style.display='';
     const L=m.xf*100,T=m.sy/Hs*100;b.style.left=L+'%';b.style.top=(i===cur?T-14/el.clientHeight*100-1:T-1)+'%';b.classList.toggle('far',m.hid);
