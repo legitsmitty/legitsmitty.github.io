@@ -459,10 +459,10 @@ const SB_URL="https://xrodirstkmajihdfjmoe.supabase.co",SB_KEY="sb_publishable_c
 const C=window.SmittyCloset;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const token=()=>{if(DEMO)return 'demo';try{return localStorage.getItem(TOKEN)}catch(e){return null}};
+const token=()=>{if(DEMOQ)return 'demo';try{return localStorage.getItem(TOKEN)}catch(e){return null}};
 const setToken=t=>{try{t?localStorage.setItem(TOKEN,t):localStorage.removeItem(TOKEN)}catch(e){}};
-let DEMO=null;
-function rpc(fn,args){if(DEMO)return Promise.resolve().then(()=>demoRpc(fn,args));return rpcNet(fn,args)}
+let DEMOQ=null;
+function rpc(fn,args){if(DEMOQ)return Promise.resolve().then(()=>demoRpc(fn,args));return rpcNet(fn,args)}
 function rpcNet(fn,args){return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
   .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j}))}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1680,7 +1680,7 @@ $('#loginF').addEventListener('submit',e=>{
    .catch(x=>{err.textContent=String(x.message).toUpperCase()+'.'}).then(()=>$('#lGo').disabled=false);
 });
 /* ---- demo quest: a mock record from Legit Smitty's catalog, kept in memory only ---- */
-function demoRpc(fn,a){const D=DEMO,A=D.acct;
+function demoRpc(fn,a){const D=DEMOQ,A=D.acct;
   switch(fn){
     case 'aq_reward':{if(D.rew.has(a.p_key))return{tokens:0,reason:'already',account:A};const k=a.p_key.split(':')[0],n=k==='landmark'?3:k==='streak'||k==='first'?2:1;D.rew.set(a.p_key,n);A.tokens+=n;return{tokens:n,account:A}}
     case 'aq_unreward':{const n=D.rew.get(a.p_key)||0;D.rew.delete(a.p_key);A.tokens=Math.max(0,A.tokens-n);return{tokens:n,account:A}}
@@ -1694,7 +1694,7 @@ function demoRpc(fn,a){const D=DEMO,A=D.acct;
     default:return {};
   }}
 function startDemo(){
-  DEMO={acct:{id:0,username:'DEMO PLAYER',tokens:12,outfit:{},owned:[],bonus:[]},rew:new Map(),imgs:[]};acct=DEMO.acct;
+  DEMOQ={acct:{id:0,username:'DEMO PLAYER',tokens:12,outfit:{},owned:[],bonus:[]},rew:new Map(),imgs:[]};acct=DEMOQ.acct;
   const now=Date.now(),day=864e5,mk=(title,lv,stoke,inAlbum,order,tasks,extra)=>{const id='demo'+order;return [id,{id,title,lv,lvv:2,p:{w:lv>=1,t:lv>=4,m:lv>=6,x:lv>=8},stoke,inAlbum,order,w:0,l:0,created:now-order*day,notes:{},tasks:(tasks||[]).map((t,i)=>({id:id+'t'+i,text:t[0],sec:t[1],done:!!t[2],at:now-day})),saved:true,...(extra||{})}]};
   songs=Object.fromEntries([
     mk('Stand Still, Hold It.',2,9,true,1,[['Map out the arrangement','prod'],['Make a click track and tempo map','prod'],['Record a rough demo','vocals',1]],{key:'D',bpm:'78'}),
