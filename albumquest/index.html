@@ -56,7 +56,9 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
   text-shadow:4px 4px 0 #ff7a3d,8px 8px 0 #e4384b,12px 12px 0 #5b2fb8}
 .logo .sub{margin:22px 0 0;font:11px/1.8 "Press Start 2P",monospace;color:var(--lav)}
 .feat{margin:14px auto 0;max-width:720px;text-align:center;color:var(--mut);font-size:21px}
-.split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start;justify-content:center}
+.split{display:grid;grid-template-columns:minmax(0,380px);gap:22px;margin-top:22px;align-items:start;justify-content:center}
+#qPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(560px,92vw);box-shadow:inset 0 0 0 3px var(--dim),0 0 0 4px #05030c,0 0 0 100vmax rgba(5,3,12,.7)}
+#qPanel[hidden]{display:none}.qx{position:absolute;right:10px;top:10px}
 .split .panel{background:#120728f0;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 4px #05030c}
 .term input{font-size:19px!important;padding:6px 10px!important}.term .b{padding:10px}#loginF .mut,.demoBox .mut{font-size:16px!important;line-height:1.2}
 @media(max-width:760px){.split{grid-template-columns:1fr}}
@@ -107,11 +109,11 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
           <p class="err" id="lErr" aria-live="polite"></p>
           <p class="mut" style="font-size:19px;margin:0">Same account as My Character on legitsmitty.github.io. Your tokens and outfit come with you.</p>
         </form>
-        <div class="demoBox"><button class="b alt" type="button" id="demoBtn">TRY THE DEMO QUEST</button><p class="mut">No account needed.</p></div>
+        <div class="demoBox"><button class="b alt" type="button" id="demoBtn">TRY THE DEMO QUEST</button><p class="mut">No account needed.</p><button class="b ghost" type="button" id="qOpen" style="margin-top:12px">★ WORD ON THE TRAIL</button></div>
         <p class="blink px" id="loading" style="font-size:11px;color:#fff;margin:6px 0">LOADING...</p>
       </div>
-      <div class="panel" aria-roledescription="carousel" aria-label="Word on the trail">
-        <h3>WORD ON THE TRAIL</h3>
+      <div class="panel" id="qPanel" role="dialog" aria-modal="true" aria-labelledby="qH" hidden aria-roledescription="carousel">
+        <button type="button" class="sx qx" id="qClose" aria-label="Close">X</button><h3 id="qH">WORD ON THE TRAIL</h3>
         <div class="quote" id="quote" aria-live="polite"><canvas id="qArt" width="16" height="16" aria-hidden="true"></canvas><div><q id="qText"></q><cite id="qWho"></cite></div></div>
         <div class="dots" id="qDots"></div>
       </div>
@@ -1919,6 +1921,9 @@ $('#lobbyBtn').insertAdjacentHTML('afterend','<div class="lobbyFx" aria-label="L
 setInterval(()=>{const L=LOBBY;if(!L.live||!L.out||!L.ctx)return;const busy=(typeof P!=='undefined'&&P.playing)||(typeof SN!=='undefined'&&(!!SN.src||!!SN.busy));
   const want=busy?0:.6;if(L.level===want)return;const first=L.level==null;L.level=want;const t=L.ctx.currentTime;L.out.gain.cancelScheduledValues(t);L.out.gain.setValueAtTime(L.out.gain.value,t);L.out.gain.linearRampToValueAtTime(want,t+(busy?1:first?4:3))},250);
 document.addEventListener('click',e=>{if(!e.target.closest('#gMusic'))return;$('#lobbyBtn').click()});
+{const o=$('#qOpen'),q=$('#qPanel'),close=()=>{q.hidden=true;o.focus()};
+ o.addEventListener('click',()=>{q.hidden=false;$('#qClose').focus()});$('#qClose').addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q.hidden)close()});document.addEventListener('click',e=>{if(!q.hidden&&!e.target.closest('#qPanel,#qOpen'))close()});}
 lobbySync();ctlSync();lobbyStart();
 /* ---- demo quest: a mock record from Legit Smitty's catalog, kept in memory only ---- */
 function demoRpc(fn,a){const D=DEMOQ,A=D.acct;
