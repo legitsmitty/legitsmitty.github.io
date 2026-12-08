@@ -606,7 +606,7 @@ function unreward(key,quiet){
 let SFX=null;
 function sfx(kind){try{
   if(!SFX)SFX=new (window.AudioContext||window.webkitAudioContext)();const c=SFX;if(c.state==='suspended')c.resume();
-  const out=c.createGain();out.gain.value=.07;out.connect(c.destination);let t=c.currentTime+.02;
+  const out=c.createGain();out.gain.value=kind==='up'?.0455:.07;out.connect(c.destination);let t=c.currentTime+.02;
   const note=(f,d,type,at,slide)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,at);if(slide)o.frequency.linearRampToValueAtTime(slide,at+d);
     g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.01);g.gain.setValueAtTime(1,at+d*.8);g.gain.linearRampToValueAtTime(0,at+d);o.connect(g);g.connect(out);o.start(at);o.stop(at+d+.02)};
   if(kind==='up'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,.09,'square',t+i*.09));note(1046.5,.42,'square',t+.38);note(1318.5,.42,'square',t+.38);note(261.63,.42,'triangle',t+.38)}
@@ -1234,7 +1234,7 @@ const PH=[{gate:1,ch:3,name:'THE SONGS COME FIRST',tip:'Finish writing every son
 function phase(){const T=tracks();if(!T.length)return PH[0];const m=Math.min(...T.map(lvlOf));return PH.find(p=>m<p.gate)||PH[5]}
 const LOCKMSG={1:'FINISH WRITING ALL YOUR SONGS FIRST',2:'DEMO EVERY SONG BEFORE YOU START TRACKING',4:'TRACK EVERY SONG BEFORE YOU START MIXING',6:'MIX EVERY SONG BEFORE IT GOES OUT FOR MASTERING',8:''};
 function stageSet(id,l){const s=songs[id];if(!s)return;const was=lvlOf(s);if(l===was)return;
-  if(s.inAlbum&&l>was){const ph=phase();if(l>Math.max(ph.gate,was)){sfx('down');toast(LOCKMSG[ph.gate]||'NOT YET');const lad=document.querySelector('[data-lv="'+CSS.escape(id)+'"][data-k="'+l+'"]');if(lad){lad.classList.remove('nope');void lad.offsetWidth;lad.classList.add('nope')}return}}setLevel(s,l);saveSong(id);
+  if(s.inAlbum&&l>was){const ph=phase();if(l>Math.max(ph.gate,was)){sfx('down');{const need=[1,2,4,6].filter(g=>g<l).pop()||0,word={1:'WRITTEN',2:'DEMOED',4:'TRACKED',6:'MIXED'}[need],left=tracks().filter(x=>lvlOf(x)<need).length;toast(LV[l]+' UNLOCKS ONCE EVERY SONG IS '+word+' ('+left+' TO GO)')}const lad=document.querySelector('[data-lv="'+CSS.escape(id)+'"][data-k="'+l+'"]');if(lad){lad.classList.remove('nope');void lad.offsetWidth;lad.classList.add('nope')}return}}setLevel(s,l);saveSong(id);
   if(l>was){worked();sfx('up');for(let k=was+1;k<=l;k++)reward('stage:'+id+':'+k,LV[l])}
   else{sfx('down');sadFace('BACK TO '+LV[l]+' · TOKENS TAKEN BACK');for(let k=l+1;k<=was;k++)unreward('stage:'+id+':'+k,true)}
   render()}
