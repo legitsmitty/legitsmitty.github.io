@@ -417,7 +417,7 @@ body.playing .game{padding-bottom:90px}
 .stk.sad .stm{animation:sad .8s steps(4)}@keyframes sad{30%{transform:translateY(4px)}60%{transform:translateY(2px) rotate(-4deg)}}
 .sfx{position:fixed;z-index:9999;pointer-events:none;font:14px "Press Start 2P",monospace;animation:sfxUp 1s steps(8) forwards}
 .sfx-heart{color:#ff5a8a;text-shadow:2px 2px 0 #7a0a3c}.sfx-spark{color:#ffd23f}.sfx-fire{font-size:16px}
-.sfx-tear,.sfx-drop{animation-name:sfxDown;color:#5aa0ff}.sfx-drop{font-size:22px}
+.sfx-tear,.sfx-drop{animation-name:sfxDown;color:#5aa0ff;font-size:16px}.sfx-drop{font-size:22px}
 @keyframes sfxUp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
 @keyframes sfxDown{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(calc(var(--dx)/3),40px)}}
 .stk input{width:140px;accent-color:var(--org)}.stv{font:10px "Press Start 2P",monospace;min-width:2.2em;text-align:right}
@@ -501,7 +501,7 @@ function stokeFx(t,v,pv){
   const kind=up?(v>=8?'fire':v>=5?'heart':'spark'):'tear';
   const n=up?(v>=9?7:v>=7?5:3):(v<=2?5:3);
   for(let i=0;i<n;i++){const e=document.createElement('span');e.className='sfx sfx-'+kind;e.setAttribute('aria-hidden','true');
-    e.textContent=kind==='fire'?'🔥':kind==='heart'?'♥':kind==='spark'?'+':kind==='tear'?'💧':'·';
+    e.textContent=kind==='fire'?'🔥':kind==='heart'?'♥':kind==='spark'?'+':(['😭','😭','😢','😟','🙁'][v-1]||'🙁');
     e.style.left=(x+(Math.random()*30-15))+'px';e.style.top=(y-8)+'px';e.style.setProperty('--dx',(Math.random()*40-20)+'px');e.style.animationDelay=(i*45)+'ms';
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
   if(!up&&v<=2){lab.classList.remove('sad');void lab.offsetWidth;lab.classList.add('sad')}
@@ -1751,12 +1751,50 @@ function showQuote(i){qi=(i+SAYINGS.length)%SAYINGS.length;const[k,t,w]=SAYINGS[
 function attract(){
   showQuote(Math.floor(Math.random()*SAYINGS.length));
   if(!reduce)qT=setInterval(()=>{if(!$('#titleScr').hidden)showQuote(qi+1)},6000);
-  const c=$('#starsBg'),g=c.getContext('2d');let st=[];
-  const size=()=>{c.width=Math.ceil(innerWidth/4);c.height=Math.ceil(innerHeight/4);st=Array.from({length:110},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.5+.3])};
+  flyover();
+}
+/* title backdrop: a pixel voxel flyover circling a mountain island at dusk */
+function flyover(){
+  const c=$('#starsBg'),g=c.getContext('2d'),N=512,M=N-1,H=new Uint8Array(N*N),C=new Uint32Array(N*N);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const lat=(sz)=>{const a=new Float32Array(sz*sz);for(let k=0;k<a.length;k++)a[k]=rnd();return a};
+  const oct=[[8,.5],[16,.25],[32,.14],[64,.07],[128,.04]].map(([sz,amp])=>({sz,amp,a:lat(sz)}));
+  const sm=t=>t*t*(3-2*t);
+  const noise=(x,y)=>{let v=0;for(const o of oct){const fx=x/N*o.sz,fy=y/N*o.sz,x0=Math.floor(fx),y0=Math.floor(fy),tx=sm(fx-x0),ty=sm(fy-y0),A=o.a,S=o.sz,
+    q=(i,j)=>A[((j%S+S)%S)*S+((i%S+S)%S)];v+=o.amp*((q(x0,y0)*(1-tx)+q(x0+1,y0)*tx)*(1-ty)+(q(x0,y0+1)*(1-tx)+q(x0+1,y0+1)*tx)*ty)}return v};
+  const hx=h=>{const n=parseInt(h.slice(1),16);return 0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16)};
+  const WL=40,PAL={deep:hx('#0b1830'),water:hx('#13284f'),foam:hx('#2a4a80'),sand:hx('#6a6150'),grass:hx('#2f5a28'),grass2:hx('#22451f'),forest:hx('#173a1b'),rock:hx('#5a5660'),rock2:hx('#45424c'),snow:hx('#e8e6f0'),snow2:hx('#b9b7c8')};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=(x-N/2)/(N*.38),dy=(y-N/2)/(N*.38),d=Math.hypot(dx,dy);
+    let n=noise(x,y),m=Math.max(0,1-d*d);const ridge=1-Math.abs(noise(x*1.7+90,y*1.7+40)*2-1);
+    let h=WL-12+m*18+m*Math.pow(n,1.5)*150+Math.pow(ridge,3)*80*m*m;h=Math.max(0,Math.min(250,h));H[y*N+x]=h|0}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const h=H[y*N+x],sl=h-H[((y-1)&M)*N+((x-1)&M)],r=rnd();let col;
+    if(h<=WL)col=h<WL-10?PAL.deep:PAL.water;else if(h<WL+4)col=PAL.sand;else if(h<WL+45)col=r<.4?PAL.grass2:r<.7?PAL.forest:PAL.grass;else if(h<WL+75)col=r<.55?PAL.forest:PAL.grass2;else if(h<WL+135)col=r<.15?PAL.forest:PAL.rock2;else col=PAL.snow2;
+    const lit=Math.max(.55,Math.min(1.25,1+sl*.06));if(h>WL)col=0xff000000|(Math.min(255,((col>>16)&255)*lit)<<16)|(Math.min(255,((col>>8)&255)*lit)<<8)|Math.min(255,(col&255)*lit);
+    C[y*N+x]=col}
+  for(let k=0;k<N*N;k++)if(H[k]<WL)H[k]=WL;
+  let img,buf,W=0,Hs=0,stars=[];
+  const size=()=>{W=c.width=Math.ceil(innerWidth/4);Hs=c.height=Math.ceil(innerHeight/4);img=g.createImageData(W,Hs);buf=new Uint32Array(img.data.buffer);stars=Array.from({length:70},()=>[Math.random()*W|0,Math.random()*Hs*.45|0,Math.random()])};
   size();addEventListener('resize',size);
-  const tick=()=>{if($('#titleScr').hidden)return;g.fillStyle='#05030c';g.fillRect(0,0,c.width,c.height);
-    st.forEach(s=>{s[0]-=s[2]*.35;if(s[0]<0){s[0]=c.width;s[1]=Math.random()*c.height}g.fillStyle=s[2]>1.4?'#ffd23f':s[2]>.9?'#e9d5ff':'#5b2fb8';g.fillRect(s[0]|0,s[1]|0,s[2]>1.2?2:1,1)});
-    if(!reduce)requestAnimationFrame(tick)};tick();
+  const sky=[hx('#05030c'),hx('#120728'),hx('#2a1452'),hx('#4a1f5a'),hx('#7a2e5a'),hx('#b8505a')],fogC=[122,46,90];
+  const mix=(col,t)=>{const r=col&255,gg=(col>>8)&255,b=(col>>16)&255;return 0xff000000|(Math.round(b+(fogC[2]-b)*t)<<16)|(Math.round(gg+(fogC[1]-gg)*t)<<8)|Math.round(r+(fogC[0]-r)*t)};
+  let t0=performance.now(),last=0;
+  const frame=(now)=>{if($('#titleScr').hidden){requestAnimationFrame(frame);return}
+    if(!reduce)requestAnimationFrame(frame);if(now-last<50&&!reduce)return;last=now;
+    const tt=(now-t0)/1000,ang=tt*.04,R=N*.62,px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
+    const lx=N/2+Math.cos(ang+.5)*R*.3-px,ly=N/2+Math.sin(ang+.5)*R*.3-py,phi=Math.atan2(-lx,-ly),sp=Math.sin(phi),cp=Math.cos(phi);
+    const camH=260+Math.sin(tt*.3)*15,hor=Hs*.3,scale=Hs*.75;
+    const band=Math.ceil(hor/sky.length);for(let y=0;y<Hs;y++){const col=sky[Math.min(sky.length-1,Math.floor(y/band))];buf.fill(col,y*W,y*W+W)}
+    stars.forEach(([x,y,b])=>{if(y<hor*.8)buf[y*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
+    const yb=new Int32Array(W).fill(Hs);let z=1,dz=1;const far=700,shimmer=Math.floor(tt*2)%2;
+    while(z<far){const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.85,Math.max(0,(z-300)/(far-300)));
+      let x=plx,y=ply;for(let i=0;i<W;i++){const mx=x|0,my=y|0;let h,col;
+        if(mx<0||my<0||mx>=N||my>=N){h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}else{const k=my*N+mx;h=H[k];col=C[k];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
+        let sy=((camH-h)*inv+hor)|0;if(sy<0)sy=0;
+        if(sy<yb[i]){const cc=fog?mix(col,fog):col;for(let yy=sy;yy<yb[i];yy++)buf[yy*W+i]=cc;yb[i]=sy}
+        x+=dx;y+=dy}
+      z+=dz;dz*=1.012}
+    g.putImageData(img,0,0)};
+  requestAnimationFrame(frame);
 }
 let mode='in';
 function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#mIn').className='b'+(up?' alt':'');$('#mUp').className='b'+(up?'':' alt');$('#lMail').hidden=!up;$('#lMailL').hidden=!up;$('#lUserL').textContent=up?'PLAYER NAME (3-14 LETTERS)':'PLAYER NAME OR EMAIL';$('#loginH').textContent=up?'NEW GAME':'INSERT COIN';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'START NEW GAME':'CONTINUE';$('#lErr').textContent=''}
