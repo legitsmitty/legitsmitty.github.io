@@ -173,6 +173,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="arena">ARENA</button>
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
+    <button class="b alt" type="button" id="shareBtn">SHARE</button>
     <button class="b ghost" type="button" id="logout">LOG OUT</button>
   </nav>
 
@@ -316,7 +317,7 @@ body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #ti
 #wizArt{width:180px;height:252px;image-rendering:pixelated;filter:drop-shadow(0 0 18px #6d3fd888);animation:wzBob 3s steps(4) infinite}
 #wizScene.ask #wizArt{width:120px;height:168px}
 @keyframes wzBob{50%{transform:translateY(-6px)}}
-#wizSay{margin:0;min-height:3.2em;font:clamp(12px,2.2vw,18px)/1.9 "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000}#wizScene.ask #wizSay{font:24px/1.25 "VT323",monospace;color:#fff;min-height:4em}
+#wizSay{white-space:pre-line;margin:0;min-height:3.2em;font:clamp(12px,2.2vw,18px)/1.9 "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000}#wizScene.ask #wizSay{font:24px/1.25 "VT323",monospace;color:#fff;min-height:4em}
 #wizScene .wzName{margin:-6px 0 0;font:10px "Press Start 2P",monospace;color:var(--gold);letter-spacing:3px}
 #wizScene .wzB{justify-content:center;gap:10px}
 #wizHead{position:fixed;top:6px;right:82px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;padding:0;background:#2a1452;box-shadow:inset -3px -3px 0 #120728,0 0 0 3px #1a1420;display:grid;place-items:center}
@@ -335,6 +336,21 @@ body.globe #wizHead{display:none}
 .wave.nowave .wt{align-items:center}.wave .vup{font-size:8px;padding:6px 8px;cursor:pointer;flex:none}
 .gnotes{font-size:20px!important;min-height:0}
 .gtw{justify-content:space-between;align-items:center;margin-top:8px;gap:10px}.gtw .b{font-size:10px;padding:10px 14px}
+#shareQ{position:fixed;inset:0;z-index:400;background:#05030ccc;display:grid;place-items:center;padding:16px}
+#shareQ .shIn{background:var(--pan);box-shadow:inset 0 0 0 3px var(--gold),0 0 0 4px #05030c,0 16px 40px #000;padding:20px 22px;text-align:center;max-width:460px;width:100%}
+#shareMsg:empty{display:none}#shareQt{font:12px/1.6 "Press Start 2P",monospace;color:var(--gold);margin:0 0 10px}#shareQ .mut{font-size:18px;line-height:1.2;margin:0 0 10px}#shareU{width:100%;font-size:17px!important}
+body.shareMode #lobbyBar,body.shareMode #wizHead,body.shareMode #globeBtn,body.shareMode #snDeck{display:none!important}
+#shareScr{max-width:860px;margin:0 auto;padding:16px 12px 120px;display:grid;gap:14px}
+.shHead{display:flex;gap:16px;align-items:center;padding:16px}.shHead canvas{width:64px;height:96px;image-rendering:pixelated;flex:none}
+.shHead h1{margin:6px 0;font:clamp(18px,4vw,30px)/1.3 "Press Start 2P",monospace;color:var(--gold);text-shadow:3px 3px 0 #000;word-break:break-word}.shHead .mut{margin:0;font-size:20px}
+.shProg{padding:14px}.shProg .bar{margin:8px 0 12px}
+.shStops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.shStops li{background:#120728;box-shadow:inset 0 0 0 2px var(--dim);padding:8px 4px;text-align:center;display:grid;gap:4px}.shStops b{font:8px "Press Start 2P",monospace;color:#a89cc8}.shStops span{font:16px "VT323",monospace;color:var(--mut);min-height:16px}
+.shStops li.done{box-shadow:inset 0 0 0 2px var(--grn)}.shStops li.done b,.shStops li.done span{color:var(--grn)}.shStops li.cur{box-shadow:inset 0 0 0 3px var(--gold)}.shStops li.cur b,.shStops li.cur span{color:var(--gold)}
+@media(max-width:600px){.shStops{grid-template-columns:repeat(3,1fr)}.shList .nm{white-space:normal;overflow:visible}}
+.shList{padding:14px}.shList .lst li{gap:10px}.shSt{font-size:7px!important;color:var(--mut)}.shDur{font-size:18px;flex:none}
+.shFoot{text-align:center;margin:6px 0}.shFoot a{font:9px "Press Start 2P",monospace;color:var(--gold)}
+.shErr{padding:24px;text-align:center;margin-top:20vh}.shErr h1{font:18px "Press Start 2P",monospace;color:var(--gold)}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
 .wave{margin:12px 4px 4px;background:#07030f;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 3px #05030c;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
@@ -566,6 +582,7 @@ body.playing .game{padding-bottom:90px}
 <script>
 {
 /* ---------- basics ---------- */
+const SHARE=(()=>{try{const v=new URLSearchParams(location.search).get("share");return v&&/^[a-f0-9]{16}$/.test(v)?v:null}catch(e){return null}})();
 const SB_URL="https://xrodirstkmajihdfjmoe.supabase.co",SB_KEY="sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC",TOKEN="smittyToken";
 const C=window.SmittyCloset;
 const $=s=>document.querySelector(s);
@@ -1154,7 +1171,7 @@ function pickerHTML(){
     '<ol class="lst">'+R.map((s,i)=>row(s,i,true)).join('')+'</ol>';
 }
 /* 1v1 audio snippets: 20 seconds from about a third of the way in */
-const SN={id:null,src:null,g:null,busy:null};
+const SN={id:null,src:null,g:null,busy:null};let snipDone=null;
 const makingFlac=id=>{const st=typeof wz!=='undefined'&&wz&&wz.stat[id];return !!st&&st.k!=='done'&&st.k!=='bad'};
 function snipBtn(id,full){const s=songs[id],v=s&&curVer(s),a=' data-pbid="'+esc(id)+'"'+(full?' data-full="1"':'');
   if(!v&&makingFlac(id))return full?'<span class="snip sm busy"'+a+' role="img" aria-label="Making the FLAC for '+esc(s.title)+'"><i></i><i></i><i></i></span>':'<span class="snip off busy"'+a+'><i></i><i></i><i></i> MAKING FLAC</span>';
@@ -1214,7 +1231,7 @@ function snStart(at,len,fade){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+fade);
   if(rl>2){g.gain.setValueAtTime(.9,t+rl-(len<b.duration-at-.1?1.2:.05));g.gain.linearRampToValueAtTime(0,t+rl)}
   src.start(t,at,len);SN.src=src;SN.g=g;SN.at=at;SN.t0=t;SN.end=at+len;
-  src.onended=()=>{if(SN.src===src){SN.src=null;SN.pos=SN.end>=b.duration-.1?0:SN.end;markSnip();snDraw()}};
+  src.onended=()=>{if(SN.src===src){const fin=SN.end>=b.duration-.1,id=SN.id;SN.src=null;SN.pos=fin?0:SN.end;markSnip();snDraw();if(fin&&snipDone)setTimeout(()=>snipDone(id),60)}};
 }
 function snKill(){if(SN.N&&P.ctx){applyPrm(SN.N,P.ctx,false,false,SN.fx);SN.gate.gain.setTargetAtTime(0,P.ctx.currentTime+.08,.05)}if(SN.src){const g=SN.g,src=SN.src,c=P.ctx;SN.src=null;try{g.gain.setTargetAtTime(0,c.currentTime,.03);setTimeout(()=>{try{src.stop()}catch(e){}},120)}catch(e){}}}
 function snPause(){if(!SN.src)return;SN.pos=snPos();snKill();markSnip();snDraw()}
@@ -1387,9 +1404,9 @@ const WIZ_ART=[
 '...hhhhhhhhhhhhhh...',
 '....AFFFFFFFFFFA....',
 '....AFEEFFFFEEFg....',
-'....gFFFFFnFFFFA....',
-'....ABFFFFFFFFBA....',
-'....BgBFFFFFFBgB....',
+'....gmFFFFnFFFmA....',
+'....ABmmmmmmmmBA....',
+'....BmBFFFFFFBmB....',
 '...RBBBgBbbBBgBBR...',
 '..RRBgBBBBBBBBBBRR..',
 '.RRRbBBBgBBBBgBbRRR.',
@@ -1400,22 +1417,22 @@ const WIZ_ART=[
 '.RRRRRRRBgBBRRRRRRR.',
 '.RRRRRRRRbbRRRRRRRR.',
 '.RRRRRRRRRRRRRRRRRR.'];
-const WIZ_COL={H:'#6d3fd8',h:'#3b1d73',S:'#ffd23f',F:'#f2c79a',E:'#1a1420',n:'#c99a72',A:'#6b4a2e',B:'#7a5634',b:'#4e3420',g:'#a7a6b0',R:'#2a1452'};
+const WIZ_COL={H:'#6d3fd8',h:'#3b1d73',S:'#ffd23f',F:'#f2c79a',E:'#1a1420',n:'#c99a72',A:'#6b4a2e',m:'#2a180c',B:'#7a5634',b:'#4e3420',g:'#a7a6b0',R:'#2a1452'};
 function drawWiz8(cv,rows){const g=cv.getContext('2d');cv.width=20;cv.height=rows;g.clearRect(0,0,20,rows);
   WIZ_ART.slice(0,rows).forEach((r,y)=>[...r].forEach((ch,x)=>{if(WIZ_COL[ch]){g.fillStyle=WIZ_COL[ch];g.fillRect(x,y,1,1)}}))}
-const WIZ_BOOK=['Finish writing your songs before you get deep into recording. It is a lot easier to plan a record when you know what is on it.',
- 'Pretend a label is waiting on you. Give yourself a real date and treat it like somebody is counting on it.',
- 'The keeper is probably in the first handful of takes. After that you are probably just thinking too hard.',
+const WIZ_BOOK=['Finish your songs before you start recording them. It is a lot easier to steer when you know where you are headed.',
+ 'Pretend a label is waiting on you. Give yourself a real deadline.',
+ 'The keeper is probably in the first handful of takes. After that you are probably overthinking it.',
  'Throw paint first, then cut the fat. Get every idea down, then take away what the song does not need.',
  'A record is never finished, only abandoned. Pick a point where it is good and let it go.',
  'Step away from a mix for a week. Your ears come back honest.',
  'Record it yourself, and spend the money on mixing and mastering if you can.',
- 'Keep a roster of folks you like working with. A good collaborator saves you weeks.',
+ 'Keep a roster of folks you like working with. A good collaborator will save you much time.',
  'Keep the record under wraps until you are ready to roll it out. It lands harder that way.',
- 'Take the mix out to the car and write down what bugs you. Then fix only that.',
+ 'Take the mix out to the car and write down what bugs you. Then fix that.',
  'Keep writing while you record. Some of the best songs show up when you are busy with others.'];
 function wizAdvice(){const out=[],T=tracks(),ph=phase();
-  if(ph&&ph.tip)out.push('Where you are right now: '+ph.name.toLowerCase()+'. '+ph.tip);
+  if(ph&&ph.tip)out.push('Where are you right now?<br>'+ph.name+'. '+ph.tip);
   const B=behindList();if(B.length)out.push(B.length+' song'+(B.length>1?'s are':' is')+' running behind. '+esc(B[0].s.title)+' is still at '+LV[B[0].at].toLowerCase()+'. I would start there.');
   const st=topStoked();if(st&&songs[st])out.push('You are most stoked on '+esc(songs[st].title)+'. Ride that feeling and give it some time today.');
   const open=T.map(s=>(s.tasks||[]).filter(t=>!t.done).map(t=>({s,t}))).flat();if(open.length){const o=open[Math.floor(Math.random()*open.length)];out.push('A task is waiting on '+esc(o.s.title)+': '+esc(o.t.text))}
@@ -1425,7 +1442,7 @@ function wizAdvice(){const out=[],T=tracks(),ph=phase();
 let wizPool=[],wizLast='';
 function wizNext(){if(!wizPool.length){wizPool=wizAdvice().sort(()=>Math.random()-.5);const ctx=wizAdvice().slice(0,2);wizPool=ctx.concat(wizPool.filter(x=>!ctx.includes(x)))}let t=wizPool.shift();if(t===wizLast&&wizPool.length)t=wizPool.shift();wizLast=t;return t}
 function wizType(el,text,done){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){el.innerHTML=text;if(done)done();return}
-  const plain=text.replace(/<[^>]+>/g,'');let i=0;el.textContent='';clearInterval(el._t);el._t=setInterval(()=>{i++;el.textContent=plain.slice(0,i);if(i>=plain.length){clearInterval(el._t);el.innerHTML=text;if(done)done()}},28)}
+  const plain=text.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'');let i=0;el.textContent='';clearInterval(el._t);el._t=setInterval(()=>{i++;el.textContent=plain.slice(0,i);if(i>=plain.length){clearInterval(el._t);el.innerHTML=text;if(done)done()}},28)}
 function wizScene(bless){if($('#wizScene'))return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="wizScene" class="'+(bless?'bless':'ask')+'" role="dialog" aria-modal="true" aria-labelledby="wizSay"><div class="wzIn"><canvas id="wizArt" aria-hidden="true"></canvas><p class="wzName">SMIZZARD</p><p id="wizSay" aria-live="polite"></p><div class="row wzB" hidden></div></div></div>');
   const S=$('#wizScene'),say=$('#wizSay'),B=S.querySelector('.wzB');drawWiz8($('#wizArt'),WIZ_ART.length);
@@ -1463,6 +1480,42 @@ function verSel(s,cls){const a=s&&s.audio||[];if(a.length<2)return a.length===1?
 document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-vsel]');if(!el)return;const s=songs[el.dataset.vsel];if(!s)return;
   s.play=el.value;saveSong(s.id);if(SN.id===s.id)stopSnip();if(P.id===s.id)loadTrack(s.id,P.playing);toast('NOW PLAYING '+el.options[el.selectedIndex].text.split(' ·')[0]+' OF '+s.title.toUpperCase());
   if(typeof waveMount==='function'&&document.querySelector('.wave[data-wv]'))waveMount(s);refreshPanel(true);const n=document.getElementById(el.id);if(n)n.focus()});
+
+/* ---------- share links: a public page with your progress and your album, played with your tape deck settings ---------- */
+const shareURL=slug=>location.origin+location.pathname+'?share='+slug;
+function shareAsk(){if(DEMOQ){toast('SHARING IS OFF IN THE DEMO');return}shareClose();
+  document.body.insertAdjacentHTML('beforeend','<div id="shareQ" role="dialog" aria-modal="true" aria-labelledby="shareQt"><div class="buyIn shIn"><p id="shareQt">SHARE YOUR RECORD</p><div id="shareB"><p class="mut">Checking...</p></div><button type="button" class="b ghost" id="shareX" style="margin-top:12px">CLOSE</button></div></div>');
+  rpc('aq_share_status',{p_token:token()}).then(shareDraw).catch(e=>{$('#shareB').innerHTML='<p class="err">'+esc(String(e.message).toUpperCase())+'</p>'})}
+function shareDraw(slug){const b=$('#shareB');if(!b)return;
+  if(!slug){b.innerHTML='<p class="mut">Make a link anyone can open. Friends see how far along the record is and can listen to the current version of every song on the tracklist, played through your tape deck settings.</p><p class="mut" style="color:var(--mut)">Lyrics, notes, tasks and mood board pictures stay private. You can turn the link off any time.</p><button type="button" class="b grn" id="shareOn">MAKE A LINK</button>';$('#shareOn').focus();return}
+  const u=shareURL(slug);b.innerHTML='<p class="mut">Anyone with this link can see your progress and hear your album.</p><label class="sr" for="shareU">Share link</label><input id="shareU" type="text" readonly value="'+esc(u)+'"><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button type="button" class="b grn" id="shareCopy">COPY LINK</button><a class="b alt" href="'+esc(u)+'" target="_blank" rel="noopener">OPEN IT</a><button type="button" class="b ghost" id="shareOff">TURN THE LINK OFF</button></div><p class="err ok" id="shareMsg" aria-live="polite"></p>';$('#shareCopy').focus()}
+function shareClose(){const q=$('#shareQ');if(q)q.remove()}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#shareBtn')){shareAsk();return}if(!$('#shareQ'))return;
+  if(t.closest('#shareX')||t.id==='shareQ'){shareClose();$('#shareBtn').focus();return}
+  if(t.closest('#shareOn')){t.disabled=true;rpc('aq_share_start',{p_token:token()}).then(shareDraw).catch(er=>toast(String(er.message).toUpperCase()));return}
+  if(t.closest('#shareOff')){rpc('aq_share_stop',{p_token:token()}).then(()=>{shareDraw(null);toast('SHARE LINK TURNED OFF')}).catch(er=>toast(String(er.message).toUpperCase()));return}
+  if(t.closest('#shareCopy')){const i=$('#shareU');i.select();const done=()=>{$('#shareMsg').textContent='COPIED. SEND IT TO A FRIEND.'};
+    if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(done,()=>{try{document.execCommand('copy');done()}catch(_){}});else{try{document.execCommand('copy');done()}catch(_){}}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#shareQ')){e.stopPropagation();shareClose()}},true);
+function shareView(slug){document.body.classList.add('shareMode');$('#titleScr').hidden=true;
+  document.body.insertAdjacentHTML('beforeend','<main id="shareScr" aria-live="polite"><p class="mut" style="text-align:center;margin-top:30vh">LOADING THE RECORD...</p></main>');
+  rpcNet('aq_share_get',{p_slug:slug}).then(j=>{
+    album={...newAlbum(),...(j.album||{})};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;
+    songs={};(j.songs||[]).forEach((x,i)=>{songs[x.id]={...x,order:x.order??i,inAlbum:true,saved:true,tasks:[],notes:{}}});
+    const T=tracks(),st=stats(),rel=parse(album.release),dl=rel?dayDiff(today(),rel):null,S=homeState(),withA=T.filter(x=>curVer(x));
+    document.title=(album.title||'Untitled record')+' by '+(j.artist||'someone')+' · Album Quest';
+    $('#shareScr').innerHTML='<header class="shHead box"><canvas id="shMe" width="32" height="48" aria-hidden="true"></canvas><div><p class="lbl">A RECORD IN PROGRESS BY '+esc(String(j.artist||'').toUpperCase())+'</p><h1>'+esc(album.title||'UNTITLED RECORD')+'</h1><p class="mut">'+(rel?(dl>0?'Out '+fmt(rel)+' · '+dl+' days to go':dl===0?'Out today':'Out since '+fmt(rel)):'No release date yet')+'</p></div></header>'+
+      '<section class="box shProg"><div class="row" style="justify-content:space-between"><span class="lbl">RECORD '+st.pct+'% DONE</span><span class="lbl">'+T.length+' SONG'+(T.length===1?'':'S')+'</span></div><div class="bar g" aria-hidden="true"><i style="width:'+st.pct+'%"></i></div>'+
+      '<ol class="shStops">'+S.map(x=>'<li class="'+(x.done?'done':x.cur?'cur':'')+'"><b>'+x.st.lab+'</b><span>'+(x.done?'✓ DONE':x.cur?'HERE NOW':'')+'</span></li>').join('')+'</ol></section>'+
+      '<section class="box shList"><div class="row" style="justify-content:space-between;align-items:center"><h2 class="lbl" style="color:var(--gold);margin:0">THE TRACKLIST</h2>'+(withA.length?'<button type="button" class="b grn" id="shAll">▶ PLAY THE ALBUM</button>':'')+'</div>'+
+      '<ol class="lst">'+(T.length?T.map((x,i)=>{const v=curVer(x),l=lvlOf(x);return '<li><span class="n">'+(i+1)+'</span>'+playBtn(x.id)+'<span class="nm">'+(x.lead?'★ ':'')+esc(x.title)+'</span>'+pbar(x)+'<span class="mut shDur">'+(v?mmss(v.dur):'--')+'</span></li>'}).join(''):'<li class="mut">No songs on the tracklist yet.</li>')+'</ol>'+
+      '<p class="mut" style="font-size:17px;margin:10px 0 0">'+(withA.length?'Each song plays its current version, through the tape deck settings '+esc(j.artist||'the artist')+' picked.':'No audio yet. Check back soon.')+'</p></section>'+
+      '<p class="shFoot"><a href="./">MAKE YOUR OWN RECORD WITH ALBUM QUEST</a></p>';
+    try{C.render($('#shMe'),j.outfit||C.DEFAULT,1)}catch(e){}
+  }).catch(e=>{$('#shareScr').innerHTML='<div class="box shErr"><h1>HMM.</h1><p>'+esc(String(e.message||'That share link does not work.'))+'</p><p class="shFoot"><a href="./">GO TO ALBUM QUEST</a></p></div>'})}
+document.addEventListener('click',e=>{if(!e.target.closest('#shAll'))return;const L=tracks().filter(x=>curVer(x));if(!L.length)return;
+  snipDone=id=>{const i=L.findIndex(x=>x.id===id);if(i>=0&&i<L.length-1)snip(L[i+1].id,true);else snipDone=null};snip(L[0].id,true)});
 /* ---------- song page (progress tracker) ---------- */
 let songTab='gen',moodImgs={},moodLoading=null;
 function songNav(){const T=tracks();const s=songs[openSong];return s&&s.inAlbum&&T.length?T:list().slice().sort((a,b)=>(a.created||0)-(b.created||0))}
@@ -2356,7 +2409,7 @@ $('#loginF').addEventListener('submit',e=>{
 /* ---- lobby music: tries to start right away (browsers may wait for a first tap), fades in from the middle of the track,
         and loops forever with a long crossfade so there is never a hard cut ---- */
 const LDEF={...PRM_DEF};let LPRM={...LDEF};try{Object.assign(LPRM,JSON.parse(localStorage.getItem('aqLobbyFx')||'{}'))}catch(e){}
-const LOBBY={on:true,ctx:null,buf:null,master:null,N:null,live:false,timers:[],srcs:[],cur:null};try{LOBBY.on=localStorage.getItem('aqLobby')!=='off'}catch(e){}
+const LOBBY={on:true,ctx:null,buf:null,master:null,N:null,live:false,timers:[],srcs:[],cur:null};if(SHARE)LOBBY.on=false;else try{LOBBY.on=localStorage.getItem('aqLobby')!=='off'}catch(e){}
 const XF=8,lrate=()=>1+LPRM.pitch/100;
 function lobbySync(){const b=$('#lobbyBtn');if(b){b.textContent=LOBBY.on?'♪ MUSIC ON':'♪ MUSIC OFF';b.setAttribute('aria-pressed',LOBBY.on)}const g=$('#gMusic');if(g){g.textContent=LOBBY.on?'♪ ON':'♪ OFF';g.setAttribute('aria-pressed',LOBBY.on)}}
 function lobbyVoice(when,offset,fadeIn){const L=LOBBY,c=L.ctx,b=L.buf,r=lrate(),src=c.createBufferSource(),g=c.createGain();src.buffer=b;src.playbackRate.value=r;
@@ -2427,6 +2480,7 @@ function startDemo(){
 document.addEventListener('click',e=>{if(e.target.closest('#demoBtn'))startDemo();else if(e.target.closest('#demoX'))location.reload()});
 $('#pressStart').addEventListener('click',()=>{fxFold(true);if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
 function boot(){
+  if(SHARE){shareView(SHARE);return}
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
   if(!token()){$('#loading').hidden=true;$('#loginF').hidden=false;try{setMode(localStorage.getItem('smittyUser')||localStorage.getItem('smittySeen')?'in':'up')}catch(x){setMode('up')}return}
   rpc('aq_load',{p_token:token()}).then(j=>{

@@ -246,3 +246,64 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to anon, authenticated', f);
   end loop;
 end $$;
+
+-- Share links: a public, read-only view of a record (progress plus the current version of each song with its tape deck effects).
+-- Off until the player turns it on. Lyrics, notes, tasks and pictures are never included.
+create table if not exists public.aq_shares (
+  slug text primary key,
+  account_id bigint not null unique references public.accounts(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.aq_shares enable row level security;
+revoke all on public.aq_shares from anon, authenticated;
+
+create or replace function public.aq_share_status(p_token text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  return (select slug from aq_shares where account_id = a.id);
+end $$;
+
+create or replace function public.aq_share_start(p_token text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); s text;
+begin
+  select slug into s from aq_shares where account_id = a.id;
+  if s is null then
+    s := substr(replace(gen_random_uuid()::text, '-', ''), 1, 16);
+    insert into aq_shares(slug, account_id) values (s, a.id);
+  end if;
+  return s;
+end $$;
+
+create or replace function public.aq_share_stop(p_token text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  delete from aq_shares where account_id = a.id;
+end $$;
+
+create or replace function public.aq_share_get(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare aid bigint; al jsonb;
+begin
+  if p_slug !~ '^[a-f0-9]{16}$' then raise exception 'That share link does not work'; end if;
+  select account_id into aid from aq_shares where slug = p_slug;
+  if aid is null then raise exception 'That share link is turned off'; end if;
+  select data into al from aq_albums where account_id = aid;
+  return jsonb_build_object(
+    'artist', (select username from accounts where id = aid),
+    'outfit', (select outfit from accounts where id = aid),
+    'album', jsonb_build_object('title', al->'title', 'release', al->'release', 'sched', al->'sched'),
+    'songs', coalesce((select jsonb_agg(jsonb_build_object(
+        'id', id, 'title', data->'title', 'order', data->'order', 'lead', data->'lead', 'inAlbum', true,
+        'lv', data->'lv', 'lvv', data->'lvv', 'p', data->'p', 'fx', data->'fx',
+        'audio', coalesce((select jsonb_build_array(v - 'name') from jsonb_array_elements(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) v
+                           where v->>'path' = data->>'play' limit 1),
+                          case when jsonb_array_length(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) > 0
+                               then jsonb_build_array((data->'audio'->-1) - 'name') else '[]'::jsonb end)
+      ) order by (data->>'order')::numeric nulls last)
+      from aq_songs where account_id = aid and (data->>'inAlbum')::boolean is true), '[]'::jsonb)
+  );
+end $$;
+grant execute on function public.aq_share_get(text) to anon, authenticated;
