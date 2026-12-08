@@ -346,6 +346,7 @@ function say(m, t){ msg = m; msgT = t || 2; }
 function add(p){ score += p * mult; }
 function newBall(){ gob.st = "open"; gob.cool = 0; ball = {x:149.5, y:259, vx:0, vy:0}; gate.off = true; saved = false; plunge = 0; slingStreak = 0; slowT = 0; }
 function start(){
+  try { if (parent !== window && parent.smittyLobby) parent.smittyLobby.pause(); } catch(e){}   // like Album Quest: the lobby music fades out when the game starts
   if (overlayOpen()) return;
   score = 0; balls = 3; mult = 1; lanes.forEach(function(l){ l.on = false; }); targets.forEach(function(t){ t.on = false; });
   fires = []; bumpers.forEach(function(b){ if (b.kind === "bottle") freshBottle(b); });
