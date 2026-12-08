@@ -378,6 +378,7 @@ body.shareMode #moveQ,body.shareMode #hTip{display:none}
 .shList .lst li{flex-wrap:wrap}.shCbtn{flex:none;font-size:9px;padding:6px 8px}.shcf input{background:#fff8e1!important;color:#1a1420!important}.shCwrap{flex-basis:100%;padding:8px 0 4px 3em}.shcl{margin:0 0 8px}
 .shcf{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr) auto;gap:6px;align-items:start}.shcf input,.shcf textarea{font-size:18px!important}.shcf .err{grid-column:1/-1;margin:0}
 @media(max-width:600px){.shcf{grid-template-columns:1fr}.shCwrap{padding-left:0}}
+.backB{font-size:9px;padding:8px 12px;margin:0 0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
 .wave{margin:12px 4px 4px;background:#07030f;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 3px #05030c;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
@@ -1261,7 +1262,8 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 /* ---------- panels ---------- */
 let curPanel=null,lastFocus=null;
 const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK'};
-function openPanel(p,arg){if(!acct)return;if($('#ov').hidden)lastFocus=document.activeElement;curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
+let panBack=null;
+function openPanel(p,arg){if(!acct)return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
 function closePanel(){mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
@@ -1681,6 +1683,7 @@ function loadComments(force){if(!acct||DEMOQ||SHARE)return;if(!force&&Date.now()
   rpc('aq_comments_mine',{p_token:token()}).then(list=>{const n={};(list||[]).forEach(c=>{(n[c.song]=n[c.song]||[]).push({...c,t:c.t==null?null:+c.t})});const before=JSON.stringify(GC);GC=n;if(JSON.stringify(GC)!==before&&curPanel==='song')refreshPanel(true)}).catch(()=>{})}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-gcdel]');if(!d)return;const id=+d.dataset.gcdel;
   rpc('aq_comment_delete',{p_token:token(),p_id:id}).then(()=>{Object.keys(GC).forEach(k=>GC[k]=GC[k].filter(c=>c.id!==id));refreshPanel(true);toast('COMMENT DELETED')}).catch(er=>toast(String(er.message).toUpperCase()))});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-pback]'))return;const k=panBack;panBack=null;if(k&&k.p==='song'&&songs[k.arg])openPanel('song',k.arg);else openPanel(k&&k.p&&k.p!=='tape'?k.p:'songs',k&&k.arg)});
 /* listen on the tape deck from the song page or the songs list */
 async function deckOpen(id){if(SN.id===id&&SN.buf){toDeck();return}openPanel('tape');await loadTrack(id,true)}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-deck]');if(!d)return;deckOpen(d.dataset.deck)});
@@ -2368,7 +2371,8 @@ setInterval(()=>{if(P.playing)drawDeck()},250);
 function pTape(b){
   const L=(tracks().length?tracks():list().slice().sort((x,y)=>(x.created||0)-(y.created||0)));
   const withA=L.filter(s=>curVer(s)),tot=withA.reduce((n,s)=>n+((curVer(s)||{}).dur||0),0);
-  b.innerHTML='<div class="porta">'+
+  const bk=panBack&&panBack.p==='song'&&songs[panBack.arg]?'◀ BACK TO '+esc(songs[panBack.arg].title.toUpperCase()):'◀ BACK TO SONGS';
+  b.innerHTML='<button type="button" class="b ghost backB" data-pback="1">'+bk+'</button><div class="porta">'+
    '<div class="pbrand"><span class="pmk">LEGIT SMITTY</span><span class="pmd">PORTA-QUEST 424</span><span class="pmut">4 TRACK CASSETTE ALBUM MAKER</span></div>'+
    '<div class="pgrid">'+
     '<div class="psec eq'+(PRM.eqm==='graphic'?' gmode':'')+'"><div class="ph eqh">EQ<span class="eqsw" role="radiogroup" aria-label="EQ type"><button type="button" class="eqb" data-eqm="knob" role="radio" aria-checked="'+(PRM.eqm!=='graphic')+'">KNOBS</button><button type="button" class="eqb" data-eqm="graphic" role="radio" aria-checked="'+(PRM.eqm==='graphic')+'">GRAPHIC</button></span></div><div class="krow">'+knob('lo','cream')+knob('mid','cream')+knob('midf','cream')+knob('hi','cream')+'</div><div class="geq">'+GEQ_F.map((f,i)=>fader('g'+i)).join('')+'</div></div>'+
