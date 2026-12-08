@@ -170,16 +170,15 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 
 <style>
 .mapw{position:relative;padding:8px;background:#05030c;overflow:hidden}
-#moveQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:5;opacity:0;pointer-events:none;transition:opacity 1.2s ease,transform 1.2s ease}
+#moveQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:5;opacity:0;pointer-events:none;transition:opacity 1.2s steps(6),transform 1.2s steps(6)}
 #moveQ.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.orb{position:relative;width:min(300px,62vw);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:14px;padding:44px;text-align:center;
-  background:radial-gradient(circle at 42% 36%,#4fae5a 0%,#1f6a2e 28%,#0b3317 58%,#031208 82%);
-  box-shadow:inset 0 0 40px #000,inset 10px 14px 30px rgba(180,255,180,.18),0 0 0 6px #2a1d0e,0 0 0 12px #6b4a1f,0 0 0 16px #2a1d0e,0 0 0 22px #8a6a35,0 0 0 26px #1a1208,0 10px 40px rgba(0,0,0,.8),0 0 60px rgba(60,200,90,.25);
-  animation:orbGlow 4s ease-in-out infinite}
-.orb::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(#3a2814 0 6deg,#7a5528 6deg 10deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));pointer-events:none;opacity:.9}
-.orb p{margin:0;font:13px/1.9 "Press Start 2P",monospace;color:#f2ffe8;text-shadow:0 0 6px #7cf07c,0 0 14px #2fbf4f,2px 2px 0 #031208;letter-spacing:1px}
-.orbBtns{display:flex;gap:10px}.orbBtns .b{font-size:10px;padding:10px 16px}
-@keyframes orbGlow{50%{box-shadow:inset 0 0 40px #000,inset 10px 14px 30px rgba(180,255,180,.24),0 0 0 6px #2a1d0e,0 0 0 12px #6b4a1f,0 0 0 16px #2a1d0e,0 0 0 22px #8a6a35,0 0 0 26px #1a1208,0 10px 40px rgba(0,0,0,.8),0 0 80px rgba(60,200,90,.4)}}
+.orbF{width:min(236px,54vw);aspect-ratio:1;padding:12px;clip-path:polygon(30% 0,70% 0,70% 3%,80% 3%,80% 7%,87% 7%,87% 13%,93% 13%,93% 20%,97% 20%,97% 30%,100% 30%,100% 70%,97% 70%,97% 80%,93% 80%,93% 87%,87% 87%,87% 93%,80% 93%,80% 97%,70% 97%,70% 100%,30% 100%,30% 97%,20% 97%,20% 93%,13% 93%,13% 87%,7% 87%,7% 80%,3% 80%,3% 70%,0 70%,0 30%,3% 30%,3% 20%,7% 20%,7% 13%,13% 13%,13% 7%,20% 7%,20% 3%,30% 3%);background:repeating-linear-gradient(90deg,#6b4a1f 0 8px,#8a6a35 8px 12px,#3a2814 12px 16px);filter:drop-shadow(6px 6px 0 #000)}
+.orb{position:relative;width:100%;height:100%;clip-path:polygon(30% 0,70% 0,70% 3%,80% 3%,80% 7%,87% 7%,87% 13%,93% 13%,93% 20%,97% 20%,97% 30%,100% 30%,100% 70%,97% 70%,97% 80%,93% 80%,93% 87%,87% 87%,87% 93%,80% 93%,80% 97%,70% 97%,70% 100%,30% 100%,30% 97%,20% 97%,20% 93%,13% 93%,13% 87%,7% 87%,7% 80%,3% 80%,3% 70%,0 70%,0 30%,3% 30%,3% 20%,7% 20%,7% 13%,13% 13%,13% 7%,20% 7%,20% 3%,30% 3%);display:grid;place-content:center;justify-items:center;gap:12px;padding:30px;text-align:center;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px),radial-gradient(circle at 40% 34%,#5fd46a 0 10%,#2a8a3a 10% 26%,#16602a 26% 46%,#0b3a18 46% 70%,#04170a 70%);animation:orbGlow 2.4s steps(2) infinite}
+.orb::after{content:"";position:absolute;left:24%;top:16%;width:14%;height:8%;background:#c8ffc8;opacity:.55;box-shadow:12px 10px 0 -2px rgba(200,255,200,.35)}
+.orb p{margin:0;font:9px/1.9 "Press Start 2P",monospace;color:#f2ffe8;text-shadow:2px 2px 0 #031208,0 0 6px #7cf07c;letter-spacing:1px}
+.orbBtns{display:flex;gap:8px;position:relative;z-index:1}.orbBtns .b{font-size:8px;padding:7px 12px}
+@keyframes orbGlow{50%{filter:brightness(1.15)}}
 @media(prefers-reduced-motion:reduce){#moveQ{transition:none}.orb{animation:none}}
 @media(max-width:600px){.mk{font-size:6px;padding:3px 4px}.mk small{font-size:14px}}
 .mapw canvas.m{display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -192,7 +191,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 </style>
   <section class="mapw box" aria-label="Quest map">
     <canvas class="m" id="mapCan" role="img" aria-label="Quest map"></canvas>
-    <div id="marks" hidden></div><div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orb"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div>
+    <div id="marks" hidden></div><div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbF"><div class="orb"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
     <canvas id="tokCan" width="32" height="48" aria-hidden="true"></canvas>
   </section>
   <p class="msg box" id="hint" aria-live="polite"></p>
@@ -296,6 +295,11 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;padding:12px 16px;font:10px/1.6 "Press Start 2P",monospace;color:var(--ink);background:var(--gold);box-shadow:inset -3px -3px 0 #b8860b,0 0 0 4px var(--ink);animation:pop .3s steps(3)}
 @keyframes pop{from{transform:translate(-50%,30px)}}
 
+.msbox{max-width:520px;text-align:left}.msbox h3{font:12px "Press Start 2P",monospace;color:var(--gold);margin:0 0 12px}
+.msnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.msnums span{background:#1d1036;box-shadow:inset 0 0 0 2px #3a2470;padding:8px;font:7px/1.6 "Press Start 2P",monospace;color:#a8a2b0;text-align:center}.msnums b{display:block;font-size:14px;color:#fff;margin-bottom:4px}
+.mswhy{background:#12301a;box-shadow:inset 0 0 0 2px #2fbf4f;padding:10px;margin:10px 0}.mswhy b{font:8px "Press Start 2P",monospace;color:#7cf07c}.mswhy p{margin:6px 0 0}
+.msedit input{width:6em}.msrow{background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;padding:0;flex:1}.msrow:hover b{color:var(--gold)}.lockb{font-size:14px;padding:4px 8px}
+#msPop{z-index:120}
 .calh{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.calh b{font:11px "Press Start 2P",monospace;color:var(--gold);flex:1;text-align:center}
 .cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .ch{font:7px "Press Start 2P",monospace;color:#a8a2b0;text-align:center;padding:4px 0}
@@ -504,7 +508,18 @@ function stokeFx(t,v,pv){
 }
 function setStoke(t,id){const s=songs[id];if(!s)return false;const pv=+t.dataset.pv||5;s.stoke=+t.value;t.dataset.pv=t.value;stokeFx(t,+t.value,pv);clearTimeout(stT[id]);stT[id]=setTimeout(()=>saveSong(id),400);const b=t.parentNode.querySelector('.stv');if(b){b.textContent=t.value;b.style.color=stkCol(+t.value)}const nf=topStoked();if(nf&&nf!==album.firstUp){album.firstUp=nf;saveAlbum();return true}return false}
 function setLevel(s,l){s.lv=l;s.lvv=2;s.p={w:l>=1,t:l>=4,m:l>=6,x:l>=8}}
-const DEF=[['pick','Tracklist picked',16],['write','Every song written',14],['demo','Every song demoed',12],['track','Tracking done',9],['mix','Mixes done',6],['master','Masters done',4],['art','Stepped away, artwork and files ready',3],['upload','Uploaded to distributor',2],['release','Release day',0]];
+const DEF=[['pick','Tracklist picked',22],['write','Every song written',20],['demo','Every song demoed',17],['track','Tracking done',14],['mix','Mixes done',10],['master','Masters done',8],['art','Stepped away, artwork and files ready',6],['upload','Uploaded to distributor',5],['release','Release day',0]];
+/* why each deadline sits where it does (from distributor and release-planning guides) */
+const WHY={pick:'Lock the tracklist about two weeks before your writing deadline so you know exactly which songs you are finishing, and stop spending time on the ones that will not make it.',
+ write:'Every song finished before you demo anything. Starting to record before the songs are done is the number one mistake in the book. Give writing the biggest chunk of time.',
+ demo:'About three weeks to get a voice memo or rough demo of every song and list the parts each one needs, so tracking runs like clockwork.',
+ track:'Roughly a month of tracking before mixing starts. If you practiced, the keeper is probably in the first three takes, so this is plenty for most home records.',
+ mix:'Two weeks between mixes and masters leaves room for car tests, one round of notes and stepping away before you sign off.',
+ master:'Release guides suggest 8 to 12 weeks from finished masters to release day for an album. That covers artwork, credits, distribution and telling people it is coming.',
+ art:'Cover art (3000 x 3000), credits, lyrics and final WAVs should be ready about 6 weeks out so nothing holds up your distributor. It is also your week to step away and let the record sit.',
+ upload:'Distributors ask for at least 3 to 4 weeks to get a release into every store, and Spotify only takes editorial playlist pitches for music already in its system, at least 7 days before release. Five weeks leaves room to fix a metadata mistake.',
+ release:'The day you picked. Every other deadline counts back from here.'};
+const MINW={upload:3,art:4,master:5};
 const NAMES=['START','THE RECORD CRATE','THE SONGBOOK','THE TAPE VAULT','THE LIVE ROOM','THE MIXING DESK','THE SPEAKER STACK','THE SLEEVE','THE LISTENING ROOM','THE VORTEX'];
 const CPCH=['pile','arena','songs','songs','songs','songs','songs','cal','cal','cal'];
 const SECT=[['lyrics','LYRICS'],['chords','CHORDS'],['vocals','VOCAL NOTES'],['inst','MUSICAL NOTES'],['prod','PRODUCTION NOTES'],['mix','MIX NOTES'],['mood','MOOD BOARD'],['audio','AUDIO'],['details','DETAILS']];
@@ -637,8 +652,8 @@ function drawMap(){
     const inL=isLand(x,y),dS=Math.hypot(x-sx,y-sy);
     if(dS<sr){/* the hypervortex: the board runs into it and nobody knows what happens next */
       const rr=dS/sr,ang=Math.atan2(y-sy,x-sx),tw=Math.log(rr+.03);
-      const sw=Math.sin(ang*5+tw*9+frame*.8),hue=((ang/Math.PI*180)*2+tw*260+frame*28)%360;
-      const lt=(sw>.2?.55:.22)*Math.min(1,Math.pow(rr,.6)*1.25),sat=.95;
+      const sw=Math.sin(ang*5+tw*9+frame*.8),hue=318+22*Math.sin(ang*2+tw*4+frame*.35);
+      const lt=(sw>.6?.62:sw>.2?.45:.16)*Math.min(1,Math.pow(rr,.6)*1.25),sat=.88;
       const h=(hue+360)%360/60,c2=(1-Math.abs(2*lt-1))*sat,xx=c2*(1-Math.abs(h%2-1)),m=lt-c2/2;
       let rgb=h<1?[c2,xx,0]:h<2?[xx,c2,0]:h<3?[0,c2,xx]:h<4?[0,xx,c2]:h<5?[xx,0,c2]:[c2,0,xx];
       col=rgb.map(v=>Math.round((v+m)*255));
@@ -787,12 +802,12 @@ let calMonth=null;
 function calHTML(){
   const now=today(),rel=parse(album.release);if(!calMonth)calMonth=new Date(now.getFullYear(),now.getMonth(),1);
   const ev={},add=(d,o)=>{if(!d)return;const k=ymd(d);(ev[k]=ev[k]||[]).push(o)};
-  (album.sched||[]).forEach((x,i)=>{const d=rel?addDays(rel,-7*(+x.weeks||0)):null,ok=x.done||auto(x.id);add(d,{ms:1,txt:NAMES[i+1],sub:x.name,ok,late:d&&!ok&&d<now})});
+  (album.sched||[]).forEach((x,i)=>{const d=rel?addDays(rel,-7*(+x.weeks||0)):null,ok=x.done||auto(x.id);add(d,{ms:1,i,txt:NAMES[i+1],sub:x.name,ok,late:d&&!ok&&d<now})});
   tracks().forEach(s=>planFor(s).forEach(p=>add(p.d,{s,st:p.st,late:p.late})));
   const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
   let cells='';for(let i=0;i<first;i++)cells+='<div class="cd blank" aria-hidden="true"></div>';
   for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),E=ev[k]||[],isRel=rel&&k===ymd(rel);
-    const chips=E.slice(0,3).map(o=>o.ms?'<span class="ev ms'+(o.ok?' ok':'')+(o.late?' late':'')+'" title="'+esc(o.sub)+'">'+(o.ok?'✓ ':'')+esc(o.txt)+'</span>':'<button type="button" class="ev sg'+(o.late?' late':'')+'" data-song="'+esc(o.s.id)+'" style="--c:'+LVC[o.st]+'" title="'+esc(o.s.title)+': '+LV[o.st]+'">'+esc(o.s.title.slice(0,14))+' · '+LV[o.st]+'</button>').join('')+(E.length>3?'<span class="ev more">+'+(E.length-3)+' MORE</span>':'');
+    const chips=E.slice(0,3).map(o=>o.ms?'<button type="button" class="ev ms'+(o.ok?' ok':'')+(o.late?' late':'')+'" data-ms="'+o.i+'" title="'+esc(o.sub)+'">'+(o.ok?'✓ ':'')+esc(o.sub)+'</button>':'<button type="button" class="ev sg'+(o.late?' late':'')+'" data-song="'+esc(o.s.id)+'" style="--c:'+LVC[o.st]+'" title="'+esc(o.s.title)+': '+LV[o.st]+'">'+esc(o.s.title.slice(0,14))+' · '+LV[o.st]+'</button>').join('')+(E.length>3?'<span class="ev more">+'+(E.length-3)+' MORE</span>':'');
     cells+='<div class="cd'+(dt<now?' past':'')+(k===ymd(now)?' now':'')+(isRel?' rel':'')+'"><span class="dn">'+d+(isRel?' · RELEASE':'')+'</span>'+chips+'</div>'}
   const B=behindList();
   return (B.length?'<div class="behind" role="status"><b>YOU’RE FALLING BEHIND</b><p>By now every track should be '+LV[B[0].want]+'. '+B.length+' song'+(B.length>1?'s are':' is')+' not there yet:</p><ul>'+B.map(b=>'<li><button type="button" class="b ghost" data-song="'+esc(b.s.id)+'">'+esc(b.s.title)+'</button> is at <b style="color:'+LVC[b.at]+'">'+LV[b.at]+'</b></li>').join('')+'</ul><p class="mut">Their next deadlines got pushed out from today so you can catch up. Push the release day back if you need more room.</p></div>':(rel&&tracks().length?'<div class="behind ok" role="status"><b>RIGHT ON SCHEDULE</b> Every track is where it needs to be today.</div>':''))+
@@ -800,11 +815,38 @@ function calHTML(){
    '<div class="cgrid">'+['SUN','MON','TUE','WED','THU','FRI','SAT'].map(x=>'<div class="ch">'+x+'</div>').join('')+cells+'</div>'+
    '<p class="mut" style="margin:6px 0 14px">Gold tags are album milestones. Colored tags are each song’s next stages, dated from where you’ve marked it, so they move as you tick stages off. Tap a song tag to open it.</p>';
 }
+function msInfo(i){const x=album.sched[i],rel=parse(album.release),now=today(),due=rel?addDays(rel,-7*x.weeks):null,days=due?dayDiff(now,due):null,ok=isDone(x),T=tracks();
+  const goal={write:1,demo:2,track:4,mix:6,master:8}[x.id],word={1:'written',2:'demoed',4:'tracked',6:'mixed',8:'mastered'}[goal];
+  let pace='';if(goal&&T.length){const there=T.filter(s=>lvlOf(s)>=goal).length,left=T.length-there;
+    pace='<b>'+there+' of '+T.length+'</b> songs are '+word+'.'+(left&&days!=null&&days>0?' '+left+' to go in '+(days>=14?Math.round(days/7)+' weeks':days+' days')+': about <b>'+(days>=7?Math.ceil(left/Math.max(1,days/7))+' a week':Math.ceil(left/Math.max(1,days))+' a day')+'</b>.':left&&days!=null&&days<=0?' '+left+' still to go, and this was due already.':'')}
+  else if(x.id==='pick'&&T.length)pace='<b>'+T.length+'</b> songs on the record.';
+  return {x,due,days,ok,pace}}
+let msOpen=null,msEdit=false;
+function msHTML(i){const {x,due,days,ok,pace}=msInfo(i),rec=recWeeks(i),warn=[];
+  if(x.custom&&MINW[x.id]&&x.weeks<MINW[x.id])warn.push('Heads up: most release guides want this at least '+MINW[x.id]+' weeks out.');
+  const nx=album.sched[i+1],pv=album.sched[i-1];if(pv&&pv.weeks<x.weeks)warn.push('This now lands before “'+pv.name.toLowerCase()+'”, which usually comes first.');if(nx&&nx.weeks>x.weeks)warn.push('This now lands after “'+nx.name.toLowerCase()+'”, which usually comes after it.');
+  return '<h3 id="msH">'+esc(x.name.toUpperCase())+'</h3>'+
+   '<div class="msnums"><span><b>'+(due?fmt(due):'--')+'</b>DUE</span><span><b>'+(days==null?'--':ok?'DONE':days<0?(-days):days)+'</b>'+(days==null||ok?'':days<0?'DAYS LATE':'DAYS LEFT')+'</span><span><b>'+x.weeks+'</b>WEEKS BEFORE RELEASE</span></div>'+
+   (pace?'<p>'+pace+'</p>':'')+
+   '<div class="mswhy"><b>WHY HERE?</b><p>'+esc(WHY[x.id]||'')+'</p><p class="mut">Recommended for your timeline: '+rec+' week'+(rec===1?'':'s')+' before release.</p></div>'+
+   (warn.length?'<p class="err">'+warn.map(esc).join('<br>')+'</p>':'')+
+   (x.id==='release'?'':msEdit?'<div class="row msedit"><label for="msW" class="lbl">WEEKS BEFORE RELEASE</label><input id="msW" type="number" min="0" max="104" value="'+x.weeks+'"><button class="b grn" type="button" id="msSave">SAVE</button><button class="b ghost" type="button" id="msCancel">CANCEL</button></div>':
+     '<div class="row"><button class="b '+(x.custom?'alt':'ghost')+'" type="button" id="msLock" aria-label="'+(x.custom?'Custom deadline. Change it':'Locked to the recommended timing. Unlock to change it')+'">'+(x.custom?'🔓 CUSTOM · CHANGE IT':'🔒 LOCKED TO THE RECOMMENDED TIMING')+'</button>'+(x.custom?'<button class="b ghost" type="button" id="msReset">🔒 PUT IT BACK</button>':'')+'</div>')+
+   '<div class="row" style="justify-content:flex-end"><button class="b" type="button" id="msX">CLOSE</button></div>'}
+function openMs(i,edit){msOpen=i;msEdit=!!edit;let p=$('#msPop');if(!p){document.body.insertAdjacentHTML('beforeend','<div id="msPop" class="card"><div class="qc box msbox" role="dialog" aria-modal="true" aria-labelledby="msH"></div></div>');p=$('#msPop')}
+  p.hidden=false;p.querySelector('.msbox').innerHTML=msHTML(i);const f=p.querySelector(msEdit?'#msW':'#msLock')||p.querySelector('#msX');if(f)f.focus()}
+function closeMs(){const p=$('#msPop');if(p)p.hidden=true;const back=document.querySelector('[data-ms="'+msOpen+'"]');msOpen=null;msEdit=false;if(back)back.focus()}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-ms]');if(m){e.preventDefault();openMs(+m.dataset.ms,m.dataset.edit==='1');return}
+  if(msOpen==null)return;const t=e.target.closest('button');if(e.target.id==='msPop'){closeMs();return}if(!t)return;const x=album.sched[msOpen];
+  if(t.id==='msX')closeMs();else if(t.id==='msLock')openMs(msOpen,true);else if(t.id==='msCancel')openMs(msOpen,false);
+  else if(t.id==='msReset'){x.custom=false;x.weeks=recWeeks(msOpen);saveAlbum();render();openMs(msOpen,false)}
+  else if(t.id==='msSave'){const v=Math.max(0,Math.min(104,parseInt($('#msW').value)||0));x.weeks=v;x.custom=v!==recWeeks(msOpen);saveAlbum();render();openMs(msOpen,false)}});
+document.addEventListener('keydown',e=>{if(msOpen==null)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMs()}else if(e.key==='Enter'&&e.target.id==='msW'){e.preventDefault();$('#msSave').click()}},true);
 function pCal(b){
   const rel=parse(album.release),now=today(),pr=progress();
   b.innerHTML='<div class="row"><label for="rel" class="lbl">RELEASE DAY</label><input id="rel" type="date" style="width:auto" value="'+esc(album.release)+'"></div>'+calHTML()+'<h3 class="lbl" style="color:var(--gold)">MILESTONES</h3><ul class="lst sched">'+
   album.sched.map((x,i)=>{const due=rel?addDays(rel,-7*x.weeks):null,au=auto(x.id),ok=x.done||au,late=due&&!ok&&due<now;
-    return '<li class="'+(ok?'done ':'')+(i===pr.k?'now':'')+'"><input type="checkbox" data-sd="'+i+'" '+(ok?'checked':'')+(au?' disabled':'')+' aria-label="Done: '+esc(x.name)+'" style="width:24px;height:24px;accent-color:#7cf27c"><span class="nm" style="white-space:normal"><span class="lbl" style="color:var(--gold)">'+NAMES[i+1]+'</span><br>'+esc(x.name)+(au?' <span style="color:var(--grn)">(reached)</span>':'')+'<br><label class="mut"><input class="wk" type="number" min="0" max="104" data-wk="'+i+'" value="'+(+x.weeks||0)+'" aria-label="Weeks before release for '+esc(x.name)+'"> weeks before</label></span><span class="'+(late?'late':'')+'" style="white-space:nowrap">'+(due?fmt(due):'--')+'</span></li>'}).join('')+'</ul><p class="mut">The song landmarks tick themselves once every track gets there. Tick the rest yourself.</p><button class="b alt" type="button" id="reSetup">RUN SETUP AGAIN</button>';
+    return '<li class="'+(ok?'done ':'')+(i===pr.k?'now':'')+'"><input type="checkbox" data-sd="'+i+'" '+(ok?'checked':'')+(au?' disabled':'')+' aria-label="Done: '+esc(x.name)+'" style="width:24px;height:24px;accent-color:#7cf27c"><button type="button" class="nm msrow" data-ms="'+i+'" style="white-space:normal"><b>'+esc(x.name)+'</b>'+(au?' <span style="color:var(--grn)">(reached)</span>':'')+'<br><span class="mut">'+(due?fmt(due)+' · '+(ok?'done':dayDiff(now,due)<0?(-dayDiff(now,due))+' days late':dayDiff(now,due)+' days left')+' · ':'')+x.weeks+' wk before release</span>'+(msInfo(i).pace?'<br><span class="mut">'+msInfo(i).pace.replace(/<\/?b>/g,'')+'</span>':'')+'</button>'+(x.id==='release'?'':'<button type="button" class="b ghost lockb" data-ms="'+i+'" data-edit="1" aria-label="'+(x.custom?'Custom deadline for ':'Locked deadline for ')+esc(x.name)+'. Change it">'+(x.custom?'🔓':'🔒')+'</button>')+'<span class="'+(late?'late':'')+'" style="white-space:nowrap">'+(due?fmt(due):'--')+'</span></li>'}).join('')+'</ul><p class="mut">Song milestones tick themselves once every track gets there. Tick the rest yourself. Tap a milestone or its lock to see why it sits there, or to move it.</p><button class="b alt" type="button" id="reSetup">RUN SETUP AGAIN</button>';
 }
 function pPile(b){
   const L=list().sort((x,y)=>(x.created||0)-(y.created||0));
@@ -1197,7 +1239,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
-  if(t.id==='rel'){album.release=t.value;saveAlbum();render()}
+  if(t.id==='rel'){album.release=t.value;squeeze();saveAlbum();render()}
   else if(d.sd!=null){album.sched[+d.sd].done=t.checked;saveAlbum();if(t.checked)worked();render()}
   else if(d.wk!=null){album.sched[+d.wk].weeks=Math.max(0,Math.min(104,parseInt(t.value)||0));saveAlbum();render()}
   else if(d.ds!=null){album.deck[+d.ds].sec=t.value;saveAlbum()}
@@ -1625,10 +1667,18 @@ async function wzRun(){
   }
   wz.running=false;
 }
+function recWeeks(i){const rel=parse(album.release),base=DEF[i][2],top=DEF[0][2];if(!rel)return base;const span=dayDiff(today(),rel)/7-1;
+  const lo=DEF.findIndex(d=>d[0]==='mix'),lw=DEF[lo][2],id=DEF[i][0];
+  if(span>=top){/* long timeline: release-side deadlines stay put, the creative stages stretch out */return i>=lo?base:Math.round(lw+(base-lw)*(span-lw)/(top-lw))}
+  const sc=b=>Math.max(0,Math.round(b*Math.max(0,span)/top));
+  if(span<8)return sc(base);/* very short: squeeze everything */
+  /* short-ish: keep the release-side minimums (distributor, artwork, masters), squeeze the creative stages into what is left */
+  const mw=Math.max(5,sc(DEF[lo+1][2]));
+  if(i>lo)return Math.min(base,Math.max(MINW[id]||0,sc(base)));
+  return Math.round(mw+2+(base-lw)*(span-(mw+2))/(top-lw))}
 function squeeze(){
-  const rel=parse(album.release);if(!rel)return;const wks=dayDiff(today(),rel)/7;
-  const base=DEF.map(d=>d[2]);
-  album.sched.forEach((x,i)=>{x.weeks=Math.max(0,Math.round(base[i]*Math.max(0,wks-1)/16))});saveAlbum();
+  const rel=parse(album.release);if(!rel)return;
+  album.sched.forEach((x,i)=>{if(!x.custom)x.weeks=recWeeks(i)});album.schedV=3;saveAlbum();
 }
 function wzFinish(){
   if(wz&&wz.checkin){$('#wiz').hidden=true;render();if(wz.nOpen)setTimeout(roll,250);return}
@@ -1733,7 +1783,7 @@ function startDemo(){
     mk('Souvenir From Hell',1,5,true,7,[['Write a bridge','lyrics'],['Record a rough demo','vocals']]),
     mk('Whats The Difference',1,4,true,8,[['Try it in a different key','chords']]),
     mk('Things We Lost In the Fire',0,3,false,9,[['Finish writing the lyrics','lyrics']])]);
-  album={...newAlbum(),title:'DEMO QUEST',release:ymd(addDays(today(),70)),setup:true,setupAt:now-3*day,size:8,matches:14,arenaDay:ymd(today()),behindDay:ymd(today()),firstUp:'demo1',streak:{last:ymd(addDays(today(),-1)),n:4,best:6}};
+  album={...newAlbum(),title:'DEMO QUEST',release:ymd(addDays(today(),140)),setup:true,setupAt:now-3*day,size:8,matches:14,arenaDay:ymd(today()),behindDay:ymd(today()),firstUp:'demo1',streak:{last:ymd(addDays(today(),-1)),n:4,best:6}};
   squeeze();album.sched.forEach(x=>{if(x.id==='pick')x.done=true});album.seen=progress().k;imgCount={};audioUsed=0;earnedToday=0;
   document.body.insertAdjacentHTML('beforeend','<div id="demoBar" role="status">DEMO QUEST · NOTHING SAVES <button class="b ghost" type="button" id="demoX">EXIT DEMO</button></div>');
   $('#pressStart').click();
@@ -1744,7 +1794,7 @@ function boot(){
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
   if(!token()){$('#loading').hidden=true;$('#loginF').hidden=false;try{setMode(localStorage.getItem('smittyUser')||localStorage.getItem('smittySeen')?'in':'up')}catch(x){setMode('up')}return}
   rpc('aq_load',{p_token:token()}).then(j=>{
-    acct=j.account;const a=j.album||{};album={...newAlbum(),...a};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;if(album.sched.map(x=>x.id).join()!==DEF.map(d=>d[0]).join()){const old={};album.sched.forEach(x=>old[x.id]=x);album.sched=DEF.map(([id,name,weeks])=>({id,name,weeks,done:!!(old[id]&&old[id].done)}));if(parse(album.release))squeeze();album.seen=Math.min(album.seen??-1,progress().k)}if(!Array.isArray(album.deck))album.deck=newAlbum().deck;album.streak=album.streak||{last:'',n:0,best:0};
+    acct=j.account;const a=j.album||{};album={...newAlbum(),...a};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;if(album.schedV!==3&&parse(album.release)){album.sched.forEach(x=>{x.custom=false});squeeze()}if(album.sched.map(x=>x.id).join()!==DEF.map(d=>d[0]).join()){const old={};album.sched.forEach(x=>old[x.id]=x);album.sched=DEF.map(([id,name,weeks])=>({id,name,weeks,done:!!(old[id]&&old[id].done)}));if(parse(album.release))squeeze();album.seen=Math.min(album.seen??-1,progress().k)}if(!Array.isArray(album.deck))album.deck=newAlbum().deck;album.streak=album.streak||{last:'',n:0,best:0};
     songs={};(j.songs||[]).forEach(s=>{if(s&&s.id){s.saved=true;songs[s.id]=s}});imgCount=j.images||{};rpc('aq_audio_used',{p_token:token()}).then(n=>audioUsed=+n||0).catch(()=>{});earnedToday=+j.earned_today||0;
     $('#loading').hidden=true;$('#startBox').hidden=false;$('#whoami').textContent='Welcome back, '+acct.username+'. '+(album.title?'Your record: '+album.title+'. ':'')+(acct.tokens||0)+' tokens in your pocket.';$('#hiName').textContent=String(acct.username).toUpperCase();$('#hiTok').textContent=String(acct.tokens||0).padStart(3,'0');$('#pressStart').focus();
   }).catch(e=>{
