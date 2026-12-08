@@ -635,12 +635,15 @@ function drawMap(){
   for(let y=0;y<AH;y++)for(let x=0;x<AW;x++){
     const r=R(),o=(y*AW+x)*4;let col;
     const inL=isLand(x,y),dS=Math.hypot(x-sx,y-sy);
-    if(dS<sr){/* the vortex: the board runs into it and nobody knows what happens next */
-      const rr=dS/sr,ang=Math.atan2(y-sy,x-sx),sw=Math.sin(ang*3+Math.log(rr+.04)*5.5+frame*.55),dk=Math.pow(rr,.8);
-      const arm=sw>.35?(sw>.8?2:1):0,shade=Math.min(1,dk*(arm===2?1.35:arm===1?1:.55)+(r<.06?.08:0));
-      const base=arm?[26,104,52]:[5,26,14];col=[Math.round(base[0]*shade),Math.round(base[1]*shade),Math.round(base[2]*shade)];
-      if(rr>.9){const e=(rr-.9)/.1;col=[col[0]*(1-e)+W1[0]*e,col[1]*(1-e)+W1[1]*e,col[2]*(1-e)+W1[2]*e].map(Math.round)}
-      if(rr<.12)col=[0,0,0]}
+    if(dS<sr){/* the hypervortex: the board runs into it and nobody knows what happens next */
+      const rr=dS/sr,ang=Math.atan2(y-sy,x-sx),tw=Math.log(rr+.03);
+      const sw=Math.sin(ang*5+tw*9+frame*.8),hue=((ang/Math.PI*180)*2+tw*260+frame*28)%360;
+      const lt=(sw>.2?.55:.22)*Math.min(1,Math.pow(rr,.6)*1.25),sat=.95;
+      const h=(hue+360)%360/60,c2=(1-Math.abs(2*lt-1))*sat,xx=c2*(1-Math.abs(h%2-1)),m=lt-c2/2;
+      let rgb=h<1?[c2,xx,0]:h<2?[xx,c2,0]:h<3?[0,c2,xx]:h<4?[0,xx,c2]:h<5?[xx,0,c2]:[c2,0,xx];
+      col=rgb.map(v=>Math.round((v+m)*255));
+      if(rr>.88){const e=(rr-.88)/.12;col=col.map((v,q)=>Math.round(v*(1-e)+W1[q]*e))}
+      if(rr<.1)col=[0,0,0]}
     else if(inL){col=(!isLand(x-1,y)||!isLand(x+1,y)||!isLand(x,y-1)||!isLand(x,y+1))?(r<.35?SB:SA):(r<.14?L2:r<.2?L3:r<.23?L4:L1)}
     else col=((x+y*3+frame)%17===0&&r<.6)?W2:(r<.08?W3:W1);
     d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;
