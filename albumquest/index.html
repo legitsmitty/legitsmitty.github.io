@@ -289,6 +289,7 @@ body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #ti
 #wizScene.ask #wizArt{width:120px;height:168px}
 @keyframes wzBob{50%{transform:translateY(-6px)}}
 #wizSay{margin:0;min-height:3.2em;font:clamp(12px,2.2vw,18px)/1.9 "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000}#wizScene.ask #wizSay{font:24px/1.25 "VT323",monospace;color:#fff;min-height:4em}
+#wizScene .wzName{margin:-6px 0 0;font:10px "Press Start 2P",monospace;color:var(--gold);letter-spacing:3px}
 #wizScene .wzB{justify-content:center;gap:10px}
 #wizHead{position:fixed;top:6px;right:82px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;padding:0;background:#2a1452;box-shadow:inset -3px -3px 0 #120728,0 0 0 3px #1a1420;display:grid;place-items:center}
 #wizHead canvas{width:22px;height:20px;image-rendering:pixelated}#wizHead:hover{filter:brightness(1.3)}#wizHead:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -1190,22 +1191,22 @@ const WIZ_ART=[
 '....HHHHHHHHSHHh....',
 '..hhhhhhhhhhhhhhhh..',
 '...hhhhhhhhhhhhhh...',
-'.....FFFFFFFFFF.....',
-'.....FEEFFFFEEF.....',
-'.....FFFFFnFFFF.....',
-'.....BFFFFFFFFB.....',
-'....BBBFFFFFFBBB....',
-'...RBBBBBbbBBBBBR...',
-'..RRBBBBBBBBBBBBRR..',
-'.RRRbBBBBBBBBBBbRRR.',
-'.RRRRBBBBBBBBBBRRRR.',
-'.RRRRbBBBBBBBBbRRRR.',
-'.RRRRRBBBBBBBBRRRRR.',
+'....AFFFFFFFFFFA....',
+'....AFEEFFFFEEFg....',
+'....gFFFFFnFFFFA....',
+'....ABFFFFFFFFBA....',
+'....BgBFFFFFFBgB....',
+'...RBBBgBbbBBgBBR...',
+'..RRBgBBBBBBBBBBRR..',
+'.RRRbBBBgBBBBgBbRRR.',
+'.RRRRBBBBBBgBBBRRRR.',
+'.RRRRbBgBBBBBBbRRRR.',
+'.RRRRRBBBBgBBBRRRRR.',
 '.RRRRRRbBBBBbRRRRRR.',
-'.RRRRRRRBBBBRRRRRRR.',
+'.RRRRRRRBgBBRRRRRRR.',
 '.RRRRRRRRbbRRRRRRRR.',
 '.RRRRRRRRRRRRRRRRRR.'];
-const WIZ_COL={H:'#6d3fd8',h:'#3b1d73',S:'#ffd23f',F:'#f2c79a',E:'#1a1420',n:'#c99a72',B:'#eeeaf6',b:'#b9b7c8',R:'#2a1452'};
+const WIZ_COL={H:'#6d3fd8',h:'#3b1d73',S:'#ffd23f',F:'#f2c79a',E:'#1a1420',n:'#c99a72',A:'#6b4a2e',B:'#7a5634',b:'#4e3420',g:'#a7a6b0',R:'#2a1452'};
 function drawWiz8(cv,rows){const g=cv.getContext('2d');cv.width=20;cv.height=rows;g.clearRect(0,0,20,rows);
   WIZ_ART.slice(0,rows).forEach((r,y)=>[...r].forEach((ch,x)=>{if(WIZ_COL[ch]){g.fillStyle=WIZ_COL[ch];g.fillRect(x,y,1,1)}}))}
 const WIZ_BOOK=['Finish writing your songs before you get deep into recording. It is a lot easier to plan a record when you know what is on it.',
@@ -1232,13 +1233,13 @@ function wizNext(){if(!wizPool.length){wizPool=wizAdvice().sort(()=>Math.random(
 function wizType(el,text,done){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){el.innerHTML=text;if(done)done();return}
   const plain=text.replace(/<[^>]+>/g,'');let i=0;el.textContent='';clearInterval(el._t);el._t=setInterval(()=>{i++;el.textContent=plain.slice(0,i);if(i>=plain.length){clearInterval(el._t);el.innerHTML=text;if(done)done()}},28)}
 function wizScene(bless){if($('#wizScene'))return;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.body.insertAdjacentHTML('beforeend','<div id="wizScene" class="'+(bless?'bless':'ask')+'" role="dialog" aria-modal="true" aria-labelledby="wizSay"><div class="wzIn"><canvas id="wizArt" aria-hidden="true"></canvas><p id="wizSay" aria-live="polite"></p><div class="row wzB" hidden></div></div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="wizScene" class="'+(bless?'bless':'ask')+'" role="dialog" aria-modal="true" aria-labelledby="wizSay"><div class="wzIn"><canvas id="wizArt" aria-hidden="true"></canvas><p class="wzName">SMIZZARD</p><p id="wizSay" aria-live="polite"></p><div class="row wzB" hidden></div></div></div>');
   const S=$('#wizScene'),say=$('#wizSay'),B=S.querySelector('.wzB');drawWiz8($('#wizArt'),WIZ_ART.length);
-  const showBtns=()=>{B.innerHTML=bless?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, WIZARD</button>';B.hidden=false;B.querySelector('button').focus()};
+  const showBtns=()=>{B.innerHTML=bless?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, SMIZZARD</button>';B.hidden=false;B.querySelector('button').focus()};
   requestAnimationFrame(()=>S.classList.add('dark'));
   setTimeout(()=>{S.classList.add('show');setTimeout(()=>wizType(say,bless?'MAY YOUR JOURNEY BE BLESSED, WEARY TRAVELER.':wizNext(),showBtns),reduce?0:900)},reduce?0:(bless?2600:500))}
 function wizClose(){const S=$('#wizScene');if(!S)return;S.classList.remove('show','dark');const was=S.classList.contains('bless');setTimeout(()=>{S.remove();if(was)render();const h=$('#wizHead');if(h&&!was)h.focus({preventScroll:true})},700)}
-document.body.insertAdjacentHTML('beforeend','<button type="button" id="wizHead" aria-label="Ask the wizard for advice" title="Ask the wizard for advice"><canvas width="20" height="18" aria-hidden="true"></canvas></button>');
+document.body.insertAdjacentHTML('beforeend','<button type="button" id="wizHead" aria-label="Ask Smizzard for advice" title="Ask Smizzard for advice"><canvas width="20" height="18" aria-hidden="true"></canvas></button>');
 drawWiz8($('#wizHead canvas'),18);
 document.addEventListener('click',e=>{if(e.target.closest('#wizHead')){wizScene(false);return}const b=e.target.closest('[data-wz]');if(!b)return;
   if(b.dataset.wz==='bye')wizClose();else{const say=$('#wizSay'),B=$('#wizScene .wzB');B.hidden=true;wizType(say,wizNext(),()=>{B.hidden=false;B.querySelector('button').focus()})}});
