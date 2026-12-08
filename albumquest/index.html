@@ -379,9 +379,7 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 <style>
 .card{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:#05030cdd}
 .qc{width:min(460px,100%);text-align:center;padding:22px 18px 18px}
-.die{position:relative;width:72px;height:72px;margin:24px auto 18px;background:#fff8e0;transform:rotate(-12deg);box-shadow:inset -5px -5px 0 #e2d3a6,inset 3px 3px 0 #fffdf4,0 0 0 4px var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;gap:2px}
-.die i{width:12px;height:12px;background:var(--ink);place-self:center;visibility:hidden}
-.die.spin{animation:shake .12s steps(2) infinite}@keyframes shake{50%{transform:rotate(12deg) translate(2px,-2px)}}
+.die{display:flex;justify-content:center;gap:14px;margin:18px auto 14px}.die canvas{width:78px;height:78px;image-rendering:pixelated}.die canvas:first-child{transform:rotate(-8deg)}.die canvas:last-child{transform:rotate(9deg) translateY(6px)}
 .qc h3{margin:0 0 8px;font:400 11px/1.6 "Press Start 2P",monospace;color:var(--mut)}
 .qc p.q{margin:0 0 16px;font-size:28px;line-height:1.15;color:#fff}
 .qc p.q b{color:var(--gold);font-weight:400}
@@ -415,8 +413,6 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 .sadf b{font:9px/1.6 "Press Start 2P",monospace;color:#ff8a96;text-align:center}
 @keyframes sadIn{0%{transform:translate(-50%,-30%);opacity:0}12%{transform:translate(-50%,-50%);opacity:1}20%{transform:translate(-52%,-50%)}28%{transform:translate(-48%,-50%)}36%{transform:translate(-50%,-50%)}80%{opacity:1}100%{transform:translate(-50%,-44%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sadf{animation:none}}
-#die::before{left:-4px;bottom:100%;width:calc(100% + 8px);height:16px;margin-bottom:4px;background:#fffbea;transform:skewX(-45deg);transform-origin:bottom left;box-shadow:0 0 0 4px var(--ink)}
-#die::after{left:100%;top:-4px;width:16px;height:calc(100% + 8px);margin-left:4px;background:#bfa46c;transform:skewY(-45deg);transform-origin:top left;box-shadow:0 0 0 4px var(--ink)}
 .hud{padding-right:52px!important}
 #tipBtn{position:fixed;top:6px;right:6px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;font:12px "Press Start 2P",monospace;color:#1a1420;background:#7cf07c;box-shadow:inset -3px -3px 0 #3a8a3a,0 0 0 3px #1a1420;padding:0}
 #tipBtn:hover{background:#a8ffa8}#tipBtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -426,16 +422,11 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 #throwL[hidden]{display:none}
 .thint{position:absolute;left:50%;top:16%;transform:translateX(-50%);margin:0;text-align:center;font:13px/1.8 "Press Start 2P",monospace;color:var(--gold);text-shadow:3px 3px 0 #000;pointer-events:none;width:90%}
 .thint span{font-size:8px;color:#e8e4dc}
-.die.big{position:absolute;left:0;top:0;width:96px;height:96px;margin:0;padding:12px;cursor:grab;touch-action:none;transform:rotate(var(--rot,0deg));will-change:left,top,transform;
-  box-shadow:inset -6px -6px 0 #e2d3a6,inset 4px 4px 0 #fffdf4,0 0 0 4px #1a1420}
-.die.big::before,.die.big::after,#die::before,#die::after{content:"";position:absolute;pointer-events:none}
-.die.big::before{left:-4px;bottom:100%;width:calc(100% + 8px);height:22px;margin-bottom:4px;background:#fffbea;transform:skewX(-45deg);transform-origin:bottom left;box-shadow:inset 0 4px 0 #fff,0 0 0 4px #1a1420}
-.die.big::after{left:100%;top:-4px;width:22px;height:calc(100% + 8px);margin-left:4px;background:#bfa46c;transform:skewY(-45deg);transform-origin:top left;box-shadow:inset -4px 0 0 #9c8455,0 0 0 4px #1a1420}
+.die.big{position:absolute;left:0;top:0;width:96px;height:96px;margin:0;cursor:grab;touch-action:none;image-rendering:pixelated;transform:rotate(var(--rot,0deg));will-change:left,top,transform;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.55))}
+#tDice{outline:none}#tDice:focus-visible .die.big{filter:drop-shadow(0 0 0 var(--gold)) drop-shadow(5px 6px 0 rgba(0,0,0,.55));outline:4px solid var(--gold);outline-offset:6px}
 .die.big.idle{animation:idle 1.8s steps(1) infinite}
 @keyframes idle{0%,78%{transform:rotate(var(--rot,0deg))}82%{transform:rotate(calc(var(--rot,0deg) - 7deg)) translate(-2px,0)}86%{transform:rotate(calc(var(--rot,0deg) + 7deg)) translate(2px,-2px)}90%{transform:rotate(calc(var(--rot,0deg) - 4deg))}94%{transform:rotate(calc(var(--rot,0deg) + 3deg))}100%{transform:rotate(var(--rot,0deg))}}
 @media(prefers-reduced-motion:reduce){.die.big.idle{animation:none}}
-.die.big i{width:16px;height:16px}
-.die.big:focus-visible{outline:4px solid var(--gold);outline-offset:6px}
 .die.big.held{cursor:grabbing;animation:shakeR .1s steps(2) infinite}
 @keyframes shakeR{50%{transform:rotate(calc(var(--rot,0deg) + 10deg)) translate(2px,-2px)}}
 .die.big.hit{animation:hitR .12s steps(2)}@keyframes hitR{50%{transform:rotate(var(--rot,0deg)) scale(.86,1.12)}}
@@ -443,7 +434,7 @@ body.snOn #wiz,body.snOn #ov{padding-bottom:70px}
 </style>
 <div class="card" id="card" hidden>
   <div class="qc box" role="dialog" aria-modal="true" aria-labelledby="qcH">
-    <div class="die" id="die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="die" id="die" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
     <h3 id="qcH">ROLLING...</h3>
     <p class="q" id="qcP"></p>
     <div class="row" style="justify-content:center" id="qcBtns"></div>
@@ -1445,8 +1436,7 @@ async function addPics(files){
 }
 
 /* ---------- clue cards + dice ---------- */
-const FACES=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
-function face(n){[...$('#die').children].forEach((d,i)=>d.style.visibility=FACES[n-1].includes(i)?'visible':'hidden')}
+function face(){const c=$('#die').querySelectorAll('canvas');dieSprite(c[0],lastDice[0]);dieSprite(c[1],lastDice[1])}
 function card(head,html,btns){$('#qcH').textContent=head;$('#qcP').innerHTML=html;$('#qcBtns').innerHTML=btns;$('#card').hidden=false;const f=$('#qcBtns button');if(f)f.focus()}
 function behindCheck(){
   const d=ymd(today());if(!acct||!album.setup||album.behindDay===d||!$('#ov').hidden||!$('#wiz').hidden||!$('#card').hidden)return false;
@@ -1472,41 +1462,54 @@ function checkClue(){
     $('#die').hidden=true;card(k===0?'THE ROAD BEGINS':'YOU REACHED '+NAMES[k],esc(CLUE[key]),'<button class="b" type="button" data-cc="ok">CONTINUE</button>');
   }
 }
-/* the dice: grab it, fling it, it bounces around the screen and lands on your task */
-document.body.insertAdjacentHTML('beforeend','<div id="throwL" hidden><p class="thint" id="thHint">GRAB THE DIE AND FLING IT<br><span>or press SPACE to throw · ESC to put it down</span></p><div class="die big" id="tDie" tabindex="0" role="button" aria-label="The dice. Hold it and fling it, or press Space to throw">'+'<i></i>'.repeat(9)+'</div></div>');
-const faceOn=(el,n)=>[...el.children].forEach((d,i)=>d.style.visibility=FACES[n-1].includes(i)?'visible':'hidden');
+/* the dice: two pixel dice. grab them, fling them, they bounce around the screen and land on your task */
+const PIPS=[[[1,1]],[[0,0],[2,2]],[[0,0],[1,1],[2,2]],[[0,0],[2,0],[0,2],[2,2]],[[0,0],[2,0],[1,1],[0,2],[2,2]],[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]];
+function dieSprite(cv,n,hot){const g=cv.getContext('2d');cv.width=26;cv.height=26;g.clearRect(0,0,26,26);
+  const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1)},K='#1a1420',TOP=hot?'#fff9c4':'#ffffff',FR=hot?'#fff3a0':'#f4efe2',SD=hot?'#e8c95a':'#c9b98e',SH=hot?'#cfae3e':'#a8976a';
+  for(let y=0;y<26;y++)for(let x=0;x<26;x++){
+    const front=x>=1&&x<=18&&y>=7&&y<=24,top=y>=1&&y<7&&x>=1+(7-y)&&x<=18+(7-y),side=x>18&&x<=24&&y>=1+(24-x)-(24-x)&&y>=7-(x-18)&&y<=24-(x-18);
+    if(front)px(x,y,(x===1||x===18||y===7||y===24)?K:FR);else if(top)px(x,y,(y===1||x===1+(7-y)||x===18+(7-y))?K:TOP);else if(side)px(x,y,(x===24||y===7-(x-18)||y===24-(x-18))?K:(x>21?SH:SD))}
+  for(let x=3;x<17;x++)px(x,8,'#ffffff');for(let y=9;y<23;y++)px(2,y,'#ffffff');for(let x=3;x<18;x++)px(x,23,SD);
+  PIPS[n-1].forEach(([a,b])=>{const ox=4+a*5,oy=10+b*5;for(let q=0;q<3;q++)for(let r=0;r<3;r++)px(ox+q,oy+r,(n===1&&!hot)?'#e4384b':K);px(ox,oy,n===1&&!hot?'#ff8a96':'#4a3a5a')})}
+document.body.insertAdjacentHTML('beforeend','<div id="throwL" hidden><p class="thint" id="thHint">GRAB THE DICE AND FLING THEM<br><span>or press SPACE to throw · ESC to put them down</span></p><div id="tDice" tabindex="0" role="button" aria-label="The dice. Hold them and fling, or press Space to throw"><canvas class="die big" id="tDie"></canvas><canvas class="die big" id="tDie2"></canvas></div></div>');
 let TH=null;
-function placeDie(){const d=$('#tDie');d.style.left=TH.x+'px';d.style.top=TH.y+'px';d.style.setProperty('--rot',TH.rot+'deg')}
+function placeDie(){TH.d.forEach(o=>{o.el.style.left=o.x+'px';o.el.style.top=o.y+'px';o.el.style.setProperty('--rot',o.rot+'deg')})}
+const DS=96;
 function throwDice(onLand){
   $('#card').hidden=true;$('#die').hidden=true;
-  if(reduce){onLand(1+Math.floor(Math.random()*6));return}
-  const L=$('#throwL'),d=$('#tDie'),W=innerWidth,H=innerHeight;L.hidden=false;
-  TH={x:W/2-48,y:H*.6-48,vx:0,vy:0,rot:-14,held:false,flying:false,trail:[],onLand,n:1+Math.floor(Math.random()*6),k:0};
-  d.className='die big idle';faceOn(d,TH.n);placeDie();$('#thHint').hidden=false;setTimeout(()=>d.focus({preventScroll:true}),30);
+  const r6=()=>1+Math.floor(Math.random()*6);
+  if(reduce){const a=r6(),b=r6();lastDice=[a,b];onLand(a+b);return}
+  const L=$('#throwL'),W=innerWidth,H=innerHeight;L.hidden=false;
+  TH={held:false,flying:false,trail:[],onLand,k:0,d:[{el:$('#tDie'),x:W/2-DS-10,y:H*.6-DS/2,rot:-8,n:r6(),vx:0,vy:0},{el:$('#tDie2'),x:W/2+10,y:H*.6-DS/2+10,rot:10,n:r6(),vx:0,vy:0}]};
+  TH.d.forEach(o=>{o.el.className='die big idle';dieSprite(o.el,o.n)});placeDie();$('#thHint').hidden=false;setTimeout(()=>$('#tDice').focus({preventScroll:true}),30);
 }
 function fling(vx,vy){
-  if(!TH||TH.flying)return;TH.flying=true;TH.held=false;$('#thHint').hidden=true;const d=$('#tDie');d.className='die big fly';
-  const sp=Math.hypot(vx,vy);if(sp<6){const a=Math.random()*Math.PI*2,v=24+Math.random()*12;vx=Math.cos(a)*v;vy=Math.sin(a)*v}
-  else if(sp>70){vx*=70/sp;vy*=70/sp}
-  TH.vx=vx;TH.vy=vy;
-  const step=()=>{if(!TH)return;const W=innerWidth-96,H=innerHeight-96;let hit=false;
-    TH.x+=TH.vx;TH.y+=TH.vy;TH.rot+=(TH.vx+TH.vy)*1.6;
-    if(TH.x<0){TH.x=0;TH.vx=-TH.vx*.78;hit=true}if(TH.x>W){TH.x=W;TH.vx=-TH.vx*.78;hit=true}
-    if(TH.y<0){TH.y=0;TH.vy=-TH.vy*.78;hit=true}if(TH.y>H){TH.y=H;TH.vy=-TH.vy*.78;hit=true}
-    TH.vx*=.982;TH.vy*=.982;const v=Math.hypot(TH.vx,TH.vy);
-    if(hit){d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')}
-    if(v>2.5&&++TH.k%(v>14?3:6)===0){TH.n=1+Math.floor(Math.random()*6);faceOn(d,TH.n)}
-    placeDie();
-    if(v<.55){land();return}requestAnimationFrame(step)};
+  if(!TH||TH.flying)return;TH.flying=true;TH.held=false;$('#thHint').hidden=true;
+  const sp=Math.hypot(vx,vy);if(sp<6){const a=Math.random()*Math.PI*2,v=24+Math.random()*12;vx=Math.cos(a)*v;vy=Math.sin(a)*v}else if(sp>70){vx*=70/sp;vy*=70/sp}
+  TH.d.forEach((o,i)=>{o.el.className='die big fly';const j=i?1.15:.9,t=(Math.random()-.5)*.5;o.vx=(vx*Math.cos(t)-vy*Math.sin(t))*j;o.vy=(vx*Math.sin(t)+vy*Math.cos(t))*j;o.done=false});
+  const step=()=>{if(!TH)return;const W=innerWidth-DS,H=innerHeight-DS;let moving=false;
+    TH.d.forEach(o=>{if(o.done)return;let hit=false;o.x+=o.vx;o.y+=o.vy;o.rot+=(o.vx+o.vy)*1.4;
+      if(o.x<0){o.x=0;o.vx=-o.vx*.78;hit=true}if(o.x>W){o.x=W;o.vx=-o.vx*.78;hit=true}if(o.y<0){o.y=0;o.vy=-o.vy*.78;hit=true}if(o.y>H){o.y=H;o.vy=-o.vy*.78;hit=true}
+      o.vx*=.982;o.vy*=.982;const v=Math.hypot(o.vx,o.vy);
+      if(hit){o.el.classList.remove('hit');void o.el.offsetWidth;o.el.classList.add('hit')}
+      if(v>2.5&&++TH.k%(v>14?3:6)===0){o.n=1+Math.floor(Math.random()*6);dieSprite(o.el,o.n)}
+      if(v<.55){o.done=true;o.rot=Math.round(o.rot/90)*90;o.el.className='die big land'}else moving=true});
+    // the two dice knock into each other
+    const[a,b]=TH.d,dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
+    if(dist<DS*.92){const nx=dx/dist,ny=dy/dist,push=(DS*.92-dist)/2;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.9;a.vy+=rv*ny*.9;b.vx-=rv*nx*.9;b.vy-=rv*ny*.9;if(Math.abs(rv)>1.5){a.done=b.done=false;moving=true}}}
+    placeDie();if(!moving){land();return}requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
-function land(){const d=$('#tDie'),n=TH.n,cb=TH.onLand;TH.rot=Math.round(TH.rot/90)*90;placeDie();d.className='die big land';
-  setTimeout(()=>{$('#throwL').hidden=true;TH=null;cb(n)},650)}
+let lastDice=[1,1];
+function land(){const cb=TH.onLand;lastDice=TH.d.map(o=>o.n);TH.d.forEach(o=>dieSprite(o.el,o.n,true));placeDie();
+  setTimeout(()=>{$('#throwL').hidden=true;TH=null;cb(lastDice[0]+lastDice[1])},900)}
 function cancelThrow(){if(!TH||TH.flying)return;TH=null;$('#throwL').hidden=true}
-document.addEventListener('pointerdown',e=>{const d=e.target.closest('#tDie');if(!d||!TH||TH.flying)return;e.preventDefault();d.setPointerCapture(e.pointerId);
-  TH.held=true;TH.ox=e.clientX-TH.x;TH.oy=e.clientY-TH.y;TH.trail=[{x:e.clientX,y:e.clientY,t:performance.now()}];d.className='die big held';$('#thHint').hidden=true});
-document.addEventListener('pointermove',e=>{if(!TH||!TH.held)return;TH.x=e.clientX-TH.ox;TH.y=e.clientY-TH.oy;TH.trail.push({x:e.clientX,y:e.clientY,t:performance.now()});if(TH.trail.length>8)TH.trail.shift();
-  if(++TH.k%5===0){TH.n=1+Math.floor(Math.random()*6);faceOn($('#tDie'),TH.n)}placeDie()});
+document.addEventListener('pointerdown',e=>{const d=e.target.closest('#tDie,#tDie2');if(!d||!TH||TH.flying)return;e.preventDefault();d.setPointerCapture(e.pointerId);
+  TH.held=true;TH.px=e.clientX;TH.py=e.clientY;TH.d.forEach(o=>{o.ox=o.x;o.oy=o.y;o.el.className='die big held'});TH.trail=[{x:e.clientX,y:e.clientY,t:performance.now()}];$('#thHint').hidden=true});
+document.addEventListener('pointermove',e=>{if(!TH||!TH.held)return;const dx=e.clientX-TH.px,dy=e.clientY-TH.py;TH.d.forEach(o=>{o.x=o.ox+dx;o.y=o.oy+dy});
+  TH.trail.push({x:e.clientX,y:e.clientY,t:performance.now()});if(TH.trail.length>8)TH.trail.shift();
+  if(++TH.k%5===0)TH.d.forEach(o=>{o.n=1+Math.floor(Math.random()*6);dieSprite(o.el,o.n)});placeDie()});
 document.addEventListener('pointerup',e=>{if(!TH||!TH.held)return;const now=performance.now(),tr=TH.trail.filter(p=>now-p.t<120),a=tr[0],b=tr[tr.length-1];
   let vx=0,vy=0;if(a&&b&&b.t>a.t){vx=(b.x-a.x)/(b.t-a.t)*16;vy=(b.y-a.y)/(b.t-a.t)*16}fling(vx,vy)});
 document.addEventListener('keydown',e=>{if(!TH||$('#throwL').hidden)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();fling(0,0)}else if(e.key==='Escape'){e.preventDefault();cancelThrow()}});
