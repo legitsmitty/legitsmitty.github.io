@@ -340,6 +340,14 @@ body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #ti
 #wizSay{white-space:pre-line;margin:0;min-height:3.2em;font:clamp(12px,2.2vw,18px)/1.9 "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000}#wizScene.ask #wizSay{font:24px/1.25 "VT323",monospace;color:#fff;min-height:4em}
 #wizScene .wzName{margin:-6px 0 0;font:10px "Press Start 2P",monospace;color:var(--gold);letter-spacing:3px}
 #wizScene .wzB{justify-content:center;gap:10px}
+#tour{position:fixed;inset:0;z-index:390}#tour .tHole{position:fixed;border-radius:2px;box-shadow:0 0 0 4px var(--gold),0 0 0 9999px #05030cd9;transition:all .45s steps(6);pointer-events:none}
+#tour .tHole.none{width:0!important;height:0!important;left:50%!important;top:40%!important;box-shadow:0 0 0 9999px #05030ce6}
+#tour .tCard{position:fixed;width:min(440px,calc(100vw - 20px));display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;background:#120728;padding:14px 16px;box-shadow:0 0 0 3px var(--edge),0 0 0 6px #1a1420,8px 8px 0 #000;transition:top .45s steps(6),left .45s steps(6)}
+#tour canvas{width:60px;height:84px;image-rendering:pixelated;grid-row:1/4;animation:wzBob 3s steps(4) infinite}
+#tour .tName{margin:0;font:8px "Press Start 2P",monospace;color:var(--gold);letter-spacing:2px}#tour .tStep{float:right;color:var(--mut);letter-spacing:0}
+#tour .tSay{margin:0;font-size:20px;line-height:1.15;min-height:3.4em}#tour .tB{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#tour .tB .b{font-size:9px;padding:9px 11px}
+@media(max-width:600px){#tour canvas{width:44px;height:62px}#tour .tSay{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#tour .tHole,#tour .tCard{transition:none}#tour canvas{animation:none}}
 #wizHead{position:fixed;top:6px;right:82px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;padding:0;background:#2a1452;box-shadow:inset -3px -3px 0 #120728,0 0 0 3px #1a1420;display:grid;place-items:center}
 #wizHead canvas{width:22px;height:20px;image-rendering:pixelated}#wizHead:hover{filter:brightness(1.3)}#wizHead:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 body.globe #wizHead{display:none}
@@ -1678,14 +1686,14 @@ function smizVisit(){if(!acct||!album.setup)return false;const ph=phase();if(alb
 function wizScene(bless,said){if($('#wizScene'))return;const visit=bless==='visit';if(visit)bless=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="wizScene" class="'+(bless?'bless':'ask')+'" role="dialog" aria-modal="true" aria-labelledby="wizSay"><div class="wzIn"><canvas id="wizArt" aria-hidden="true"></canvas><p class="wzName">SMIZZARD</p><p id="wizSay" aria-live="polite"></p><div class="row wzB" hidden></div></div></div>');
   const S=$('#wizScene'),say=$('#wizSay'),B=S.querySelector('.wzB');drawWiz8($('#wizArt'),WIZ_ART.length);
-  const showBtns=()=>{B.innerHTML=bless||visit?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, SMIZZARD</button>';B.hidden=false;B.querySelector('button').focus()};
+  const showBtns=()=>{B.innerHTML=bless||visit?'<button class="b" type="button" data-wz="bye">CONTINUE</button>':'<button class="b alt" type="button" data-wz="tour">SHOW ME AROUND</button><button class="b alt" type="button" data-wz="more">ANOTHER ONE</button><button class="b ghost" type="button" data-wz="bye">THANKS, SMIZZARD</button>';B.hidden=false;B.querySelector('button').focus()};
   requestAnimationFrame(()=>S.classList.add('dark'));
   setTimeout(()=>{S.classList.add('show');setTimeout(()=>wizType(say,bless?'MAY YOUR JOURNEY BE BLESSED, WEARY TRAVELER.':said||wizNext(),showBtns),reduce?0:900)},reduce?0:(bless?2600:500))}
 function wizClose(){const S=$('#wizScene');if(!S)return;S.classList.remove('show','dark');const was=S.classList.contains('bless');setTimeout(()=>{S.remove();if(was)render();const h=$('#wizHead');if(h&&!was)h.focus({preventScroll:true})},700)}
 document.body.insertAdjacentHTML('beforeend','<button type="button" id="wizHead" aria-label="Ask Smizzard for advice" title="Ask Smizzard for advice"><canvas width="20" height="18" aria-hidden="true"></canvas></button>');
 drawWiz8($('#wizHead canvas'),18);
 document.addEventListener('click',e=>{if(e.target.closest('#wizHead')){wizScene(false);return}const b=e.target.closest('[data-wz]');if(!b)return;
-  if(b.dataset.wz==='bye')wizClose();else{const say=$('#wizSay'),B=$('#wizScene .wzB');B.hidden=true;wizType(say,wizNext(),()=>{B.hidden=false;B.querySelector('button').focus()})}});
+  if(b.dataset.wz==='tour'){const S=$('#wizScene');if(S)S.remove();closePanel&&!$('#ov').hidden&&closePanel();if(document.body.classList.contains('mapView'))$('#mapBtn').click();tourStart();return}if(b.dataset.wz==='bye')wizClose();else{const say=$('#wizSay'),B=$('#wizScene .wzB');B.hidden=true;wizType(say,wizNext(),()=>{B.hidden=false;B.querySelector('button').focus()})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#wizScene')&&$('#wizScene .wzB:not([hidden])')){e.preventDefault();e.stopPropagation();wizClose()}},true);
 setInterval(()=>{const h=$('#wizHead');if(h)h.hidden=!acct||$('#gameScr').hidden},500);
 /* globe: just the island flyover and the music, nothing else on screen */
@@ -2827,7 +2835,45 @@ function startDemo(){
   $('#pressStart').click();
 }
 document.addEventListener('click',e=>{if(e.target.closest('#demoBtn'))startDemo();else if(e.target.closest('#demoX'))location.reload()});
-$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup)openWizard(false);else $('#albTitle').focus()});
+/* first-time tour: Smizzard walks you around the screen, then the setup questions start */
+const TOUR=[
+ [null,'WELCOME, TRAVELER. I AM SMIZZARD. Before we size up your record, let me show you the lay of the land. It only takes a minute.'],
+ ['.hud','Up top is your record. Name it here. You can see the days left until release, your level, and how much of the record is done.'],
+ ['#home','This is your island. Each building is a stage of the record. They stay dark until you get there, and the red dot is you. Drag the island around to look.'],
+ ['[data-open=roll]','Stuck on what to do today? Roll the dice. They hand you one task off your list, and the songs you are most stoked on come up more often.'],
+ ['#mapBtn','The map shows the whole road from today to release day, with every deadline along the way.'],
+ ['.menu [data-open=songs]','SONGS is your tracklist. Set where each song is at, add tasks, move them around, and set the order.'],
+ ['.menu [data-open=sheet]','The track sheet puts every song and every stage on one page, so you can see what is lagging.'],
+ ['.menu [data-open=tape]','The tape deck plays your demos. Dial in some tape and echo, and leave notes right on the playhead.'],
+ ['.menu [data-open=cal]','The calendar counts back from your release date, so you always know what is due this week.'],
+ ['.menu [data-open=char]','This is you. Earn coins by doing the work, then spend them on new outfits.'],
+ ['#shareBtn','When you are ready, SHARE makes a link so friends can listen and leave notes. You choose what they get to see.'],
+ ['#wizHead','And if you ever get lost, click my head up here. I always have some advice.'],
+ [null,'That is the lay of the land. Now let us take a look at where your record stands.']];
+let TR=null;
+function tourStart(done){if($('#tour'))return;TR={i:0,done};
+  document.body.insertAdjacentHTML('beforeend','<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tSay"><div class="tHole none"></div><div class="tCard"><canvas aria-hidden="true"></canvas><p class="tName">SMIZZARD<span class="tStep"></span></p><p class="tSay" id="tSay" aria-live="polite"></p><div class="tB"></div></div></div>');
+  drawWiz8($('#tour canvas'),WIZ_ART.length);tourDraw()}
+function tourPlace(){if(!TR)return;const [sel]=TOUR[TR.i],H=$('#tour .tHole'),C=$('#tour .tCard'),el=sel&&document.querySelector(sel),vw=innerWidth,vh=innerHeight,ch=Math.max(TR.ch||0,C.offsetHeight),cw=C.offsetWidth;
+  const r=el&&el.offsetParent!==null||el&&getComputedStyle(el).position==='fixed'?el.getBoundingClientRect():null;
+  if(!r||!r.width){H.classList.add('none');C.style.left=Math.max(10,(vw-cw)/2)+'px';C.style.top=Math.max(10,(vh-ch)/2)+'px';return}
+  H.classList.remove('none');const pad=6;Object.assign(H.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  let top=r.bottom+pad+14;if(top+ch>vh-10)top=r.top-pad-14-ch;if(top<10)top=vh-ch-10;
+  C.style.top=top+'px';C.style.left=Math.max(10,Math.min(vw-cw-10,r.left+r.width/2-cw/2))+'px'}
+function tourDraw(){const [sel,txt]=TOUR[TR.i],last=TR.i===TOUR.length-1,el=sel&&document.querySelector(sel);
+  if(el&&getComputedStyle(el).position!=='fixed')el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  $('#tour .tStep').textContent=(TR.i+1)+'/'+TOUR.length;
+  const B=$('#tour .tB');B.innerHTML=(last?'':'<button class="b ghost" type="button" data-tour="skip">SKIP</button>')+(TR.i?'<button class="b alt" type="button" data-tour="back">BACK</button>':'')+'<button class="b grn" type="button" data-tour="next">'+(last?'LET’S GO':TR.i?'NEXT':'SHOW ME AROUND')+'</button>';
+  B.querySelector('[data-tour=next]').focus({preventScroll:true});
+  const say=$('#tSay');say.textContent=txt;TR.ch=$('#tour .tCard').offsetHeight;say.textContent='';tourPlace();setTimeout(tourPlace,450);wizType(say,txt)}
+function tourEnd(){if(!TR)return;const d=TR.done;TR=null;const t=$('#tour');if(t)t.remove();try{localStorage.setItem('aqTour','1')}catch(_){}if(d)d()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b||!TR)return;const a=b.dataset.tour;
+  if(a==='skip')tourEnd();else if(a==='back'){TR.i=Math.max(0,TR.i-1);tourDraw()}else if(TR.i>=TOUR.length-1)tourEnd();else{TR.i++;tourDraw()}});
+document.addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tourEnd()}
+  else if(e.key==='Tab'){const f=[...document.querySelectorAll('#tour button')];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
+addEventListener('resize',()=>TR&&tourPlace());addEventListener('scroll',()=>TR&&tourPlace(),true);
+function tourSeen(){try{return localStorage.getItem('aqTour')==='1'}catch(_){return false}}
+$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
 function boot(){
   if(SHARE){shareView(SHARE);return}
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
