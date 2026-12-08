@@ -277,7 +277,8 @@ body.snOn #lobbyBar,body.playing #lobbyBar{bottom:86px}
 #globeBtn svg{width:20px;height:20px;shape-rendering:crispEdges}#globeBtn:hover{filter:brightness(1.15)}#globeBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 body.globe #titleScr{position:fixed;inset:0;z-index:300;display:block!important;min-height:0}body.globe #titleScr .crt{display:none}
 body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #tipBtn,body.globe #tipPop,body.globe #toast{display:none}
-#globeHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:310;font:9px "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000;transition:opacity 1.5s;pointer-events:none;text-align:center}
+#titleScr{cursor:grab}body.flying #titleScr{cursor:grabbing}#titleScr .panel{cursor:auto}
+#globeHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:310;font:9px/1.8 "Press Start 2P",monospace;color:#e9d5ff;text-shadow:0 2px 0 #000;transition:opacity 1.5s;pointer-events:none;text-align:center}
 #wizScene{position:fixed;inset:0;z-index:380;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 2.4s linear;padding:20px}
 #wizScene.ask{background:#05030cdd;transition-duration:.5s}#wizScene.dark{opacity:1}
 #wizScene .wzIn{display:grid;justify-items:center;gap:18px;max-width:560px;text-align:center;opacity:0;transform:translateY(12px);transition:opacity 1.6s steps(8),transform 1.6s steps(8)}
@@ -1245,10 +1246,10 @@ setInterval(()=>{const h=$('#wizHead');if(h)h.hidden=!acct||$('#gameScr').hidden
 document.body.insertAdjacentHTML('beforeend','<button type="button" id="globeBtn" aria-label="Fly over the island" title="Fly over the island"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="#0b1830" d="M3 0h4v1h2v2h1v4H9v2H7v1H3V9H1V7H0V3h1V1h2z"/><path fill="#2f8a3a" d="M3 1h2v1h1v2H4v1H2V3h1zM6 5h2v1h1v1H8v1H6V7H5V6h1zM2 6h1v1h1v1H2z"/><path fill="#7fd0ff" d="M6 1h1v1H6z"/></svg></button>');
 let globeWas=null;
 function globeOn(){if(document.body.classList.contains('globe'))return;const t=$('#titleScr');globeWas=t.hidden;t.hidden=false;document.body.classList.add('globe');
-  const h=document.createElement('div');h.id='globeHint';h.textContent='CLICK ANYWHERE OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},2500);setTimeout(()=>h.remove(),4200)}
+  const h=document.createElement('div');h.id='globeHint';h.innerHTML='DRAG OR USE THE ARROW KEYS TO FLY<br>CLICK OR PRESS ESC TO GO BACK';document.body.appendChild(h);setTimeout(()=>{h.style.opacity='0'},3500);setTimeout(()=>h.remove(),5200)}
 function globeOff(){if(!document.body.classList.contains('globe'))return;document.body.classList.remove('globe');$('#titleScr').hidden=globeWas;const h=$('#globeHint');if(h)h.remove();$('#globeBtn').focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(e.target.closest('#globeBtn')){globeOn();return}
-  if(document.body.classList.contains('globe')&&!e.target.closest('#lobbyBar')&&e.target.closest('#titleScr'))globeOff()});
+  if(document.body.classList.contains('globe')&&!e.target.closest('#lobbyBar')&&e.target.closest('#titleScr')){if(FLY.moved){FLY.moved=false;return}globeOff()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('globe')){e.preventDefault();e.stopPropagation();globeOff()}},true);
 /* buying something in the closet: a confirm box in the middle of the screen instead of "click again" */
 function buyAsk(sl,id,cost){buyClose();const tok=acct.tokens||0;
@@ -2041,6 +2042,19 @@ function attract(){
   flyover();
 }
 /* title backdrop: a pixel voxel flyover circling a mountain island at dusk */
+/* the island flyover can be steered: drag the background, or use the arrow keys (left/right circle it, up/down fly closer or back, shift+up/down climb or dive) */
+const FLY={a:0,ta:0,r:1,tr:1,h:0,th:0,drag:null,moved:false};
+const flyBg=e=>{const t=$('#titleScr');return t&&!t.hidden&&t.contains(e.target)&&!e.target.closest('.panel,button,input,label,a,select,textarea,form,#lobbyBar,[data-ctl]')};
+document.addEventListener('pointerdown',e=>{if(e.button||!flyBg(e))return;FLY.drag={x:e.clientX,y:e.clientY,a:FLY.ta,h:FLY.th,id:e.pointerId};FLY.moved=false;document.body.classList.add('flying')});
+document.addEventListener('pointermove',e=>{const d=FLY.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5)FLY.moved=true;
+  FLY.ta=d.a-dx/innerWidth*3.2;FLY.th=Math.max(-90,Math.min(150,d.h+dy*.6));FLY.kick&&FLY.kick()});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(FLY.drag){FLY.drag=null;document.body.classList.remove('flying')}}));
+document.addEventListener('wheel',e=>{if(!flyBg(e))return;FLY.tr=Math.max(.55,Math.min(1.35,FLY.tr+(e.deltaY>0?.06:-.06)));FLY.kick&&FLY.kick()},{passive:true});
+document.addEventListener('keydown',e=>{const t=$('#titleScr');if(!t||t.hidden||!/^Arrow/.test(e.key)||e.altKey||e.ctrlKey||e.metaKey)return;
+  const a=document.activeElement;if(a&&a!==document.body&&a.closest('input,textarea,select,[data-ctl],[role=slider],.panel,#qPanel'))return;
+  e.preventDefault();if(e.key==='ArrowLeft')FLY.ta+=.18;else if(e.key==='ArrowRight')FLY.ta-=.18;
+  else if(e.shiftKey)FLY.th=Math.max(-90,Math.min(150,FLY.th+(e.key==='ArrowUp'?20:-20)));
+  else FLY.tr=Math.max(.55,Math.min(1.35,FLY.tr+(e.key==='ArrowUp'?-.07:.07)));FLY.kick&&FLY.kick()});
 function flyover(){
   const c=$('#starsBg'),g=c.getContext('2d'),N=512,M=N-1,H=new Uint8Array(N*N),C=new Uint32Array(N*N);
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -2067,9 +2081,10 @@ function flyover(){
   let t0=performance.now(),last=0;
   const frame=(now)=>{if($('#titleScr').hidden){requestAnimationFrame(frame);return}
     if(!reduce)requestAnimationFrame(frame);if(now-last<50&&!reduce)return;last=now;
-    const tt=(now-t0)/1000,ang=tt*.04,R=N*.62,px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
+    {const k=reduce?1:.25;FLY.a+=(FLY.ta-FLY.a)*k;FLY.r+=(FLY.tr-FLY.r)*k;FLY.h+=(FLY.th-FLY.h)*k}
+    const tt=(now-t0)/1000,ang=tt*.04+FLY.a,R=N*.62*FLY.r,px=N/2+Math.cos(ang)*R,py=N/2+Math.sin(ang)*R;
     const lx=N/2+Math.cos(ang+.5)*R*.3-px,ly=N/2+Math.sin(ang+.5)*R*.3-py,phi=Math.atan2(-lx,-ly),sp=Math.sin(phi),cp=Math.cos(phi);
-    const camH=260+Math.sin(tt*.3)*15,hor=Hs*.3,scale=Hs*.75;
+    const camH=260+FLY.h+Math.sin(tt*.3)*15,hor=Hs*.3,scale=Hs*.75;
     const band=Math.ceil(hor/sky.length);for(let y=0;y<Hs;y++){const col=sky[Math.min(sky.length-1,Math.floor(y/band))];buf.fill(col,y*W,y*W+W)}
     stars.forEach(([x,y,b])=>{if(y<hor*.8)buf[y*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
     const yb=new Int32Array(W).fill(Hs);let z=1,dz=1;const far=700,shimmer=Math.floor(tt*2)%2;
@@ -2081,6 +2096,7 @@ function flyover(){
         x+=dx;y+=dy}
       z+=dz;dz*=1.012}
     g.putImageData(img,0,0)};
+  FLY.kick=()=>{if(reduce){last=0;requestAnimationFrame(frame)}};
   requestAnimationFrame(frame);
 }
 let mode='in';
