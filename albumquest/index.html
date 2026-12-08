@@ -364,6 +364,12 @@ body.shareMode #moveQ,body.shareMode #hTip{display:none}
 .sky{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.skyb,.skyu{position:absolute;left:0;top:0;will-change:transform}.skyb canvas,.skyu canvas{width:100%;image-rendering:pixelated;display:block}
 .skyu.beam::after{content:"";position:absolute;left:30%;top:90%;width:40%;height:90px;background:linear-gradient(#c8ffd0aa,#7cf27c00);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
 #titleScr>.sky{z-index:0}#titleScr .crt{position:relative;z-index:2}
+.wave .wt .mbtn{background:#ff5fa2;box-shadow:inset -2px -2px 0 #a8245f}.wave .wt .vbtn{white-space:nowrap}@media(max-width:520px){.wave .wt{flex-wrap:wrap;row-gap:6px}.wave .wt::after{content:"";order:4;flex-basis:100%}.wave .wt .mbtn{order:5;margin-left:auto}.wave .wt [data-wvv]{order:6}.wave .wt #wvLen{margin-left:auto}}
+.marks{list-style:none;margin:-2px 4px 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.marks li{display:flex;align-items:center;background:#120728;box-shadow:inset 0 0 0 2px #ff5fa2}
+.mkt{border:0;cursor:pointer;background:#ff5fa2;color:#1a1420;font:18px "VT323",monospace;padding:2px 6px}
+.mkn{width:9em!important;font:18px "VT323",monospace!important;padding:1px 6px!important;background:transparent!important;border:0!important;color:#fff!important;box-shadow:none!important}
+.mkx{border:0;background:none;color:#ff8a96;cursor:pointer;font:16px "VT323",monospace;padding:0 6px}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
 .wave{margin:12px 4px 4px;background:#07030f;box-shadow:inset 0 0 0 3px var(--dim),0 0 0 3px #05030c;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
@@ -1494,8 +1500,10 @@ const WV={peaks:new Map(),busy:new Set(),drag:null};
 let wvOpen=false;
 function waveHTML(s){const v=curVer(s),a=s.audio||[];
   if(!v)return '<div class="wave nowave"><span class="snip sm off">--</span><div class="wt"><i>NO AUDIO YET</i><label class="b vup">UPLOAD WAV<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label></div></div><p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
-  return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span><button type="button" class="vbtn" data-wvv="1" aria-expanded="'+wvOpen+'" aria-controls="wvPanel" title="Versions">V'+(v.v||1)+(a.length>1?' OF '+a.length:'')+' '+(wvOpen?'▴':'▾')+'</button></div></div>'+
-   (wvOpen?'<div class="wvPanel" id="wvPanel">'+audioTab(s)+'</div>':'')}
+  return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span><button type="button" class="vbtn mbtn" data-mkadd="1" title="Drop a marker at the playhead (M)">+ MARK</button><button type="button" class="vbtn" data-wvv="1" aria-expanded="'+wvOpen+'" aria-controls="wvPanel" title="Versions">V'+(v.v||1)+(a.length>1?' OF '+a.length:'')+' '+(wvOpen?'▴':'▾')+'</button></div></div>'+
+   marksHTML(s)+(wvOpen?'<div class="wvPanel" id="wvPanel">'+audioTab(s)+'</div>':'')}
+function marksHTML(s){const M=(s.marks||[]).slice().sort((a,b)=>a.t-b.t);if(!M.length)return '';
+  return '<ol class="marks" aria-label="Markers">'+M.map(m=>'<li><button type="button" class="mkt" data-mkgo="'+m.t+'" title="Jump to '+mm2(m.t)+'">▼ '+mm2(m.t)+'</button><label class="sr" for="mk_'+m.id+'">Marker name</label><input id="mk_'+m.id+'" class="mkn" data-mkn="'+m.id+'" value="'+esc(m.n||'')+'" maxlength="40" placeholder="name it"><button type="button" class="mkx" data-mkdel="'+m.id+'" aria-label="Remove marker at '+mm2(m.t)+'">✕</button></li>').join('')+'</ol>'}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-wvv]'))return;wvOpen=!wvOpen;refreshPanel(true);const b=document.querySelector('[data-wvv]');if(b)b.focus()});
 const mm2=t=>{t=Math.max(0,Math.floor(t||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function peaksOf(b,n){const out=new Float32Array(n),ch=[];for(let c=0;c<b.numberOfChannels;c++)ch.push(b.getChannelData(c));
@@ -1522,6 +1530,7 @@ function waveDraw(){const W=waveState();if(!W)return;const cv=W.box.querySelecto
   const f=W.dur?Math.min(1,W.t/W.dur):0,hx=Math.round(f*(w-1)),n=W.pk.p.length,col=w/n;
   for(let i=0;i<n;i++){const x=Math.floor(i*col),bw=Math.max(1,Math.floor(col)-1),a=Math.max(1,Math.round(W.pk.p[i]*(h/2-2)/2)*2),played=x+bw<=hx;
     g.fillStyle=played?'#ffd23f':x<=hx?'#ff9b3d':'#7a4fd6';g.fillRect(x,h/2-a,bw,a);g.fillStyle=played?'#b8891a':'#4a2a8f';g.fillRect(x,h/2,bw,Math.max(1,a-2))}
+  (W.s.marks||[]).forEach(m=>{if(!W.dur)return;const mx=Math.round(Math.min(1,m.t/W.dur)*(w-1));g.fillStyle='#ff5fa2';for(let y=4;y<h;y+=3)g.fillRect(mx,y,1,2);g.fillRect(mx-2,0,5,1);g.fillRect(mx-1,1,3,1);g.fillRect(mx,2,1,1)});
   g.fillStyle='#ffffff';g.fillRect(hx,0,1,h);g.fillStyle='#7cf27c';g.fillRect(hx-2,0,5,2);g.fillRect(hx-1,2,3,1);g.fillRect(hx-2,h-2,5,2);g.fillRect(hx-1,h-3,3,1);
   $('#wvNow').textContent=mm2(W.t);$('#wvLen').textContent=mm2(W.dur);
   cv.setAttribute('aria-valuemax',Math.round(W.dur));cv.setAttribute('aria-valuenow',Math.round(W.t));cv.setAttribute('aria-valuetext',mm2(W.t)+' of '+mm2(W.dur))}
@@ -1631,6 +1640,17 @@ document.addEventListener('click',e=>{const q=$('#buyQ');if(!q)return;if(e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#buyQ')){e.stopPropagation();buyClose()}},true);
 
 
+
+/* markers: drop one at the playhead, name it, tap it to jump back */
+function markAdd(){const W=waveState();if(!W||!W.dur)return;const s=W.s;s.marks=s.marks||[];const t=Math.round(W.t*10)/10;
+  if(s.marks.some(m=>Math.abs(m.t-t)<.5)){toast('THERE IS ALREADY A MARKER THERE');return}
+  const id=uid();s.marks.push({id,t,n:''});saveSong(s.id);refreshPanel(true);toast('MARKER AT '+mm2(t));const i=document.getElementById('mk_'+id);if(i)i.focus()}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-mkadd]')){markAdd();return}
+  const go=t.closest('[data-mkgo]');if(go){const W=waveState();if(W&&W.dur)waveSeek(W.s.id,Math.min(.999,+go.dataset.mkgo/W.dur));return}
+  const del=t.closest('[data-mkdel]');if(del){const s=songs[openSong];if(!s)return;s.marks=(s.marks||[]).filter(m=>m.id!==del.dataset.mkdel);saveSong(s.id);refreshPanel(true)}});
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-mkn]');if(!i)return;const s=songs[openSong];const m=s&&(s.marks||[]).find(x=>x.id===i.dataset.mkn);if(!m)return;m.n=i.value.slice(0,40);clearTimeout(i._t);i._t=setTimeout(()=>saveSong(s.id),500)});
+document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&e.target.closest&&e.target.closest('#wvCan')){e.preventDefault();markAdd()}});
 /* a version bounced with FX already has the effects printed in, so picking it zeroes the console (and remembers the old settings for the dry versions) */
 const fxVer=v=>!!v&&(v.fx||/ - (lofi|eq|pitch|thrift|chrome|metal|worn|micro|warble|hiss|echo|verb|reversed|limit|graphic)/i.test(v.name||''));
 function chooseVer(s,path,quiet){const v=(s.audio||[]).slice().reverse().find(x=>x.path===path);if(!v)return;s.play=path;
