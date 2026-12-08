@@ -352,7 +352,7 @@ body.globe #wizHead{display:none}
 #shareQ{position:fixed;inset:0;z-index:400;background:#05030ccc;display:grid;place-items:center;padding:16px}
 #shareQ .shIn{background:var(--pan);box-shadow:inset 0 0 0 3px var(--gold),0 0 0 4px #05030c,0 16px 40px #000;padding:20px 22px;text-align:center;max-width:460px;width:100%}
 #shareMsg:empty{display:none}#shareQt{font:12px/1.6 "Press Start 2P",monospace;color:var(--gold);margin:0 0 10px}#shareQ .mut{font-size:18px;line-height:1.2;margin:0 0 10px}#shareU{width:100%;font-size:17px!important}
-body.shareMode #lobbyBar,body.shareMode #wizHead,body.shareMode #globeBtn,body.shareMode #snDeck{display:none!important}
+body.shareMode #lobbyBar,body.shareMode #wizHead,body.shareMode #globeBtn{display:none!important}
 #shareScr{display:grid;gap:12px}
 .shHud h1.shTitle{margin:0;border-bottom:3px dotted var(--dim);word-break:break-word}
 body.shareMode #moveQ,body.shareMode #hTip{display:none}
@@ -391,6 +391,7 @@ body.rowdrag{user-select:none;cursor:grabbing}.srow.dropA{box-shadow:inset 0 4px
 .dragn{touch-action:none}.stkb{color:#1a1420!important;background:var(--sc)!important;font-size:10px;padding:10px 12px;box-shadow:inset -3px -3px 0 #0004}
 .srow .stkrow{flex-basis:100%;justify-content:stretch;margin-top:8px}.srow .stkrow .stk{width:100%;display:flex;align-items:center;gap:10px}.srow .stkrow .stk input{flex:1}
 .sortL{display:flex;align-items:center;gap:8px}.sortL select{width:auto!important;font:8px "Press Start 2P",monospace!important;padding:8px!important}
+.shDeckNote{font-size:17px!important;margin:0 0 10px}
 .phSub{font:6px "Press Start 2P",monospace;color:#a8a2b0}.mlim .ctl{transform:scale(.78);margin:-6px 0}.mlim .pkv{font:7px "Press Start 2P",monospace!important;white-space:nowrap;margin-top:2px;color:var(--gold)}
 .phSub{color:var(--gold);opacity:.85}
 .lockNote{margin:6px 0 0;text-align:right;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:var(--mut)}.lockNote b{color:var(--gold);font-weight:normal}
@@ -728,8 +729,8 @@ async function run(key,fn){
   busy[key]=false;
   if(again[key]){const f=again[key];again[key]=null;run(key,f)}else if(!timers[key])pend.delete(key);
 }
-const saveAlbum=()=>queue('album',()=>rpc('aq_save_album',{p_token:token(),p_data:album}));
-const saveSong=id=>queue('s'+id,()=>songs[id]?rpc('aq_save_song',{p_token:token(),p_id:id,p_data:songs[id]}):Promise.resolve());
+const saveAlbum=()=>SHARE?Promise.resolve():queue('album',()=>rpc('aq_save_album',{p_token:token(),p_data:album}));
+const saveSong=id=>SHARE?Promise.resolve():queue('s'+id,()=>songs[id]?rpc('aq_save_song',{p_token:token(),p_id:id,p_data:songs[id]}):Promise.resolve());
 function delSong(id){delete songs[id];clearTimeout(timers['s'+id]);rpc('aq_delete_song',{p_token:token(),p_id:id}).catch(e=>setSt('NOT SAVED'))}
 
 /* ---------- rewards ---------- */
@@ -1277,7 +1278,7 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 let curPanel=null,lastFocus=null;
 const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK'};
 let panBack=null;
-function openPanel(p,arg){if(!acct)return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
+function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
 function closePanel(){mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
@@ -1767,7 +1768,7 @@ function shareView(slug){document.body.classList.add('shareMode');$('#titleScr')
       '<div class="stats"><div class="row" style="justify-content:space-between"><span class="lbl">'+(rel?'OUT '+fmt(rel).toUpperCase():'RELEASE TBA')+'</span><span class="lbl">'+T.length+' SONG'+(T.length===1?'':'S')+'</span></div>'+
       '<div class="row" style="justify-content:space-between;margin-top:8px"><span class="lbl">RECORD '+st.pct+'% DONE</span></div><div class="bar g" aria-hidden="true"><i style="width:'+st.pct+'%"></i></div></div></header>'+
       '<div class="shIsle"></div>'+
-      '<section class="box shList"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="t" style="margin:0">THE SONGS</h2>'+(withA.length?'<button type="button" class="b grn" id="shAll">▶ PLAY THE ALBUM</button>':'')+'</div>'+
+      '<section class="box shList"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="t" style="margin:0">THE SONGS</h2>'+(withA.length?'<span class="row" style="gap:8px"><button type="button" class="b alt" id="shDeck">OPEN THE TAPE DECK</button><button type="button" class="b grn" id="shAll">▶ PLAY THE ALBUM</button></span>':'')+'</div>'+
       (phase()?'<div class="chap"><p class="lbl" style="color:var(--gold)">'+esc(phase().name)+'</p><p>'+esc(phase().tip)+'</p></div>':'')+
       '<ol class="lst">'+(T.length?T.map((x,i)=>{const v=curVer(x);return '<li><span class="n">'+(i+1)+'</span>'+playBtn(x.id)+'<span class="nm b ghost shNm">'+(x.lead?'★ ':'')+esc(x.title)+'</span>'+pbar(x)+'<span class="lbl shDur">'+(v?mmss(v.dur):'--:--')+'</span>'+(j.comments_on?'<button type="button" class="b ghost shCbtn" data-shc="'+esc(x.id)+'" aria-expanded="false">💬 <span>'+SHC.filter(c=>c.song===x.id).length+'</span></button><div class="shCwrap" id="shcw_'+esc(x.id)+'" hidden></div>':'')+'</li>'}).join(''):'<li class="mut">No songs on the tracklist yet.</li>')+'</ol>'+
       '<p class="mut" style="font-size:17px;margin:10px 0 0">'+(withA.length?'Each song plays its current version through the tape deck settings '+esc(j.artist||'the artist')+' picked.':'No audio yet. Check back soon.')+(j.comments_on?' Tap 💬 on a song to leave a comment. If the song is playing, it gets pinned to that moment.':'')+'</p></section>'+
@@ -1792,6 +1793,8 @@ document.addEventListener('click',e=>{const t=e.target;
     rpcNet('aq_share_comment',{p_slug:SHARE,p_song:id,p_t:tt,p_name:n.value.trim(),p_body:b.value.trim()}).then(r=>{SHC.push({id:r&&r.id,song:id,t:tt,name:n.value.trim(),body:b.value.trim()});
       const w=document.getElementById('shcw_'+id);w.innerHTML=shcHTML(id);shcTimes();const cnt=document.querySelector('[data-shc="'+id+'"] span');if(cnt)cnt.textContent=SHC.filter(c=>c.song===id).length;toast('COMMENT POSTED. THANK YOU.')})
      .catch(x=>{po.disabled=false;er.textContent=String(x.message||'Could not post that').toUpperCase()})}});
+document.addEventListener('click',e=>{if(e.target.closest('#shDeck')){const L=tracks().filter(x=>curVer(x));if(!L.length)return;const id=SN.id&&curVer(songs[SN.id]||{})?SN.id:(P.id||L[0].id);if(SN.id===id&&SN.buf){toDeck();return}openPanel('tape');loadTrack(id,false).then(()=>refreshPanel(true));return}
+  if(e.target.closest('[data-shback]')){if(P.playing){try{playPause()}catch(_){}}closePanel();const b=$('#shDeck');if(b)b.focus()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#shAll'))return;const L=tracks().filter(x=>curVer(x));if(!L.length)return;
   snipDone=id=>{const i=L.findIndex(x=>x.id===id);if(i>=0&&i<L.length-1)snip(L[i+1].id,true);else snipDone=null};snip(L[0].id,true)});
 /* ---------- song page (progress tracker) ---------- */
@@ -2376,7 +2379,7 @@ function drawDeck(){
     $('#tbFill').style.width=(d?Math.min(100,t/d*100):0)+'%';
   }
   document.querySelectorAll('.reel').forEach(r=>r.classList.toggle('spin',!!P.playing));
-  {const tv=$('#tpVer');if(tv){const key=s?s.id+'|'+(curVer(s)||{}).path+'|'+(s.audio||[]).length:'';if(tv.dataset.k!==key&&!tv.contains(document.activeElement)){tv.dataset.k=key;tv.innerHTML=s?verSel(s,'deckSel'):''}}}
+  {const tv=$('#tpVer');if(tv){const key=s?s.id+'|'+(curVer(s)||{}).path+'|'+(s.audio||[]).length:'';if(tv.dataset.k!==key&&!tv.contains(document.activeElement)){tv.dataset.k=key;tv.innerHTML=s&&!SHARE?verSel(s,'deckSel'):''}}}
   const tp=$('#tpNow');if(tp)tp.textContent=s?s.title:'NO TAPE';
   const pc=$('#ptCount');if(pc)pc.textContent=cnt;
   const pt=$('#ptTime');if(pt)pt.textContent=s?(P.loading?'LOADING':mmss(t)+' / '+mmss(Math.round(d))):'--:--';
@@ -2390,7 +2393,7 @@ function pTape(b){
   const L=(tracks().length?tracks():list().slice().sort((x,y)=>(x.created||0)-(y.created||0)));
   const withA=L.filter(s=>curVer(s)),tot=withA.reduce((n,s)=>n+((curVer(s)||{}).dur||0),0);
   const bk=panBack&&panBack.p==='song'&&songs[panBack.arg]?'◀ BACK TO '+esc(songs[panBack.arg].title.toUpperCase()):'◀ BACK TO SONGS';
-  b.innerHTML='<button type="button" class="b ghost backB" data-pback="1">'+bk+'</button><div class="porta">'+
+  b.innerHTML=(SHARE?'<button type="button" class="b ghost backB" data-shback="1">◀ BACK TO THE RECORD</button><p class="mut shDeckNote">This is the tape deck the artist mixes on. Each song starts with their settings. Turn any knob you like; your changes stay on your screen and nothing gets saved.</p>':'<button type="button" class="b ghost backB" data-pback="1">'+bk+'</button>')+'<div class="porta">'+
    '<div class="pbrand"><span class="pmk">LEGIT SMITTY</span><span class="pmd">PORTA-QUEST 424</span><span class="pmut">4 TRACK CASSETTE ALBUM MAKER</span></div>'+
    '<div class="pgrid">'+
     '<div class="psec eq'+(PRM.eqm==='graphic'?' gmode':'')+'"><div class="ph eqh">EQ<span class="eqsw" role="radiogroup" aria-label="EQ type"><button type="button" class="eqb" data-eqm="knob" role="radio" aria-checked="'+(PRM.eqm!=='graphic')+'">KNOBS</button><button type="button" class="eqb" data-eqm="graphic" role="radio" aria-checked="'+(PRM.eqm==='graphic')+'">GRAPHIC</button></span></div><div class="krow">'+knob('lo','cream')+knob('mid','cream')+knob('midf','cream')+knob('hi','cream')+'</div><div class="geq">'+GEQ_F.map((f,i)=>fader('g'+i)).join('')+'</div></div>'+
@@ -2406,13 +2409,13 @@ function pTape(b){
     '<div class="psec echo"><div class="ph">TAPE ECHO</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'</div><p class="mut" style="font-size:16px;text-align:center;margin:8px 0 0">Push the repeats past 80 and it runs away on you, like the real one.</p></div>'+
     '<div class="psec"><div class="ph">SPACE</div><div class="krow">'+knob('rev','blk')+'</div></div>'+
    '</div>'+
-   '<div class="bounce"><button class="b grn" type="button" id="bnSave">BOUNCE WITH FX AS NEW VERSION</button><button class="b ghost" type="button" id="zeroC">ZERO THE CONSOLE</button><button class="b alt" type="button" id="snapC">SNAPSHOT TO NOTES + MOOD BOARD</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span></div>'+
-  (P.id&&songs[P.id]?'<div class="pvers"><h3 class="lbl" style="color:var(--gold);margin:12px 0 6px">VERSIONS OF '+esc(songs[P.id].title).toUpperCase()+'</h3>'+versionsHTML(songs[P.id])+'</div>':'')+
+   (SHARE?'':'<div class="bounce"><button class="b grn" type="button" id="bnSave">BOUNCE WITH FX AS NEW VERSION</button><button class="b ghost" type="button" id="zeroC">ZERO THE CONSOLE</button><button class="b alt" type="button" id="snapC">SNAPSHOT TO NOTES + MOOD BOARD</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span></div>')+
+  (P.id&&songs[P.id]&&!SHARE?'<div class="pvers"><h3 class="lbl" style="color:var(--gold);margin:12px 0 6px">VERSIONS OF '+esc(songs[P.id].title).toUpperCase()+'</h3>'+versionsHTML(songs[P.id])+'</div>':'')+
   '</div>'+
   '<p class="mut" style="text-align:center;margin:10px 0">Drag knobs up and down, drag faders, scroll on either, or use the arrow keys. Double-click to reset. Bounces print everything you hear: EQ, lo-fi, pitch and level.</p>'+
-   '<h3 class="lbl" style="color:var(--gold)">'+(tracks().length?'TRACKLIST':'SONG PILE')+' · '+withA.length+'/'+L.length+' WITH AUDIO · '+mmss(tot)+' · '+mb(audioUsed)+' OF 900 MB USED</h3>'+
+   '<h3 class="lbl" style="color:var(--gold)">'+(tracks().length?'TRACKLIST':'SONG PILE')+' · '+withA.length+'/'+L.length+' WITH AUDIO · '+mmss(tot)+(SHARE?'':' · '+mb(audioUsed)+' OF 900 MB USED')+'</h3>'+
    '<ol class="lst">'+(L.length?L.map((s,i)=>{const v=curVer(s);return '<li><span class="n">'+(i+1)+'</span>'+(v?'<button class="chip" type="button" data-tplay="'+esc(s.id)+'" aria-label="Play">▶</button>':'<span class="chip" style="opacity:.35" aria-hidden="true">--</span>')+
-     '<span class="nm">'+esc(s.title)+(v?' <span class="mut">· '+mmss(v.dur)+' · '+v.bps+'-bit '+Math.round(v.sr/100)/10+'k</span>':'')+'</span>'+verSel(s)+'<label class="chip" style="cursor:pointer">'+(v?'NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label></li>'}).join(''):'<li class="mut">Add songs to the pile first.</li>')+'</ol>'+
+     '<span class="nm">'+esc(s.title)+(v?' <span class="mut">· '+mmss(v.dur)+' · '+v.bps+'-bit '+Math.round(v.sr/100)/10+'k</span>':'')+'</span>'+(SHARE?'':verSel(s)+'<label class="chip" style="cursor:pointer">'+(v?'NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label>')+'</li>'}).join(''):'<li class="mut">Add songs to the pile first.</li>')+'</ol>'+
    '<p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
   ctlSync();drawDeck();if(P.playing)meterLoop();
 }
