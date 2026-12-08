@@ -258,7 +258,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .wbWrap{overflow-x:auto;background:#f4f2ec;padding:12px;box-shadow:inset 0 0 0 6px #c8ccd2,inset 0 0 0 8px #8a8f98,0 6px 0 #000}
 .wb{border-collapse:collapse;font-family:"Permanent Marker","Comic Sans MS",cursive;color:#1f3fb0}
 .wb th,.wb td{border:2px solid #2a2a30;padding:0;text-align:center}
-.wb thead th{height:118px;width:44px;min-width:44px;max-width:44px;position:relative;border-top:0;border-left:0;border-right:0;border-bottom:2px solid #2a2a30}.wb thead th:not(.corner)>span{position:absolute;left:50%;bottom:8px;transform:rotate(-62deg);transform-origin:left center;white-space:nowrap;font-size:15px;line-height:1;margin-left:-4px}
+.wb thead th{height:118px;width:44px;min-width:44px;max-width:44px;position:relative;border-top:0;border-left:0;border-right:0;border-bottom:2px solid #2a2a30}.wb thead th:not(.corner) span{position:absolute;left:50%;bottom:8px;transform:rotate(-62deg);transform-origin:left center;white-space:nowrap;font-size:15px;line-height:1;margin-left:-4px}
 .wb thead th:not(.corner)::after{content:"";position:absolute;left:-1px;bottom:0;height:8px;border-left:2px solid #2a2a30}
 .wb .corner{position:relative;min-width:150px;max-width:none;width:auto;border:2px solid #2a2a30!important;background:linear-gradient(to top right,transparent calc(50% - 1px),#2a2a30 50%,transparent calc(50% + 1px))}.wb .corner span{position:absolute;transform:none;width:auto;font-size:12px;color:#2a2a30}.wb .ci{right:6px;top:8px}.wb .cs{left:6px;bottom:6px}
 .wb tbody th{text-align:left;padding:4px 8px}.sname{background:none;border:0;font:inherit;font-size:19px;color:#1f3fb0;cursor:pointer;padding:0;text-align:left}.sname:hover{text-decoration:underline}
@@ -266,6 +266,9 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 .pc:hover{background:rgba(31,63,176,.08)}.pc:focus-visible{outline:3px solid #ffb03d;outline-offset:-3px}
 .pc.done::before,.pc.done::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:4px;margin-top:-2px;background:#2a9a3a;border-radius:2px}.pc.done::before{transform:rotate(38deg)}.pc.done::after{transform:rotate(-38deg)}
 .pc.na::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:4px;margin-top:-2px;background:#2a2a30;border-radius:2px}
+.wb .ch{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;position:absolute;inset:0}.wb .ch:hover span{color:#c8102e}.wb .ch:focus-visible{outline:3px solid #ffb03d}
+.wb thead th.addc{vertical-align:bottom;padding-bottom:6px}.wb .addc .b{font-size:14px;padding:4px 10px}.wb .addc::after{display:none}
+.colF{gap:8px;margin-top:10px;align-items:center}.colF input{flex:1;min-width:140px}
 .wb .pct{font-size:17px;padding:0 8px;min-width:56px;text-shadow:0 0 1px #000}.wb tfoot th,.wb tfoot td{font-size:13px;color:#2a2a30;padding:6px 4px}
 .snav{display:flex;align-items:center;gap:8px;margin:0 50px 12px 0;flex-wrap:wrap}.snav .b{max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.snav .b span{font-size:8px}.snav .lbl{margin-left:auto}.snav .b:last-child{margin-left:0}
 .snip.busy{display:inline-flex;align-items:center;justify-content:center;gap:3px;background:#2a1452;box-shadow:0 0 0 3px var(--ink);cursor:progress;color:var(--gold)}
@@ -1025,22 +1028,26 @@ function taskListHTML(s){
 const COLS_DEF=['DRUMS','BASS','GUITAR 1','GUITAR 2','ACOUSTIC','KEYS','PERCUSSION','VOCALS 1','VOCALS 2','VOCALS 3'];
 function sheetCols(){if(!Array.isArray(album.cols)||!album.cols.length)album.cols=COLS_DEF.map((n,i)=>({id:'c'+i,name:n}));return album.cols}
 const cellOf=(s,c)=>(s.parts||{})[c.id]||'';
+let sheetEdit=null;
 function pSheet(b){
   const cols=sheetCols(),T=tracks();let all=0,done=0;
   const rows=T.map(s=>{let n=0,x=0;const cells=cols.map(c=>{const v=cellOf(s,c);if(v!=='na'){n++;if(v==='x')x++}
       return '<td><button type="button" class="pc '+(v==='x'?'done':v==='na'?'na':'')+'" data-pc="'+esc(s.id)+'" data-c="'+esc(c.id)+'" aria-label="'+esc(s.title)+', '+esc(c.name)+': '+(v==='x'?'done':v==='na'?'not needed':'to do')+'"></button></td>'}).join('');
     all+=n;done+=x;const pct=n?Math.round(x/n*100):0;
-    return '<tr><th scope="row"><button type="button" class="sname" data-song="'+esc(s.id)+'">'+esc(s.title)+'</button></th>'+cells+'<td class="pct" style="color:'+LVC[Math.round(pct/100*8)]+'">'+pct+'%</td></tr>'}).join('');
-  const foot=cols.map(c=>{const need=T.filter(s=>cellOf(s,c)!=='na').length,x=T.filter(s=>cellOf(s,c)==='x').length;return '<td class="cf">'+x+'/'+need+'</td>'}).join('');
+    return '<tr><th scope="row"><button type="button" class="sname" data-song="'+esc(s.id)+'">'+esc(s.title)+'</button></th>'+cells+'<td></td><td class="pct" style="color:'+LVC[Math.round(pct/100*8)]+'">'+pct+'%</td></tr>'}).join('');
+  const foot=cols.map(c=>{const need=T.filter(s=>cellOf(s,c)!=='na').length,x=T.filter(s=>cellOf(s,c)==='x').length;return '<td class="cf">'+x+'/'+need+'</td>'}).join('')+'<td></td>';
   b.innerHTML='<p class="mut" style="margin:0 0 8px">Tap a box to X it out when that part is recorded. Tap again for a dash if the song doesn’t need that part, and once more to clear it. <b style="color:var(--gold)">'+done+' of '+all+'</b> parts done.</p>'+
-   (T.length?'<div class="wbWrap"><table class="wb"><caption class="sr">Track sheet</caption><thead><tr><th class="corner"><span class="ci">PART</span><span class="cs">SONG</span></th>'+cols.map(c=>'<th scope="col"><span>'+esc(c.name)+'</span></th>').join('')+'<th scope="col"><span>DONE</span></th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">PARTS DONE</th>'+foot+'<td></td></tr></tfoot></table></div>':'<p class="mut">Put some songs on the record first.</p>')+
-   '<h3 class="lbl" style="color:var(--gold);margin:14px 0 6px">PARTS</h3><div class="row" style="gap:6px">'+cols.map(c=>'<span class="chip">'+esc(c.name)+' <button type="button" class="sx" data-crm="'+esc(c.id)+'" aria-label="Remove '+esc(c.name)+'">X</button></span>').join('')+
-   '</div><form id="colF" class="row" style="gap:6px;margin-top:8px"><label class="sr" for="colN">New part</label><input id="colN" type="text" maxlength="20" placeholder="add a part: strings, horns, synth pad..." style="flex:1"><button class="b" type="submit">ADD PART</button></form>';
+   (T.length?'<div class="wbWrap"><table class="wb"><caption class="sr">Track sheet</caption><thead><tr><th class="corner"><span class="ci">PART</span><span class="cs">SONG</span></th>'+cols.map(c=>'<th scope="col"><button type="button" class="ch" data-cedit="'+esc(c.id)+'" aria-label="Rename or remove '+esc(c.name)+'"><span>'+esc(c.name)+'</span></button></th>').join('')+'<th scope="col" class="addc"><button type="button" class="b alt" data-cadd="1" aria-label="Add a part">+</button></th><th scope="col"><span>DONE</span></th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">PARTS DONE</th>'+foot+'<td></td></tr></tfoot></table></div>':'<p class="mut">Put some songs on the record first.</p>')+
+   '';
+  const ec=sheetEdit&&sheetEdit!=='new'?cols.find(c=>c.id===sheetEdit):null;if(sheetEdit&&sheetEdit!=='new'&&!ec)sheetEdit=null;
+  const form=sheetEdit?'<form id="colF" class="row colF"><label for="colN" class="lbl">'+(ec?'RENAME PART':'NEW PART')+'</label><input id="colN" type="text" maxlength="20" value="'+esc(ec?ec.name:'')+'" placeholder="strings, horns, synth pad..."><button class="b grn" type="submit">'+(ec?'SAVE':'ADD')+'</button>'+(ec?'<button class="b red" type="button" data-crm="'+esc(ec.id)+'">REMOVE</button>':'')+'<button class="b ghost" type="button" data-cx="1">CANCEL</button></form>':'<p class="mut" style="margin:8px 0 0">Tap + to add a part. Tap any part name to rename it or take it off.</p>';
+  b.insertAdjacentHTML('beforeend',form);if(sheetEdit){const n=$('#colN');if(n){n.focus();n.select()}}
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pc],[data-crm]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pc],[data-crm],[data-cedit],[data-cadd],[data-cx]');if(!t)return;
+  if(t.dataset.cedit){sheetEdit=t.dataset.cedit;refreshPanel(true);return}if(t.dataset.cadd){sheetEdit='new';refreshPanel(true);return}if(t.dataset.cx){sheetEdit=null;refreshPanel(true);return}
   if(t.dataset.pc){const s=songs[t.dataset.pc];if(!s)return;s.parts=s.parts||{};const v=s.parts[t.dataset.c]||'',nv=v===''?'x':v==='x'?'na':'';if(nv)s.parts[t.dataset.c]=nv;else delete s.parts[t.dataset.c];saveSong(s.id);if(nv==='x'){worked();sfx('up')}refreshPanel(true);const f=document.querySelector('[data-pc="'+CSS.escape(t.dataset.pc)+'"][data-c="'+CSS.escape(t.dataset.c)+'"]');if(f)f.focus()}
-  else if(t.dataset.crm){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}album.cols=sheetCols().filter(c=>c.id!==t.dataset.crm);saveAlbum();refreshPanel(true)}});
-document.addEventListener('submit',e=>{if(e.target.id!=='colF')return;e.preventDefault();const v=$('#colN').value.trim().toUpperCase().slice(0,20);if(!v)return;sheetCols().push({id:'c'+uid(),name:v});saveAlbum();refreshPanel(true);const n=$('#colN');if(n)n.focus()});
+  else if(t.dataset.crm){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}album.cols=sheetCols().filter(c=>c.id!==t.dataset.crm);sheetEdit=null;saveAlbum();refreshPanel(true)}});
+document.addEventListener('submit',e=>{if(e.target.id!=='colF')return;e.preventDefault();const v=$('#colN').value.trim().toUpperCase().slice(0,20);if(!v)return;const ec=sheetEdit&&sheetEdit!=='new'?sheetCols().find(c=>c.id===sheetEdit):null;if(ec)ec.name=v;else sheetCols().push({id:'c'+uid(),name:v});sheetEdit=null;saveAlbum();refreshPanel(true)});
 function pSongs(b){
   const T=tracks();
   const ph=phase(),behindN=T.filter(s=>lvlOf(s)<ph.gate).length;
