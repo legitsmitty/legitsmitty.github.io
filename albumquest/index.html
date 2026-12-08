@@ -409,6 +409,8 @@ body.playing .game{padding-bottom:90px}
 .tt{border:0;cursor:pointer;padding:6px 4px;background:#d8d2c4;color:#1a1420;box-shadow:inset 0 -4px 0 #a89c80,0 0 0 2px #111;display:grid;gap:3px;justify-items:center;min-height:44px}
 .tt b{font:8px "Press Start 2P",monospace}.tt span{font-size:14px;line-height:1;overflow-wrap:anywhere;text-align:center}
 .tt[aria-checked=true]{background:#ff9b3d;box-shadow:inset 0 -2px 0 #b8611d,0 0 0 2px #111;transform:translateY(2px)}
+.vers .b{font-size:8px;padding:6px 8px}.vers li.fresh{background:#12301a;box-shadow:inset 3px 0 0 #7cf07c}.newtag{font:7px "Press Start 2P",monospace;color:#1a1420;background:#7cf07c;padding:2px 4px}
+.pvers{background:#1a0f33;padding:6px 12px 10px;margin-top:12px;box-shadow:inset 0 0 0 2px #3a2470}
 .bounce{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 /* 8-bit pass: flat colors, hard pixel bevels, stepped shapes, chunky type */
 .porta{border-radius:0;background:#3a3740;box-shadow:inset 4px 4px 0 #5e5a68,inset -4px -4px 0 #1c1a20,0 0 0 4px #000,8px 8px 0 #000;position:relative}
@@ -1109,7 +1111,7 @@ document.addEventListener('click',e=>{
   if(d.open){d.open==='roll'?roll():openPanel(d.open)}
   else if(d.tp){d.tp==='play'?playPause():d.tp==='stop'?stopTape():nextTrack(d.tp==='next'?1:-1);if(curPanel==='tape')refreshPanel(true)}
   else if(d.tplay){if(P.id===d.tplay&&P.buf)playPause();else loadTrack(d.tplay,true)}
-  else if(d.vdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}removeVersion(openSong,d.vdel)}
+  else if(d.vdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='SURE?';return}removeVersion(d.sid||openSong,d.vdel)}
   else if(t.id==='tbPlay')playPause();
   else if(t.id==='bnDl')doBounce(false);
   else if(t.id==='bnSave')doBounce(true);
@@ -1167,7 +1169,7 @@ document.addEventListener('change',e=>{
   else if(d.tchk){const s=songs[d.sid||openSong],tk=(s.tasks||[]).find(x=>x.id===d.tchk);if(!tk)return;tk.done=t.checked;if(t.checked){worked();sfx('up');if(tk.q){album.quests=(album.quests||0)+1;saveAlbum();reward('quest:'+tk.id,'QUEST DONE')}}else{sfx('down');if(tk.q){album.quests=Math.max(0,(album.quests||0)-1);saveAlbum();sadFace('QUEST UNDONE · TOKEN TAKEN BACK');unreward('quest:'+tk.id,true)}else sadFace('TASK UNDONE')}saveSong(s.id);render();refreshPanel(true)}
   else if(t.id==="moodUp"){addPics([...t.files])}
   else if(d.aup){const f=t.files[0];t.value='';uploadAudio(d.aup,f,(m,kind)=>{upNote={m,k:kind||''};const el=$('#upMsg');if(el){el.className='err'+(kind==='bad'?'':' ok');el.textContent=m}else if(kind)toast(m)})}
-  else if(d.ver){const s=songs[openSong];s.play=d.ver;saveSong(s.id);if(P.id===s.id)loadTrack(s.id,P.playing);render()}
+  else if(d.ver){const s=songs[d.sid||openSong];if(!s)return;s.play=d.ver;saveSong(s.id);if(P.id===s.id)loadTrack(s.id,P.playing);render()}
 });
 let typed=null;
 document.addEventListener('input',e=>{
@@ -1422,7 +1424,7 @@ async function doBounce(save){
   const msg=$('#bnMsg'),s=songs[P.id];if(!s){toast('LOAD A SONG ON THE DECK FIRST');return}
   if(msg)msg.textContent='BOUNCING '+s.title.toUpperCase()+'...';
   try{const blob=await bounce();if(!blob)return;const name=bounceName(s);
-    if(save){await uploadAudio(s.id,new File([blob],name,{type:'audio/wav'}),(m,k)=>{bnNote={m,k};const el=$('#bnMsg');if(el){el.className='err'+(k==='bad'?'':' ok');el.textContent=m}})}
+    if(save){await uploadAudio(s.id,new File([blob],name,{type:'audio/wav'}),(m,k)=>{bnNote={m,k};if(k==='done'){freshVer=(s.audio||[]).slice(-1)[0]?.path||null}const el=$('#bnMsg');if(el){el.className='err'+(k==='bad'?'':' ok');el.textContent=m}})}
     else{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);if(msg){msg.className='err ok';msg.textContent='DOWNLOADED '+name.toUpperCase()+' · 24-BIT WAV'}}
   }catch(e){if(msg){msg.className='err';msg.textContent='BOUNCE FAILED: '+String(e.message).toUpperCase()}}
 }
@@ -1467,7 +1469,8 @@ function pTape(b){
     '<div class="psec echo"><div class="ph">TAPE ECHO</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'</div><p class="mut" style="font-size:16px;text-align:center;margin:8px 0 0">Push the repeats past 80 and it runs away on you, like the real one.</p></div>'+
     '<div class="psec"><div class="ph">SPACE</div><div class="krow">'+knob('rev','blk')+'</div></div>'+
    '</div>'+
-   '<div class="bounce"><button class="b" type="button" id="bnDl">BOUNCE TO WAV</button><button class="b alt" type="button" id="bnSave">SAVE BOUNCE AS NEW VERSION</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span></div>'+
+   '<div class="bounce"><button class="b grn" type="button" id="bnSave">BOUNCE WITH FX AS NEW VERSION</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span></div>'+
+  (P.id&&songs[P.id]?'<div class="pvers"><h3 class="lbl" style="color:var(--gold);margin:12px 0 6px">VERSIONS OF '+esc(songs[P.id].title).toUpperCase()+'</h3>'+versionsHTML(songs[P.id])+'</div>':'')+
   '</div>'+
   '<p class="mut" style="text-align:center;margin:10px 0">Drag knobs up and down, drag faders, scroll on either, or use the arrow keys. Double-click to reset. Bounces print everything you hear: EQ, lo-fi, pitch and level.</p>'+
    '<h3 class="lbl" style="color:var(--gold)">'+(tracks().length?'TRACKLIST':'SONG PILE')+' · '+withA.length+'/'+L.length+' WITH AUDIO · '+mmss(tot)+' · '+mb(audioUsed)+' OF 900 MB USED</h3>'+
@@ -1476,11 +1479,19 @@ function pTape(b){
    '<p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
   ctlSync();drawDeck();if(P.playing)meterLoop();
 }
+let freshVer=null;
+function versionsHTML(s){const a=s.audio||[],v=curVer(s);if(!a.length)return '<p class="mut">No audio yet.</p>';
+  return '<ul class="lst vers">'+a.slice().reverse().map(x=>'<li class="'+(x.path===freshVer?'fresh':'')+'"><input type="radio" name="ver_'+esc(s.id)+'" data-ver="'+esc(x.path)+'" data-sid="'+esc(s.id)+'" '+(v&&v.path===x.path?'checked':'')+' aria-label="Use version '+(x.v||'')+'" style="width:22px;height:22px;accent-color:#ffd23f"><span class="nm" style="white-space:normal">V'+(x.v||'')+' · '+esc(x.name)+(x.path===freshVer?' <b class="newtag">NEW</b>':'')+'<br><span class="mut">'+mmss(x.dur)+' · '+x.bps+'-bit '+Math.round(x.sr/100)/10+'kHz · '+mb(x.bytes)+' · '+new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</span></span><button class="b alt" type="button" data-vdl="'+esc(x.path)+'" data-sid="'+esc(s.id)+'" aria-label="Download version '+(x.v||'')+' as a WAV">DOWNLOAD</button><button class="sx" type="button" data-vdel="'+esc(x.path)+'" data-sid="'+esc(s.id)+'" aria-label="Delete this version">X</button></li>').join('')+'</ul>'}
+async function dlVersion(sid,path,btn){const s=songs[sid],x=s&&(s.audio||[]).find(y=>y.path===path);if(!x)return;const was=btn&&btn.textContent;if(btn){btn.textContent='MAKING WAV...';btn.disabled=true}
+  try{let b=P.cache.get(path);if(!b){const c=ensureCtx(),r=await fetch(audioURL(path));if(!r.ok)throw new Error('Could not load it ('+r.status+')');b=await c.decodeAudioData(await r.arrayBuffer());P.cache.set(path,b);if(P.cache.size>4)P.cache.delete(P.cache.keys().next().value)}
+    const blob=wav24(b),name=(s.title.replace(/[^\w\s.-]/g,'')||'song')+' v'+(x.v||1)+'.wav',a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('DOWNLOADED '+name.toUpperCase())}
+  catch(e){toast(String(e.message).toUpperCase())}finally{if(btn&&document.contains(btn)){btn.textContent=was;btn.disabled=false}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vdl]');if(b)dlVersion(b.dataset.sid,b.dataset.vdl,b)});
 function audioTab(s){
   const a=s.audio||[],v=curVer(s);
   return '<div class="row"><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">'+(a.length?'UPLOAD NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label>'+(v?'<button class="b grn" type="button" data-tplay="'+esc(s.id)+'">▶</button><button class="b alt" type="button" data-open="tape">OPEN TAPE DECK</button>':'')+'</div>'+
    '<p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p><p class="mut" style="margin:0 0 8px">WAVs turn into lossless FLAC right here in your browser before upload. Same sound, about half the size.</p>'+
-   (a.length?'<ul class="lst">'+a.slice().reverse().map(x=>'<li><input type="radio" name="ver" data-ver="'+esc(x.path)+'" '+(v&&v.path===x.path?'checked':'')+' aria-label="Play this version" style="width:22px;height:22px;accent-color:#ffd23f"><span class="nm" style="white-space:normal">V'+(x.v||'')+' · '+esc(x.name)+'<br><span class="mut">'+mmss(x.dur)+' · '+x.bps+'-bit '+Math.round(x.sr/100)/10+'kHz · '+mb(x.bytes)+' · '+new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</span></span><button class="sx" type="button" data-vdel="'+esc(x.path)+'" aria-label="Delete this version">X</button></li>').join('')+'</ul>':'<p class="mut">No audio yet.</p>');
+   versionsHTML(s);
 }
 
 $('#tbFillWrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
