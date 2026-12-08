@@ -188,11 +188,13 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
   <nav class="menu" aria-label="Game menu">
     <button class="b" type="button" data-open="roll">ROLL THE DICE</button>
     <button class="b alt" type="button" id="mapBtn" aria-pressed="false">MAP</button>
+    <button class="b alt" type="button" id="flyBtn">✈ FLY</button>
     <button class="b alt" type="button" data-open="songs">SONGS</button>
     <button class="b alt" type="button" data-open="sheet">TRACK SHEET</button>
     <button class="b alt" type="button" data-open="tape">TAPE DECK</button>
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
+    <button class="b alt" type="button" data-open="shop">SHOP</button>
     <button class="b alt" type="button" id="shareBtn">SHARE</button>
     <button class="b ghost" type="button" id="logout">LOG OUT</button>
   </nav>
@@ -240,7 +242,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
     <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><canvas id="fire" class="prop" width="12" height="14" aria-hidden="true"></canvas><canvas id="hut" class="prop" aria-hidden="true"></canvas><canvas id="house" class="prop" aria-hidden="true"></canvas><canvas id="farm" class="prop" aria-hidden="true"></canvas><canvas id="castle" class="prop" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true"><i></i><span>YOU ARE HERE</span></div>
-    <div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
+    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
     <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
   </section>
@@ -348,6 +350,24 @@ body.globe #lobbyBar{z-index:310;bottom:14px}body.globe #globeBtn,body.globe #ti
 #tour .tSay{margin:0;font-size:20px;line-height:1.15;min-height:3.4em}#tour .tB{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#tour .tB .b{font-size:9px;padding:9px 11px}
 @media(max-width:600px){#tour canvas{width:44px;height:62px}#tour .tSay{font-size:18px}}
 @media(prefers-reduced-motion:reduce){#tour .tHole,#tour .tCard{transition:none}#tour canvas{animation:none}}
+.shopG{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.shopC{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;padding:10px;background:#0b0618;box-shadow:inset 0 0 0 2px var(--edge)}.shopC.on{box-shadow:inset 0 0 0 2px var(--grn)}
+.shopC canvas{width:84px;height:56px;image-rendering:pixelated}.shopC b{font:9px/1.6 "Press Start 2P",monospace;color:var(--gold)}.shopC p{margin:2px 0 8px;font-size:17px;line-height:1.05}.shopC .b{font-size:9px;padding:8px 10px}
+#buyQ #buyCan{width:144px;height:96px}
+.prop.deco{transform:translate(-50%,-96%)}
+#isleTags{position:absolute;inset:0;pointer-events:none}.itag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;cursor:pointer;font:7px/1.4 "Press Start 2P",monospace;color:#ffd23f;background:#120728cc;padding:4px 6px 3px;box-shadow:0 0 0 2px #6d3fd8;white-space:nowrap}.itag.scenery{color:#c9b8ff;box-shadow:0 0 0 2px #3b1d73}.itag:focus-visible{outline:3px solid #fff}
+.hFly{position:absolute;right:10px;top:10px;z-index:3;font-size:9px;padding:8px 10px}
+#flyG{position:fixed;inset:0;z-index:420;background:#05030c;touch-action:none;user-select:none;-webkit-user-select:none}#flyC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#flyG .fgTop{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}#flyG .fgTop .lbl{background:#120728cc;padding:6px 8px;color:#fff}#flyG #fgExit{margin-left:auto}
+#flyG .fgMsg{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:12px/1.7 "Press Start 2P",monospace;color:#ffd23f;text-shadow:2px 2px 0 #000;text-align:center;max-width:90vw;opacity:0;transition:opacity .3s}#flyG .fgMsg.on{opacity:1}
+#flyG .fgHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font:8px/1.8 "Press Start 2P",monospace;color:#e9d5ffcc;text-align:center;width:max-content;max-width:92vw;transition:opacity 2s}#flyG .fgHint.fade{opacity:0}
+#flyG .fgVisit{position:absolute;left:50%;top:34%;transform:translateX(-50%)}#flyG .fgBoost{position:absolute;right:14px;bottom:40px;padding:18px 14px}
+body.flying2{overflow:hidden}
+.tt.locked{opacity:.75}.tt.locked span{color:var(--gold)}
+.porta.sk-walnut{background:repeating-linear-gradient(90deg,#6a3d22 0 6px,#7a4a2a 6px 9px,#5e341c 9px 14px);box-shadow:inset 4px 4px 0 #9a6a42,inset -4px -4px 0 #3a1e0e,0 0 0 4px #000,8px 8px 0 #000}
+.porta.sk-sunburst{background:radial-gradient(ellipse at 50% 60%,#f2c25a 0 30%,#c8641e 55%,#3a1608 85%);box-shadow:inset 4px 4px 0 #ffd88a,inset -4px -4px 0 #2a0e04,0 0 0 4px #000,8px 8px 0 #000}
+.porta.sk-chrome{background:linear-gradient(160deg,#f4f6fa,#a9b0bc 35%,#e8ecf2 55%,#7c8492);box-shadow:inset 4px 4px 0 #ffffff,inset -4px -4px 0 #5a606c,0 0 0 4px #000,8px 8px 0 #000;color:#1a1420}
+.porta.sk-chrome .pbrand span,.porta.sk-chrome .ph{color:#1a1420}
+.porta.sk-neon{background:#140a2a;box-shadow:inset 0 0 0 3px #ff3df0,inset 0 0 18px #ff3df066,0 0 0 4px #000,8px 8px 0 #000}.porta.sk-neon .ph{color:#5af0ff}
 #wizHead{position:fixed;top:6px;right:82px;z-index:260;width:30px;height:30px;border:0;cursor:pointer;padding:0;background:#2a1452;box-shadow:inset -3px -3px 0 #120728,0 0 0 3px #1a1420;display:grid;place-items:center}
 #wizHead canvas{width:22px;height:20px;image-rendering:pixelated}#wizHead:hover{filter:brightness(1.3)}#wizHead:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 body.globe #wizHead{display:none}
@@ -643,7 +663,7 @@ body.playing .game{padding-bottom:90px}
 </div>
 <div class="toast" id="toast" hidden aria-live="polite"></div>
 
-<script src="/closet.js?v=2"></script>
+<script src="/closet.js?v=3"></script>
 <script>
 {
 /* ---------- basics ---------- */
@@ -1002,12 +1022,13 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
   const band=Math.ceil(hor/sky.length);for(let y=0;y<Hs;y++)buf.fill(sky[Math.min(sky.length-1,Math.floor(y/band))],y*W,y*W+W);
   HOME.stars.forEach(([x,y,b])=>{if(y<hor*.8)buf[y*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
   // where each stop lands on screen, and whether something in front hides it
-  const marks=HOME.spots.map((q,i)=>{const dx=q.x-px,dy=q.y-py,z=dx*fx+dy*fy,lat=dx*cp-dy*sp;return{i,z,xf:(lat/z+1)/2,sy:(camH-q.h)*scale/z+hor,oy:(camH-q.h-14)*scale/z+hor,hid:false}}).filter(m=>m.z>6).sort((a,b)=>a.z-b.z);
-  const yb=new Int32Array(W).fill(Hs);let z=1,dz=1,mi=0;const far=380+HOME.z*130,shimmer=Math.floor(tt*2)%2;
+  const DSP=decoSpots(),DL=decoOn().filter(id=>DSP[id]),NS0=HOME.spots.length;
+  const marks=[...HOME.spots,...DL.map(id=>DSP[id])].map((q,i)=>{const dx=q.x-px,dy=q.y-py,z=dx*fx+dy*fy,lat=dx*cp-dy*sp;return{i,z,xf:(lat/z+1)/2,sy:(camH-q.h)*scale/z+hor,oy:(camH-q.h-14)*scale/z+hor,hid:false}}).filter(m=>m.z>6).sort((a,b)=>a.z-b.z);
+  const yb=new Int32Array(W).fill(Hs);let z=1,dz=1,mi=0;const far=380+HOME.z*130+(HOME.z>2.2?(HOME.z-2.2)*700:0),shimmer=Math.floor(tt*2)%2;
   while(z<far){while(mi<marks.length&&marks[mi].z<=z){const m=marks[mi],col=Math.round(m.xf*W);if(col>=0&&col<W&&yb[col]<m.oy)m.hid=true;mi++}
     const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.8,Math.max(0,(z-220)/(far-220)));
     let x=plx,y=ply;for(let i=0;i<W;i++){const mx=x|0,my=y|0;let h,col;
-      if(mx<0||my<0||mx>=N||my>=N){h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}else{const kk=my*N+mx;h=H[kk];col=CC[kk];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
+      if(mx<0||my<0||mx>=N||my>=N){if(worldAt(x,y)){h=WS.h;col=WS.c}else{h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}}else{const kk=my*N+mx;h=H[kk];col=CC[kk];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
       let sy=((camH-h)*inv+hor)|0;if(sy<0)sy=0;if(sy<yb[i]){const cc=fog?mix(col,fog):col;for(let yy=sy;yy<yb[i];yy++)buf[yy*W+i]=cc;yb[i]=sy}x+=dx;y+=dy}
     z+=dz;dz*=1.015}
   cv.getContext('2d').putImageData(HOME.img,0,0);
@@ -1033,7 +1054,18 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
        bt.style.opacity=(z>zc&&col>=0&&col<W&&yb[col]<sy-3)?0:1;return}
      else{bt.style.transform='';const lb0=document.querySelector('#stops [data-stop="0"]');if(lb0&&lb0.style.display!=='none'&&m){const bw=Math.max(24,Math.min(260,ws*el.clientWidth/(2*m.z)));lb0.style.top='calc('+(m.sy/Hs*100)+'% - '+(bw*ar*.9+(homeCurIdx()===0?16:2))+'px)'}}}
    if(dx===2){const f=Math.floor(now/140)%3;if(bt._f!==f){bt._f=f;drawFire(bt,f)}}
-   bt.style.left='calc('+m.xf*100+'% + '+off+'px)';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1})}
+   bt.style.left='calc('+m.xf*100+'% + '+off+'px)';bt.style.top=m.sy/Hs*100+'%';bt.style.opacity=m.hid?.4:1});
+  // decorations you bought and put out
+  DL.forEach((id,k)=>{let c=el.querySelector('canvas[data-deco="'+id+'"]');if(!c){c=document.createElement('canvas');c.className='prop deco';c.dataset.deco=id;c.setAttribute('aria-hidden','true');drawArt(c,DECO_ART[id]);el.insertBefore(c,$('#stops'))}
+    const m=marks.find(q=>q.i===NS0+k);if(!m||m.xf<-.1||m.xf>1.1||m.sy>Hs*1.1){c.style.display='none';return}const w=Math.max(6,Math.min(300,DECO_SZ[id]*el.clientWidth/(2*m.z))),bob=id==='balloon'?Math.sin(tt*.8)*w*.08:0;
+    c.style.display='';c.style.width=w+'px';c.style.height=w*c.height/c.width+'px';c.style.left=m.xf*100+'%';c.style.top='calc('+(m.sy/Hs*100)+'% + '+bob+'px)';c.style.opacity=m.hid?.35:1});
+  el.querySelectorAll('canvas.deco').forEach(c=>{if(!DL.includes(c.dataset.deco))c.remove()});
+  // other islands out on the water get a name tag
+  let itg=$('#isleTags');if(!itg){itg=document.createElement('div');itg.id='isleTags';el.appendChild(itg)}
+  WORLD.isles.forEach((q,n)=>{let b=itg.querySelector('[data-isle="'+n+'"]');if(!b){b=document.createElement('button');b.type='button';b.className='itag '+q.kind;b.dataset.isle=n;itg.appendChild(b)}if(b.textContent!==q.name)b.textContent=q.name;b.className='itag '+q.kind;
+    const dx=q.cx-px,dy=q.cy-py,z=dx*fx+dy*fy;if(z<40||z>far*.95){b.style.display='none';return}const xf=((dx*cp-dy*sp)/z+1)/2,sy=(camH-(WL+215*q.s*1.15+12))*scale/z+hor,col=Math.round(xf*W);
+    if(xf<0||xf>1||sy<0||sy>Hs||(col>=0&&col<W&&yb[col]<sy-1)){b.style.display='none';return}b.style.display='';b.style.left=xf*100+'%';b.style.top=sy/Hs*100+'%'});
+  itg.querySelectorAll('[data-isle]').forEach(b=>{if(+b.dataset.isle>=WORLD.isles.length)b.remove()})}
 
 const ART={
 hut:{p:{Y:'#d9b25a',y:'#a8823a',K:'#1a1420',W:'#8a5a32',w:'#5a3a22',D:'#2a1810',L:'#ffb347',G:'#3f8a3a'},r:[
@@ -1299,14 +1331,14 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 
 /* ---------- panels ---------- */
 let curPanel=null,lastFocus=null;
-const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK'};
+const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK',shop:'THE SHOP'};
 let panBack=null;
 function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
 function closePanel(){mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
-  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape})[curPanel](b,first);
+  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape,shop:pShop})[curPanel](b,first);
 }
 /* ---- deadlines: each song's remaining stages get dates from the album milestones; if you're behind, the rest re-spread from today ---- */
 const ANCH={1:'write',2:'demo',4:'track',6:'mix',8:'master'};
@@ -1782,8 +1814,8 @@ function shareAsk(){if(DEMOQ){toast('SHARING IS OFF IN THE DEMO');return}shareCl
   document.body.insertAdjacentHTML('beforeend','<div id="shareQ" role="dialog" aria-modal="true" aria-labelledby="shareQt"><div class="buyIn shIn"><p id="shareQt">SHARE YOUR RECORD</p><div id="shareB"><p class="mut">Checking...</p></div><button type="button" class="b ghost" id="shareX" style="margin-top:12px">CLOSE</button></div></div>');
   rpc('aq_share_status',{p_token:token()}).then(r=>shareDraw(r&&typeof r==='object'?r.slug:r,r&&typeof r==='object'?!!r.comments:false,r&&typeof r==='object'&&r.opts||{downloads:true,release:true,progress:true,songprog:true})).catch(e=>{$('#shareB').innerHTML='<p class="err">'+esc(String(e.message).toUpperCase())+'</p>'})}
 let versOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='pversD')versOpen=e.target.open},true);
-let SHOPTS={downloads:true,release:true,progress:true,songprog:true};
-function shareDraw(slug,cm,op){if(op)SHOPTS={...SHOPTS,...op};const b=$('#shareB');if(!b)return;const cmBox='<div class="shOpts">'+[['downloads','ALLOW DOWNLOADS'],['release','SHOW THE RELEASE DATE'],['progress','SHOW ALBUM PROGRESS'],['songprog','SHOW SONG PROGRESS']].map(([k,l])=>'<label class="shCm"><input type="checkbox" data-shopt="'+k+'"'+(SHOPTS[k]!==false?' checked':'')+'> '+l+'</label>').join('')+'</div><label class="shCm"><input type="checkbox" id="shareCm"'+(cm?' checked':'')+'> LET FRIENDS LEAVE COMMENTS</label><p class="mut" style="font-size:16px!important">Comments get pinned to a moment in the song and show up on your waveform.</p>';
+let SHOPTS={downloads:true,release:true,progress:true,songprog:true,public:false};
+function shareDraw(slug,cm,op){if(op)SHOPTS={...SHOPTS,...op};const b=$('#shareB');if(!b)return;const cmBox='<div class="shOpts">'+[['downloads','ALLOW DOWNLOADS'],['release','SHOW THE RELEASE DATE'],['progress','SHOW ALBUM PROGRESS'],['songprog','SHOW SONG PROGRESS'],['public','SHOW MY ISLAND OFF IN THE DISTANCE FOR OTHER PLAYERS']].map(([k,l])=>'<label class="shCm"><input type="checkbox" data-shopt="'+k+'"'+((k==='public'?SHOPTS[k]===true:SHOPTS[k]!==false)?' checked':'')+'> '+l+'</label>').join('')+'</div><label class="shCm"><input type="checkbox" id="shareCm"'+(cm?' checked':'')+'> LET FRIENDS LEAVE COMMENTS</label><p class="mut" style="font-size:16px!important">Comments get pinned to a moment in the song and show up on your waveform.</p>';
   if(!slug){b.innerHTML='<p class="mut">Make a link anyone can open. Friends see how far along the record is and can listen to the current version of every song on the tracklist, played through your tape deck settings.</p><p class="mut" style="color:var(--mut)">Lyrics, notes, tasks and mood board pictures stay private. You can turn the link off any time.</p>'+cmBox+'<button type="button" class="b grn" id="shareOn">MAKE A LINK</button>';$('#shareOn').focus();return}
   const u=shareURL(slug);b.innerHTML='<p class="mut">Anyone with this link can see your progress and hear your album.</p><label class="sr" for="shareU">Share link</label><input id="shareU" type="text" readonly value="'+esc(u)+'"><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button type="button" class="b grn" id="shareCopy">COPY LINK</button><a class="b alt" href="'+esc(u)+'" target="_blank" rel="noopener">OPEN IT</a><button type="button" class="b ghost" id="shareOff">TURN THE LINK OFF</button></div>'+cmBox+'<p class="err ok" id="shareMsg" aria-live="polite"></p>';$('#shareCopy').focus()}
 function shareClose(){const q=$('#shareQ');if(q)q.remove()}
@@ -1800,7 +1832,7 @@ function shareView(slug){document.body.classList.add('shareMode');$('#titleScr')
   document.body.insertAdjacentHTML('beforeend','<main class="game" id="shareScr" aria-live="polite"><p class="lbl" style="text-align:center;margin-top:30vh">LOADING THE RECORD...</p></main>');
   rpcNet('aq_share_get',{p_slug:slug}).then(j=>{
     album={...newAlbum(),...(j.album||{})};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;album.setup=true;
-    SHC=(j.comments||[]).map(c=>({...c,t:c.t==null?null:+c.t}));SHARE_CM=!!j.comments_on;SHOPT={downloads:true,release:true,progress:true,songprog:true,...(j.opts||{})};
+    SHC=(j.comments||[]).map(c=>({...c,t:c.t==null?null:+c.t}));SHARE_CM=!!j.comments_on;SHOPT={downloads:true,release:true,progress:true,songprog:true,...(j.opts||{})};SHDECO=j.deco||[];rememberFriend(slug,j.artist,(j.album||{}).title||'');islandsLoad();
     songs={};(j.songs||[]).forEach((x,i)=>{songs[x.id]={...x,order:x.order??i,inAlbum:true,saved:true,tasks:[],notes:{}}});
     const T=tracks(),st=stats(),rel=parse(album.release),dl=rel?dayDiff(today(),rel):null,withA=T.filter(x=>curVer(x)),who=String(j.artist||'someone').toUpperCase();
     document.title=(album.title||'Untitled record')+' by '+(j.artist||'someone')+' · Album Quest';
@@ -2202,7 +2234,9 @@ const TAPES={normal:{lab:'TYPE I',sub:'NORMAL',lp:1,hp:0,sat:1,satB:0,hiss:1,his
   chrome:{lab:'TYPE II',sub:'CHROME',lp:1.3,hp:0,sat:.7,satB:0,hiss:.55,hissB:0,wob:0,tone:-1},
   metal:{lab:'TYPE IV',sub:'METAL',lp:1.5,hp:0,sat:.45,satB:0,hiss:.4,hissB:0,wob:0,tone:-.5},
   worn:{lab:'WORN',sub:'THRIFT STORE',lp:.55,hp:40,sat:1.4,satB:.25,hiss:1.6,hissB:.004,wob:.22,tone:2.5},
-  micro:{lab:'MICRO',sub:'DICTAPHONE',lp:.3,hp:280,sat:1.7,satB:.45,hiss:2.2,hissB:.008,wob:.32,tone:5}};
+  micro:{lab:'MICRO',sub:'DICTAPHONE',lp:.3,hp:280,sat:1.7,satB:.45,hiss:2.2,hissB:.008,wob:.32,tone:5},
+  reel:{lab:'REEL',sub:'TO REEL',lp:1.7,hp:0,sat:.85,satB:.06,hiss:.25,hissB:0,wob:.02,tone:-1.5,pay:1},
+  vhs:{lab:'VHS',sub:'HOME MOVIE',lp:.42,hp:70,sat:1.25,satB:.18,hiss:1.4,hissB:.003,wob:.5,tone:3,pay:1}};
 const TAPE_FLAT={lp:1,hp:0,sat:1,satB:0,hiss:0,hissB:0,wob:0,tone:0};
 const PRM_SPEC={g0:{min:-18,max:18,step:.5,u:'dB',lab:'31'},g1:{min:-18,max:18,step:.5,u:'dB',lab:'62'},g2:{min:-18,max:18,step:.5,u:'dB',lab:'125'},g3:{min:-18,max:18,step:.5,u:'dB',lab:'250'},g4:{min:-18,max:18,step:.5,u:'dB',lab:'500'},g5:{min:-18,max:18,step:.5,u:'dB',lab:'1K'},g6:{min:-18,max:18,step:.5,u:'dB',lab:'2K'},g7:{min:-18,max:18,step:.5,u:'dB',lab:'4K'},g8:{min:-18,max:18,step:.5,u:'dB',lab:'8K'},g9:{min:-18,max:18,step:.5,u:'dB',lab:'16K'},hi:{min:-12,max:12,step:.5,u:'dB',lab:'HIGH',sub:'10k'},midf:{min:250,max:5000,log:1,u:'Hz',lab:'MID FREQ',sub:'250-5k'},mid:{min:-12,max:12,step:.5,u:'dB',lab:'MID',sub:''},lo:{min:-12,max:12,step:.5,u:'dB',lab:'LOW',sub:'100'},pitch:{min:-12,max:12,step:.5,u:'%',lab:'PITCH',sub:'\u00b112%'},warble:{min:0,max:100,step:1,u:'%',lab:'WARBLE'},hiss:{min:0,max:100,step:1,u:'%',lab:'HISS'},etime:{min:60,max:1000,log:1,u:'ms',lab:'TIME'},erep:{min:0,max:120,step:1,u:'%',lab:'REPEATS'},emix:{min:0,max:100,step:1,u:'%',lab:'ECHO'},rev:{min:0,max:100,step:1,u:'%',lab:'REVERB'},lofi:{min:0,max:100,step:1,u:'%',lab:'LO-FI'},limit:{min:0,max:12,step:.5,u:'dB',lab:'LIMIT'},ceil:{min:-6,max:0,step:.1,u:'dB',lab:'CEILING'},vol:{min:0,max:100,step:1,u:'',lab:'MASTER'}};
 let PRM={...PRM_DEF};try{Object.assign(PRM,JSON.parse(localStorage.getItem('aqPorta')||'{}'))}catch(e){}if(!TAPES[PRM.tape])PRM.tape='normal';
@@ -2365,7 +2399,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tp="
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>document.addEventListener(ev,()=>{if(CUE.t)cueEnd()}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eqm]');if(!b)return;PRM.eqm=b.dataset.eqm;savePrm();ensureCtx();applyLive();rememberFx();eqSync();toast(PRM.eqm==='graphic'?'GRAPHIC EQ':'KNOB EQ')});
 document.addEventListener('click',e=>{if(!e.target.closest('#tbyp'))return;PRM.tbyp=PRM.tbyp?0:1;savePrm();ensureCtx();applyLive();rememberFx();tbypSync();toast(PRM.tbyp?'TAPE BYPASSED':'TAPE BACK IN')});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tape]');if(!b)return;PRM.tape=b.dataset.tape;savePrm();ensureCtx();applyLive();rememberFx();document.querySelectorAll('[data-tape]').forEach(x=>x.setAttribute('aria-checked',x===b))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tape]');if(!b)return;if(TAPES[b.dataset.tape].pay&&!SHARE&&!owned('aqtape',b.dataset.tape)){shopAsk('aqtape',b.dataset.tape);return}PRM.tape=b.dataset.tape;savePrm();ensureCtx();applyLive();rememberFx();document.querySelectorAll('[data-tape]').forEach(x=>x.setAttribute('aria-checked',x===b))});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('[data-ctl]');if(el){const k=el.dataset.ctl;setPrm(k,k.startsWith('L:')?LDEF[bk(k)]:PRM_DEF[k])}});
 document.addEventListener('wheel',e=>{const el=e.target.closest('[data-ctl]');if(!el)return;e.preventDefault();const k=el.dataset.ctl;setPrm(k,fromFrac(k,toFrac(k)+(e.deltaY<0?1:-1)/40))},{passive:false});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('[data-ctl]');if(!el)return;const k=el.dataset.ctl,m={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];
@@ -2440,7 +2474,7 @@ function pTape(b){
   const L=(tracks().length?tracks():list().slice().sort((x,y)=>(x.created||0)-(y.created||0)));
   const withA=L.filter(s=>curVer(s)),tot=withA.reduce((n,s)=>n+((curVer(s)||{}).dur||0),0);
   const bk=panBack&&panBack.p==='song'&&songs[panBack.arg]?'◀ BACK TO '+esc(songs[panBack.arg].title.toUpperCase()):'◀ BACK TO SONGS';
-  b.innerHTML=(SHARE?'<button type="button" class="b ghost backB" data-shback="1">◀ BACK TO THE RECORD</button><p class="mut shDeckNote">This is the tape deck the artist mixes on. Each song starts with their settings. Turn any knob you like; your changes stay on your screen and nothing gets saved.</p>':'<button type="button" class="b ghost backB" data-pback="1">'+bk+'</button>')+'<div class="porta">'+
+  b.innerHTML=(SHARE?'<button type="button" class="b ghost backB" data-shback="1">◀ BACK TO THE RECORD</button><p class="mut shDeckNote">This is the tape deck the artist mixes on. Each song starts with their settings. Turn any knob you like; your changes stay on your screen and nothing gets saved.</p>':'<button type="button" class="b ghost backB" data-pback="1">'+bk+'</button>')+'<div class="porta sk-'+(SHARE?'classic':gear('aqdeck'))+'">'+
    '<div class="pbrand"><span class="pmk">LEGIT SMITTY</span><span class="pmd">PORTA-QUEST 424</span><span class="pmut">4 TRACK CASSETTE ALBUM MAKER</span></div>'+
    '<div class="pgrid">'+
     '<div class="psec eq'+(PRM.eqm==='graphic'?' gmode':'')+'"><div class="ph eqh">EQ<span class="eqsw" role="radiogroup" aria-label="EQ type"><button type="button" class="eqb" data-eqm="knob" role="radio" aria-checked="'+(PRM.eqm!=='graphic')+'">KNOBS</button><button type="button" class="eqb" data-eqm="graphic" role="radio" aria-checked="'+(PRM.eqm==='graphic')+'">GRAPHIC</button></span></div><div class="krow">'+knob('lo','cream')+knob('mid','cream')+knob('midf','cream')+knob('hi','cream')+'</div><div class="geq">'+GEQ_F.map((f,i)=>fader('g'+i)).join('')+'</div></div>'+
@@ -2452,7 +2486,7 @@ function pTape(b){
     '<div class="psec mstr"><div class="ph">MASTER</div><div class="frow">'+fader('lofi')+'<div class="mlim"><span class="lbl">LIMITER</span><span class="phSub">(MASTERING)</span>'+knob('limit','blk')+knob('ceil','blk')+'<div class="pkv" id="grv">GR 0.0 dB</div></div>'+fader('vol')+meterHTML()+'</div></div>'+
    '</div>'+
    '<div class="pgrid fx">'+
-    '<div class="psec tsec"><div class="ph">TAPE TYPE<button type="button" class="tbyp" id="tbyp" aria-pressed="false" title="Bypass the tape: no tape color, warble or hiss">TAPE IN</button></div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).map(([k,v])=>'<button type="button" class="tt" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"><b>'+v.lab+'</b><span>'+v.sub+'</span></button>').join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+knob('hiss','red')+'</div></div>'+
+    '<div class="psec tsec"><div class="ph">TAPE TYPE<button type="button" class="tbyp" id="tbyp" aria-pressed="false" title="Bypass the tape: no tape color, warble or hiss">TAPE IN</button></div><div class="ttype" role="radiogroup" aria-label="Tape type">'+Object.entries(TAPES).filter(([k,v])=>!v.pay||!SHARE||PRM.tape===k).map(([k,v])=>{const lock=v.pay&&!SHARE&&!owned('aqtape',k);return '<button type="button" class="tt'+(lock?' locked':'')+'" role="radio" data-tape="'+k+'" aria-checked="'+(PRM.tape===k)+'"'+(lock?' title="Buy this tape in the shop"':'')+'><b>'+(lock?'🔒 ':'')+v.lab+'</b><span>'+(lock?shopPrice('aqtape',k)+' TOKENS':v.sub)+'</span></button>'}).join('')+'</div><div class="krow" style="margin-top:10px">'+knob('pitch','red')+knob('warble','red')+knob('hiss','red')+'</div></div>'+
     '<div class="psec echo"><div class="ph">TAPE ECHO + SPACE</div><div class="krow">'+knob('etime','blk')+knob('erep','blk')+knob('emix','blk')+'<span class="ksep" aria-hidden="true"></span>'+knob('rev','blk')+'</div><p class="mut" style="font-size:15px;text-align:center;margin:6px 0 0">Push the repeats past 80 and it runs away on you.</p></div>'+
    '</div>'+
    (SHARE?'':'<div class="bounce"><button class="b grn" type="button" id="bnSave">BOUNCE WITH FX AS NEW VERSION</button><button class="b" type="button" id="saveFx" title="Save these knobs as the mix listeners hear on your share link">SAVE SETTINGS</button><button class="b ghost" type="button" id="zeroC">ZERO THE CONSOLE</button><button class="b alt" type="button" id="snapC">SNAPSHOT TO NOTES + MOOD BOARD</button><span class="err'+(bnNote.k==='bad'?'':' ok')+'" id="bnMsg" aria-live="polite">'+esc(bnNote.m)+'</span>'+(P.id&&songs[P.id]?'<span class="mut fxsaved">'+(songs[P.id].shareFx?'Listeners hear the settings you saved'+(songs[P.id].shareFxAt?' on '+fmt(new Date(songs[P.id].shareFxAt)):'')+'.':'Nothing saved yet, so listeners hear your current knobs.')+'</span>':'')+'</div>')+
@@ -2720,7 +2754,7 @@ function flyover(){
     const lit=Math.max(.55,Math.min(1.25,1+sl*.06));if(h>WL)col=0xff000000|(Math.min(255,((col>>16)&255)*lit)<<16)|(Math.min(255,((col>>8)&255)*lit)<<8)|Math.min(255,(col&255)*lit);
     C[y*N+x]=col}
   for(let k=0;k<N*N;k++)if(H[k]<WL)H[k]=WL;
-  ISLE={N,M,H,C,WL,PAL,hx};
+  ISLE={N,M,H,C,WL,PAL,hx};setTimeout(()=>{if(!WORLD.isles.length)worldSetup()},0);
   let img,buf,W=0,Hs=0,stars=[];
   const size=()=>{W=c.width=Math.ceil(innerWidth/4);Hs=c.height=Math.ceil(innerHeight/4);img=g.createImageData(W,Hs);buf=new Uint32Array(img.data.buffer);stars=Array.from({length:70},()=>[Math.random()*W|0,Math.random()*Hs*.45|0,Math.random()])};
   size();addEventListener('resize',size);
@@ -2740,7 +2774,7 @@ function flyover(){
     const yb=new Int32Array(W).fill(Hs);let z=1,dz=1;const far=700+SP*SP*3600,shimmer=Math.floor(tt*2)%2;
     while(z<far){const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.85*(1-SP*.7),Math.max(0,(z-300-SP*900)/(far-300-SP*900)));
       let x=plx,y=ply;for(let i=0;i<W;i++){const mx=x|0,my=y|0;let h,col;
-        if(mx<0||my<0||mx>=N||my>=N){h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}else{const k=my*N+mx;h=H[k];col=C[k];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
+        if(mx<0||my<0||mx>=N||my>=N){if(worldAt(x,y)){h=WS.h;col=WS.c}else{h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}}else{const k=my*N+mx;h=H[k];col=C[k];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
         let sy=((camH-h)*inv+hor)|0;if(sy<0)sy=0;
         if(sy<yb[i]){const cc=fog?mix(col,fog):col;for(let yy=sy;yy<yb[i];yy++)buf[yy*W+i]=cc;yb[i]=sy}
         x+=dx;y+=dy}
@@ -2749,6 +2783,325 @@ function flyover(){
   FLY.kick=()=>{if(reduce){last=0;requestAnimationFrame(frame)}};
   requestAnimationFrame(frame);
 }
+/*WORLD*/
+/* ===================== THE SHOP: things for your island, your plane and your tape deck ===================== */
+/* prices have to match closet_items() in Supabase, which checks every purchase */
+const SHOP={
+  aqdeco:{tab:'island',lab:'ISLAND DECORATIONS',items:[['palms','PALM TREES',2,'A few palms down by the water.'],['flag','YOUR FLAG',2,'Plant your flag up on the hill.'],['dog','GOOD DOG',3,'He waits by the tent for you.'],['windmill','WINDMILL',4,'Keeps turning while you work.'],['balloon','HOT AIR BALLOON',5,'Floats over the island.'],['lighthouse','LIGHTHOUSE',6,'Lights the way home.']]},
+  aqplane:{tab:'plane',lab:'PAINT JOB',items:[['red','BARNSTORMER RED',0,'The classic.'],['gold','GOLD RECORD',2,'Shiny.'],['camo','CAMO',2,'Hard to spot.'],['midnight','MIDNIGHT',3,'Dark blue with stars.'],['rainbow','RAINBOW',5,'Every color at once.']]},
+  aqtrail:{tab:'plane',lab:'SMOKE TRAIL',items:[['smoke','SMOKE',0,'Puffs of white.'],['sparkle','SPARKLES',2,'Gold glitter behind you.'],['hearts','HEARTS',3,'Leave some love in the sky.'],['rainbow','RAINBOW',4,'A rainbow off each wing.']]},
+  aqengine:{tab:'plane',lab:'ENGINE',items:[['prop','PROP',0,'Nice and easy.'],['turbo','TURBO PROP',3,'A good bit faster.'],['jet','JET',6,'Really moves.']]},
+  aqdeck:{tab:'deck',lab:'DECK LOOK',items:[['classic','CLASSIC GRAY',0,'Like the one in the basement.'],['walnut','WALNUT',2,'Wood grain, very seventies.'],['sunburst','SUNBURST',3,'Like an old guitar.'],['chrome','CHROME',4,'Fancy.'],['neon','NEON NIGHT',5,'For late sessions.']]},
+  aqtape:{tab:'deck',lab:'RARE TAPES',items:[['reel','REEL TO REEL',3,'Big warm studio tape.'],['vhs','VHS',4,'Wobbly and fuzzy, like a home movie.']]}};
+const GEAR_DEF={aqplane:'red',aqtrail:'smoke',aqengine:'prop',aqdeck:'classic'};
+const shopItem=(sl,id)=>(SHOP[sl]&&SHOP[sl].items.find(x=>x[0]===id))||null;
+const shopPrice=(sl,id)=>{const it=shopItem(sl,id);return it?it[2]:null};
+function owned(sl,id){const p=shopPrice(sl,id);if(p===0)return true;return !!acct&&(acct.bonus||[]).some(x=>x.slot===sl&&x.id===id)}
+function gear(sl){const g=(album.gear||{})[sl];return g&&owned(sl,g)?g:GEAR_DEF[sl]}
+function decoOn(){if(SHARE)return (SHDECO||[]).filter(id=>shopItem('aqdeco',id));return (album.deco||[]).filter(id=>owned('aqdeco',id))}
+let SHDECO=[],shopTab='island';
+
+/* pixel art for the shop items */
+const DECO_ART={
+palms:{p:{G:'#3f8a3a',g:'#22451f',B:'#8a5a32',b:'#5a3a22',K:'#1a1420',Y:'#ffd23f'},r:[
+'...GG.....GG......',
+'.GGggG...GGgGG....',
+'GG..gGG.GG..ggG...',
+'G....GgGg.....G...',
+'.....GgBg.........',
+'......bB..GGG.....',
+'......bB.GggGG....',
+'......Bb.G.gBGG...',
+'.....bB.G..bB.G...',
+'.....Bb....Bb.....',
+'.....bB....bB.....',
+'....bB....Bb......',
+'....Bb....bB......',
+'...KKKK..KKKK.....']},
+flag:{p:{P:'#7a7682',R:'#e4384b',Y:'#ffd23f',W:'#f4efe2',K:'#1a1420'},r:[
+'KK.........',
+'PRRRRRRK...',
+'PRYYRRRRK..',
+'PRYYRRRRRK.',
+'PRRRRWWRRK.',
+'PRRRWWRRK..',
+'PRRRRRRK...',
+'P..........',
+'P..........',
+'P..........',
+'P..........',
+'P..........',
+'KK.........']},
+dog:{p:{B:'#c8964a',b:'#8a5a32',K:'#1a1420',W:'#f4efe2',R:'#e4384b'},r:[
+'..........bb.',
+'.........bBBK',
+'b........BBBBK',
+'.b.......BKBW.',
+'.bBBBBBBBBBR..',
+'..BBBBBBBBB...',
+'..BBBBBBBBB...',
+'..b.b....b.b..',
+'..b.b....b.b..']},
+windmill:{p:{W:'#f4efe2',w:'#c9b98e',R:'#e4384b',K:'#1a1420',S:'#c9ced6',D:'#5a3a22'},r:[
+'S.......S......',
+'.S.....S.......',
+'..S...S........',
+'...S.S.........',
+'....K..........',
+'...S.S.........',
+'..S.KS.........',
+'.S.KRKS........',
+'S.KRRRK........',
+'..KWWWK........',
+'..KWWwK........',
+'.KWWWWwK.......',
+'.KWWDWwK.......',
+'.KWWDWwK.......',
+'KKKKKKKKK......']},
+balloon:{p:{R:'#e4384b',Y:'#ffd23f',B:'#3f6fd8',K:'#1a1420',D:'#8a5a32',d:'#5a3a22'},r:[
+'....KKKKKK....',
+'..KKRYBRYBKK..',
+'.KRRYYBBRYYBK.',
+'KRRYYBBRRYYBBK',
+'KRRYYBBRRYYBBK',
+'KRRYYBBRRYYBBK',
+'.KRRYYBBRYYBK.',
+'..KRRYBBRYBK..',
+'...KRYBRYBK...',
+'....KKKKKK....',
+'.....K..K.....',
+'.....K..K.....',
+'....KDDDDK....',
+'....KdddDK....',
+'.....KKKK.....']},
+lighthouse:{p:{W:'#f4efe2',R:'#e4384b',K:'#1a1420',Y:'#ffd23f',G:'#7a7682'},r:[
+'....KK....',
+'...KRRK...',
+'..KYYYYK..',
+'..KYYYYK..',
+'.KKKKKKKK.',
+'..KWWWWK..',
+'..KRRRRK..',
+'..KWWWWK..',
+'.KRRRRRRK.',
+'.KWWWWWWK.',
+'.KRRRRRRK.',
+'.KWWWWWWK.',
+'KRRRRRRRRK',
+'KWWWWWWWWK',
+'KGGGGGGGGK',
+'KKKKKKKKKK']}};
+/* how big each decoration is on the island (world units), and where it goes */
+const DECO_SZ={palms:16,flag:9,dog:7,windmill:14,balloon:16,lighthouse:11};
+function decoSpots(){const I=ISLE;if(!I)return{};if(HOME.dspots)return HOME.dspots;const{N,H,WL}=I,cx=N/2,cy=N/2;homeSpots();
+  const shore=(ang)=>{for(let r=N*.49;r>8;r-=2){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r),h=H[y*N+x];if(h>WL+3)return{x,y,h}}return{x:cx,y:cy,h:H[cy*N+cx]}};
+  const band=(ang,lo,hi)=>{for(let r=N*.45;r>8;r-=2){const x=Math.round(cx+Math.cos(ang)*r),y=Math.round(cy+Math.sin(ang)*r),h=H[y*N+x];if(h>WL+lo&&h<WL+hi)return{x,y,h}}return shore(ang)};
+  const tent=HOME.spots[1],pk=HOME.spots[5];
+  HOME.dspots={palms:shore(-2.15),flag:band(-1.2,45,90),dog:{x:tent.x+5,y:tent.y+3,h:H[Math.round(tent.y+3)*N+Math.round(tent.x+5)]||tent.h},windmill:band(.35,18,45),
+    balloon:{x:cx+40,y:cy-30,h:pk.h+25,fly:1},lighthouse:shore(1.6)};
+  return HOME.dspots}
+
+/* the plane, seen from behind */
+const PAINT={red:['#e4384b','#ff8a96','#a8243a'],gold:['#ffd23f','#fff3a8','#c8962a'],camo:['#5f6b3a','#8a9a52','#3f4a26'],midnight:['#2a2f6a','#4a54a8','#151838'],rainbow:['#e4384b','#ffd23f','#3f6fd8']};
+const planeCache={};
+function planeArt(paint,frame){const key=paint+frame;if(planeCache[key])return planeCache[key];
+  const W=44,H=20,g=new Array(W*H).fill(null),R=(x,y,w,h,c)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx>=0&&xx<W&&yy>=0&&yy<H)g[yy*W+xx]=c};
+  const [P,L,D]=PAINT[paint]||PAINT.red,RB=['#e4384b','#ff853d','#ffd23f','#2fbf4f','#3f6fd8','#9a5ae0'];
+  R(1,11,42,3,P);R(1,11,42,1,L);R(1,13,42,1,D);          // wings
+  R(12,5,20,2,P);R(12,5,20,1,L);                         // tail plane
+  R(21,0,2,7,P);R(21,0,1,7,L);                           // fin
+  R(18,7,8,9,P);R(19,8,6,3,'#9fd8ff');R(20,8,2,1,'#e8f6ff'); // body and cockpit
+  R(19,15,6,2,D);R(16,16,2,2,'#2a2a2a');R(26,16,2,2,'#2a2a2a'); // belly and wheels
+  if(paint==='rainbow')for(let i=0;i<6;i++){R(1+i*3,11,3,3,RB[i]);R(40-i*3,11,3,3,RB[i])}
+  if(paint==='camo')[[4,12],[10,11],[30,12],[37,11],[14,6],[27,5],[20,9]].forEach(([x,y])=>R(x,y,3,2,D));
+  if(paint==='midnight')[[5,12],[13,11],[31,12],[38,12],[22,2]].forEach(([x,y])=>R(x,y,1,1,'#ffd23f'));
+  if(paint==='gold')R(2,11,40,1,'#ffffff');
+  R(0,11,1,3,'#e4384b');R(43,11,1,3,'#3fbf5f');           // wingtip lights
+  const blur=frame?['#ffffff55',13,15]:['#ffffff33',15,13];R(blur[1],9,2,2,blur[0]);R(blur[2]+14,9,2,2,blur[0]);
+  const out=g.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g[y*W+x])continue;if((x>0&&g[y*W+x-1])||(x<W-1&&g[y*W+x+1])||(y>0&&g[(y-1)*W+x])||(y<H-1&&g[(y+1)*W+x]))out[y*W+x]='#1a1420'}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');out.forEach((col,i)=>{if(col){x.fillStyle=col;x.fillRect(i%W,Math.floor(i/W),1,1)}});
+  return planeCache[key]=c}
+const DECK_SW={classic:['#4a4750','#2f2c35'],walnut:['#7a4a2a','#4a2a16'],sunburst:['#e8a33a','#5a2a10'],chrome:['#d9dde4','#8a909c'],neon:['#1a0f33','#ff3df0']};
+function drawShopPrev(cv,sl,id){const g=cv.getContext('2d');cv.width=48;cv.height=32;g.imageSmoothingEnabled=false;g.fillStyle='#0b0618';g.fillRect(0,0,48,32);
+  const put=(src,w,h)=>{const s=Math.min(44/w,28/h);const dw=Math.max(1,Math.floor(w*s)),dh=Math.max(1,Math.floor(h*s));g.drawImage(src,(48-dw)>>1,(32-dh)>>1,dw,dh)};
+  if(sl==='aqdeco'){const a=document.createElement('canvas');drawArt(a,DECO_ART[id]);put(a,a.width,a.height)}
+  else if(sl==='aqplane'){const a=planeArt(id,0);put(a,a.width,a.height)}
+  else if(sl==='aqtrail'){const a=planeArt(gear('aqplane'),0);g.drawImage(a,14,12,22,10);for(let i=0;i<5;i++)trailDot(g,id,6-i*1.2+3,21+i*2,i,1.4-i*.18);for(let i=0;i<5;i++)trailDot(g,id,42+i*1.2-3,21+i*2,i,1.4-i*.18)}
+  else if(sl==='aqengine'){g.fillStyle='#ffd23f';g.font='8px "Press Start 2P",monospace';g.textAlign='center';g.fillText(id==='jet'?'>>>':id==='turbo'?'>>':'>',24,20)}
+  else if(sl==='aqdeck'){const[a,b]=DECK_SW[id];g.fillStyle=a;g.fillRect(6,6,36,20);g.fillStyle=b;g.fillRect(6,22,36,4);g.fillStyle='#1a1420';g.fillRect(12,10,24,9);g.fillStyle='#f4efe2';g.fillRect(15,12,5,5);g.fillRect(28,12,5,5)}
+  else if(sl==='aqtape'){g.fillStyle=id==='vhs'?'#1a1a1a':'#8a5a32';g.fillRect(4,6,40,20);g.fillStyle=id==='vhs'?'#f4efe2':'#c9ced6';g.fillRect(8,9,32,6);g.fillStyle='#1a1420';g.fillRect(12,17,8,7);g.fillRect(28,17,8,7);g.fillStyle=id==='vhs'?'#e4384b':'#ffd23f';g.fillRect(8,10,32,1)}}
+function trailDot(g,kind,x,y,i,s){const RB=['#e4384b','#ff853d','#ffd23f','#2fbf4f','#3f6fd8','#9a5ae0'];s=Math.max(1,Math.round(s*2));
+  if(kind==='hearts'){g.fillStyle='#ff5a8a';g.fillRect(x-s,y-s/2,s,s);g.fillRect(x,y-s/2,s,s);g.fillRect(x-s/2,y,s,s)}
+  else if(kind==='sparkle'){g.fillStyle=i%2?'#ffffff':'#ffd23f';g.fillRect(x-s,y,s*2+1,1);g.fillRect(x,y-s,1,s*2+1)}
+  else{g.fillStyle=kind==='rainbow'?RB[i%6]:'#f4efe2cc';g.fillRect(x-s/2,y-s/2,s,s)}}
+
+function pShop(b){const tabs=[['island','ISLAND'],['plane','PLANE'],['deck','TAPE DECK'],['closet','CLOSET']];
+  const card=(sl,[id,nm,pr,desc])=>{const own=owned(sl,id),deco=sl==='aqdeco',on=deco?decoOn().includes(id):gear(sl)===id;
+    const btn=!own?'<button class="b" type="button" data-sbuy="'+sl+':'+id+'">BUY · '+pr+' TOKEN'+(pr===1?'':'S')+'</button>':sl==='aqtape'?'<span class="lbl" style="color:var(--grn)">OWNED · ON THE DECK</span>':deco?'<button class="b '+(on?'ghost':'grn')+'" type="button" data-suse="'+sl+':'+id+'" aria-pressed="'+on+'">'+(on?'TAKE IT DOWN':'PUT IT OUT')+'</button>':on?'<span class="lbl" style="color:var(--grn)">✓ IN USE</span>':'<button class="b grn" type="button" data-suse="'+sl+':'+id+'">USE IT</button>';
+    return '<div class="shopC'+(on?' on':'')+'"><canvas data-sprev="'+sl+':'+id+'" aria-hidden="true"></canvas><div><b>'+nm+'</b><p class="mut">'+esc(desc)+'</p>'+btn+'</div></div>'};
+  let h='<p class="lbl"><span class="coin"></span>'+(acct.tokens||0)+' TOKENS · EARN THEM BY DOING THE WORK, OR FLYING THROUGH RINGS</p><div class="row" style="gap:4px;margin:10px 0" role="tablist">'+tabs.map(([k,l])=>'<button class="chip" type="button" role="tab" data-stab="'+k+'" aria-selected="'+(k===shopTab)+'" aria-pressed="'+(k===shopTab)+'">'+l+'</button>').join('')+'</div>';
+  if(shopTab==='closet')h+='<p>Hats, shirts, boots and more are in the closet on your character.</p><button class="b grn" type="button" data-open="char">OPEN THE CLOSET</button>';
+  else Object.entries(SHOP).filter(([,v])=>v.tab===shopTab).forEach(([sl,v])=>{h+='<h3 class="lbl" style="color:var(--gold);margin:16px 0 8px">'+v.lab+'</h3><div class="shopG">'+v.items.map(it=>card(sl,it)).join('')+'</div>'});
+  if(shopTab==='island')h+='<p class="mut" style="margin-top:14px">Anything you put out shows up on your island, and on your share page too.</p>';
+  if(shopTab==='plane')h+='<p class="mut" style="margin-top:14px"><button class="b" type="button" data-fly="1">✈ GO FLY</button></p>';
+  if(shopTab==='deck')h+='<p class="mut" style="margin-top:14px">Rare tapes show up in the TAPE TYPE section of the tape deck once you own them.</p>';
+  b.innerHTML=h;b.querySelectorAll('[data-sprev]').forEach(c=>{const[sl,id]=c.dataset.sprev.split(':');drawShopPrev(c,sl,id)})}
+function shopUse(sl,id){if(!owned(sl,id))return;if(sl==='aqdeco'){const d=new Set(album.deco||[]);d.has(id)?d.delete(id):d.add(id);album.deco=[...d]}else{album.gear={...(album.gear||{}),[sl]:id}}saveAlbum();HOME.dspotsOn=null;if(curPanel)refreshPanel(true)}
+function shopAsk(sl,id){buyClose();const it=shopItem(sl,id);if(!it||!acct)return;const cost=it[2],tok=acct.tokens||0;
+  document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><canvas id="buyCan" aria-hidden="true"></canvas><p id="buyQt">'+it[1]+'<br>FOR '+cost+' TOKEN'+(cost===1?'':'S')+'?</p>'+
+    (tok<cost?'<p class="mut">You have '+tok+'. Finish some work or fly through some rings to earn more.</p><div class="row" style="justify-content:center"><button class="b ghost" type="button" id="buyNo">OK</button></div>':'<p class="mut">You have '+tok+'. You will have '+(tok-cost)+' left.</p><div class="row" style="justify-content:center;gap:10px"><button class="b grn" type="button" data-sbuyok="'+sl+':'+id+'">BUY IT</button><button class="b ghost" type="button" id="buyNo">NOT NOW</button></div>')+'<p class="err" id="buyErr"></p></div></div>');
+  drawShopPrev($('#buyCan'),sl,id);$('#buyQ button').focus()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-stab],[data-sbuy],[data-suse],[data-sbuyok],[data-fly]');if(!t)return;
+  if(t.dataset.stab){shopTab=t.dataset.stab;refreshPanel(true);const n=document.querySelector('[data-stab="'+shopTab+'"]');if(n)n.focus();return}
+  if(t.dataset.fly){flyStart();return}
+  const[sl,id]=(t.dataset.sbuy||t.dataset.suse||t.dataset.sbuyok).split(':');
+  if(t.dataset.sbuy){shopAsk(sl,id);return}
+  if(t.dataset.suse){shopUse(sl,id);const n=document.querySelector('[data-suse="'+sl+':'+id+'"]')||document.querySelector('[data-stab="'+shopTab+'"]');if(n)n.focus();return}
+  t.disabled=true;rpc('account_buy_item',{p_token:token(),p_slot:sl,p_id:id}).then(a=>{acct=a;buyClose();renderHud();sfx('up');toast('YOURS NOW: '+shopItem(sl,id)[1]);
+    if(sl==='aqdeco'){album.deco=[...new Set([...(album.deco||[]),id])];saveAlbum()}else if(sl!=='aqtape'){album.gear={...(album.gear||{}),[sl]:id};saveAlbum()}
+    if(curPanel==='shop')refreshPanel(true);if(curPanel==='tape')refreshPanel(true)}).catch(er=>{t.disabled=false;const m=$('#buyErr');if(m)m.textContent=String(er.message).toUpperCase()})});
+
+/* ===================== OTHER ISLANDS: scenery out on the water, friends you've visited, and players who want to be seen ===================== */
+const WORLD={isles:[],friends:[],pub:[],tints:{}};
+const SCENERY=[['THE B-SIDES',.7,820,.42,1],['DEMO ATOLL',2.5,960,.3,2],['FEEDBACK KEY',4.3,880,.36,1],['ONE TAKE ROCK',5.5,1180,.24,2]];
+function hashStr(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
+function isleTint(p){if(WORLD.tints[p])return WORLD.tints[p];const{C:CC}=ISLE,out=new Uint32Array(CC.length);
+  const f=p===1?[1.35,.95,.55]:p===2?[1.15,.8,1.25]:[.8,1.05,1.2];
+  for(let k=0;k<CC.length;k++){const c=CC[k],r=c&255,g=(c>>8)&255,b=(c>>16)&255;const gr=g>r&&g>b;out[k]=gr?0xff000000|(Math.min(255,b*f[2])<<16)|(Math.min(255,g*f[1])<<8)|Math.min(255,r*f[0]+20):c}
+  return WORLD.tints[p]=out}
+function worldSetup(){if(!ISLE)return;const N=ISLE.N,c=N/2,L=[];
+  SCENERY.forEach(([name,a,d,s,p])=>L.push({name,a,d,s,p,kind:'scenery'}));
+  WORLD.friends.forEach((f,i)=>{const r=hashStr(f.slug);L.push({name:String(f.artist||'A FRIEND').toUpperCase()+'’S ISLAND',sub:f.title||'',slug:f.slug,a:r*6.283+i*.9,d:1150+(i%3)*160,s:.4+r*.08,p:(i%3),kind:'friend'})});
+  WORLD.pub.forEach((f,i)=>{const r=hashStr(f.slug);L.push({name:String(f.artist||'A PLAYER').toUpperCase()+'’S ISLAND',sub:f.title||'',slug:f.slug,a:r*6.283+.4,d:1500+(i%2)*200,s:.36+r*.08,p:(i+1)%3,kind:'public'})});
+  // keep islands from landing on top of each other
+  L.forEach((q,i)=>{for(let t=0;t<12;t++){q.cx=c+Math.cos(q.a)*q.d;q.cy=c+Math.sin(q.a)*q.d;q.hs=N/2*q.s;if(!L.slice(0,i).some(o=>Math.hypot(o.cx-q.cx,o.cy-q.cy)<o.hs+q.hs+60))break;q.a+=.45}
+    q.rot=hashStr(q.name)*6.283;q.co=Math.cos(q.rot);q.si=Math.sin(q.rot);q.C=q.p?isleTint(q.p):ISLE.C});
+  WORLD.isles=L}
+/* height and color of the world at a point outside your own island; WS holds the answer */
+const WS={h:0,c:0};
+function worldAt(x,y){const I=ISLE,L=WORLD.isles;for(let i=0;i<L.length;i++){const q=L[i],dx=x-q.cx,dy=y-q.cy;if(dx>q.hs||dx<-q.hs||dy>q.hs||dy<-q.hs)continue;
+    const u=(dx*q.co-dy*q.si)/q.s+I.N/2,v=(dx*q.si+dy*q.co)/q.s+I.N/2;if(u<0||v<0||u>=I.N||v>=I.N)continue;const k=(v|0)*I.N+(u|0),h=I.H[k];if(h<=I.WL)return false;
+    WS.h=I.WL+(h-I.WL)*(q.s*1.15);WS.c=q.C[k];return true}return false}
+function groundAt(x,y){const I=ISLE,N=I.N;if(x>=0&&y>=0&&x<N&&y<N)return I.H[(y|0)*N+(x|0)];return worldAt(x,y)?WS.h:I.WL}
+function loadFriends(){let F=[];try{F=JSON.parse(localStorage.getItem('aqFriends')||'[]')}catch(_){}if(acct&&!SHARE){const mine=album.friends||[];const all=[...mine];F.forEach(f=>{if(!all.some(x=>x.slug===f.slug))all.push(f)});if(all.length!==mine.length){album.friends=all.slice(-24);saveAlbum()}F=album.friends||[]}return F}
+function islandsLoad(){if(!ISLE){setTimeout(islandsLoad,500);return}worldSetup();
+  const F=SHARE?[]:loadFriends();
+  rpcNet('aq_islands',{p_slugs:F.map(f=>f.slug)}).then(j=>{const me=acct&&String(acct.username).toLowerCase();
+    WORLD.friends=(j.friends||[]).filter(f=>f.slug!==SHARE&&String(f.artist).toLowerCase()!==me);
+    WORLD.pub=(j.public||[]).filter(f=>f.slug!==SHARE&&String(f.artist).toLowerCase()!==me&&!WORLD.friends.some(x=>x.slug===f.slug)).slice(0,4);worldSetup()}).catch(()=>{})}
+function rememberFriend(slug,artist,title){try{const F=JSON.parse(localStorage.getItem('aqFriends')||'[]').filter(f=>f.slug!==slug);F.push({slug,artist,title});localStorage.setItem('aqFriends',JSON.stringify(F.slice(-24)))}catch(_){}}
+function isleVisit(q){if(!q)return;if(q.kind==='scenery'){toast('NOBODY LIVES ON '+q.name+' YET');return}
+  document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><p id="buyQt">FLY OVER TO '+esc(q.name)+'?</p><p class="mut">'+(q.sub?esc(q.sub)+'. ':'')+'Their record opens in a new tab.</p><div class="row" style="justify-content:center;gap:10px"><a class="b grn" href="./?share='+encodeURIComponent(q.slug)+'" target="_blank" rel="noopener" id="visitGo">LET’S GO</a><button class="b ghost" type="button" id="buyNo">NOT NOW</button></div></div></div>');
+  $('#visitGo').focus();$('#visitGo').addEventListener('click',()=>setTimeout(buyClose,50))}
+
+/* ===================== THE FLYING GAME: a little plane around the island and over to your friends ===================== */
+const FG={on:false,P:null,keys:{},drag:null,boostT:0,boostE:1,parts:[],msg:'',msgT:0,rings:[],got:new Set(),paid:0,capped:false,last:0,near:null,crashT:0,frame:0};
+function ringDay(){return ymd(today()).replace(/-/g,'')}
+function ringsSetup(){const I=ISLE,N=I.N,c=N/2;FG.rings=[];for(let k=0;k<12;k++){const a=k/12*6.283+.2,r=N*(k%2?.33:.47),x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,g=groundAt(x,y);FG.rings.push({k,x,y,h:Math.max(g,I.WL)+26+(k%3)*10})}
+  try{const s=JSON.parse(localStorage.getItem('aqRings')||'{}');FG.got=new Set(s.d===ringDay()?s.got:[])}catch(_){FG.got=new Set()}}
+function flyStart(){if(!ISLE||FG.on)return;if(!acct&&!SHARE)return;closePanel&&!$('#ov').hidden&&closePanel();buyClose();FG.on=true;FG.lastFocus=document.activeElement;
+  const I=ISLE,N=I.N;ringsSetup();FG.P={x:N/2-N*.62,y:N/2+30,h:I.WL+90,yaw:-.05,pitch:0,roll:0,spd:0};FG.parts=[];FG.paid=0;FG.capped=false;FG.boostE=1;
+  const touch=matchMedia('(pointer:coarse)').matches;
+  document.body.insertAdjacentHTML('beforeend','<div id="flyG" role="application" aria-label="Flying game. Arrow keys steer, space boosts, escape lands."><canvas id="flyC"></canvas>'+
+    '<div class="fgTop"><span class="lbl" id="fgRings">RINGS 0/12</span><span class="lbl" id="fgCoins"></span><button class="b ghost" type="button" id="fgExit">LAND ✕</button></div>'+
+    '<div class="fgMsg" id="fgMsg" aria-live="polite"></div><button class="b grn fgVisit" type="button" id="fgVisit" hidden></button>'+
+    '<div class="fgHint" id="fgHint">'+(touch?'DRAG TO STEER · DRAG UP TO CLIMB · TAP WITH A SECOND FINGER TO BOOST':'← → TURN · ↑ CLIMB · ↓ DIVE · SPACE BOOST · OR DRAG WITH THE MOUSE')+'</div>'+
+    (touch?'<button class="b fgBoost" type="button" id="fgBoost">BOOST</button>':'')+'</div>');
+  document.body.classList.add('flying2');FG.msgSet('FLY THROUGH THE GOLD RINGS',3);setTimeout(()=>{const h=$('#fgHint');if(h)h.classList.add('fade')},7000);
+  $('#fgExit').focus({preventScroll:true});FG.last=performance.now();requestAnimationFrame(flyFrame)}
+FG.msgSet=(t,s)=>{FG.msg=t;FG.msgT=s||2;const m=$('#fgMsg');if(m){m.textContent=t;m.classList.add('on')}};
+function flyStop(){if(!FG.on)return;FG.on=false;FG.keys={};FG.drag=null;const g=$('#flyG');if(g)g.remove();document.body.classList.remove('flying2');if(FG.paid)toast('+'+FG.paid+' TOKEN'+(FG.paid>1?'S':'')+' FROM RINGS');if(FG.lastFocus&&document.contains(FG.lastFocus))FG.lastFocus.focus({preventScroll:true})}
+function ringPay(r){FG.got.add(r.k);try{localStorage.setItem('aqRings',JSON.stringify({d:ringDay(),got:[...FG.got]}))}catch(_){}sfx('up');
+  if(!acct){FG.msgSet('RING '+FG.got.size+' OF 12!',1.5);return}
+  if(FG.capped){FG.msgSet('RING '+FG.got.size+' OF 12! (RING TOKENS ARE PAID OUT FOR TODAY)',2);return}
+  rpc('aq_reward',{p_token:token(),p_key:'ring:'+ringDay()+':'+r.k}).then(j=>{if(j.account)acct=j.account;renderHud();
+    if(j.tokens>0){FG.paid+=j.tokens;earnedToday+=j.tokens;FG.msgSet('RING '+FG.got.size+' OF 12! +1 TOKEN',2)}
+    else if(j.reason==='ring_cap'){FG.capped=true;FG.msgSet('RING '+FG.got.size+' OF 12! RINGS PAY 5 TOKENS A DAY, AND THAT IS TODAY’S',2.5)}
+    else if(j.reason==='daily_cap'){FG.capped=true;FG.msgSet('RING '+FG.got.size+' OF 12! YOU HIT TODAY’S TOKEN LIMIT',2.5)}
+    else FG.msgSet('RING '+FG.got.size+' OF 12!',1.5)}).catch(()=>FG.msgSet('RING '+FG.got.size+' OF 12!',1.5));
+  if(FG.got.size===12)setTimeout(()=>FG.msgSet('ALL 12 RINGS! NICE FLYING.',3),2200)}
+document.addEventListener('keydown',e=>{if(!FG.on)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();flyStop();return}
+  if(e.target&&e.target.closest&&e.target.closest('button')&&(e.key==='Enter'||e.key===' ')&&e.target.id!=='fgExit')return;
+  const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s',' ','shift'].includes(k)){e.preventDefault();FG.keys[k]=true}
+  if(k==='enter'&&FG.near){e.preventDefault();isleVisit(FG.near)}},true);
+document.addEventListener('keyup',e=>{if(FG.on)FG.keys[e.key.toLowerCase()]=false});
+document.addEventListener('pointerdown',e=>{if(!FG.on||e.target.closest('button,a'))return;const g=$('#flyG');if(!g||!g.contains(e.target))return;
+  if(FG.drag&&FG.drag.id!==e.pointerId){FG.boostT=.8;return}FG.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(FG.drag&&e.pointerId===FG.drag.id){FG.drag.x=e.clientX;FG.drag.y=e.clientY}});
+['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,e=>{if(FG.drag&&e.pointerId===FG.drag.id)FG.drag=null}));
+document.addEventListener('click',e=>{const it=e.target.closest('.itag');if(it){isleVisit(WORLD.isles[+it.dataset.isle]);return}if(e.target.closest('#flyBtn,#hFly')){flyStart();return}if(e.target.closest('#fgExit'))flyStop();else if(e.target.closest('#fgBoost'))FG.boostT=.9;else if(e.target.closest('#fgVisit'))isleVisit(FG.near)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#fgBoost')){FG.boostT=.9}});
+function flyFrame(now){if(!FG.on)return;requestAnimationFrame(flyFrame);let dt=Math.min(.05,(now-FG.last)/1000);FG.last=now;if(dt<=0)return;FG.frame++;
+  const I=ISLE,N=I.N,WL=I.WL,P=FG.P,K=FG.keys,cv=$('#flyC');if(!cv)return;
+  // input: keys, or a drag anywhere on the screen
+  let ix=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),iy=(K.arrowup||K.w?1:0)-(K.arrowdown||K.s?1:0);
+  if(FG.drag){ix=Math.max(-1,Math.min(1,(FG.drag.x-FG.drag.x0)/(innerWidth*.22)));iy=Math.max(-1,Math.min(1,-(FG.drag.y-FG.drag.y0)/(innerHeight*.22)))}
+  if((K[' ']||K.shift)&&FG.boostE>.05)FG.boostT=.15;
+  const boosting=FG.boostT>0&&FG.boostE>0;FG.boostT=Math.max(0,FG.boostT-dt);FG.boostE=boosting?Math.max(0,FG.boostE-dt*.35):Math.min(1,FG.boostE+dt*.12);
+  const eng={prop:1,turbo:1.35,jet:1.75}[gear('aqengine')]||1,target=(48*eng)*(boosting?1.7:1);P.spd+=(target-P.spd)*Math.min(1,dt*1.5);
+  P.roll+=(ix*.85-P.roll)*Math.min(1,dt*3.2);P.pitch+=(iy*.42-P.pitch)*Math.min(1,dt*2.6);
+  P.yaw+=P.roll*dt*1.15;
+  const ca=Math.cos(P.pitch);P.x+=Math.cos(P.yaw)*ca*P.spd*dt;P.y+=Math.sin(P.yaw)*ca*P.spd*dt;P.h+=Math.sin(P.pitch)*P.spd*dt;
+  // the edge of the world: ease back toward home
+  const dc=Math.hypot(P.x-N/2,P.y-N/2);if(dc>2300){const want=Math.atan2(N/2-P.y,N/2-P.x);let d=want-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*dt*1.2;if(FG.msgT<=0)FG.msgSet('THAT IS AS FAR AS THE FUEL GOES. HEADING BACK',2)}
+  const g=groundAt(P.x,P.y);if(P.h>560)P.h=560;
+  if(P.h<g+4){if(g>WL+1&&FG.crashT<=0){FG.crashT=1.2;FG.msgSet('WHOA! PULL UP!',1.4);P.spd*=.4;P.pitch=.35;sfx&&sfx('down')}P.h=g+4}
+  FG.crashT=Math.max(0,FG.crashT-dt);
+  // rings
+  FG.rings.forEach(r=>{if(FG.got.has(r.k))return;if(Math.hypot(P.x-r.x,P.y-r.y,P.h-r.h)<13)ringPay(r)});
+  // near another island?
+  let near=null;for(const q of WORLD.isles){if(Math.hypot(P.x-q.cx,P.y-q.cy)<q.hs*.9){near=q;break}}
+  if(near!==FG.near){FG.near=near;const v=$('#fgVisit');if(v){if(near&&near.kind!=='scenery'){v.hidden=false;v.textContent='VISIT '+near.name+(matchMedia('(pointer:coarse)').matches?'':' (ENTER)')}else v.hidden=true}
+    if(near)FG.msgSet(near.kind==='scenery'?near.name+' · NOBODY LIVES HERE YET':near.name,2.5)}
+  if(FG.msgT>0){FG.msgT-=dt;if(FG.msgT<=0){const m=$('#fgMsg');if(m)m.classList.remove('on')}}
+  {const r=$('#fgRings');if(r)r.textContent='RINGS '+FG.got.size+'/12';const c=$('#fgCoins');if(c)c.innerHTML='<span class="coin"></span>'+(acct?acct.tokens||0:0)+' · BOOST '+'▮'.repeat(Math.ceil(FG.boostE*5)).padEnd(5,'▯')}
+
+  // ---- draw the world from just behind the plane ----
+  const sc=matchMedia('(max-width:600px)').matches?2:3,W=Math.ceil(innerWidth/sc),Hs=Math.ceil(innerHeight/sc);
+  if(!FG.off||FG.off.width!==W||FG.off.height!==Hs){FG.off=document.createElement('canvas');FG.off.width=W;FG.off.height=Hs;FG.img=FG.off.getContext('2d').createImageData(W,Hs);FG.buf=new Uint32Array(FG.img.data.buffer);FG.stars=Array.from({length:60},()=>[Math.random()*W|0,Math.random()*Hs*.35|0,Math.random()])}
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+  const buf=FG.buf,{H,C:CC,PAL,hx}=I,fx=Math.cos(P.yaw),fy=Math.sin(P.yaw),px=P.x-fx*30,py=P.y-fy*30,camH=Math.max(P.h+9-Math.sin(P.pitch)*12,groundAt(px,py)+6);
+  const phi=Math.atan2(-fx,-fy),sp=Math.sin(phi),cp=Math.cos(phi),hor=Hs*.42+P.pitch*Hs*.7,scale=Hs*.75,tt=now/1000;
+  const sky=[hx('#05030c'),hx('#120728'),hx('#2a1452'),hx('#4a1f5a'),hx('#7a2e5a'),hx('#b8505a')],fogC=[122,46,90];
+  const mix=(col,t)=>{const r=col&255,gg=(col>>8)&255,b=(col>>16)&255;return 0xff000000|(Math.round(b+(fogC[2]-b)*t)<<16)|(Math.round(gg+(fogC[1]-gg)*t)<<8)|Math.round(r+(fogC[0]-r)*t)};
+  for(let y=0;y<Hs;y++){const t=Math.max(0,Math.min(sky.length-1,Math.floor((y-hor+Hs*.42)/(Hs*.42/sky.length))));buf.fill(sky[t],y*W,y*W+W)}
+  FG.stars.forEach(([x,y,b])=>{const yy=Math.round(y+hor-Hs*.42);if(yy>=0&&yy<hor*.85&&yy<Hs)buf[yy*W+x]=b>.85?hx('#ffd23f'):b>.5?hx('#e9d5ff'):hx('#6d4bd8')});
+  // things to draw on top of the land: rings, buildings, decorations, island names
+  const objs=[];const add=(o)=>{const dx=o.x-px,dy=o.y-py,z=dx*fx+dy*fy;if(z<3)return;const lat=-dx*fy+dy*fx;o.z=z;o.sx=(lat/z+1)/2*W;o.sy=(camH-o.h)*scale/z+hor;o.ps=scale/z;if(o.sx<-W*.3||o.sx>W*1.3)return;objs.push(o)};
+  FG.rings.forEach(r=>add({t:'ring',x:r.x,y:r.y,h:r.h,got:FG.got.has(r.k)}));
+  if(!SHARE||true){const S=homeState();HOME.spots&&HOME.spots.forEach((q,i)=>{if(i===0)return;const lit=S[i]&&(S[i].done||S[i].cur||S[i].lit),el=[null,'#tent','#hut','#house','#farm','#castle'][i],cvs=el&&$(el);if(cvs&&cvs.width)add({t:'img',x:q.x,y:q.y,h:q.h,img:cvs,ws:[0,13,16,20,30,42][i],dark:!lit})})}
+  const DS=decoSpots();decoOn().forEach(id=>{const q=DS[id];if(!q)return;if(!DECO_CV[id]){DECO_CV[id]=document.createElement('canvas');drawArt(DECO_CV[id],DECO_ART[id])}add({t:'img',x:q.x,y:q.y,h:q.h+(q.fly?Math.sin(tt*.8)*3:0),img:DECO_CV[id],ws:DECO_SZ[id]})});
+  WORLD.isles.forEach(q=>{const d=Math.hypot(q.cx-P.x,q.cy-P.y);if(d<1400&&d>q.hs*.6)add({t:'tag',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+12,q})});
+  objs.sort((a,b)=>a.z-b.z);
+  const yb=new Int32Array(W).fill(Hs);let z=1,dz=1,oi=0;const far=1500,shimmer=Math.floor(tt*2)%2;
+  while(z<far){while(oi<objs.length&&objs[oi].z<=z){const o=objs[oi],c0=Math.max(0,Math.floor(o.sx-o.ps*16)),c1=Math.min(W,Math.ceil(o.sx+o.ps*16)+1);o.c0=c0;o.yb=yb.slice(c0,c1);oi++}
+    const plx=-cp*z-sp*z+px,ply=sp*z-cp*z+py,prx=cp*z-sp*z+px,pry=-sp*z-cp*z+py,dx=(prx-plx)/W,dy=(pry-ply)/W,inv=scale/z,fog=Math.min(.88,Math.max(0,(z-380)/(far-380)));
+    let x=plx,y=ply;for(let i=0;i<W;i++){const mx=x|0,my=y|0;let h,col;
+      if(mx<0||my<0||mx>=N||my>=N){if(worldAt(x,y)){h=WS.h;col=WS.c}else{h=WL;col=((mx+my+shimmer)&7)?PAL.deep:PAL.water}}else{const k=my*N+mx;h=H[k];col=CC[k];if(h===WL&&!((mx*3+my+shimmer*5)%23))col=PAL.foam}
+      let sy=((camH-h)*inv+hor)|0;if(sy<0)sy=0;if(sy<yb[i]){const cc=fog?mix(col,fog):col;for(let yy=sy;yy<yb[i];yy++)buf[yy*W+i]=cc;yb[i]=sy}x+=dx;y+=dy}
+    z+=dz;dz*=1.02}
+  for(;oi<objs.length;oi++){const o=objs[oi];o.c0=0;o.yb=null}
+  // rings go straight into the pixels so the land can hide them
+  const vis=(o,x,y)=>{if(x<0||x>=W||y<0||y>=Hs)return false;if(!o.yb)return true;const j=x-o.c0;return j<0||j>=o.yb.length||y<o.yb[j]};
+  for(let n=objs.length-1;n>=0;n--){const o=objs[n];if(o.t!=='ring')continue;const R=11*o.ps,th=Math.max(1,R*.22),col=o.got?hx('#2fbf4f'):(Math.floor(tt*4)%2?hx('#ffd23f'):hx('#fff3a8')),dark=o.got?hx('#1f7a35'):hx('#c8962a');
+    const steps=Math.max(24,Math.ceil(R*7));for(let s=0;s<steps;s++){const a=s/steps*6.283,ca=Math.cos(a),sa=Math.sin(a);for(let t=0;t<th;t+=.7){const rr=R-t,x=Math.round(o.sx+ca*rr*.55),y=Math.round(o.sy-R+sa*rr);if(vis(o,x,y))buf[y*W+x]=t<th*.5?col:dark}}}
+  const og=FG.off.getContext('2d');og.putImageData(FG.img,0,0);og.imageSmoothingEnabled=false;
+  for(let n=objs.length-1;n>=0;n--){const o=objs[n];if(o.t==='img'){const w=Math.max(2,o.ws*o.ps),h=w*o.img.height/o.img.width,cx=Math.round(o.sx);if(o.yb&&cx-o.c0>=0&&cx-o.c0<o.yb.length&&o.sy>o.yb[cx-o.c0]+2)continue;og.globalAlpha=o.dark?.35:1;og.drawImage(o.img,Math.round(o.sx-w/2),Math.round(o.sy-h),Math.round(w),Math.round(h));og.globalAlpha=1}
+}
+  // put the view on screen, tilted with the plane
+  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#05030c';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.save();ctx.translate(cv.width/2,cv.height/2);ctx.rotate(-P.roll*.45);const ov=1.22,kx=cv.width*ov/W,ky=cv.height*ov/Hs;ctx.drawImage(FG.off,-cv.width*ov/2,-cv.height*ov/2,cv.width*ov,cv.height*ov);
+  // island names, drawn sharp on top
+  ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';objs.forEach(o=>{if(o.t!=='tag')return;const x=(o.sx-W/2)*kx,y=(Math.max(8,o.sy-14)-Hs/2)*ky,tw=ctx.measureText(o.q.name).width+14;ctx.fillStyle='#120728dd';ctx.fillRect(Math.round(x-tw/2),Math.round(y-14),Math.round(tw),20);ctx.fillStyle=o.q.kind==='scenery'?'#c9b8ff':'#ffd23f';ctx.fillText(o.q.name,Math.round(x),Math.round(y))});
+  ctx.restore();
+  // the plane and its trail
+  const pw=Math.min(cv.width*.34,260),pa=planeArt(gear('aqplane'),FG.frame>>1&1),ph=pw*pa.height/pa.width,bx=cv.width/2,by=cv.height*.72+P.pitch*-30;
+  const trail=gear('aqtrail'),rr=P.roll*.55,wx=Math.cos(rr)*pw*.48,wy=Math.sin(rr)*pw*.48;
+  if(FG.frame%2===0)[[bx-wx,by-wy],[bx+wx,by+wy]].forEach(([x,y],j)=>FG.parts.push({x,y:y+ph*.1,vx:(j?1:-1)*(18+Math.random()*10),vy:40+Math.random()*20,life:.9,i:FG.parts.length}));
+  FG.parts=FG.parts.filter(p=>(p.life-=dt)>0);ctx.save();FG.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.globalAlpha=Math.min(1,p.life*1.4);trailDot(ctx,trail,p.x,p.y,p.i,(1-p.life)*6+2)});ctx.restore();
+  ctx.save();ctx.translate(bx,by+(FG.crashT>0?Math.sin(tt*60)*4:0));ctx.rotate(rr);ctx.drawImage(pa,-pw/2,-ph/2,pw,ph);ctx.restore()}
+const DECO_CV={};
+
 let mode='in';
 setTimeout(()=>{try{if(new URLSearchParams(location.search).get('signup')&&!SHARE&&typeof setMode==='function'){setMode('up');const n=$('#lUser');if(n)n.focus()}}catch(e){}},300);
 function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#mIn').className='b'+(up?' alt':'');$('#mUp').className='b'+(up?'':' alt');$('#lMail').hidden=!up;$('#lMailL').hidden=!up;$('#lUserL').textContent=up?'PLAYER NAME (3-14 LETTERS)':'PLAYER NAME OR EMAIL';$('#loginH').textContent=up?'NEW GAME':'INSERT COIN';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'START NEW GAME':'CONTINUE';$('#lErr').textContent=''}
@@ -2807,7 +3160,7 @@ lobbySync();ctlSync();lobbyStart();
 /* ---- demo quest: a mock record from Legit Smitty's catalog, kept in memory only ---- */
 function demoRpc(fn,a){const D=DEMOQ,A=D.acct;
   switch(fn){
-    case 'aq_reward':{if(D.rew.has(a.p_key))return{tokens:0,reason:'already',account:A};const k=a.p_key.split(':')[0],n=k==='landmark'?3:k==='streak'||k==='first'?2:1;D.rew.set(a.p_key,n);A.tokens+=n;return{tokens:n,account:A}}
+    case 'aq_reward':{if(D.rew.has(a.p_key))return{tokens:0,reason:'already',account:A};if(/^ring:/.test(a.p_key)&&[...D.rew.keys()].filter(x=>/^ring:/.test(x)).length>=5)return{tokens:0,reason:'ring_cap',account:A};const k=a.p_key.split(':')[0],n=k==='landmark'?3:k==='streak'||k==='first'?2:1;D.rew.set(a.p_key,n);A.tokens+=n;return{tokens:n,account:A}}
     case 'aq_unreward':{const n=D.rew.get(a.p_key)||0;D.rew.delete(a.p_key);A.tokens=Math.max(0,A.tokens-n);return{tokens:n,account:A}}
     case 'aq_images':return D.imgs.filter(m=>m.song===a.p_song);
     case 'aq_add_image':{const id=D.imgs.length+1;D.imgs.push({id,song:a.p_song,data:a.p_data});return id}
@@ -2846,7 +3199,9 @@ const TOUR=[
  ['.menu [data-open=sheet]','The track sheet puts every song and every stage on one page, so you can see what is lagging.'],
  ['.menu [data-open=tape]','The tape deck plays your demos. Dial in some tones, and leave notes right on the playhead.'],
  ['.menu [data-open=cal]','The calendar counts back from your release date, so you always know what is due this week.'],
- ['.menu [data-open=char]','This is you. Earn coins by doing the work, then spend them on new outfits.'],
+ ['#flyBtn','Hop in the plane and fly around the island. Fly through the gold rings to earn a few tokens a day, and visit your friends’ islands.'],
+ ['.menu [data-open=char]','This is you. Earn tokens by doing the work, then dress up in the closet.'],
+ ['.menu [data-open=shop]','Spend your tokens in the shop on things for your island, your plane and your tape deck.'],
  ['#shareBtn','When you are ready, SHARE makes a link so friends can listen and leave notes. You choose what they get to see.'],
  ['#wizHead','And if you ever get lost, click my head up here. I always have some advice.'],
  [null,'That is the lay of the land. Now let us take a look at where your record stands.']];
@@ -2873,7 +3228,7 @@ document.addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape'){e.pre
   else if(e.key==='Tab'){const f=[...document.querySelectorAll('#tour button')];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
 addEventListener('resize',()=>TR&&tourPlace());addEventListener('scroll',()=>TR&&tourPlace(),true);
 function tourSeen(){try{return localStorage.getItem('aqTour')==='1'}catch(_){return false}}
-$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{fxFold(true);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
 function boot(){
   if(SHARE){shareView(SHARE);return}
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
@@ -2889,6 +3244,8 @@ function boot(){
   });
 }
 $('#switchUser').addEventListener('click',()=>{const tk=token();setToken(null);acct=null;if(tk)rpc('account_logout',{p_token:tk}).catch(()=>{});try{localStorage.removeItem('smittyUser')}catch(x){}boot();setMode('in');$('#lUser').focus()});
+/* handles for the automated tests */
+window.__aq={HOME,FG,WORLD,get acct(){return acct},get ISLE(){return ISLE}};
 attract();
 boot();
 /* the login box can be dragged around the title screen: grab the dots on top, or any empty spot with a mouse */
