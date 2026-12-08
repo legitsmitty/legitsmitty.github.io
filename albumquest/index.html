@@ -1964,7 +1964,7 @@ function nextTrack(dir,auto){
 function seek(f){if(!P.buf)return;const at=f*P.buf.duration;if(P.playing)startSrc(at);else P.pos=at;drawDeck()}
 const fxT={};
 function fxSummary(R){const T=TAPES[R.tape]||TAPES.normal,f=v=>(v>0?'+':'')+v,out=[];
-  if(R.eqm==='graphic'){const g=GEQ_F.map((f,i)=>+R['g'+i]?(f>=1000?f/1000+'k':f)+' '+(R['g'+i]>0?'+':'')+R['g'+i]:'').filter(Boolean);if(g.length)out.push('Graphic EQ: '+g.join(', ')+' dB')}else if(R.hi||R.mid||R.lo)out.push('EQ: high '+f(R.hi)+' dB, mid '+f(R.mid)+' dB at '+(R.midf>=1000?(R.midf/1000).toFixed(1)+'k':R.midf)+', low '+f(R.lo)+' dB');
+  if(R.eqm==='graphic'){const g=GEQ_F.map((f,i)=>+R['g'+i]?(f>=1000?f/1000+'k':f)+' '+(R['g'+i]>0?'+':'')+R['g'+i]:'').filter(Boolean);if(g.length)out.push('Graphic EQ: '+g.join(', ')+' dB')}else if(R.hi||R.mid||R.lo)out.push('EQ: low '+f(R.lo)+' dB, mid '+f(R.mid)+' dB at '+(R.midf>=1000?(R.midf/1000).toFixed(1)+'k':R.midf)+', high '+f(R.hi)+' dB');
   if(R.tbyp)out.push('Tape: bypassed'+(R.pitch?', pitch '+f(R.pitch)+'%':''));else out.push('Tape: '+T.lab+' '+T.sub.toLowerCase()+(R.pitch?', pitch '+f(R.pitch)+'%':'')+(R.warble?', warble '+R.warble+'%':'')+(R.hiss?', hiss '+R.hiss+'%':''));
   if(R.lofi)out.push('Lo-fi '+R.lofi+'%');if(R.reverse)out.push('Reversed');
   if(R.emix)out.push('Tape echo: '+R.etime+' ms, repeats '+R.erep+'%, mix '+R.emix+'%');
@@ -2115,7 +2115,7 @@ function pTape(b){
   b.innerHTML='<div class="porta">'+
    '<div class="pbrand"><span class="pmk">LEGIT SMITTY</span><span class="pmd">PORTA-QUEST 424</span><span class="pmut">4 TRACK CASSETTE ALBUM MAKER</span></div>'+
    '<div class="pgrid">'+
-    '<div class="psec eq'+(PRM.eqm==='graphic'?' gmode':'')+'"><div class="ph eqh">EQ<span class="eqsw" role="radiogroup" aria-label="EQ type"><button type="button" class="eqb" data-eqm="knob" role="radio" aria-checked="'+(PRM.eqm!=='graphic')+'">KNOBS</button><button type="button" class="eqb" data-eqm="graphic" role="radio" aria-checked="'+(PRM.eqm==='graphic')+'">GRAPHIC</button></span></div><div class="krow">'+knob('hi','cream')+knob('midf','cream')+knob('mid','cream')+knob('lo','cream')+'</div><div class="geq">'+GEQ_F.map((f,i)=>fader('g'+i)).join('')+'</div></div>'+
+    '<div class="psec eq'+(PRM.eqm==='graphic'?' gmode':'')+'"><div class="ph eqh">EQ<span class="eqsw" role="radiogroup" aria-label="EQ type"><button type="button" class="eqb" data-eqm="knob" role="radio" aria-checked="'+(PRM.eqm!=='graphic')+'">KNOBS</button><button type="button" class="eqb" data-eqm="graphic" role="radio" aria-checked="'+(PRM.eqm==='graphic')+'">GRAPHIC</button></span></div><div class="krow">'+knob('lo','cream')+knob('mid','cream')+knob('midf','cream')+knob('hi','cream')+'</div><div class="geq">'+GEQ_F.map((f,i)=>fader('g'+i)).join('')+'</div></div>'+
     '<div class="psec deckw"><div class="cass"><div class="lab"><span class="px" style="font-size:8px">'+esc(album.title||'UNTITLED').toUpperCase().slice(0,26)+'</span><span id="tpNow">--</span></div><div class="win"><div class="reel"></div><div class="tape"></div><div class="reel"></div></div></div>'+
       '<div class="row" style="justify-content:space-between;margin-top:10px;align-items:center"><div class="ctr"><span class="lbl" style="color:#a8a2b0">COUNTER</span><b id="ptCount">000</b></div><span class="ptime" id="ptTime">--:--</span></div>'+
       '<div class="pprog" id="ptSeek" role="presentation"><i id="ptFill" style="width:0"></i></div>'+
