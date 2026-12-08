@@ -170,6 +170,17 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 
 <style>
 .mapw{position:relative;padding:8px;background:#05030c;overflow:hidden}
+#moveQ{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:5;opacity:0;pointer-events:none;transition:opacity 1.2s ease,transform 1.2s ease}
+#moveQ.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.orb{position:relative;width:min(300px,62vw);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:14px;padding:44px;text-align:center;
+  background:radial-gradient(circle at 42% 36%,#4fae5a 0%,#1f6a2e 28%,#0b3317 58%,#031208 82%);
+  box-shadow:inset 0 0 40px #000,inset 10px 14px 30px rgba(180,255,180,.18),0 0 0 6px #2a1d0e,0 0 0 12px #6b4a1f,0 0 0 16px #2a1d0e,0 0 0 22px #8a6a35,0 0 0 26px #1a1208,0 10px 40px rgba(0,0,0,.8),0 0 60px rgba(60,200,90,.25);
+  animation:orbGlow 4s ease-in-out infinite}
+.orb::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(#3a2814 0 6deg,#7a5528 6deg 10deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));pointer-events:none;opacity:.9}
+.orb p{margin:0;font:13px/1.9 "Press Start 2P",monospace;color:#f2ffe8;text-shadow:0 0 6px #7cf07c,0 0 14px #2fbf4f,2px 2px 0 #031208;letter-spacing:1px}
+.orbBtns{display:flex;gap:10px}.orbBtns .b{font-size:10px;padding:10px 16px}
+@keyframes orbGlow{50%{box-shadow:inset 0 0 40px #000,inset 10px 14px 30px rgba(180,255,180,.24),0 0 0 6px #2a1d0e,0 0 0 12px #6b4a1f,0 0 0 16px #2a1d0e,0 0 0 22px #8a6a35,0 0 0 26px #1a1208,0 10px 40px rgba(0,0,0,.8),0 0 80px rgba(60,200,90,.4)}}
+@media(prefers-reduced-motion:reduce){#moveQ{transition:none}.orb{animation:none}}
 @media(max-width:600px){.mk{font-size:6px;padding:3px 4px}.mk small{font-size:14px}}
 .mapw canvas.m{display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
 .mk{position:absolute;transform:translate(-50%,0);font:8px/1.5 "Press Start 2P",monospace;color:#fff;background:#120728e6;border:0;padding:4px 6px;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 2px var(--edge)}
@@ -181,7 +192,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 </style>
   <section class="mapw box" aria-label="Quest map">
     <canvas class="m" id="mapCan" role="img" aria-label="Quest map"></canvas>
-    <div id="marks"></div>
+    <div id="marks" hidden></div><div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orb"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div>
     <canvas id="tokCan" width="32" height="48" aria-hidden="true"></canvas>
   </section>
   <p class="msg box" id="hint" aria-live="polite"></p>
@@ -606,7 +617,7 @@ function buildMap(){
   for(let i=0;i<NS;i++){const d=tot*i/(NS-1);while(j<len.length-2&&len[j+1]<d)j++;const f=(d-len[j])/((len[j+1]-len[j])||1),a=dense[j],b=dense[j+1]||a;sp.push([Math.round(a[0]+(b[0]-a[0])*f),Math.round(a[1]+(b[1]-a[1])*f),Math.atan2(b[1]-a[1],b[0]-a[0])])}
   const R=rnd(11),cx=AW/2,cy=AH/2,ax=AW*.47,ay=AH*.45;
   const isLand=(x,y)=>{const t=Math.atan2((y-cy)/ay,(x-cx)/ax),k=1+.04*Math.sin(t*7)+.025*Math.sin(t*13+1);const e=Math.pow(Math.abs((x-cx)/ax),2.8)+Math.pow(Math.abs((y-cy)/ay),2.8);return e<Math.pow(k,2.8)};
-  const sx=land?AW*.9:AW*.8,sy=land?AH*.86:AH*.93,sr=Math.min(AW,AH)*(land?.34:.31);
+  const sx=land?AW*.9:AW*.8,sy=land?AH*.86:AH*.93,sr=Math.min(AW,AH)*(land?.29:.26);
   const deco=[];for(let i=0;i<150;i++){const x=Math.floor(4+R()*(AW-8)),y=Math.floor(4+R()*(AH-8));if(!isLand(x,y)||Math.hypot(x-sx,y-sy)<sr+4)continue;if(sp.some(s=>Math.hypot(s[0]-x,s[1]-y)<12))continue;deco.push([x,y,R()<.55?'palm':R()<.6?'mtn':'pine'])}
   const stars=[];for(let i=0;i<70;i++){const t=R()*Math.PI*2,d=Math.sqrt(R())*sr;stars.push([Math.round(sx+Math.cos(t)*d),Math.round(sy+Math.sin(t)*d),R()])}
   // landmark sprite spots: try both sides of the path, keep the one farthest from other spaces
@@ -627,7 +638,7 @@ function drawMap(){
     if(dS<sr){/* the vortex: the board runs into it and nobody knows what happens next */
       const rr=dS/sr,ang=Math.atan2(y-sy,x-sx),sw=Math.sin(ang*3+Math.log(rr+.04)*5.5+frame*.55),dk=Math.pow(rr,.8);
       const arm=sw>.35?(sw>.8?2:1):0,shade=Math.min(1,dk*(arm===2?1.35:arm===1?1:.55)+(r<.06?.08:0));
-      const base=arm?[110,40,150]:[40,14,70];col=[Math.round(base[0]*shade),Math.round(base[1]*shade),Math.round(base[2]*shade)];
+      const base=arm?[26,104,52]:[5,26,14];col=[Math.round(base[0]*shade),Math.round(base[1]*shade),Math.round(base[2]*shade)];
       if(rr>.9){const e=(rr-.9)/.1;col=[col[0]*(1-e)+W1[0]*e,col[1]*(1-e)+W1[1]*e,col[2]*(1-e)+W1[2]*e].map(Math.round)}
       if(rr<.12)col=[0,0,0]}
     else if(inL){col=(!isLand(x-1,y)||!isLand(x+1,y)||!isLand(x,y-1)||!isLand(x,y+1))?(r<.35?SB:SA):(r<.14?L2:r<.2?L3:r<.23?L4:L1)}
@@ -663,7 +674,7 @@ function drawMap(){
     }
   });
   // landmark sprites
-  M.lm.forEach((l,k)=>sprite(g,k,l.x,l.y));
+  /* landmarks stay as gold spaces on the path, no icons */
   // compass
   const cx0=M.land?10:9,cy0=AH-10;P(cx0,cy0-6,1,13,'#e9d5ff');P(cx0-6,cy0,13,1,'#e9d5ff');P(cx0,cy0-6,1,4,'#e4384b');P(cx0-1,cy0-8,3,1,'#e9d5ff');
 }
@@ -689,6 +700,12 @@ function sprite(g,k,x,y){
     case 9:break;/* release: no icon, the path runs into the vortex */
   }
 }
+/* the Jumanji-style question in the middle of the board */
+let mqSnooze=0;
+function moveQTick(){const q=$('#moveQ');if(!q)return;const on=acct&&album.setup&&!$('#gameScr').hidden&&$('#ov').hidden&&$('#wiz').hidden&&$('#card').hidden&&$('#throwL').hidden&&Date.now()>mqSnooze&&!document.querySelector('.sadf');
+  if(on!==q.classList.contains('show')){q.classList.toggle('show',on);q.setAttribute('aria-hidden',!on);q.querySelectorAll('button').forEach(b=>b.tabIndex=on?0:-1)}}
+setInterval(moveQTick,500);
+document.addEventListener('click',e=>{if(e.target.closest('#mqYes')){mqSnooze=Date.now()+4000;moveQTick();roll()}else if(e.target.closest('#mqNo')){mqSnooze=Date.now()+180000;moveQTick()}});
 function placeMarks(){
   if(!M)return;const c=$('#mapCan'),box=$('.mapw'),off=c.offsetLeft,top=c.offsetTop,s=M.scale,rel=parse(album.release),pr=progress();
   $('#marks').innerHTML=M.lm.map((l,k)=>{
@@ -746,7 +763,7 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 let curPanel=null,lastFocus=null;
 const PT={cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK'};
 function openPanel(p,arg){if(!acct)return;if($('#ov').hidden)lastFocus=document.activeElement;curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
-function closePanel(){$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
+function closePanel(){mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
