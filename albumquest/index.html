@@ -211,8 +211,8 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
     <button class="b alt" type="button" data-open="shop">SHOP</button>
+    <button class="b alt" type="button" id="campBtn">⛺ CAMP</button>
     <button class="b alt" type="button" id="shareBtn">SHARE</button>
-    <button class="b ghost" type="button" id="logout">LOG OUT</button>
   </nav>
 
 <style>
@@ -258,8 +258,8 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
     <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><canvas id="fire" class="prop" width="12" height="14" aria-hidden="true"></canvas><canvas id="hut" class="prop" aria-hidden="true"></canvas><canvas id="house" class="prop" aria-hidden="true"></canvas><canvas id="farm" class="prop" aria-hidden="true"></canvas><canvas id="castle" class="prop" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true" title="Go to your camp"><i></i><span>YOU ARE HERE</span></div>
-    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><button class="b hCamp" type="button" id="hCamp" aria-label="Walk around your camp">⛺ CAMP</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
-    <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
+    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><button class="b hCamp" type="button" id="hCamp" hidden aria-label="Walk around your camp">⛺ CAMP</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
+    <p class="hTip" id="hTip">DRAG SIDEWAYS TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
   </section>
   <section class="mapw box" aria-label="Quest map">
@@ -695,6 +695,18 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #tipBtn,#globeBtn,#wizHead{top:calc(6px + env(safe-area-inset-top))}#tipPop{top:calc(46px + env(safe-area-inset-top))}body #demoBar{top:calc(6px + env(safe-area-inset-top))}
 #lobbyBar{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(max-width:600px){#gameScr,#shareScr{padding-top:calc(42px + env(safe-area-inset-top))}#lobbyBar:not(.mini){bottom:calc(6px + env(safe-area-inset-bottom))}}
+
+/* on touch screens a finger sliding up and down scrolls the page; sideways turns the island, two fingers zoom */
+@media(pointer:coarse){.home{touch-action:pan-y}}
+
+#leaveHome{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:255;border:0;cursor:pointer;background:#120728e6;padding:6px 8px 4px;box-shadow:0 0 0 3px #1a1420,0 0 0 5px #6d3fd8;display:grid;justify-items:center;gap:3px}
+#leaveHome canvas{width:30px;height:36px;image-rendering:pixelated}#leaveHome span{font:6px "Press Start 2P",monospace;color:#e9d5ff}#leaveHome:hover,#leaveHome:focus-visible{box-shadow:0 0 0 3px #1a1420,0 0 0 5px #ffd23f;outline:none}
+body.flying2 #leaveHome,body:has(#titleScr:not([hidden])) #leaveHome,body:has(#shareScr) #leaveHome{display:none}
+#buyQ #buyCan{image-rendering:pixelated}
+/* the island and the map fit the screen you can actually see, phone turned either way */
+@media(pointer:coarse){.home{height:min(68svh,128vw)}}
+@media(pointer:coarse) and (max-height:520px){.home{height:calc(100svh - 24px)}}
+@media(pointer:coarse) and (max-height:520px){body #demoBar{left:auto;right:130px;transform:none;top:calc(4px + env(safe-area-inset-top));font-size:6px;padding:3px 6px}body #demoBar .b{font-size:6px;padding:3px 5px}}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -861,10 +873,11 @@ function cr(pts,steps){const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001010010','111101111101111','111101111001111'];
 let M=null,frame=0;
+let mapRT=0;addEventListener('resize',()=>{clearTimeout(mapRT);mapRT=setTimeout(()=>{if(document.body.classList.contains('mapView'))buildMap()},150)});
 function buildMap(){
   const box=$('.mapw'),w=box.clientWidth-16;if(w<=0)return;
   const land=w>=620,AW=land?200:120,AH=land?124:200;
-  const scale=w/AW>=4?Math.floor(w/AW):Math.max(1,w/AW);
+  let scale=w/AW>=4?Math.floor(w/AW):Math.max(1,w/AW);const vh=(window.visualViewport?visualViewport.height:innerHeight)-40;if(AH*scale>vh)scale=Math.max(1,vh/AH);
   const pts=(land?PL:PP).map(([a,b])=>[a*AW,b*AH]),dense=cr(pts,40);
   const len=[0];for(let i=1;i<dense.length;i++)len.push(len[i-1]+Math.hypot(dense[i][0]-dense[i-1][0],dense[i][1]-dense[i-1][1]));
   const tot=len[len.length-1],sp=[];let j=0;
@@ -1316,7 +1329,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if
     if(PT.size===2){HOME.drag=null;pinch={d:pd(),z:HOME.tz}}else if(PT.size===1){HOME.drag={x:e.clientX,y:e.clientY,a:HOME.ta,z:HOME.tz,id:e.pointerId};h.classList.add('dragging')}});
   document.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&PT.size>=2){HOME.tz=Math.max(.6,Math.min(4,pinch.z*pinch.d/pd()));return}
-    const d=HOME.drag;if(!d||e.pointerId!==d.id)return;HOME.ta=d.a-(e.clientX-d.x)/innerWidth*3;HOME.tz=Math.max(.6,Math.min(4,d.z+(e.clientY-d.y)/220))});
+    const d=HOME.drag;if(!d||e.pointerId!==d.id)return;HOME.ta=d.a-(e.clientX-d.x)/innerWidth*3;if(e.pointerType==='mouse')HOME.tz=Math.max(.6,Math.min(4,d.z+(e.clientY-d.y)/220))});
   ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!PT.size&&HOME.drag!==undefined){HOME.drag=null;const h=el();if(h)h.classList.remove('dragging')}}));
   document.addEventListener('wheel',e=>{const h=el();if(!h||!h.contains(e.target)||document.body.classList.contains('mapView'))return;e.preventDefault();if(!SHARE&&e.deltaY<0&&HOME.tz<=.6){HOME.push=(HOME.push||0)+1;if(HOME.push>=3){HOME.push=0;campOpen()}return}HOME.push=0;HOME.tz=Math.max(.6,Math.min(4,HOME.tz+(e.deltaY>0?.15:-.15)))},{passive:false});
   document.addEventListener('keydown',e=>{if(!/^Arrow/.test(e.key)||e.altKey||e.ctrlKey||e.metaKey||$('#gameScr').hidden||document.body.classList.contains('mapView'))return;
@@ -3431,6 +3444,24 @@ function campFrame(now){if(!CP.on)return;requestAnimationFrame(campFrame);const 
   if(CP.target){g.strokeStyle='#ffd23f';g.lineWidth=1;g.strokeRect(Math.floor(CP.target.x*T)-3,Math.floor(CP.target.y*T)-2,6,4)}
   g.restore()}
 
+/* LEAVE HOME: a little door in the bottom right that logs you out, after asking */
+const DOOR_ART={p:{K:'#1a1420',B:'#8a5a32',b:'#6b4220',Y:'#ffd23f',G:'#7a7682',D:'#05030c'},r:[
+'.KKKKKKKK.',
+'KGGGGGGGGK',
+'KGBBBBBBGK',
+'KGBbBBbBGK',
+'KGBbBBbBGK',
+'KGBBBBBBGK',
+'KGBBBBYBGK',
+'KGBbBBbBGK',
+'KGBbBBbBGK',
+'KGBBBBBBGK',
+'KGBBBBBBGK',
+'KKKKKKKKKK']};
+function leaveDoor(){if($('#leaveHome'))return;document.body.insertAdjacentHTML('beforeend','<button type="button" id="leaveHome" aria-label="Leave home (log out)" title="Leave home"><canvas aria-hidden="true"></canvas><span>LEAVE</span></button>');drawArt($('#leaveHome canvas'),DOOR_ART)}
+document.addEventListener('click',e=>{if(e.target.closest('#campBtn')){campOpen();return}
+  if(!e.target.closest('#leaveHome'))return;buyClose();document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><canvas id="buyCan" aria-hidden="true"></canvas><p id="buyQt">LEAVE HOME?</p><p class="mut">This logs you out. Everything is saved, and your island will be here when you come back.</p><div class="row" style="justify-content:center;gap:10px"><button class="b red" type="button" id="logout">LEAVE HOME</button><button class="b ghost" type="button" id="buyNo">STAY</button></div></div></div>');drawArt($('#buyCan'),DOOR_ART);$('#buyNo').focus()});
+
 let mode='in';
 setTimeout(()=>{try{if(new URLSearchParams(location.search).get('signup')&&!SHARE&&typeof setMode==='function'){setMode('up');const n=$('#lUser');if(n)n.focus()}}catch(e){}},300);
 function setMode(m){mode=m;const up=m==='up';$('#mIn').setAttribute('aria-pressed',!up);$('#mUp').setAttribute('aria-pressed',up);$('#mIn').className='b'+(up?' alt':'');$('#mUp').className='b'+(up?'':' alt');$('#lMail').hidden=!up;$('#lMailL').hidden=!up;$('#lUserL').textContent=up?'PLAYER NAME (3-14 LETTERS)':'PLAYER NAME OR EMAIL';$('#loginH').textContent=up?'NEW GAME':'INSERT COIN';$('#lPass').autocomplete=up?'new-password':'current-password';$('#lGo').textContent=up?'START NEW GAME':'CONTINUE';$('#lErr').textContent=''}
@@ -3528,7 +3559,7 @@ const TOUR=[
  ['.menu [data-open=sheet]','The track sheet puts every song and every stage on one page, so you can see what is lagging.'],
  ['.menu [data-open=tape]','The tape deck plays your demos. Dial in some tones, and leave notes right on the playhead.'],
  ['.menu [data-open=cal]','The calendar counts back from your release date, so you always know what is due this week.'],
- ['#hCamp','This is your camp. Tap here, or zoom all the way in on the island, to walk around it. Your chest, the campfire and your tape deck are there.'],
+ ['#campBtn','This is your camp. Tap here, or zoom all the way in on the island, to walk around it. Your chest, the campfire and your tape deck are there.'],
  ['#flyBtn','Hop in the plane and fly around the island. Fly through the gold rings to earn a few tokens a day, and visit your friends’ islands.'],
  ['.menu [data-open=char]','This is you. Earn tokens by doing the work, then dress up in the closet.'],
  ['.menu [data-open=shop]','Spend your tokens in the shop on things for your island, your plane and your tape deck.'],
@@ -3558,7 +3589,7 @@ document.addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape'){e.pre
   else if(e.key==='Tab'){const f=[...document.querySelectorAll('#tour button')];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
 addEventListener('resize',()=>TR&&tourPlace());addEventListener('scroll',()=>TR&&tourPlace(),true);
 function tourSeen(){try{return localStorage.getItem('aqTour')==='1'}catch(_){return false}}
-$('#pressStart').addEventListener('click',()=>{fxFold(true);isleFor(acct&&acct.username);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!DEMOQ)leaveDoor();isleFor(acct&&acct.username);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
 function boot(){
   if(SHARE){shareView(SHARE);return}
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
