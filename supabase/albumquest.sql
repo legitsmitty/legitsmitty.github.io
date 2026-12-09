@@ -431,3 +431,120 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to anon, authenticated', f);
   end loop;
 end $$;
+
+-- ===== Shop, ring tokens and islands in the sky (Dec 2026) =====
+-- Album Quest shop: more outfits, island decorations, plane gear, tape deck looks and tapes; ring coins; islands in the sky
+create or replace function public.closet_items() returns jsonb language sql immutable set search_path = public as $$
+  select '{"skin":{"s1":0,"s2":0,"s3":0,"s4":0,"s5":0},"hairColor":{"brown":0,"black":0,"blonde":0,"ginger":0,"gray":0},"hair":{"shaggy":0,"buzz":0,"bald":0,"long":0,"mullet":1,"wild":4},"hat":{"none":0,"beanie":0,"trucker":0,"cowboy":2,"legithat":2,"bucket":2,"partyhat":5,"crown":8},"top":{"tee":0,"hoodie":0,"flannel":1,"pearlsnap":2,"lovels":2,"albumtee":3,"denim":3,"bowling":4,"redshirt":4,"rhinestone":5},"bottom":{"jeans":0,"shorts":0,"blackjeans":1,"camo":3,"overalls":3,"rhinepants":5},"shoes":{"sneakers":0,"flipflops":1,"boots":2,"muddy":4},"face":{"none":0,"glasses":0,"shades":1,"stache":2,"bandana":2,"beard":3},"held":{"none":0,"mic":0,"coffee":1,"guitar":3,"banjo":4,"jug":4,"cig":5,"tnt":5},"habit":{"mix":0,"smoke":0,"gum":0,"sleepy":0},"aqdeco":{"palms":2,"flag":2,"dog":3,"windmill":4,"balloon":5,"lighthouse":6},"aqplane":{"red":0,"gold":2,"camo":2,"midnight":3,"rainbow":5},"aqtrail":{"smoke":0,"sparkle":2,"hearts":3,"rainbow":4},"aqengine":{"prop":0,"turbo":3,"jet":6},"aqdeck":{"classic":0,"walnut":2,"sunburst":3,"chrome":4,"neon":5},"aqtape":{"reel":3,"vhs":4}}'::jsonb
+$$;
+
+-- account_save_outfit only keeps the character slots, so the Album Quest gear slots never end up in an outfit
+create or replace function public.account_save_outfit(p_token text, p_outfit jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); items jsonb := closet_items(); slot text; item_id text; clean jsonb := '{}'::jsonb;
+begin
+  if a.email is null then raise exception 'Add your email first'; end if;
+  for slot in select jsonb_object_keys(items) loop
+    if slot like 'aq%' then continue; end if;
+    item_id := p_outfit ->> slot;
+    if item_id is null then continue; end if;
+    if items -> slot ->> item_id is null then raise exception 'Unknown item'; end if;
+    if not owns(a, slot, item_id) then raise exception 'Buy that item first'; end if;
+    clean := clean || jsonb_build_object(slot, item_id);
+  end loop;
+  update accounts set outfit = clean where accounts.id = a.id returning * into a;
+  return account_json(a);
+end $$;
+
+-- rings in the flying game pay 1 coin each, up to 5 a day (inside the usual 15 a day)
+create or replace function public.aq_reward(p_token text, p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); amt int; today int; rings int;
+begin
+  if p_key !~ '^(quest|stage|landmark|streak|first|ring):[a-z0-9:_-]{1,80}$' then raise exception 'Bad reward'; end if;
+  amt := case split_part(p_key, ':', 1) when 'landmark' then 3 when 'streak' then 2 when 'first' then 2 else 1 end;
+  if exists (select 1 from aq_rewards where account_id = a.id and key = p_key) then
+    return jsonb_build_object('tokens', 0, 'reason', 'already', 'account', account_json(a));
+  end if;
+  if split_part(p_key, ':', 1) = 'ring' then
+    if p_key !~ '^ring:[0-9]{8}:[0-9]{1,2}$' or split_part(p_key, ':', 2) <> to_char(now(), 'YYYYMMDD') then raise exception 'Bad reward'; end if;
+    rings := (select count(*) from aq_rewards where account_id = a.id and key like 'ring:%' and tokens > 0 and at > date_trunc('day', now()));
+    if rings >= 5 then return jsonb_build_object('tokens', 0, 'reason', 'ring_cap', 'account', account_json(a)); end if;
+  end if;
+  today := coalesce((select sum(tokens) from aq_rewards where account_id = a.id and at > date_trunc('day', now())), 0);
+  amt := greatest(0, least(amt, 15 - today));
+  insert into aq_rewards(account_id, key, tokens) values (a.id, p_key, amt);
+  if amt > 0 then update accounts set tokens = tokens + amt where accounts.id = a.id returning * into a; end if;
+  return jsonb_build_object('tokens', amt, 'reason', case when amt = 0 then 'daily_cap' else null end, 'account', account_json(a));
+end $$;
+
+-- share options: "public" (show my island off in the distance for other players) is off unless the owner turns it on
+create or replace function public.aq_share_set_opts(p_token text, p_opts jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  update aq_shares set opts = jsonb_build_object(
+    'downloads', coalesce((p_opts->>'downloads')::boolean, true),
+    'release',   coalesce((p_opts->>'release')::boolean, true),
+    'progress',  coalesce((p_opts->>'progress')::boolean, true),
+    'songprog',  coalesce((p_opts->>'songprog')::boolean, true),
+    'public',    coalesce((p_opts->>'public')::boolean, false))
+  where account_id = a.id;
+end $$;
+
+-- the decorations someone has bought and put out, for drawing their island
+create or replace function public.aq_deco_of(p_aid bigint) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_agg(d) from accounts ac, aq_albums al, jsonb_array_elements_text(case when jsonb_typeof(al.data->'deco') = 'array' then al.data->'deco' else '[]'::jsonb end) d
+    where ac.id = p_aid and al.account_id = p_aid and closet_items() -> 'aqdeco' ? d and owns(ac, 'aqdeco', d)), '[]'::jsonb)
+$$;
+revoke all on function public.aq_deco_of(bigint) from public, anon, authenticated;
+
+-- islands of friends (share links you have opened) that are still shared, and players who chose to be seen
+create or replace function public.aq_islands(p_slugs text[]) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return jsonb_build_object(
+    'friends', coalesce((select jsonb_agg(jsonb_build_object('slug', s.slug, 'artist', ac.username, 'title', al.data->'title', 'deco', aq_deco_of(s.account_id)))
+       from aq_shares s join accounts ac on ac.id = s.account_id left join aq_albums al on al.account_id = s.account_id
+       where s.slug = any(coalesce(p_slugs[1:24], '{}'))), '[]'::jsonb),
+    'public', coalesce((select jsonb_agg(x) from (select jsonb_build_object('slug', s.slug, 'artist', ac.username, 'title', al.data->'title', 'deco', aq_deco_of(s.account_id)) x
+       from aq_shares s join accounts ac on ac.id = s.account_id left join aq_albums al on al.account_id = s.account_id
+       where coalesce((s.opts->>'public')::boolean, false) order by random() limit 6) q), '[]'::jsonb));
+end $$;
+grant execute on function public.aq_islands(text[]) to anon, authenticated;
+
+create or replace function public.aq_share_get(p_slug text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare aid bigint; al jsonb; on_ boolean; o jsonb; showlv boolean;
+begin
+  if p_slug !~ '^[a-f0-9]{16}$' then raise exception 'That share link does not work'; end if;
+  select account_id, comments, opts into aid, on_, o from aq_shares where slug = p_slug;
+  if aid is null then raise exception 'That share link is turned off'; end if;
+  o := coalesce(o, '{}'::jsonb);
+  showlv := coalesce((o->>'progress')::boolean, true) or coalesce((o->>'songprog')::boolean, true);
+  select data into al from aq_albums where account_id = aid;
+  return jsonb_build_object(
+    'artist', (select username from accounts where id = aid),
+    'outfit', (select outfit from accounts where id = aid),
+    'opts', jsonb_build_object('downloads', coalesce((o->>'downloads')::boolean, true), 'release', coalesce((o->>'release')::boolean, true),
+                               'progress', coalesce((o->>'progress')::boolean, true), 'songprog', coalesce((o->>'songprog')::boolean, true), 'public', coalesce((o->>'public')::boolean, false)),
+    'comments_on', on_,
+    'deco', aq_deco_of(aid),
+    'comments', case when on_ then coalesce((select jsonb_agg(jsonb_build_object('id', id, 'song', song_id, 't', t, 'name', name, 'body', body, 'fx', fx is not null, 'at', created_at) order by created_at)
+                  from aq_share_comments where account_id = aid), '[]'::jsonb) else '[]'::jsonb end,
+    'album', jsonb_build_object('title', al->'title',
+                                'release', case when coalesce((o->>'release')::boolean, true) then al->'release' else null end,
+                                'sched', case when showlv then al->'sched' else null end),
+    'songs', coalesce((select jsonb_agg(jsonb_build_object(
+        'id', id, 'title', data->'title', 'order', data->'order', 'lead', data->'lead', 'inAlbum', true,
+        'lv', case when showlv then data->'lv' else null end, 'lvv', case when showlv then data->'lvv' else null end, 'p', case when showlv then data->'p' else null end,
+        'fx', coalesce(data->'shareFx', data->'fx'),
+        'audio', coalesce((select jsonb_build_array(v - 'name') from jsonb_array_elements(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) v
+                           where v->>'path' = data->>'play' limit 1),
+                          case when jsonb_array_length(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) > 0
+                               then jsonb_build_array((data->'audio'->-1) - 'name') else '[]'::jsonb end)
+      ) order by (data->>'order')::numeric nulls last)
+      from aq_songs where account_id = aid and (data->>'inAlbum')::boolean is true), '[]'::jsonb)
+  );
+end $$;
