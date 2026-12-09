@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a1420">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
@@ -682,6 +682,19 @@ body.playing .game{padding-bottom:90px}
 .ctr b{box-shadow:inset 3px 3px 0 #a8a294,0 0 0 3px #000}
 @media(max-width:860px){.pgrid,.pgrid.fx{grid-template-columns:1fr}.fd{height:140px}}
 
+
+/* full-screen games stay clear of the notch, the status bar and the home bar */
+#flyG .fgTop,#campG .cpTop{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+#flyG .fgTop2{top:calc(56px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+#flyG #fgExit,#campG #cpExit{position:relative;z-index:2;font-size:10px;padding:10px 14px;box-shadow:0 0 0 3px #fff,4px 4px 0 #000}
+#flyG .fgBoost,#flyG .fgGun,#flyG .fgMis{right:calc(14px + env(safe-area-inset-right))}#flyG .fgTilt,#campG .cpPad{left:calc(14px + env(safe-area-inset-left))}
+#flyG .fgBoost{bottom:calc(40px + env(safe-area-inset-bottom))}#flyG .fgGun{bottom:calc(112px + env(safe-area-inset-bottom))}#flyG .fgMis{bottom:calc(200px + env(safe-area-inset-bottom))}#flyG .fgTilt,#campG .cpPad,#campG .cpUse{bottom:calc(44px + env(safe-area-inset-bottom))}
+#flyG .fgHint,#campG .cpHint{bottom:calc(10px + env(safe-area-inset-bottom))}
+@media(max-width:600px){#campG .cpUse{bottom:calc(96px + env(safe-area-inset-bottom))}#campG .cpTop .lbl{display:none}}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#tipBtn,#globeBtn,#wizHead{top:calc(6px + env(safe-area-inset-top))}#tipPop{top:calc(46px + env(safe-area-inset-top))}body #demoBar{top:calc(6px + env(safe-area-inset-top))}
+#lobbyBar{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(max-width:600px){#gameScr,#shareScr{padding-top:calc(42px + env(safe-area-inset-top))}#lobbyBar:not(.mini){bottom:calc(6px + env(safe-area-inset-bottom))}}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -3076,7 +3089,7 @@ function flyStart(){if(!ISLE||FG.on)return;if(!acct&&!SHARE)return;closePanel&&!
   const I=ISLE,N=I.N;ringsSetup();FG.P={x:N/2-N*.62,y:N/2+120,h:I.WL+110,yaw:-1.3,pitch:0,roll:0,spd:0};FG.parts=[];FG.paid=0;FG.capped=false;FG.boostE=1;cbReset();try{CB.on=localStorage.getItem('aqDog')!=='0'}catch(_){CB.on=true}
   const touch=matchMedia('(pointer:coarse)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="flyG" role="application" aria-label="Flying game. Arrow keys steer, space boosts, escape lands."><canvas id="flyC"></canvas>'+
-    '<div class="fgTop"><span class="lbl" id="fgRings">RINGS 0/12</span><span class="lbl" id="fgCoins"></span><button class="b ghost" type="button" id="fgExit">LAND ✕</button></div>'+
+    '<div class="fgTop"><span class="lbl" id="fgRings">RINGS 0/12</span><span class="lbl" id="fgCoins"></span><button class="b red" type="button" id="fgExit">✕ LAND</button></div>'+
     '<div class="fgTop2"><span class="fgHp" id="fgHp" role="img" aria-label="Health"><b>HEALTH</b><span><em></em></span><i>100</i></span><span class="lbl" id="fgKills">DOWNED 0</span><span class="lbl" id="fgMisN">MISSILES ▮▮▮▮</span><button class="b alt" type="button" id="fgSnd" aria-pressed="'+FS.on+'">'+(FS.on?'SOUND ON':'SOUND OFF')+'</button><button class="b alt" type="button" id="fgDog" aria-pressed="'+CB.on+'">'+(CB.on?'DOGFIGHT ON':'DOGFIGHT OFF')+'</button></div>'+
     '<div class="fgMsg" id="fgMsg" aria-live="polite"></div><button class="b grn fgVisit" type="button" id="fgVisit" hidden></button>'+
     '<div class="fgHint" id="fgHint">'+(touch?'TILT OR DRAG TO STEER · HOLD GUN TO SHOOT · MISSILE LOCKS ON':'← → TURN · ↑ CLIMB · ↓ DIVE · SPACE BOOST · F FIRE · R MISSILE')+'</div>'+
@@ -3355,7 +3368,7 @@ function campOpen(){if(CP.on||!ISLE)return;if(typeof closePanel==='function'&&!$
   CP.me=document.createElement('canvas');try{C.render(CP.me,acct?acct.outfit:C.DEFAULT,1)}catch(_){}
   const touch=matchMedia('(pointer:coarse)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="campG" role="application" aria-label="Your camp. Arrow keys walk, E uses things, Escape leaves."><canvas id="campC"></canvas>'+
-    '<div class="cpTop"><span class="lbl">'+esc(String(album.title||'YOUR CAMP').toUpperCase())+' · CAMP</span><button class="b ghost" type="button" id="cpExit">BACK TO THE ISLAND ✕</button></div>'+
+    '<div class="cpTop"><span class="lbl">'+esc(String(album.title||'YOUR CAMP').toUpperCase())+' · CAMP</span><button class="b red" type="button" id="cpExit">✕ BACK TO THE ISLAND</button></div>'+
     '<div class="cpSay" id="cpSay" aria-live="polite"></div><button class="b grn cpUse" type="button" id="cpUse" hidden>USE</button>'+
     '<div class="cpHint">'+(touch?'TAP WHERE TO WALK, OR USE THE PAD · TAP USE NEXT TO THINGS':'ARROW KEYS OR WASD TO WALK · E OR SPACE TO USE · OR CLICK WHERE TO GO')+'</div>'+
     (touch?'<div class="cpPad" aria-hidden="true"><button type="button" data-cpd="up">▲</button><button type="button" data-cpd="left">◀</button><button type="button" data-cpd="right">▶</button><button type="button" data-cpd="down">▼</button></div>':'')+'</div>');
