@@ -414,7 +414,7 @@ begin
     'songs', coalesce((select jsonb_agg(jsonb_build_object(
         'id', id, 'title', data->'title', 'order', data->'order', 'lead', data->'lead', 'inAlbum', true,
         'lv', case when showlv then data->'lv' else null end, 'lvv', case when showlv then data->'lvv' else null end, 'p', case when showlv then data->'p' else null end,
-        'fx', coalesce(data->'shareFx', data->'fx'),
+        'fx', data->'shareFx',
         'audio', coalesce((select jsonb_build_array(v - 'name') from jsonb_array_elements(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) v
                            where v->>'path' = data->>'play' limit 1),
                           case when jsonb_array_length(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) > 0
@@ -539,7 +539,7 @@ begin
     'songs', coalesce((select jsonb_agg(jsonb_build_object(
         'id', id, 'title', data->'title', 'order', data->'order', 'lead', data->'lead', 'inAlbum', true,
         'lv', case when showlv then data->'lv' else null end, 'lvv', case when showlv then data->'lvv' else null end, 'p', case when showlv then data->'p' else null end,
-        'fx', coalesce(data->'shareFx', data->'fx'),
+        'fx', data->'shareFx',
         'audio', coalesce((select jsonb_build_array(v - 'name') from jsonb_array_elements(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) v
                            where v->>'path' = data->>'play' limit 1),
                           case when jsonb_array_length(case when jsonb_typeof(data->'audio') = 'array' then data->'audio' else '[]'::jsonb end) > 0
