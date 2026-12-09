@@ -3079,7 +3079,7 @@ function flyStart(){if(!ISLE||FG.on)return;if(!acct&&!SHARE)return;closePanel&&!
     '<div class="fgTop"><span class="lbl" id="fgRings">RINGS 0/12</span><span class="lbl" id="fgCoins"></span><button class="b ghost" type="button" id="fgExit">LAND ✕</button></div>'+
     '<div class="fgTop2"><span class="fgHp" id="fgHp" role="img" aria-label="Health"><b>HEALTH</b><span><em></em></span><i>100</i></span><span class="lbl" id="fgKills">DOWNED 0</span><span class="lbl" id="fgMisN">MISSILES ▮▮▮▮</span><button class="b alt" type="button" id="fgSnd" aria-pressed="'+FS.on+'">'+(FS.on?'SOUND ON':'SOUND OFF')+'</button><button class="b alt" type="button" id="fgDog" aria-pressed="'+CB.on+'">'+(CB.on?'DOGFIGHT ON':'DOGFIGHT OFF')+'</button></div>'+
     '<div class="fgMsg" id="fgMsg" aria-live="polite"></div><button class="b grn fgVisit" type="button" id="fgVisit" hidden></button>'+
-    '<div class="fgHint" id="fgHint">'+(touch?'TILT OR DRAG TO STEER · HOLD GUN TO SHOOT · MISSILE LOCKS ON':'← → TURN · ↑ CLIMB · ↓ DIVE · SPACE BOOST · F FIRE · X MISSILE')+'</div>'+
+    '<div class="fgHint" id="fgHint">'+(touch?'TILT OR DRAG TO STEER · HOLD GUN TO SHOOT · MISSILE LOCKS ON':'← → TURN · ↑ CLIMB · ↓ DIVE · SPACE BOOST · F OR S FIRE · X MISSILE')+'</div>'+
     (touch?'<button class="b fgBoost" type="button" id="fgBoost">BOOST</button><button class="b fgGun" type="button" id="fgGun">GUN</button><button class="b fgMis" type="button" id="fgMis">MISSILE</button>':'')+(touch&&'DeviceOrientationEvent' in window?'<button class="b fgTilt" type="button" id="fgTilt" aria-pressed="false">TILT TO FLY</button>':'')+'</div>');
   if(touch&&!FG.tilt.need&&tiltPref())tiltOn();
   document.body.classList.add('flying2');FG.msgSet('FLY THROUGH THE GOLD RINGS',3);setTimeout(()=>{const h=$('#fgHint');if(h)h.classList.add('fade')},7000);
@@ -3121,7 +3121,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closes
 function flyFrame(now){if(!FG.on)return;requestAnimationFrame(flyFrame);let dt=Math.min(.05,(now-FG.last)/1000);FG.last=now;if(dt<=0)return;FG.frame++;
   const I=ISLE,N=I.N,WL=I.WL,P=FG.P,K=FG.keys,cv=$('#flyC');if(!cv)return;
   // input: keys, or a drag anywhere on the screen
-  let ix=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),iy=(K.arrowup||K.w?1:0)-(K.arrowdown||K.s?1:0);
+  let ix=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),iy=(K.arrowup||K.w?1:0)-(K.arrowdown?1:0);
   if(FG.drag){ix=Math.max(-1,Math.min(1,(FG.drag.x-FG.drag.x0)/(innerWidth*.22)));iy=Math.max(-1,Math.min(1,-(FG.drag.y-FG.drag.y0)/(innerHeight*.22)))}
   else if(FG.tilt.on&&!ix&&!iy){ix=FG.tilt.ix;iy=FG.tilt.iy}
   if(CB.deadT>0){ix=0;iy=0}
@@ -3244,9 +3244,9 @@ function cbStep(dt,P){
   if(CB.misN<4){CB.misT-=dt;if(CB.misT<=0){CB.misN++;CB.misT=CB.misN<4?6:0}}
   CB.hitT=Math.max(0,CB.hitT-dt);
   // your gun
-  CB.gunT-=dt;if((CB.gun||FG.keys.f||FG.keys.z)&&CB.deadT<=0&&CB.gunT<=0){cbFire(P);CB.gunT=.075}
+  CB.gunT-=dt;if((CB.gun||FG.keys.f||FG.keys.s)&&CB.deadT<=0&&CB.gunT<=0){cbFire(P);CB.gunT=.075}
   // bad guys show up, three at a time
-  if(CB.on&&CB.deadT<=0){CB.spawnT-=dt;if(CB.foes.length<3&&CB.spawnT<=0){cbSpawn(P);CB.spawnT=CB.foes.length<2?3:6;if(CB.foes.length===1&&!CB.kills)FG.msgSet('BOGEYS INCOMING! F OR THE GUN BUTTON TO SHOOT',2.4)}}
+  if(CB.on&&CB.deadT<=0){CB.spawnT-=dt;if(CB.foes.length<3&&CB.spawnT<=0){cbSpawn(P);CB.spawnT=CB.foes.length<2?3:6;if(CB.foes.length===1&&!CB.kills)FG.msgSet('BOGEYS INCOMING! F OR S (OR THE GUN BUTTON) TO SHOOT',2.4)}}
   CB.foes.forEach(e=>{const dx=P.x-e.x,dy=P.y-e.y,dist=Math.hypot(dx,dy,P.h-e.h);
     let want=Math.atan2(dy,dx);if(dist<70)e.brk=1.6;if(e.brk>0){e.brk-=dt;want+=Math.PI*.7}
     if(Math.hypot(e.x-ISLE.N/2,e.y-ISLE.N/2)>2400)want=Math.atan2(ISLE.N/2-e.y,ISLE.N/2-e.x);
@@ -3287,7 +3287,7 @@ function cbDraw(og,o){
   else if(o.t==='xh'){const x=Math.round(o.sx),y=Math.round(o.sy);og.fillStyle='#7cf07c';og.fillRect(x-6,y,4,1);og.fillRect(x+3,y,4,1);og.fillRect(x,y-6,1,4);og.fillRect(x,y+3,1,4)}}
 function cbLockBox(og,o){if(!o.foe||o.foe!==CB.lock)return;const w=Math.max(8,o.ws*o.ps*1.3),x=Math.round(o.sx-w/2),y=Math.round(o.sy-w*.7),c=(FG.frame>>3)&1?'#e4384b':'#ffd23f';og.fillStyle=c;
   [[x,y],[x+w-3,y],[x,y+w-1],[x+w-3,y+w-1]].forEach(([a,b])=>og.fillRect(a,b,3,1));[[x,y],[x+w-1,y],[x,y+w-3],[x+w-1,y+w-3]].forEach(([a,b])=>og.fillRect(a,b,1,3))}
-document.addEventListener('keydown',e=>{if(!FG.on)return;const k=e.key.toLowerCase();if(k==='f'||k==='z'){e.preventDefault();FG.keys[k]=true}if((k==='x'||k==='m')&&!e.repeat&&CB.on&&CB.deadT<=0){e.preventDefault();cbMissile(FG.P)}},true);
+document.addEventListener('keydown',e=>{if(!FG.on)return;const k=e.key.toLowerCase();if(k==='f'||k==='s'){e.preventDefault();FG.keys[k]=true}if((k==='x'||k==='m')&&!e.repeat&&CB.on&&CB.deadT<=0){e.preventDefault();cbMissile(FG.P)}},true);
 document.addEventListener('pointerdown',e=>{if(!FG.on)return;if(e.target.closest('#fgGun')){CB.gun=true;CB.gunId=e.pointerId;e.preventDefault()}else if(e.target.closest('#fgMis')){if(CB.on&&CB.deadT<=0)cbMissile(FG.P);e.preventDefault()}});
 ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,e=>{if(e.pointerId===CB.gunId){CB.gun=false;CB.gunId=null}},true));
 document.addEventListener('click',e=>{const b=e.target.closest('#fgDog');if(!b)return;CB.on=!CB.on;b.setAttribute('aria-pressed',String(CB.on));b.textContent=CB.on?'DOGFIGHT ON':'DOGFIGHT OFF';CB.spawnT=2;FG.msgSet(CB.on?'HERE THEY COME':'JUST CRUISING. NO BAD GUYS',1.6);try{localStorage.setItem('aqDog',CB.on?'1':'0')}catch(_){}});
