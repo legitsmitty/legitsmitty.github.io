@@ -1090,7 +1090,7 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
   // other islands out on the water get a name tag
   let itg=$('#isleTags');if(!itg){itg=document.createElement('div');itg.id='isleTags';el.appendChild(itg)}
   WORLD.isles.forEach((q,n)=>{let b=itg.querySelector('[data-isle="'+n+'"]');if(!b){b=document.createElement('button');b.type='button';b.className='itag '+q.kind;b.dataset.isle=n;itg.appendChild(b)}if(b.dataset.nm!==q.name){b.dataset.nm=q.name;b.innerHTML=(q.cover?'<img src="'+esc(q.cover)+'" alt="" width="16" height="16" referrerpolicy="no-referrer" onerror="this.remove()">':'')+esc(q.name)}b.className='itag '+q.kind;
-    const dx=q.cx-px,dy=q.cy-py,z=dx*fx+dy*fy;if(z<40||z>far*.95){b.style.display='none';return}const xf=((dx*cp-dy*sp)/z+1)/2,sy=(camH-(WL+215*q.s*1.15+12))*scale/z+hor,col=Math.round(xf*W);
+    const dx=q.cx-px,dy=q.cy-py,z=dx*fx+dy*fy;if(q.kind==='album'||z<40||z>far*.95){b.style.display='none';return}const xf=((dx*cp-dy*sp)/z+1)/2,sy=(camH-(WL+215*q.s*1.15+12))*scale/z+hor,col=Math.round(xf*W);
     if(xf<0||xf>1||sy<0||sy>Hs||(col>=0&&col<W&&yb[col]<sy-1)){b.style.display='none';return}b.style.display='';b.style.left=xf*100+'%';b.style.top=sy/Hs*100+'%'});
   itg.querySelectorAll('[data-isle]').forEach(b=>{if(+b.dataset.isle>=WORLD.isles.length)b.remove()})}
 
@@ -3162,8 +3162,8 @@ function flyFrame(now){if(!FG.on)return;requestAnimationFrame(flyFrame);let dt=M
   FG.rings.forEach(r=>add({t:'ring',x:r.x,y:r.y,h:r.h,got:FG.got.has(r.k)}));
   if(!SHARE||true){const S=homeState();HOME.spots&&HOME.spots.forEach((q,i)=>{if(i===0)return;const lit=S[i]&&(S[i].done||S[i].cur||S[i].lit),el=[null,'#tent','#hut','#house','#farm','#castle'][i],cvs=el&&$(el);if(cvs&&cvs.width)add({t:'img',x:q.x,y:q.y,h:q.h,img:cvs,ws:[0,13,16,20,30,42][i],dark:!lit})})}
   const DS=decoSpots();decoOn().forEach(id=>{const q=DS[id];if(!q)return;if(!DECO_CV[id]){DECO_CV[id]=document.createElement('canvas');drawArt(DECO_CV[id],DECO_ART[id])}add({t:'img',x:q.x,y:q.y,h:q.h+(q.fly?Math.sin(tt*.8)*3:0),img:DECO_CV[id],ws:DECO_SZ[id]})});
-  WORLD.isles.forEach(q=>{const d=Math.hypot(q.cx-P.x,q.cy-P.y);if(d<1400&&d>q.hs*.6)add({t:'tag',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+12+(q.cover?60*q.s+20:0),q});
-    if(q.cover&&d<1400){const im=coverImg(q.cover);if(im.complete&&im.naturalWidth)add({t:'img',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+8,img:im,ws:110*q.s,sign:1})}});
+  WORLD.isles.forEach(q=>{const d=Math.hypot(q.cx-P.x,q.cy-P.y),hid=q.kind==='album'&&d>q.hs*2.4;if(q.kind==='album'&&!hid)q.found=1;if(d<1400&&d>q.hs*.6)add({t:'tag',myst:hid,x:q.cx,y:q.cy,h:WL+215*q.s*1.15+12+(q.cover?60*q.s+20:0),q});
+    if(q.cover&&!hid){const im=coverImg(q.cover);if(im.complete&&im.naturalWidth)add({t:'img',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+8,img:im,ws:110*q.s,sign:1})}});
   cbObjs(add,P,tt);
   objs.sort((a,b)=>a.z-b.z);
   const yb=new Int32Array(W).fill(Hs);let z=1,dz=1,oi=0;const far=1500,shimmer=Math.floor(tt*2)%2;
@@ -3186,7 +3186,7 @@ function flyFrame(now){if(!FG.on)return;requestAnimationFrame(flyFrame);let dt=M
   const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#05030c';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.save();ctx.translate(cv.width/2,cv.height/2);const th=-P.roll*(cv.height>cv.width?.3:.45),asp=Math.max(cv.width/cv.height,cv.height/cv.width);ctx.rotate(th);const ov=Math.abs(Math.cos(th))+asp*Math.abs(Math.sin(th))+.03,kx=cv.width*ov/W,ky=cv.height*ov/Hs;ctx.drawImage(FG.off,-cv.width*ov/2,-cv.height*ov/2,cv.width*ov,cv.height*ov);
   // island names, drawn sharp on top
-  ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';objs.forEach(o=>{if(o.t!=='tag')return;const x=(o.sx-W/2)*kx,y=(Math.max(8,o.sy-14)-Hs/2)*ky,tw=ctx.measureText(o.q.name).width+14;ctx.fillStyle='#120728dd';ctx.fillRect(Math.round(x-tw/2),Math.round(y-14),Math.round(tw),20);ctx.fillStyle=o.q.kind==='album'?'#5af0ff':o.q.kind==='sample'?'#7cf07c':'#ffd23f';ctx.fillText(o.q.name,Math.round(x),Math.round(y))});
+  ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';objs.forEach(o=>{if(o.t!=='tag')return;const nm=o.myst?'???':o.q.name,x=(o.sx-W/2)*kx,y=(Math.max(8,o.sy-14)-Hs/2)*ky,tw=ctx.measureText(nm).width+14;ctx.fillStyle='#120728dd';ctx.fillRect(Math.round(x-tw/2),Math.round(y-14),Math.round(tw),20);ctx.fillStyle=o.myst?'#c9b8ff':o.q.kind==='album'?'#5af0ff':o.q.kind==='sample'?'#7cf07c':'#ffd23f';ctx.fillText(nm,Math.round(x),Math.round(y))});
   ctx.restore();
   // the plane and its trail
   const pw=Math.min(cv.width*.34,260),pa=planeArt(gear('aqplane'),FG.frame>>1&1),ph=pw*pa.height/pa.width,bx=cv.width/2,by=cv.height*.72+P.pitch*-30;
