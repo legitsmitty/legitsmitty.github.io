@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a1420">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
@@ -211,8 +211,8 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
     <button class="b alt" type="button" data-open="shop">SHOP</button>
+    <button class="b alt" type="button" id="campBtn">⛺ CAMP</button>
     <button class="b alt" type="button" id="shareBtn">SHARE</button>
-    <button class="b ghost" type="button" id="logout">LOG OUT</button>
   </nav>
 
 <style>
@@ -258,8 +258,8 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
     <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><canvas id="fire" class="prop" width="12" height="14" aria-hidden="true"></canvas><canvas id="hut" class="prop" aria-hidden="true"></canvas><canvas id="house" class="prop" aria-hidden="true"></canvas><canvas id="farm" class="prop" aria-hidden="true"></canvas><canvas id="castle" class="prop" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true" title="Go to your camp"><i></i><span>YOU ARE HERE</span></div>
-    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><button class="b hCamp" type="button" id="hCamp" aria-label="Walk around your camp">⛺ CAMP</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
-    <p class="hTip" id="hTip">DRAG TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
+    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><button class="b hCamp" type="button" id="hCamp" hidden aria-label="Walk around your camp">⛺ CAMP</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
+    <p class="hTip" id="hTip">DRAG SIDEWAYS TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
   </section>
   <section class="mapw box" aria-label="Quest map">
@@ -682,6 +682,31 @@ body.playing .game{padding-bottom:90px}
 .ctr b{box-shadow:inset 3px 3px 0 #a8a294,0 0 0 3px #000}
 @media(max-width:860px){.pgrid,.pgrid.fx{grid-template-columns:1fr}.fd{height:140px}}
 
+
+/* full-screen games stay clear of the notch, the status bar and the home bar */
+#flyG .fgTop,#campG .cpTop{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+#flyG .fgTop2{top:calc(56px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+#flyG #fgExit,#campG #cpExit{position:relative;z-index:2;font-size:10px;padding:10px 14px;box-shadow:0 0 0 3px #fff,4px 4px 0 #000}
+#flyG .fgBoost,#flyG .fgGun,#flyG .fgMis{right:calc(14px + env(safe-area-inset-right))}#flyG .fgTilt,#campG .cpPad{left:calc(14px + env(safe-area-inset-left))}
+#flyG .fgBoost{bottom:calc(40px + env(safe-area-inset-bottom))}#flyG .fgGun{bottom:calc(112px + env(safe-area-inset-bottom))}#flyG .fgMis{bottom:calc(200px + env(safe-area-inset-bottom))}#flyG .fgTilt,#campG .cpPad,#campG .cpUse{bottom:calc(44px + env(safe-area-inset-bottom))}
+#flyG .fgHint,#campG .cpHint{bottom:calc(10px + env(safe-area-inset-bottom))}
+@media(max-width:600px){#campG .cpUse{bottom:calc(96px + env(safe-area-inset-bottom))}#campG .cpTop .lbl{display:none}}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#tipBtn,#globeBtn,#wizHead{top:calc(6px + env(safe-area-inset-top))}#tipPop{top:calc(46px + env(safe-area-inset-top))}body #demoBar{top:calc(6px + env(safe-area-inset-top))}
+#lobbyBar{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(max-width:600px){#gameScr,#shareScr{padding-top:calc(42px + env(safe-area-inset-top))}#lobbyBar:not(.mini){bottom:calc(6px + env(safe-area-inset-bottom))}}
+
+/* on touch screens a finger sliding up and down scrolls the page; sideways turns the island, two fingers zoom */
+@media(pointer:coarse){.home{touch-action:pan-y}}
+
+#leaveHome{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:255;border:0;cursor:pointer;background:#120728e6;padding:6px 8px 4px;box-shadow:0 0 0 3px #1a1420,0 0 0 5px #6d3fd8;display:grid;justify-items:center;gap:3px}
+#leaveHome canvas{width:30px;height:36px;image-rendering:pixelated}#leaveHome span{font:6px "Press Start 2P",monospace;color:#e9d5ff}#leaveHome:hover,#leaveHome:focus-visible{box-shadow:0 0 0 3px #1a1420,0 0 0 5px #ffd23f;outline:none}
+body.flying2 #leaveHome,body:has(#titleScr:not([hidden])) #leaveHome,body:has(#shareScr) #leaveHome{display:none}
+#buyQ #buyCan{image-rendering:pixelated}
+/* the island and the map fit the screen you can actually see, phone turned either way */
+@media(pointer:coarse){.home{height:min(68svh,128vw)}}
+@media(pointer:coarse) and (max-height:520px){.home{height:calc(100svh - 24px)}}
+@media(pointer:coarse) and (max-height:520px){body #demoBar{left:auto;right:130px;transform:none;top:calc(4px + env(safe-area-inset-top));font-size:6px;padding:3px 6px}body #demoBar .b{font-size:6px;padding:3px 5px}}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -848,10 +873,11 @@ function cr(pts,steps){const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001010010','111101111101111','111101111001111'];
 let M=null,frame=0;
+let mapRT=0;addEventListener('resize',()=>{clearTimeout(mapRT);mapRT=setTimeout(()=>{if(document.body.classList.contains('mapView'))buildMap()},150)});
 function buildMap(){
   const box=$('.mapw'),w=box.clientWidth-16;if(w<=0)return;
   const land=w>=620,AW=land?200:120,AH=land?124:200;
-  const scale=w/AW>=4?Math.floor(w/AW):Math.max(1,w/AW);
+  let scale=w/AW>=4?Math.floor(w/AW):Math.max(1,w/AW);const vh=(window.visualViewport?visualViewport.height:innerHeight)-40;if(AH*scale>vh)scale=Math.max(1,vh/AH);
   const pts=(land?PL:PP).map(([a,b])=>[a*AW,b*AH]),dense=cr(pts,40);
   const len=[0];for(let i=1;i<dense.length;i++)len.push(len[i-1]+Math.hypot(dense[i][0]-dense[i-1][0],dense[i][1]-dense[i-1][1]));
   const tot=len[len.length-1],sp=[];let j=0;
@@ -1090,7 +1116,7 @@ function homeFrame(now){requestAnimationFrame(homeFrame);
   // other islands out on the water get a name tag
   let itg=$('#isleTags');if(!itg){itg=document.createElement('div');itg.id='isleTags';el.appendChild(itg)}
   WORLD.isles.forEach((q,n)=>{let b=itg.querySelector('[data-isle="'+n+'"]');if(!b){b=document.createElement('button');b.type='button';b.className='itag '+q.kind;b.dataset.isle=n;itg.appendChild(b)}if(b.dataset.nm!==q.name){b.dataset.nm=q.name;b.innerHTML=(q.cover?'<img src="'+esc(q.cover)+'" alt="" width="16" height="16" referrerpolicy="no-referrer" onerror="this.remove()">':'')+esc(q.name)}b.className='itag '+q.kind;
-    const dx=q.cx-px,dy=q.cy-py,z=dx*fx+dy*fy;if(z<40||z>far*.95){b.style.display='none';return}const xf=((dx*cp-dy*sp)/z+1)/2,sy=(camH-(WL+215*q.s*1.15+12))*scale/z+hor,col=Math.round(xf*W);
+    const dx=q.cx-px,dy=q.cy-py,z=dx*fx+dy*fy;if(q.kind==='album'||z<40||z>far*.95){b.style.display='none';return}const xf=((dx*cp-dy*sp)/z+1)/2,sy=(camH-(WL+215*q.s*1.15+12))*scale/z+hor,col=Math.round(xf*W);
     if(xf<0||xf>1||sy<0||sy>Hs||(col>=0&&col<W&&yb[col]<sy-1)){b.style.display='none';return}b.style.display='';b.style.left=xf*100+'%';b.style.top=sy/Hs*100+'%'});
   itg.querySelectorAll('[data-isle]').forEach(b=>{if(+b.dataset.isle>=WORLD.isles.length)b.remove()})}
 
@@ -1303,7 +1329,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if
     if(PT.size===2){HOME.drag=null;pinch={d:pd(),z:HOME.tz}}else if(PT.size===1){HOME.drag={x:e.clientX,y:e.clientY,a:HOME.ta,z:HOME.tz,id:e.pointerId};h.classList.add('dragging')}});
   document.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&PT.size>=2){HOME.tz=Math.max(.6,Math.min(4,pinch.z*pinch.d/pd()));return}
-    const d=HOME.drag;if(!d||e.pointerId!==d.id)return;HOME.ta=d.a-(e.clientX-d.x)/innerWidth*3;HOME.tz=Math.max(.6,Math.min(4,d.z+(e.clientY-d.y)/220))});
+    const d=HOME.drag;if(!d||e.pointerId!==d.id)return;HOME.ta=d.a-(e.clientX-d.x)/innerWidth*3;if(e.pointerType==='mouse')HOME.tz=Math.max(.6,Math.min(4,d.z+(e.clientY-d.y)/220))});
   ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!PT.size&&HOME.drag!==undefined){HOME.drag=null;const h=el();if(h)h.classList.remove('dragging')}}));
   document.addEventListener('wheel',e=>{const h=el();if(!h||!h.contains(e.target)||document.body.classList.contains('mapView'))return;e.preventDefault();if(!SHARE&&e.deltaY<0&&HOME.tz<=.6){HOME.push=(HOME.push||0)+1;if(HOME.push>=3){HOME.push=0;campOpen()}return}HOME.push=0;HOME.tz=Math.max(.6,Math.min(4,HOME.tz+(e.deltaY>0?.15:-.15)))},{passive:false});
   document.addEventListener('keydown',e=>{if(!/^Arrow/.test(e.key)||e.altKey||e.ctrlKey||e.metaKey||$('#gameScr').hidden||document.body.classList.contains('mapView'))return;
@@ -3076,7 +3102,7 @@ function flyStart(){if(!ISLE||FG.on)return;if(!acct&&!SHARE)return;closePanel&&!
   const I=ISLE,N=I.N;ringsSetup();FG.P={x:N/2-N*.62,y:N/2+120,h:I.WL+110,yaw:-1.3,pitch:0,roll:0,spd:0};FG.parts=[];FG.paid=0;FG.capped=false;FG.boostE=1;cbReset();try{CB.on=localStorage.getItem('aqDog')!=='0'}catch(_){CB.on=true}
   const touch=matchMedia('(pointer:coarse)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="flyG" role="application" aria-label="Flying game. Arrow keys steer, space boosts, escape lands."><canvas id="flyC"></canvas>'+
-    '<div class="fgTop"><span class="lbl" id="fgRings">RINGS 0/12</span><span class="lbl" id="fgCoins"></span><button class="b ghost" type="button" id="fgExit">LAND ✕</button></div>'+
+    '<div class="fgTop"><span class="lbl" id="fgRings">RINGS 0/12</span><span class="lbl" id="fgCoins"></span><button class="b red" type="button" id="fgExit">✕ LAND</button></div>'+
     '<div class="fgTop2"><span class="fgHp" id="fgHp" role="img" aria-label="Health"><b>HEALTH</b><span><em></em></span><i>100</i></span><span class="lbl" id="fgKills">DOWNED 0</span><span class="lbl" id="fgMisN">MISSILES ▮▮▮▮</span><button class="b alt" type="button" id="fgSnd" aria-pressed="'+FS.on+'">'+(FS.on?'SOUND ON':'SOUND OFF')+'</button><button class="b alt" type="button" id="fgDog" aria-pressed="'+CB.on+'">'+(CB.on?'DOGFIGHT ON':'DOGFIGHT OFF')+'</button></div>'+
     '<div class="fgMsg" id="fgMsg" aria-live="polite"></div><button class="b grn fgVisit" type="button" id="fgVisit" hidden></button>'+
     '<div class="fgHint" id="fgHint">'+(touch?'TILT OR DRAG TO STEER · HOLD GUN TO SHOOT · MISSILE LOCKS ON':'← → TURN · ↑ CLIMB · ↓ DIVE · SPACE BOOST · F FIRE · R MISSILE')+'</div>'+
@@ -3162,8 +3188,8 @@ function flyFrame(now){if(!FG.on)return;requestAnimationFrame(flyFrame);let dt=M
   FG.rings.forEach(r=>add({t:'ring',x:r.x,y:r.y,h:r.h,got:FG.got.has(r.k)}));
   if(!SHARE||true){const S=homeState();HOME.spots&&HOME.spots.forEach((q,i)=>{if(i===0)return;const lit=S[i]&&(S[i].done||S[i].cur||S[i].lit),el=[null,'#tent','#hut','#house','#farm','#castle'][i],cvs=el&&$(el);if(cvs&&cvs.width)add({t:'img',x:q.x,y:q.y,h:q.h,img:cvs,ws:[0,13,16,20,30,42][i],dark:!lit})})}
   const DS=decoSpots();decoOn().forEach(id=>{const q=DS[id];if(!q)return;if(!DECO_CV[id]){DECO_CV[id]=document.createElement('canvas');drawArt(DECO_CV[id],DECO_ART[id])}add({t:'img',x:q.x,y:q.y,h:q.h+(q.fly?Math.sin(tt*.8)*3:0),img:DECO_CV[id],ws:DECO_SZ[id]})});
-  WORLD.isles.forEach(q=>{const d=Math.hypot(q.cx-P.x,q.cy-P.y);if(d<1400&&d>q.hs*.6)add({t:'tag',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+12+(q.cover?60*q.s+20:0),q});
-    if(q.cover&&d<1400){const im=coverImg(q.cover);if(im.complete&&im.naturalWidth)add({t:'img',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+8,img:im,ws:110*q.s,sign:1})}});
+  WORLD.isles.forEach(q=>{const d=Math.hypot(q.cx-P.x,q.cy-P.y),hid=q.kind==='album'&&d>q.hs*2.4;if(q.kind==='album'&&!hid)q.found=1;if(d<1400&&d>q.hs*.6)add({t:'tag',myst:hid,x:q.cx,y:q.cy,h:WL+215*q.s*1.15+12+(q.cover?60*q.s+20:0),q});
+    if(q.cover&&!hid){const im=coverImg(q.cover);if(im.complete&&im.naturalWidth)add({t:'img',x:q.cx,y:q.cy,h:WL+215*q.s*1.15+8,img:im,ws:110*q.s,sign:1})}});
   cbObjs(add,P,tt);
   objs.sort((a,b)=>a.z-b.z);
   const yb=new Int32Array(W).fill(Hs);let z=1,dz=1,oi=0;const far=1500,shimmer=Math.floor(tt*2)%2;
@@ -3186,7 +3212,7 @@ function flyFrame(now){if(!FG.on)return;requestAnimationFrame(flyFrame);let dt=M
   const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#05030c';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.save();ctx.translate(cv.width/2,cv.height/2);const th=-P.roll*(cv.height>cv.width?.3:.45),asp=Math.max(cv.width/cv.height,cv.height/cv.width);ctx.rotate(th);const ov=Math.abs(Math.cos(th))+asp*Math.abs(Math.sin(th))+.03,kx=cv.width*ov/W,ky=cv.height*ov/Hs;ctx.drawImage(FG.off,-cv.width*ov/2,-cv.height*ov/2,cv.width*ov,cv.height*ov);
   // island names, drawn sharp on top
-  ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';objs.forEach(o=>{if(o.t!=='tag')return;const x=(o.sx-W/2)*kx,y=(Math.max(8,o.sy-14)-Hs/2)*ky,tw=ctx.measureText(o.q.name).width+14;ctx.fillStyle='#120728dd';ctx.fillRect(Math.round(x-tw/2),Math.round(y-14),Math.round(tw),20);ctx.fillStyle=o.q.kind==='album'?'#5af0ff':o.q.kind==='sample'?'#7cf07c':'#ffd23f';ctx.fillText(o.q.name,Math.round(x),Math.round(y))});
+  ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';objs.forEach(o=>{if(o.t!=='tag')return;const nm=o.myst?'???':o.q.name,x=(o.sx-W/2)*kx,y=(Math.max(8,o.sy-14)-Hs/2)*ky,tw=ctx.measureText(nm).width+14;ctx.fillStyle='#120728dd';ctx.fillRect(Math.round(x-tw/2),Math.round(y-14),Math.round(tw),20);ctx.fillStyle=o.myst?'#c9b8ff':o.q.kind==='album'?'#5af0ff':o.q.kind==='sample'?'#7cf07c':'#ffd23f';ctx.fillText(nm,Math.round(x),Math.round(y))});
   ctx.restore();
   // the plane and its trail
   const pw=Math.min(cv.width*.34,260),pa=planeArt(gear('aqplane'),FG.frame>>1&1),ph=pw*pa.height/pa.width,bx=cv.width/2,by=cv.height*.72+P.pitch*-30;
@@ -3355,7 +3381,7 @@ function campOpen(){if(CP.on||!ISLE)return;if(typeof closePanel==='function'&&!$
   CP.me=document.createElement('canvas');try{C.render(CP.me,acct?acct.outfit:C.DEFAULT,1)}catch(_){}
   const touch=matchMedia('(pointer:coarse)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="campG" role="application" aria-label="Your camp. Arrow keys walk, E uses things, Escape leaves."><canvas id="campC"></canvas>'+
-    '<div class="cpTop"><span class="lbl">'+esc(String(album.title||'YOUR CAMP').toUpperCase())+' · CAMP</span><button class="b ghost" type="button" id="cpExit">BACK TO THE ISLAND ✕</button></div>'+
+    '<div class="cpTop"><span class="lbl">'+esc(String(album.title||'YOUR CAMP').toUpperCase())+' · CAMP</span><button class="b red" type="button" id="cpExit">✕ BACK TO THE ISLAND</button></div>'+
     '<div class="cpSay" id="cpSay" aria-live="polite"></div><button class="b grn cpUse" type="button" id="cpUse" hidden>USE</button>'+
     '<div class="cpHint">'+(touch?'TAP WHERE TO WALK, OR USE THE PAD · TAP USE NEXT TO THINGS':'ARROW KEYS OR WASD TO WALK · E OR SPACE TO USE · OR CLICK WHERE TO GO')+'</div>'+
     (touch?'<div class="cpPad" aria-hidden="true"><button type="button" data-cpd="up">▲</button><button type="button" data-cpd="left">◀</button><button type="button" data-cpd="right">▶</button><button type="button" data-cpd="down">▼</button></div>':'')+'</div>');
@@ -3417,6 +3443,24 @@ function campFrame(now){if(!CP.on)return;requestAnimationFrame(campFrame);const 
   if(CP.near){const o=CP.near,x=(o.x+o.w/2)*T,y=o.y*T-6+Math.sin(t*5)*2;g.fillStyle='#ffd23f';g.fillRect(Math.round(x)-1,Math.round(y)-6,3,4);g.fillRect(Math.round(x)-1,Math.round(y),3,2)}
   if(CP.target){g.strokeStyle='#ffd23f';g.lineWidth=1;g.strokeRect(Math.floor(CP.target.x*T)-3,Math.floor(CP.target.y*T)-2,6,4)}
   g.restore()}
+
+/* LEAVE HOME: a little door in the bottom right that logs you out, after asking */
+const DOOR_ART={p:{K:'#1a1420',B:'#8a5a32',b:'#6b4220',Y:'#ffd23f',G:'#7a7682',D:'#05030c'},r:[
+'.KKKKKKKK.',
+'KGGGGGGGGK',
+'KGBBBBBBGK',
+'KGBbBBbBGK',
+'KGBbBBbBGK',
+'KGBBBBBBGK',
+'KGBBBBYBGK',
+'KGBbBBbBGK',
+'KGBbBBbBGK',
+'KGBBBBBBGK',
+'KGBBBBBBGK',
+'KKKKKKKKKK']};
+function leaveDoor(){if($('#leaveHome'))return;document.body.insertAdjacentHTML('beforeend','<button type="button" id="leaveHome" aria-label="Leave home (log out)" title="Leave home"><canvas aria-hidden="true"></canvas><span>LEAVE</span></button>');drawArt($('#leaveHome canvas'),DOOR_ART)}
+document.addEventListener('click',e=>{if(e.target.closest('#campBtn')){campOpen();return}
+  if(!e.target.closest('#leaveHome'))return;buyClose();document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><canvas id="buyCan" aria-hidden="true"></canvas><p id="buyQt">LEAVE HOME?</p><p class="mut">This logs you out. Everything is saved, and your island will be here when you come back.</p><div class="row" style="justify-content:center;gap:10px"><button class="b red" type="button" id="logout">LEAVE HOME</button><button class="b ghost" type="button" id="buyNo">STAY</button></div></div></div>');drawArt($('#buyCan'),DOOR_ART);$('#buyNo').focus()});
 
 let mode='in';
 setTimeout(()=>{try{if(new URLSearchParams(location.search).get('signup')&&!SHARE&&typeof setMode==='function'){setMode('up');const n=$('#lUser');if(n)n.focus()}}catch(e){}},300);
@@ -3515,7 +3559,7 @@ const TOUR=[
  ['.menu [data-open=sheet]','The track sheet puts every song and every stage on one page, so you can see what is lagging.'],
  ['.menu [data-open=tape]','The tape deck plays your demos. Dial in some tones, and leave notes right on the playhead.'],
  ['.menu [data-open=cal]','The calendar counts back from your release date, so you always know what is due this week.'],
- ['#hCamp','This is your camp. Tap here, or zoom all the way in on the island, to walk around it. Your chest, the campfire and your tape deck are there.'],
+ ['#campBtn','This is your camp. Tap here, or zoom all the way in on the island, to walk around it. Your chest, the campfire and your tape deck are there.'],
  ['#flyBtn','Hop in the plane and fly around the island. Fly through the gold rings to earn a few tokens a day, and visit your friends’ islands.'],
  ['.menu [data-open=char]','This is you. Earn tokens by doing the work, then dress up in the closet.'],
  ['.menu [data-open=shop]','Spend your tokens in the shop on things for your island, your plane and your tape deck.'],
@@ -3545,7 +3589,7 @@ document.addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape'){e.pre
   else if(e.key==='Tab'){const f=[...document.querySelectorAll('#tour button')];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
 addEventListener('resize',()=>TR&&tourPlace());addEventListener('scroll',()=>TR&&tourPlace(),true);
 function tourSeen(){try{return localStorage.getItem('aqTour')==='1'}catch(_){return false}}
-$('#pressStart').addEventListener('click',()=>{fxFold(true);isleFor(acct&&acct.username);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!DEMOQ)leaveDoor();isleFor(acct&&acct.username);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
 function boot(){
   if(SHARE){shareView(SHARE);return}
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
