@@ -3339,7 +3339,13 @@ function campObjDraw(g,o,T,t){const x=o.x*T,y=o.y*T,R=(a,b,w,h,col)=>{g.fillStyl
   if(o.deco){if(!DECO_CV[o.deco]){DECO_CV[o.deco]=document.createElement('canvas');drawArt(DECO_CV[o.deco],DECO_ART[o.deco])}const src=DECO_CV[o.deco],w=o.w*T,h=w*src.height/src.width,bob=o.deco==='balloon'?Math.sin(t*1.5)*3-30:0;g.drawImage(src,Math.round(x),Math.round(y+o.h*T-h+bob),Math.round(w),Math.round(h));return}
   if(o.id==='fire'){R(2,11,12,3,'#5a3a22');R(4,9,8,2,'#6b4220');const f=Math.floor(t*8)%3;R(5,3+f,6,7-f,'#ff853d');R(6,1+f,4,6-f,'#ffd23f');R(7,5,2,3,'#fff3a8');[[1,14],[13,14]].forEach(([a,b])=>R(a,b,2,2,'#7a7682'))}
   if(o.id==='chest'){R(1,5,14,10,'#8a5a32');R(1,5,14,3,'#a8743f');R(1,8,14,1,'#3a1e0e');R(7,7,2,4,'#ffd23f');R(0,4,16,1,'#1a1420');R(0,15,16,1,'#1a1420')}
-  if(o.id==='deck'){R(0,6,32,8,'#6b4220');R(2,14,3,2,'#4a2a16');R(27,14,3,2,'#4a2a16');R(6,1,20,7,'#4a4750');R(9,3,14,3,'#1a1420');R(11,4,3,2,'#f4efe2');R(18,4,3,2,'#f4efe2');R(8,8,2,1,'#e4384b')}
+  if(o.id==='deck'){const sp=Math.floor(t*6)%2;
+    R(0,11,32,3,'#8a5a32');R(0,11,32,1,'#a8743f');R(2,14,2,2,'#5a3a22');R(28,14,2,2,'#5a3a22');               // table
+    R(2,0,28,11,'#1a1420');R(3,1,26,9,'#b9bec8');R(3,1,26,1,'#e4e7ec');R(3,9,26,1,'#7c8492');                  // deck body
+    R(5,2,13,7,'#1a1420');R(6,3,11,5,'#f4efe2');R(6,3,11,1,'#e4384b');R(7,5,9,2,'#3a2a20');                     // cassette with its window
+    R(7+sp,5,2,2,'#c9a66b');R(13-sp,5,2,2,'#c9a66b');R(9,5,4,1,'#6b4220');                                      // turning reels
+    R(20,2,8,3,'#1a1420');R(21,3,2,1,'#7cf07c');R(23,3,2,1,sp?'#ffd23f':'#7cf07c');R(25,3,2,1,sp?'#e4384b':'#3a1020'); // meter
+    R(20,6,2,2,'#4a4750');R(23,6,2,2,'#2fbf4f');R(26,6,2,2,'#e4384b')}
   if(o.id==='board'){R(7,6,2,10,'#5a3a22');R(1,1,14,8,'#a8743f');R(2,2,12,6,'#f4efe2');R(3,3,8,1,'#1a1420');R(3,5,10,1,'#1a1420');R(3,7,6,1,'#1a1420')}
   if(o.id==='dice'){R(2,8,12,5,'#6b4220');R(3,13,2,3,'#4a2a16');R(11,13,2,3,'#4a2a16');R(4,3,5,5,'#f4efe2');R(9,4,5,5,'#f4efe2');R(6,5,1,1,'#1a1420');R(11,6,1,1,'#1a1420');R(10,5,1,1,'#1a1420');R(12,7,1,1,'#1a1420')}
   if(o.id==='mail'){R(7,7,2,9,'#5a3a22');R(2,2,12,6,'#3f6fd8');R(2,2,12,2,'#6d8fe8');R(12,0,2,4,'#e4384b')}
