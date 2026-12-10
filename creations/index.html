@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creations — Legit Smitty</title>
+<meta name="description" content="Things Legit Smitty has built, drawn and tinkered together.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/simple.css">
+<style>
+  main{max-width:980px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 22px;margin-top:6px}
+  .card{display:flex;flex-direction:column;align-self:start;border:0;background:none;padding:0;text-align:left;font:inherit;color:#1f1f1f;cursor:pointer}
+  .card:hover,.card:focus-visible{background:none;color:#1f1f1f;outline:none}
+  .thumb{display:block;position:relative;aspect-ratio:4/5;background:#ece8df;overflow:hidden;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+  .card:hover .thumb img,.card:focus-visible .thumb img{transform:scale(1.03)}
+  .card:focus-visible .thumb{outline:2px dashed #1f1f1f;outline-offset:3px}
+  .thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#8a847a;font-size:15px}
+  .thumb .n{position:absolute;right:8px;bottom:8px;background:rgba(31,31,31,.8);color:#fbfaf7;font-size:12px;padding:2px 7px;border-radius:2px}
+  .card .t{display:block;margin-top:9px;font-size:18px}
+  .card .d{display:block;font-size:14px;color:#6a645a;line-height:1.45}
+  /* viewer */
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(20,18,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+  .lb[hidden]{display:none}
+  .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:min(92vw,1000px)}
+  .lb img{max-width:100%;max-height:calc(100vh - 170px);object-fit:contain;display:block;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .lb figcaption{color:#e9e5dc;margin-top:12px;text-align:center;font-size:16px;max-width:640px}
+  .lb figcaption small{display:block;color:#a8a296;font-size:13px;margin-top:4px}
+  .lb figcaption a{color:#e9e5dc;border-bottom-color:#e9e5dc}
+  .lb figcaption a:hover{background:#e9e5dc;color:#1f1f1f}
+  .lb .x,.lb .pv,.lb .nx{position:fixed;font:inherit;color:#fbfaf7;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.5);border-radius:3px;cursor:pointer;padding:8px 13px;font-size:18px}
+  .lb .x{top:14px;right:14px}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}
+  .lb button[hidden]{display:none}
+  .lb button:focus-visible{outline:2px dashed #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
+<main>
+  <a class="back" href="/">← Legit Smitty</a>
+  <h1>Creations</h1>
+  <p class="sub">Things I've built, drawn and tinkered together.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>© Legit Smitty</footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photos">
+  <button class="x" id="lbx" aria-label="Close">×</button>
+  <button class="pv" id="lbp" aria-label="Previous photo">←</button>
+  <figure><img id="lbi" alt=""><figcaption id="lbc"></figcaption></figure>
+  <button class="nx" id="lbn" aria-label="Next photo">→</button>
+</div>
+
+<script>
+// Each creation: photos live in /creations/img/. Cards with a "go" link open that page instead of the photo viewer.
+var CREATIONS = [
+  {name: "One Leg Desk", desc: "A fold-down desk on one leg, typewriter included.",
+   photos: ["one-leg-desk-1.jpg"], post: "https://www.instagram.com/p/DTI555AEbNB/"},
+  {name: "Keyboard Bird Feeder", desc: "For my birds who miss the living room desktop computer.",
+   photos: ["keyboard-bird-feeder-1.jpg"], post: "https://www.instagram.com/p/DHFCdkuxTeQ/"},
+  {name: "Stereo Link", desc: "Two faders, one pencil, one rubber band.",
+   photos: ["stereo-link-1.jpg"], post: "https://www.instagram.com/p/C-3H4IcJjpe/"},
+  {name: "Sub-Kick Microphone", desc: "A giant sub-kick mic built out of a broken 8-inch studio monitor.",
+   photos: ["sub-kick-1.jpg", "sub-kick-2.jpg", "sub-kick-3.jpg"], post: "https://www.instagram.com/p/Cl812M4AmhK/"},
+  {name: "How to Be in Love", desc: "A hand-drawn zine.", cover: "/zine/p/cov-1.jpg?v=2", go: "/zine/"},
+  {name: "Smittyland", desc: "A whole desktop to poke around in: pinball, wallpapers, playlists and more.", cover: "/img/share.jpg?v=2", go: "/smittyland/"}
+];
+var grid = document.getElementById("grid");
+CREATIONS.forEach(function(c, i){
+  var el = document.createElement(c.go ? "a" : "button");
+  el.className = "card";
+  if (c.go) el.href = c.go; else { el.type = "button"; el.addEventListener("click", function(){ openLb(i, 0); }); }
+  var cover = c.cover || ("img/" + c.photos[0]);
+  var count = c.photos && c.photos.length > 1 ? '<span class="n">' + c.photos.length + ' photos</span>' : "";
+  el.innerHTML = '<span class="thumb"><img src="' + cover + '" alt="" loading="lazy">' + count + '</span>' +
+    '<span class="t">' + c.name + '</span><span class="d">' + c.desc + '</span>';
+  el.querySelector("img").addEventListener("error", function(){
+    this.remove(); var ph = document.createElement("span"); ph.className = "ph"; ph.textContent = "photo coming soon"; el.querySelector(".thumb").appendChild(ph);
+  });
+  el.setAttribute("aria-label", c.name + (c.go ? "" : ", view photos"));
+  grid.appendChild(el);
+});
+// Photo viewer
+var lb = document.getElementById("lb"), lbi = document.getElementById("lbi"), lbc = document.getElementById("lbc"),
+    bp = document.getElementById("lbp"), bn = document.getElementById("lbn"), cur = 0, idx = 0, back = null;
+function show(){
+  var c = CREATIONS[cur], n = c.photos.length;
+  lbi.src = "img/" + c.photos[idx]; lbi.alt = c.name + (n > 1 ? ", photo " + (idx + 1) + " of " + n : "");
+  lbc.innerHTML = c.name + '<small>' + (n > 1 ? (idx + 1) + " / " + n + " · " : "") + '<a href="' + c.post + '" target="_blank" rel="noopener">see the post</a></small>';
+  bp.hidden = bn.hidden = n < 2;
+}
+function openLb(i, k){ back = document.activeElement; cur = i; idx = k; show(); lb.hidden = false; document.getElementById("lbx").focus(); }
+function closeLb(){ lb.hidden = true; if (back) back.focus(); }
+function step(d){ var n = CREATIONS[cur].photos.length; idx = (idx + d + n) % n; show(); }
+document.getElementById("lbx").addEventListener("click", closeLb);
+bp.addEventListener("click", function(){ step(-1); }); bn.addEventListener("click", function(){ step(1); });
+lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+addEventListener("keydown", function(e){
+  if (lb.hidden) return;
+  if (e.key === "Escape") closeLb(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+});
+</script>
+</body>
+</html>
