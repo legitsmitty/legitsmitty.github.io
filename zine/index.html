@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Be in Love — a zine by Jake Smith</title>
+<meta name="description" content="How to Be in Love — a hand-drawn zine by Jake Smith (Legit Smitty). ©2025 Happy Medium Co. TN">
+<meta property="og:title" content="How to Be in Love">
+<meta property="og:description" content="A hand-drawn zine by Jake Smith.">
+<meta property="og:image" content="https://legitsmitty.github.io/zine/p/cov-1.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#efece5;color:#1f1f1f;font-family:"Special Elite","Courier New",monospace;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:15px}
+  header a{color:#6a645a;text-decoration:none}
+  header a:hover,header a:focus-visible{color:#1f1f1f;text-decoration:underline;outline:none}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 12px 10px;perspective:2600px}
+  .book{position:relative;display:flex;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .slot{position:relative;width:var(--pw);height:var(--ph);background:#fdfcf8}
+  .slot img,.leaf img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .slot.left{box-shadow:-6px 8px 18px rgba(0,0,0,.18);border-right:1px solid #ddd8ce}
+  .slot.right{box-shadow:6px 8px 18px rgba(0,0,0,.18)}
+  .slot.empty{background:transparent;box-shadow:none;border:0}
+  .slot.empty img{visibility:hidden}
+  /* page shading near the spine */
+  .slot.left::after,.slot.right::after{content:"";position:absolute;top:0;bottom:0;width:28px;pointer-events:none}
+  .slot.left::after{right:0;background:linear-gradient(to left,rgba(0,0,0,.10),rgba(0,0,0,0))}
+  .slot.right::after{left:0;background:linear-gradient(to right,rgba(0,0,0,.10),rgba(0,0,0,0))}
+  .slot.empty::after{display:none}
+  .leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;z-index:5;transition:transform .7s cubic-bezier(.45,.05,.3,1)}
+  .leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fdfcf8;overflow:hidden}
+  .leaf .back{transform:rotateY(180deg)}
+  .leaf .face::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.0),rgba(0,0,0,.08));pointer-events:none}
+  .hit{position:absolute;top:0;bottom:0;width:50%;z-index:6;cursor:pointer;background:none;border:0;padding:0}
+  .hit.prev{left:0;cursor:w-resize}.hit.next{right:0;cursor:e-resize}
+  .hit:focus-visible{outline:2px dashed #1f1f1f;outline-offset:-6px}
+  .hit[disabled]{cursor:default}
+  footer{display:flex;justify-content:center;align-items:center;gap:18px;padding:6px 12px 18px;font-size:15px;color:#6a645a}
+  footer button{font:inherit;font-size:15px;color:#1f1f1f;background:#fdfcf8;border:1.5px solid #1f1f1f;border-radius:3px;padding:6px 14px;cursor:pointer;box-shadow:0 2px 0 #1f1f1f}
+  footer button:disabled{opacity:.3;cursor:default}
+  footer button:focus-visible{outline:2px dashed #1f1f1f;outline-offset:2px}
+  .hint{text-align:center;font-size:13px;color:#8a847a;padding:0 12px 10px}
+  @media (prefers-reduced-motion:reduce){.leaf{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← Legit Smitty</a>
+  <span>How to Be in Love</span>
+</header>
+<div class="stage">
+  <div class="book" id="book" aria-roledescription="flip book" aria-label="How to Be in Love, a zine by Jake Smith">
+    <div class="slot left" id="L"><img alt="" id="Li"></div>
+    <div class="slot right" id="R"><img alt="" id="Ri"></div>
+    <button class="hit prev" id="hp" aria-label="Previous page"></button>
+    <button class="hit next" id="hn" aria-label="Next page"></button>
+  </div>
+</div>
+<footer>
+  <button type="button" id="bp" aria-label="Previous page">←</button>
+  <span id="count" aria-live="polite"></span>
+  <button type="button" id="bn" aria-label="Next page">→</button>
+</footer>
+<div class="hint">click a page, use the arrow keys, or swipe</div>
+<script>
+(function(){
+  // Pages in reading order (each one is a quarter of a scanned sheet)
+  var P = [
+    ["cov-1", "Cover: How to Be in Love, by Jake Smith"],
+    ["cov-2", "A drawing of falling lines"],
+    ["cov-3", "Two people. One asks: Do you believe? The other says: I am trying."],
+    ["s1-0", "Hold hands."], ["s1-1", "Drawing of two hands holding, with a heart"],
+    ["s1-2", "Ask good questions."], ["s1-3", "Two stick figures. Do you like dogs? Yes."],
+    ["s2-0", "Add salt."], ["s2-1", "A salt shaker labeled The Salt of Life"],
+    ["s2-2", "Say sorry (10-12 times)."], ["s2-3", "Two faces. I'm so sorry baby (x12)"],
+    ["s3-0", "Explode with laughter."], ["s3-1", "Two figures bursting apart laughing. I love you!"],
+    ["s3-2", "Hold eye contact."], ["s3-3", "A face with a huge eye. Oh wow."],
+    ["s4-0", "Bring heart to simmer."], ["s4-1", "A smiling pot on a stove with a heart above it"],
+    ["s4-2", "Make sacrifices (large and small)."], ["s4-3", "Hope, with a heart and two bowing figures"],
+    ["s5-0", "Credits: all songs and lyrics written by Jacob N Smith IV; Happy Medium, TN"],
+    ["cov-0", "Back cover: ©2025 Happy Medium Co. TN"]
+  ];
+  var N = P.length, src = function(i){ return "p/" + P[i][0] + ".jpg"; };
+  P.forEach(function(p, i){ var im = new Image(); im.src = src(i); });   // preload
+
+  var book = document.getElementById("book"), L = document.getElementById("L"), R = document.getElementById("R"),
+      Li = document.getElementById("Li"), Ri = document.getElementById("Ri"), count = document.getElementById("count");
+  var single = false, spread = 0, page = 0, busy = false;
+  // Two-page view: spread s shows pages (2s-1, 2s); spread 0 is the cover alone on the right
+  var SPREADS = Math.ceil((N + 1) / 2);
+  function pagesOf(s){ return [2*s - 1, 2*s]; }
+  function size(){
+    var vw = innerWidth, vh = innerHeight;
+    single = vw < 760 || vw < vh * 0.95;
+    var availH = vh - 150, availW = single ? vw - 32 : (vw - 48) / 2;
+    var pw = Math.min(availW, availH * 0.773, 560);
+    book.style.setProperty("--pw", Math.floor(pw) + "px");
+    book.style.setProperty("--ph", Math.floor(pw / 0.773) + "px");
+    L.style.display = single ? "none" : "";
+  }
+  function setImg(el, img, i){
+    if (i < 0 || i >= N){ el.classList.add("empty"); img.removeAttribute("src"); img.alt = ""; }
+    else { el.classList.remove("empty"); img.src = src(i); img.alt = P[i][1]; }
+  }
+  function render(){
+    if (single){ setImg(R, Ri, page); count.textContent = (page + 1) + " / " + N; }
+    else {
+      var ps = pagesOf(spread); setImg(L, Li, ps[0]); setImg(R, Ri, ps[1]);
+      var shown = ps.filter(function(i){ return i >= 0 && i < N; }).map(function(i){ return i + 1; });
+      count.textContent = shown.join("–") + " / " + N;
+    }
+    var atStart = single ? page === 0 : spread === 0, atEnd = single ? page === N - 1 : spread === SPREADS - 1;
+    ["bp","hp"].forEach(function(id){ document.getElementById(id).disabled = atStart; });
+    ["bn","hn"].forEach(function(id){ document.getElementById(id).disabled = atEnd; });
+  }
+  function face(i){ return (i >= 0 && i < N) ? '<img src="' + src(i) + '" alt="">' : ""; }
+  // Turn a leaf: front shows the page being turned, back shows the page that lands on the other side
+  function turn(dir){
+    if (busy) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (single){
+      var np = page + dir; if (np < 0 || np >= N) return;
+      if (reduce){ page = np; render(); return; }
+      busy = true;
+      var leaf = document.createElement("div"); leaf.className = "leaf";
+      leaf.style.left = R.offsetLeft + "px";
+      leaf.style.transformOrigin = "left center";
+      if (dir > 0){
+        leaf.innerHTML = '<div class="face">' + face(page) + '</div><div class="face back">' + face(page) + '</div>';
+        book.appendChild(leaf); page = np; render();
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ leaf.style.transform = "rotateY(-180deg)"; leaf.style.opacity = "0"; leaf.style.transition = "transform .7s cubic-bezier(.45,.05,.3,1), opacity .7s ease-in"; }); });
+      } else {
+        leaf.innerHTML = '<div class="face">' + face(np) + '</div><div class="face back">' + face(np) + '</div>';
+        leaf.style.transform = "rotateY(-180deg)"; leaf.style.opacity = "0";
+        book.appendChild(leaf);
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ leaf.style.transition = "transform .7s cubic-bezier(.45,.05,.3,1), opacity .5s ease-out"; leaf.style.transform = "rotateY(0deg)"; leaf.style.opacity = "1"; }); });
+        setTimeout(function(){ page = np; render(); }, 650);
+      }
+      setTimeout(function(){ leaf.remove(); busy = false; }, 720);
+      return;
+    }
+    var ns = spread + dir; if (ns < 0 || ns >= SPREADS) return;
+    if (reduce){ spread = ns; render(); return; }
+    busy = true;
+    var cur = pagesOf(spread), nxt = pagesOf(ns), leaf2 = document.createElement("div");
+    leaf2.className = "leaf";
+    if (dir > 0){
+      // right page turns over to the left: front = current right, back = next left
+      leaf2.style.left = R.offsetLeft + "px"; leaf2.style.transformOrigin = "left center";
+      leaf2.innerHTML = '<div class="face">' + face(cur[1]) + '</div><div class="face back">' + face(nxt[0]) + '</div>';
+      book.appendChild(leaf2);
+      setImg(R, Ri, nxt[1]);                                   // reveal the next right page underneath
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ leaf2.style.transform = "rotateY(-180deg)"; }); });
+    } else {
+      // left page turns back to the right: front = current left, back = previous right
+      leaf2.style.left = L.offsetLeft + "px"; leaf2.style.transformOrigin = "right center";
+      leaf2.innerHTML = '<div class="face">' + face(cur[0]) + '</div><div class="face back">' + face(nxt[1]) + '</div>';
+      book.appendChild(leaf2);
+      setImg(L, Li, nxt[0]);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ leaf2.style.transform = "rotateY(180deg)"; }); });
+    }
+    setTimeout(function(){ spread = ns; render(); leaf2.remove(); busy = false; }, 720);
+  }
+  document.getElementById("hn").addEventListener("click", function(){ turn(1); });
+  document.getElementById("hp").addEventListener("click", function(){ turn(-1); });
+  document.getElementById("bn").addEventListener("click", function(){ turn(1); });
+  document.getElementById("bp").addEventListener("click", function(){ turn(-1); });
+  addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " "){ e.preventDefault(); turn(1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); turn(-1); }
+  });
+  var sx = null, sy = null;
+  book.addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  book.addEventListener("touchend", function(e){
+    if (sx === null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  });
+  addEventListener("resize", function(){
+    var was = single; size();
+    if (was !== single){ if (single) page = Math.max(0, Math.min(N - 1, pagesOf(spread)[1] < N ? Math.max(pagesOf(spread)[0], 0) : N - 1)); else spread = Math.ceil(page / 2); }
+    render();
+  });
+  size(); render();
+})();
+</script>
+</body>
+</html>
