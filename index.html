@@ -31,11 +31,10 @@
   .tag{margin:0;color:#5a5650;font-size:16px;line-height:1.6}
   .tag span{white-space:nowrap}
 
-  /* the links, all in one row */
-  .row{display:flex;flex-wrap:nowrap;justify-content:center;gap:2px 0;margin:22px 0 0;padding:0;pointer-events:auto}
-  .row a{color:#1f1f1f;text-decoration:none;font-size:clamp(13px,1.35vw,17px);padding:3px 7px;border-radius:3px;white-space:nowrap;transition:background .15s ease,color .15s ease}
+  /* the links, one per line going down */
+  .row{display:flex;flex-direction:column;align-items:center;gap:1px;margin:18px 0 0;padding:0;pointer-events:auto}
+  .row a{color:#1f1f1f;text-decoration:none;font-size:clamp(14px,1.5vw,17px);line-height:1.25;padding:3px 9px;border-radius:3px;white-space:nowrap;transition:background .15s ease,color .15s ease}
   .row a:hover,.row a:focus-visible{background:#1f1f1f;color:#fbfaf7;outline:none}
-  .row a+a::before{content:"·";color:#b5afa5;position:relative;left:-9px;margin-right:-4px;pointer-events:none}
 
   /* the floating photos */
   .photo{position:fixed;left:0;top:0;z-index:0;background:#fff;padding:6px 6px 20px;box-shadow:0 2px 10px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12);
@@ -50,7 +49,6 @@
 
   /* no motion: just the name and links */
   .still .photo{display:none}
-  @media (max-width:900px){ .row{flex-wrap:wrap;gap:2px 4px;max-width:min(520px,94vw);margin-left:auto;margin-right:auto} .row a+a::before{content:none} }
   @media (max-width:480px){
     .tag{font-size:clamp(10px,3.25vw,15px)}
     :root{--s:clamp(64px,19vw,92px)}
