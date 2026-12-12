@@ -3685,7 +3685,7 @@ function startDemo(){
     mk('Things We Lost In the Fire',0,3,false,6,[['Finish writing the lyrics','lyrics']])]);
   album={...newAlbum(),title:'DEMO QUEST',release:ymd(addDays(today(),140)),setup:true,setupAt:now-3*day,size:5,matches:9,arenaDay:ymd(today()),behindDay:ymd(today()),firstUp:'demo1',streak:{last:ymd(addDays(today(),-1)),n:4,best:6}};
   squeeze();album.sched.forEach(x=>{if(x.id==='pick')x.done=true});album.seen=progress().k;imgCount={};audioUsed=0;earnedToday=0;
-  document.body.insertAdjacentHTML('beforeend','<div id="demoBar"><button class="b" type="button" id="demoX" aria-label="Exit demo (nothing in the demo saves)" title="Nothing in the demo saves">✕ EXIT DEMO</button></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="demoBar"><button class="b" type="button" id="demoX" aria-label="Exit demo">✕ EXIT DEMO</button></div>');
   $('#pressStart').click();
 }
 document.addEventListener('click',e=>{if(e.target.closest('#demoBtn'))startDemo();else if(e.target.closest('#demoX'))location.reload()});
