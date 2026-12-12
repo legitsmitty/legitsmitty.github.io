@@ -44,10 +44,7 @@
   .piece.held.shadow img{box-shadow:0 10px 26px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.16)}
   .piece.shake{animation:wiggle .7s ease-in-out}
   @keyframes wiggle{0%,100%{transform:rotate(var(--r,0deg))}15%{transform:rotate(calc(var(--r,0deg) - 7deg))}35%{transform:rotate(calc(var(--r,0deg) + 6deg))}55%{transform:rotate(calc(var(--r,0deg) - 4deg))}75%{transform:rotate(calc(var(--r,0deg) + 2deg))}}
-  .p-pol{--w:clamp(84px,11.5vw,170px)}
-  .p-lines{--w:clamp(120px,16vw,240px)}
-  .p-sq{--w:clamp(88px,12vw,180px)}
-  .p-wide{--w:clamp(96px,13.5vw,210px)}
+  .p-pol{--w:clamp(96px,13vw,190px)}
 
   .enter{display:inline-block;margin-top:18px;pointer-events:auto;font:inherit;font-size:15px;color:#fbfaf7;background:#1f1f1f;padding:8px 16px;
     border-radius:3px;text-decoration:none;box-shadow:0 2px 0 #000;transition:transform .08s ease,box-shadow .08s ease}
@@ -56,7 +53,7 @@
 
   @media (max-width:480px){
     .tag{font-size:clamp(10px,3.25vw,15px)}
-    .p-pol{--w:23vw}.p-lines{--w:30vw}.p-sq{--w:24vw}.p-wide{--w:27vw}
+    .p-pol{--w:25vw}
   }
 </style>
 </head>
@@ -83,12 +80,9 @@
 </div>
 
 <div class="pieces">
-  <div class="piece shadow p-pol"><img src="/img/home/talknice.jpg" width="429" height="520" alt="Polaroid of Smitty holding a coffee mug"></div>
-  <div class="piece p-lines"><img src="/img/home/where-will-you-go.png" width="534" height="640" alt="Drawing: stars on power lines, a heart, &quot;where will you go?&quot;"></div>
-  <div class="piece shadow p-pol"><img src="/img/home/star.jpg" width="418" height="520" alt="Polaroid of Smitty by a barn star"></div>
-  <div class="piece shadow p-sq"><img src="/img/home/ep-drawing.jpg" width="640" height="640" alt="Drawing of a house under a star on power lines"></div>
-  <div class="piece shadow p-pol"><img src="/img/home/studio.jpg" width="429" height="520" alt="Polaroid of Smitty in the studio"></div>
-  <div class="piece shadow p-wide"><img src="/img/home/jnsiv-drawing.jpg" width="760" height="700" alt="Colored drawing with the letters J, N, S, IV"></div>
+  <div class="piece shadow p-pol"><img src="/img/home/talknice.jpg" width="426" height="520" alt="Polaroid of Smitty holding a coffee mug"></div>
+  <div class="piece shadow p-pol"><img src="/img/home/star.jpg" width="414" height="520" alt="Polaroid of Smitty by a barn star"></div>
+  <div class="piece shadow p-pol"><img src="/img/home/studio.jpg" width="428" height="520" alt="Polaroid of Smitty in the studio"></div>
 </div>
 </div>
 
