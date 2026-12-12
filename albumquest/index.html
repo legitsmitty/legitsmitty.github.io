@@ -707,6 +707,43 @@ body.flying2 #leaveHome,body:has(#titleScr:not([hidden])) #leaveHome,body:has(#s
 @media(pointer:coarse){.home{height:min(68svh,128vw)}}
 @media(pointer:coarse) and (max-height:520px){.home{height:calc(100svh - 24px)}}
 @media(pointer:coarse) and (max-height:520px){body #demoBar{left:auto;right:130px;transform:none;top:calc(4px + env(safe-area-inset-top));font-size:6px;padding:3px 6px}body #demoBar .b{font-size:6px;padding:3px 5px}}
+
+#cpFlash{position:absolute;inset:0;z-index:5;animation:cpFlash .9s steps(1) forwards;pointer-events:none}@keyframes cpFlash{0%{background:#fff}15%{background:#000}30%{background:#fff}45%{background:#000}60%{background:#fff}75%{background:#000}100%{background:#000}}
+#cpBattle{position:absolute;inset:0;z-index:6;background:linear-gradient(#f4efe2 0 58%,#e8e0c8 58% 100%);display:grid;grid-template-rows:1fr auto auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));gap:10px;color:#1a1420}
+#cpBattle .btField{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;max-width:900px;width:100%;margin:0 auto;min-height:0}
+#cpBattle .btBox{align-self:center;background:#f8f4e8;box-shadow:0 0 0 3px #1a1420,6px 6px 0 #1a142033;padding:10px 12px;font:9px/1.7 "Press Start 2P",monospace;display:grid;gap:4px;max-width:340px;width:90%}
+#cpBattle .btBox b{font-size:10px}#cpBattle .btFoeBox{grid-area:1/1;justify-self:start}#cpBattle .btMeBox{grid-area:2/2;justify-self:end}
+#cpBattle .btHp{display:flex;align-items:center;gap:6px;background:#1a1420;padding:3px 4px}#cpBattle .btHp i{font-style:normal;color:#ffd23f;font-size:7px}#cpBattle .btHp em{display:block;height:7px;background:#7cf07c;flex:0 0 auto;max-width:calc(100% - 26px)}
+#cpBattle .btSpot{display:grid;place-items:center;position:relative}#cpBattle .btSpot::after{content:"";position:absolute;bottom:8%;width:70%;height:16%;background:#c8bc9c;border-radius:50%;z-index:-1}
+#cpBattle .btFoeSpot{grid-area:1/2}#cpBattle .btMeSpot{grid-area:2/1}
+#cpBattle canvas{image-rendering:pixelated}#cpBattle .btFoe{width:min(30vw,180px,26vh);height:auto;aspect-ratio:1;animation:btIn .5s steps(5)}#cpBattle .btMe{width:min(22vw,120px,20vh);height:auto;transform:scaleX(-1)}
+#cpBattle .btFoe.hit{animation:btHit .12s steps(2) 5}#cpBattle .faint .btFoe{transition:transform .6s steps(6),opacity .6s;transform:translateY(40%);opacity:0}
+@keyframes btIn{from{transform:translateX(60vw)}}@keyframes btHit{50%{opacity:0}}
+#cpBattle .btText{max-width:900px;width:100%;margin:0 auto;background:#1a1420;color:#fff;font:11px/1.9 "Press Start 2P",monospace;padding:14px 16px;box-shadow:0 0 0 3px #6d3fd8;min-height:5.2em}#cpBattle .btText b{color:#ffd23f}
+#cpBattle .btMenu{max-width:900px;width:100%;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}#cpBattle .btMenu .b{font-size:10px;padding:16px 8px}
+#cpBattle .btSplit{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#cpBattle .btSplit input{flex:1 1 200px;font:18px VT323,monospace;padding:8px;background:#f8f4e8;border:0;color:#1a1420}
+@media(max-width:600px){#cpBattle .btText{font-size:9px}#cpBattle .btBox{font-size:7px;padding:8px}#cpBattle .btBox b{font-size:8px}#cpBattle .btMenu .b{font-size:8px;padding:14px 6px}}
+
+/* ===== the phone tab bar ===== */
+#tabBar,#moreSheet{display:none}
+@media(max-width:700px) and (pointer:coarse){
+  #tabBar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:300;background:#120728f2;box-shadow:0 -3px 0 #6d3fd8;padding:6px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));backdrop-filter:blur(4px)}
+  #tabBar button{border:0;background:none;color:#c9b8ff;font:7px/1.4 "Press Start 2P",monospace;display:grid;justify-items:center;gap:4px;padding:6px 0;min-height:52px;cursor:pointer}
+  #tabBar button span{font-size:20px;line-height:1;font-family:system-ui,sans-serif}
+  #tabBar button[aria-current]{color:#ffd23f}#tabBar .tbRoll span{background:#ffd23f;color:#1a1420;width:36px;height:30px;display:grid;place-items:center;box-shadow:0 0 0 2px #1a1420,3px 3px 0 #000;margin-top:-14px}
+  #moreSheet:not([hidden]){display:grid;position:fixed;inset:0;z-index:310;background:#05030ccc;align-items:end}
+  #moreSheet .msIn{background:#120728;box-shadow:0 -3px 0 #6d3fd8;padding:10px 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;animation:msUp .25s steps(4)}
+  #moreSheet .msGrab{width:48px;height:4px;background:#6d3fd8;justify-self:center}#moreSheet .msGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#moreSheet .b{font-size:9px;padding:16px 6px}#moreSheet .msLeave{background:#e4384b;color:#fff}
+  @keyframes msUp{from{transform:translateY(100%)}}
+  body:has(#tabBar) .game .menu{display:none}
+  body:has(#tabBar) .game{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body:has(#tabBar) #lobbyBar{bottom:calc(76px + env(safe-area-inset-bottom))}
+  body:has(#tabBar) #leaveHome{display:none}
+  body.flying2 #tabBar,body:has(#titleScr:not([hidden])) #tabBar,body:has(#wiz:not([hidden])) #tabBar{display:none}
+  body:has(#tabBar) #pan{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+#cpBattle .btMenu .ghost{color:#1a1420;background:#f8f4e8;box-shadow:inset 0 0 0 3px #1a1420}
+@media(max-width:600px){#hint{font-size:20px;line-height:1.15}}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -1387,7 +1424,7 @@ let curPanel=null,lastFocus=null;
 const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK',shop:'THE SHOP'};
 let panBack=null;
 function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
-function closePanel(){mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
+function closePanel(){setTimeout(()=>{typeof tabMark==='function'&&tabMark()},0);mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
@@ -1862,7 +1899,10 @@ document.addEventListener('change',e=>{const el=e.target.closest&&e.target.close
   const id=el.id;verSwitch(s,el.value).then(()=>{const n=document.getElementById(id);if(n)n.focus()})});
 
 /* ---------- share links: a public page with your progress and your album, played with your tape deck settings ---------- */
-const shareURL=slug=>location.origin+location.pathname+'?share='+slug;
+/* inside the iPhone app the page lives at capacitor://localhost, so links people send point at the website instead */
+const IN_APP=location.protocol==='capacitor:'||location.protocol==='file:'||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const SITE=IN_APP?'https://legitsmitty.github.io/albumquest/':location.origin+location.pathname;
+const shareURL=slug=>SITE+'?share='+slug;
 function shareAsk(){if(DEMOQ){toast('SHARING IS OFF IN THE DEMO');return}shareClose();
   document.body.insertAdjacentHTML('beforeend','<div id="shareQ" role="dialog" aria-modal="true" aria-labelledby="shareQt"><div class="buyIn shIn"><p id="shareQt">SHARE YOUR RECORD</p><div id="shareB"><p class="mut">Checking...</p></div><button type="button" class="b ghost" id="shareX" style="margin-top:12px">CLOSE</button></div></div>');
   rpc('aq_share_status',{p_token:token()}).then(r=>shareDraw(r&&typeof r==='object'?r.slug:r,r&&typeof r==='object'?!!r.comments:false,r&&typeof r==='object'&&r.opts||{downloads:true,release:true,progress:true,songprog:true})).catch(e=>{$('#shareB').innerHTML='<p class="err">'+esc(String(e.message).toUpperCase())+'</p>'})}
@@ -3090,7 +3130,7 @@ function rememberFriend(slug,artist,title){try{const F=JSON.parse(localStorage.g
 function isleVisit(q){if(!q)return;buyClose();
   if(q.kind==='album'){const sp=/spotify/.test(q.url);document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><img class="albCov" src="'+esc(q.cover)+'" alt="" width="140" height="140" referrerpolicy="no-referrer" onerror="this.remove()"><p id="buyQt">'+esc(q.name)+'</p><p class="mut">'+esc(q.sub)+'. Opens on '+(sp?'Spotify':'Bandcamp')+' in a new tab.</p><div class="row" style="justify-content:center;gap:10px"><a class="b grn" href="'+esc(q.url)+'" target="_blank" rel="noopener" id="visitGo">LISTEN</a><button class="b ghost" type="button" id="buyNo">NOT NOW</button></div></div></div>');
     $('#visitGo').focus();$('#visitGo').addEventListener('click',()=>setTimeout(buyClose,50));return}
-  document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><p id="buyQt">FLY OVER TO '+esc(q.name)+'?</p><p class="mut">'+(q.kind==='sample'?'A sample record with five songs, the island and the tape deck, just like a shared record. Opens in a new tab.':(q.sub?esc(q.sub)+'. ':'')+'Their record opens in a new tab. Listen on the tape deck and leave notes if they allow it.')+'</p><div class="row" style="justify-content:center;gap:10px"><a class="b grn" href="./?share='+encodeURIComponent(q.slug)+'" target="_blank" rel="noopener" id="visitGo">LET’S GO</a><button class="b ghost" type="button" id="buyNo">NOT NOW</button></div></div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><p id="buyQt">FLY OVER TO '+esc(q.name)+'?</p><p class="mut">'+(q.kind==='sample'?'A sample record with five songs, the island and the tape deck, just like a shared record. Opens in a new tab.':(q.sub?esc(q.sub)+'. ':'')+'Their record opens in a new tab. Listen on the tape deck and leave notes if they allow it.')+'</p><div class="row" style="justify-content:center;gap:10px"><a class="b grn" href="./?share='+encodeURIComponent(q.slug)+'"'+(IN_APP?'':' target="_blank" rel="noopener"')+' id="visitGo">LET’S GO</a><button class="b ghost" type="button" id="buyNo">NOT NOW</button></div></div></div>');
   $('#visitGo').focus();$('#visitGo').addEventListener('click',()=>setTimeout(buyClose,50))}
 
 /* ===================== THE FLYING GAME: a little plane around the island and over to your friends ===================== */
@@ -3227,6 +3267,7 @@ const FS={on:true,out:null,eng:null,noise:null};
 try{FS.on=localStorage.getItem('aqFlySnd')!=='0'}catch(_){}
 function fsCtx(){if(!SFX)SFX=new (window.AudioContext||window.webkitAudioContext)();if(SFX.state==='suspended')SFX.resume();return SFX}
 function fsNoise(c){if(FS.noise)return FS.noise;const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return FS.noise=b}
+function fsOut(){if(!FS.on)return false;try{const c=fsCtx();if(!FS.out){FS.out=c.createGain();FS.out.gain.value=.55;FS.out.connect(c.destination)}return true}catch(_){return false}}
 function fsStart(){if(!FS.on||FS.eng)return;try{const c=fsCtx();FS.out=c.createGain();FS.out.gain.value=.55;FS.out.connect(c.destination);
   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;const amp=c.createGain();amp.gain.value=.05;
   const o1=c.createOscillator(),o2=c.createOscillator();o1.type='sawtooth';o2.type='square';o1.frequency.value=60;o2.frequency.value=121;
@@ -3352,7 +3393,8 @@ function campSolid(x,y){const W=CP.W,H=CP.H;if(x<0||y<0||x>=W||y>=H)return true;
   return CP.objs.some(o=>o.block&&o.block.some(([bx,by])=>bx===(x|0)&&by===(y|0)))}
 /* pixel tiles */
 function campTile(g,c,x,y,T,t){const R=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(x+a,y+b,w,h)},hsh=((x*7+y*13)>>4)&7;
-  if(c==='G'||c==='g'||c==='F'||c==='R'||c==='T'){R(0,0,T,T,c==='g'?'#3f7a35':'#4a8a3c');R(hsh,3,1,2,'#5fa04c');R(10-hsh,11,1,2,'#5fa04c');R(3+hsh,9,1,1,'#3a7030')}
+  if(c==='G'||c==='g'||c==='F'||c==='R'||c==='T'||c==='t'){R(0,0,T,T,c==='g'?'#3f7a35':c==='t'?'#2f6a2a':'#4a8a3c');R(hsh,3,1,2,'#5fa04c');R(10-hsh,11,1,2,'#5fa04c');R(3+hsh,9,1,1,'#3a7030')}
+  if(c==='t'){for(let i=0;i<5;i++){const bx=1+i*3,bh=6+((hsh+i)%3)*2;R(bx,T-bh,2,bh,i%2?'#3f9a3a':'#4fb048');R(bx,T-bh,1,1,'#8fe07a')}R(0,T-1,T,1,'#1f4a1d')}
   if(c==='F'){R(4,5,2,2,hsh&1?'#ff7ab0':'#ffd23f');R(11,10,2,2,'#f4efe2');R(5,7,1,2,'#2f6a2a')}
   if(c==='D'){R(0,0,T,T,'#9a7b4f');R(hsh+2,4,2,1,'#b9a079');R(9,10-hsh/2,2,1,'#7d6240');R(4,12,1,1,'#7d6240')}
   if(c==='W'){R(0,0,T,T,'#2f6fb0');const s=((t*2+x+y)|0)%16;R(s%12,4,4,1,'#9fd0ff');R((s+7)%12,11,3,1,'#5a9ad8')}
@@ -3374,25 +3416,27 @@ function campObjDraw(g,o,T,t){const x=o.x*T,y=o.y*T,R=(a,b,w,h,col)=>{g.fillStyl
     R(20,6,2,2,'#4a4750');R(23,6,2,2,'#2fbf4f');R(26,6,2,2,'#e4384b')}
   if(o.id==='board'){R(7,6,2,10,'#5a3a22');R(1,1,14,8,'#a8743f');R(2,2,12,6,'#f4efe2');R(3,3,8,1,'#1a1420');R(3,5,10,1,'#1a1420');R(3,7,6,1,'#1a1420')}
   if(o.id==='dice'){R(2,8,12,5,'#6b4220');R(3,13,2,3,'#4a2a16');R(11,13,2,3,'#4a2a16');R(4,3,5,5,'#f4efe2');R(9,4,5,5,'#f4efe2');R(6,5,1,1,'#1a1420');R(11,6,1,1,'#1a1420');R(10,5,1,1,'#1a1420');R(12,7,1,1,'#1a1420')}
+  if(o.id==='sign'){R(7,7,2,9,'#5a3a22');R(1,1,14,8,'#a8743f');R(1,1,14,1,'#c8945f');R(3,3,10,1,'#1a1420');R(3,5,7,1,'#1a1420')}
   if(o.id==='mail'){R(7,7,2,9,'#5a3a22');R(2,2,12,6,'#3f6fd8');R(2,2,12,2,'#6d8fe8');R(12,0,2,4,'#e4384b')}
   if(o.id==='plane'){const a=planeArt(gear('aqplane'),Math.floor(t*6)%2);const w=o.w*T,h=w*a.height/a.width;g.drawImage(a,Math.round(x),Math.round(y+o.h*T-h),Math.round(w),Math.round(h))}}
-function campOpen(){if(CP.on||!ISLE)return;if(typeof closePanel==='function'&&!$('#ov').hidden)closePanel();CP.on=true;CP.lastFocus=document.activeElement;campBuild();campDrawBg();
+function campOpen(){if(CP.on||!ISLE)return;if(typeof closePanel==='function'&&!$('#ov').hidden)closePanel();CP.on=true;CP.lastFocus=document.activeElement;CP.area='camp';CP.W=28;CP.H=18;CP.battle=null;CP.cool=2;campBuild();campDrawBg();
   CP.p={x:14,y:12.5,dir:1,walk:0};CP.dog={x:12,y:13};CP.target=null;CP.keys={};
   CP.me=document.createElement('canvas');try{C.render(CP.me,acct?acct.outfit:C.DEFAULT,1)}catch(_){}
   const touch=matchMedia('(pointer:coarse)').matches;
   document.body.insertAdjacentHTML('beforeend','<div id="campG" role="application" aria-label="Your camp. Arrow keys walk, E uses things, Escape leaves."><canvas id="campC"></canvas>'+
-    '<div class="cpTop"><span class="lbl">'+esc(String(album.title||'YOUR CAMP').toUpperCase())+' · CAMP</span><button class="b red" type="button" id="cpExit">✕ BACK TO THE ISLAND</button></div>'+
+    '<div class="cpTop"><span class="lbl">'+esc(String(album.title||'YOUR CAMP').toUpperCase())+' · <span id="cpArea">CAMP</span></span><button class="b red" type="button" id="cpExit">✕ BACK TO THE ISLAND</button></div>'+
     '<div class="cpSay" id="cpSay" aria-live="polite"></div><button class="b grn cpUse" type="button" id="cpUse" hidden>USE</button>'+
     '<div class="cpHint">'+(touch?'TAP WHERE TO WALK, OR USE THE PAD · TAP USE NEXT TO THINGS':'ARROW KEYS OR WASD TO WALK · E OR SPACE TO USE · OR CLICK WHERE TO GO')+'</div>'+
     (touch?'<div class="cpPad" aria-hidden="true"><button type="button" data-cpd="up">▲</button><button type="button" data-cpd="left">◀</button><button type="button" data-cpd="right">▶</button><button type="button" data-cpd="down">▼</button></div>':'')+'</div>');
-  document.body.classList.add('flying2');$('#cpExit').focus({preventScroll:true});campSay('WELCOME TO CAMP. WALK UP TO THINGS TO USE THEM',3);CP.last=performance.now();requestAnimationFrame(campFrame)}
-function campClose(){if(!CP.on)return;CP.on=false;const g=$('#campG');if(g)g.remove();$('#cpInv')&&$('#cpInv').remove();document.body.classList.remove('flying2');if(CP.lastFocus&&document.contains(CP.lastFocus))CP.lastFocus.focus({preventScroll:true})}
+  document.body.classList.add('flying2');$('#cpExit').focus({preventScroll:true});campSay('WELCOME TO CAMP. WALK UP TO THINGS TO USE THEM. THE PATH AT THE BOTTOM LEADS TO THE TALL GRASS',3);CP.last=performance.now();requestAnimationFrame(campFrame)}
+function campClose(){if(!CP.on)return;CP.on=false;CP.battle=null;const g=$('#campG');if(g)g.remove();$('#cpInv')&&$('#cpInv').remove();document.body.classList.remove('flying2');if(CP.lastFocus&&document.contains(CP.lastFocus))CP.lastFocus.focus({preventScroll:true})}
 function campSay(t,s){CP.sayT=s||2.5;const m=$('#cpSay');if(m){m.textContent=t;m.classList.add('on')}}
 function campUse(o){if(!o)return;const act=o.act;
   if(act==='chest'){campInv();return}
   if(act==='fire'){const ph=phase();campSay('YOU SIT BY THE FIRE A MINUTE. '+String(ph.tip||'Keep going.').toUpperCase(),5);return}
   if(act==='home'){const S=homeState(),c=S.find(x=>x.cur)||S[0];campSay(o.label+' · '+c.st.name.toUpperCase()+' · '+c.n+' OF '+c.of+' SONGS THERE',3.5);return}
   if(act==='deco'){campSay(o.label+'. BOUGHT IT IN THE SHOP',2);return}
+  if(act==='sign'){campSay('TALL GRASS AHEAD. YOUR TO-DOS HIDE IN THERE. WALK THROUGH IT TO FIND ONE. THE PATH UP TOP GOES BACK TO CAMP',4.5);return}
   campClose();
   if(act==='deck')openPanel('tape');else if(act==='board')openPanel('songs');else if(act==='dice'){const b=document.querySelector('[data-open=roll]');if(b)b.click()}else if(act==='mail'){const b=$('#shareBtn');if(b)b.click()}else if(act==='plane')flyStart()}
 function campInv(){const own=(sl)=>SHOP[sl].items.filter(it=>owned(sl,it[0])&&it[2]>0),D=own('aqdeco'),on=decoOn();
@@ -3411,7 +3455,7 @@ document.addEventListener('click',e=>{if(!CP.on&&!e.target.closest('#hCamp,#home
   if(e.target.closest('[data-cpinv]')){setTimeout(()=>{if(CP.on){campBuild();campInv()}},30);return}
   const cv=e.target.closest('#campC');if(cv&&CP.view){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/CP.view.s+CP.view.cx,y=(e.clientY-r.top)/CP.view.s+CP.view.cy;
     const o=CP.objs.find(o=>x/CP.T>=o.x-.3&&x/CP.T<=o.x+o.w+.3&&y/CP.T>=o.y-.3&&y/CP.T<=o.y+o.h+.3);CP.target={x:x/CP.T,y:y/CP.T,obj:o||null}}});
-document.addEventListener('keydown',e=>{if(!CP.on)return;if($('#cpInv')){if(e.key==='Escape'){e.preventDefault();$('#cpInv').remove();$('#cpExit').focus()}return}
+document.addEventListener('keydown',e=>{if(!CP.on)return;if(CP.battle){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const r=document.querySelector('[data-bt=run]');if(r)r.click()}return}if($('#cpInv')){if(e.key==='Escape'){e.preventDefault();$('#cpInv').remove();$('#cpExit').focus()}return}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();campClose();return}const k=e.key.toLowerCase();
   if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].includes(k)){e.preventDefault();CP.keys[k]=true;CP.target=null}
   if((k==='e'||k===' '||k==='enter')&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();campUse(CP.near)}},true);
@@ -3420,9 +3464,14 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-cpd]
 ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,()=>{CP.pad=null}));
 function campFrame(now){if(!CP.on)return;requestAnimationFrame(campFrame);const dt=Math.min(.05,(now-CP.last)/1000);CP.last=now;CP.frame++;const t=now/1000,P=CP.p,K=CP.keys,T=CP.T;
   let ix=(K.arrowright||K.d||CP.pad==='right'?1:0)-(K.arrowleft||K.a||CP.pad==='left'?1:0),iy=(K.arrowdown||K.s||CP.pad==='down'?1:0)-(K.arrowup||K.w||CP.pad==='up'?1:0);
+  if(CP.battle||$('#cpInv')){ix=iy=0;CP.target=null}CP.cool=Math.max(0,(CP.cool||0)-dt);
   if(CP.target&&!ix&&!iy){const tg=CP.target,dx=tg.x-P.x,dy=tg.y-P.y,d=Math.hypot(dx,dy);if(d<.25||(tg.obj&&CP.near===tg.obj)){if(tg.obj&&CP.near===tg.obj)campUse(tg.obj);CP.target=null}else{ix=dx/d;iy=dy/d}}
   const sp=4.2,l=Math.hypot(ix,iy)||1;if(ix||iy){const nx=P.x+ix/l*sp*dt,ny=P.y+iy/l*sp*dt,feet=(x,y)=>!campSolid(x-.3,y)&&!campSolid(x+.3,y)&&!campSolid(x-.3,y+.35)&&!campSolid(x+.3,y+.35);
-    let moved=false;if(feet(nx,P.y)){P.x=nx;moved=true}if(feet(P.x,ny)){P.y=ny;moved=true}if(!moved&&CP.target)CP.target=null;if(ix)P.dir=ix>0?1:-1;P.walk+=dt*10}else P.walk=0;
+    let moved=false;if(feet(nx,P.y)){P.x=nx;moved=true}if(feet(P.x,ny)){P.y=ny;moved=true}if(!moved&&CP.target)CP.target=null;if(ix)P.dir=ix>0?1:-1;P.walk+=dt*10;
+    // out the bottom of camp to the tall grass, and back up the path
+    if(CP.area==='camp'&&P.y>CP.H-1.15&&P.x>12.4&&P.x<15.6){areaGo('field');return}
+    if(CP.area==='field'&&P.y<1.05&&Math.abs(P.x-CP.gate-.5)<2){areaGo('camp');return}
+    const tk=(P.x|0)+','+((P.y+.3)|0);if(tk!==CP.lastTile){CP.lastTile=tk;if(CP.area==='field'&&!CP.cool&&CP.map[((P.y+.3)|0)*CP.W+(P.x|0)]==='t'&&Math.random()<.11)battleStart()}}else P.walk=0;
   // the dog trots after you
   if(decoOn().includes('dog')){const D=CP.dog,dx=P.x-1.2*P.dir-D.x,dy=P.y-D.y,d=Math.hypot(dx,dy);if(d>.8){const nx=D.x+dx/d*3.6*dt,ny=D.y+dy/d*3.6*dt;if(!campSolid(nx,ny+.2)){D.x=nx;D.y=ny}D.walk=(D.walk||0)+dt*10}else D.walk=0}
   // what's close enough to use?
@@ -3437,7 +3486,7 @@ function campFrame(now){if(!CP.on)return;requestAnimationFrame(campFrame);const 
   for(let y=0;y<CP.H;y++)for(let x=0;x<CP.W;x++)if(CP.map[y*CP.W+x]==='W')campTile(g,'W',x*T,y*T,T,t);
   g.drawImage(CP.bg,0,0);
   // things and people, back to front
-  const draw=[...CP.objs.map(o=>({y:o.y+o.h,f:()=>campObjDraw(g,o,T,t)})),{y:P.y+.5,f:()=>{if(!CP.me.width)return;const w=T*1.05,h=w*CP.me.height/CP.me.width,bob=P.walk?Math.abs(Math.sin(P.walk))*-2:0;g.save();g.translate(Math.round(P.x*T),0);if(P.dir<0)g.scale(-1,1);g.fillStyle='#0004';g.fillRect(-6,Math.round(P.y*T+5),12,3);g.drawImage(CP.me,-w/2,Math.round(P.y*T+7-h+bob),w,h);g.restore()}}];
+  const draw=[...CP.objs.map(o=>({y:o.y+o.h,f:()=>campObjDraw(g,o,T,t)})),{y:P.y+.5,f:()=>{if(!CP.me.width)return;const w=T*1.05,h=w*CP.me.height/CP.me.width,bob=P.walk?Math.abs(Math.sin(P.walk))*-2:0;g.save();g.translate(Math.round(P.x*T),0);if(P.dir<0)g.scale(-1,1);g.fillStyle='#0004';g.fillRect(-6,Math.round(P.y*T+5),12,3);g.drawImage(CP.me,-w/2,Math.round(P.y*T+7-h+bob),w,h);g.restore();if(CP.map[((P.y+.3)|0)*CP.W+(P.x|0)]==='t'){const gx=Math.round(P.x*T)-8,gy=Math.round(P.y*T)+1;for(let i=0;i<6;i++){g.fillStyle=i%2?'#3f9a3a':'#4fb048';g.fillRect(gx+i*3,gy-((i*5+Math.floor(P.walk))%3),2,8)}}}}];
   if(decoOn().includes('dog')){const D=CP.dog;draw.push({y:D.y+.3,f:()=>{if(!DECO_CV.dog){DECO_CV.dog=document.createElement('canvas');drawArt(DECO_CV.dog,DECO_ART.dog)}const src=DECO_CV.dog,w=T*.9,h=w*src.height/src.width,bob=D.walk?Math.abs(Math.sin(D.walk))*-1.5:0;g.save();g.translate(Math.round(D.x*T),0);if(P.x<D.x)g.scale(-1,1);g.drawImage(src,-w/2,Math.round(D.y*T+5-h+bob),w,h);g.restore()}})}
   draw.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
   if(CP.near){const o=CP.near,x=(o.x+o.w/2)*T,y=o.y*T-6+Math.sin(t*5)*2;g.fillStyle='#ffd23f';g.fillRect(Math.round(x)-1,Math.round(y)-6,3,4);g.fillRect(Math.round(x)-1,Math.round(y),3,2)}
@@ -3461,6 +3510,93 @@ const DOOR_ART={p:{K:'#1a1420',B:'#8a5a32',b:'#6b4220',Y:'#ffd23f',G:'#7a7682',D
 function leaveDoor(){if($('#leaveHome'))return;document.body.insertAdjacentHTML('beforeend','<button type="button" id="leaveHome" aria-label="Leave home (log out)" title="Leave home"><canvas aria-hidden="true"></canvas><span>LEAVE</span></button>');drawArt($('#leaveHome canvas'),DOOR_ART)}
 document.addEventListener('click',e=>{if(e.target.closest('#campBtn')){campOpen();return}
   if(!e.target.closest('#leaveHome'))return;buyClose();document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><canvas id="buyCan" aria-hidden="true"></canvas><p id="buyQt">LEAVE HOME?</p><p class="mut">This logs you out. Everything is saved, and your island will be here when you come back.</p><div class="row" style="justify-content:center;gap:10px"><button class="b red" type="button" id="logout">LEAVE HOME</button><button class="b ghost" type="button" id="buyNo">STAY</button></div></div></div>');drawArt($('#buyCan'),DOOR_ART);$('#buyNo').focus()});
+
+/* ===================== THE TALL GRASS: walk out of camp, and your to-dos jump out at you like wild monsters ===================== */
+const MONS={
+  slime:{name:'RHYME SLIME',col:['#5ad17a','#2f8a4a','#c8ffd6']},
+  crab:{name:'CHORD CRAB',col:['#e4584b','#a8243a','#ffb0a0']},
+  pixie:{name:'PITCH PIXIE',col:['#9a7ae8','#5a3fb0','#e9d5ff']},
+  fiend:{name:'FADER FIEND',col:['#3f6fd8','#1f3a8a','#a8c8ff']},
+  nox:{name:'PROCRASTINOX',col:['#7a7682','#3a3640','#d8d2e0']}};
+function monFor(sec){return({lyrics:'slime',chords:'crab',inst:'crab',vocals:'pixie',prod:'fiend',mix:'fiend',audio:'fiend'})[sec]||'nox'}
+function monDraw(cv,kind,small){const M=MONS[kind],[a,b,c]=M.col,S=32;cv.width=S;cv.height=S;const g=cv.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},K='#1a1420';
+  const eyes=(x,y)=>{R(x,y,4,5,'#fff');R(x+14,y,4,5,'#fff');R(x+2,y+1,2,3,K);R(x+16,y+1,2,3,K)};
+  if(kind==='slime'){R(6,14,20,14,a);R(8,10,16,4,a);R(11,7,10,3,a);R(6,26,20,2,b);R(9,11,4,2,c);eyes(8,15);R(13,23,6,2,K);R(4,27,24,2,K)}
+  if(kind==='crab'){R(8,13,16,11,a);R(6,15,2,7,a);R(24,15,2,7,a);R(2,8,6,6,a);R(24,8,6,6,a);R(4,7,2,2,c);R(26,7,2,2,c);R(10,24,2,5,b);R(14,24,2,5,b);R(18,24,2,5,b);R(22,24,2,5,b);R(11,8,2,5,b);R(19,8,2,5,b);eyes(7,14);R(13,20,6,1,K)}
+  if(kind==='pixie'){R(4,8,8,12,c);R(20,8,8,12,c);R(11,10,10,14,a);R(12,5,8,6,a);R(14,2,4,3,'#ffd23f');R(11,24,4,5,b);R(17,24,4,5,b);eyes(7,12);R(14,19,4,2,K)}
+  if(kind==='fiend'){R(6,6,20,22,a);R(6,6,20,3,c);R(9,12,3,12,K);R(15,12,3,12,K);R(21,12,3,12,K);R(8,15,6,3,c);R(14,19,6,3,c);R(20,13,6,3,c);R(4,2,4,6,b);R(24,2,4,6,b);eyes(7,9)}
+  if(kind==='nox'){R(8,6,16,20,a);R(6,10,20,14,a);R(6,24,4,5,a);R(14,24,4,5,a);R(22,24,4,5,a);R(10,7,12,3,c);eyes(7,12);R(11,20,10,2,K);R(12,22,2,1,K);R(18,22,2,1,K);R(25,4,5,3,'#f4efe2');R(27,2,3,2,'#f4efe2')}
+  if(small){cv.style.transform='scale(.72)'}}
+function fieldBuild(){const W=40,H=30;CP.W=W;CP.H=H;const m=new Array(W*H).fill('G');let sd=((ISLE&&ISLE.seed)||7)*7%2147483647||5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)m[y*W+x]=c},at=(x,y)=>m[y*W+x];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=r();m[y*W+x]=v<.12?'g':v<.15?'F':'G'}
+  // tall grass patches, where the to-dos hide
+  for(let i=0;i<9;i++){const cx=5+r()*30,cy=6+r()*20,rx=3+r()*4,ry=2+r()*3;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<1+r()*.25)set(x,y,'t')}}
+  // a pond and some rocks
+  const px=8+Math.floor(r()*24),py=10+Math.floor(r()*12);for(let y=py;y<py+4;y++)for(let x=px;x<px+6;x++)if(!((x===px||x===px+5)&&(y===py||y===py+3)))set(x,y,'W');
+  for(let i=0;i<10;i++){const x=3+Math.floor(r()*34),y=4+Math.floor(r()*24);if(at(x,y)==='G')set(x,y,'R')}
+  // a winding path from the gate at the top
+  let x=19;for(let y=0;y<H-2;y++){set(x,y,'D');set(x+1,y,'D');if(y>3&&r()<.35)x=Math.max(4,Math.min(34,x+(r()<.5?-1:1)));}
+  // trees all around
+  for(let x=0;x<W;x++){set(x,H-1,'T');set(x,H-2,'T');if(x<18||x>21){set(x,0,'T');set(x,1,'T')}}
+  for(let y=0;y<H;y++){set(0,y,'T');set(1,y,'T');set(W-1,y,'T');set(W-2,y,'T')}
+  CP.map=m;CP.objs=[{id:'sign',x:22,y:2.6,w:1,h:1,act:'sign',label:'SIGN'}];CP.gate=19.5}
+function areaGo(to){CP.area=to;CP.target=null;CP.cool=2.5;if(to==='field'){fieldBuild();CP.p.x=CP.gate+.5;CP.p.y=2.4;campSay('THE TALL GRASS. YOUR TO-DOS LIVE IN HERE. WALK THROUGH IT IF YOU DARE',3.5)}
+  else{CP.W=28;CP.H=18;campBuild();CP.p.x=14;CP.p.y=CP.H-2.4;campSay('BACK AT CAMP',1.6)}
+  campDrawBg();CP.dog={x:CP.p.x-1,y:CP.p.y};const u=$('#cpUse');if(u)u.hidden=true;CP.near=null;const z=$('#cpArea');if(z)z.textContent=to==='field'?'THE TALL GRASS':'CAMP'}
+/* a wild to-do appears */
+function battlePick(){const pool0=tracks().length?tracks():list(),open=[];pool0.forEach(s=>(s.tasks||[]).forEach(t=>{if(!t.done)open.push({s,t})}));if(!open.length)return null;
+  let opts=open;const ph=phase(),lag=opts.filter(x=>!x.s.inAlbum||lvlOf(x.s)<ph.gate);if(lag.length&&Math.random()<.7)opts=lag;return stokePick(opts)}
+function battleStart(){if(CP.battle)return;const pick=battlePick();const g=$('#campG');if(!g)return;CP.battle={pick,hp:100,busy:false};CP.keys={};CP.pad=null;CP.target=null;
+  g.insertAdjacentHTML('beforeend','<div id="cpFlash" aria-hidden="true"></div>');if(fsOut()){fsTone(220,880,.22,.1,'square');setTimeout(()=>fsTone(330,990,.22,.1,'square'),240);setTimeout(()=>fsTone(440,1320,.3,.1,'square'),480)}
+  setTimeout(()=>{$('#cpFlash')&&$('#cpFlash').remove();battleDraw()},900)}
+function battleDraw(msg){const B=CP.battle;if(!B)return;$('#cpBattle')&&$('#cpBattle').remove();const p=B.pick;
+  const kind=p?monFor(p.t.sec):'nox',M=MONS[kind],tn=p?tracks().indexOf(p.s)+1:0,foe=p?(p.t.small?'BABY ':'WILD ')+M.name:'WILD BLANK PAGE',lv=p?Math.max(1,lvlOf(p.s)):1;
+  const me=(acct&&acct.username)||'YOU',lvl=$('#hudLv')?$('#hudLv').textContent:'';
+  const text=msg||(p?'A '+foe+' APPEARED! IT’S <b>'+esc((tn?'TRACK '+tn+': ':'')+p.s.title)+'</b>: “'+esc(p.t.text)+'”':'A WILD BLANK PAGE APPEARED! NONE OF YOUR SONGS HAVE ANY TO-DOS YET.');
+  const menu=p?'<button class="b grn" type="button" data-bt="did">✓ I DID IT</button><button class="b" type="button" data-bt="go">DO IT NOW</button><button class="b alt" type="button" data-bt="split">BREAK IT DOWN</button><button class="b ghost" type="button" data-bt="run">RUN</button>'
+    :'<button class="b grn" type="button" data-bt="add">ADD A TO-DO</button><button class="b ghost" type="button" data-bt="run">RUN</button>';
+  $('#campG').insertAdjacentHTML('beforeend','<div id="cpBattle" role="dialog" aria-modal="true" aria-labelledby="btText"><div class="btField">'+
+    '<div class="btBox btFoeBox"><b>'+foe+'</b><span>LV '+lv+'</span><div class="btHp"><i>HP</i><em style="width:'+B.hp+'%"></em></div></div><div class="btSpot btFoeSpot"><canvas class="btFoe"></canvas></div>'+
+    '<div class="btSpot btMeSpot"><canvas class="btMe"></canvas></div><div class="btBox btMeBox"><b>'+esc(String(me).toUpperCase())+'</b><span>'+esc(lvl)+'</span><div class="btHp"><i>HP</i><em style="width:100%"></em></div><span class="btTok"><span class="coin"></span>'+(acct?acct.tokens||0:0)+'</span></div></div>'+
+    '<div class="btText" id="btText" aria-live="polite">'+text+'</div><div class="btMenu" role="group" aria-label="What will you do?">'+menu+'</div></div>');
+  monDraw($('#cpBattle .btFoe'),kind,p&&p.t.small);const mc=$('#cpBattle .btMe');if(CP.me&&CP.me.width){mc.width=CP.me.width;mc.height=CP.me.height;mc.getContext('2d').drawImage(CP.me,0,0)}
+  const f=$('#cpBattle .btMenu button');if(f)f.focus()}
+function battleSay(html,menu){const t=$('#btText');if(t)t.innerHTML=html;const m=$('#cpBattle .btMenu');if(m)m.innerHTML=menu||''}
+function battleEnd(msg){const B=CP.battle;CP.battle=null;$('#cpBattle')&&$('#cpBattle').remove();CP.cool=4;if(msg)campSay(msg,2.4);const x=$('#cpExit');if(x)x.focus({preventScroll:true})}
+function battleHp(to,done){const B=CP.battle;if(!B)return;const e=$('#cpBattle .btFoeBox em'),from=B.hp,t0=performance.now();B.hp=to;
+  const step=n=>{const k=Math.min(1,(n-t0)/700),v=from+(to-from)*k;if(e){e.style.width=v+'%';e.style.background=v<25?'#e4384b':v<55?'#ffd23f':'#7cf07c'}if(k<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(!b||!CP.battle||CP.battle.busy)return;const B=CP.battle,p=B.pick,a=b.dataset.bt;
+  if(a==='run'){battleSay('GOT AWAY SAFELY!');B.busy=true;setTimeout(()=>battleEnd(),900);return}
+  if(a==='add'){battleEnd();campClose();openPanel('songs');toast('ADD A TO-DO TO A SONG, THEN HEAD BACK TO THE TALL GRASS');return}
+  if(a==='go'){B.busy=true;battleSay('YOU CHARGE IN!');setTimeout(()=>{lastQuest={task:p.t.id,s:p.s.id,sec:p.t.sec||'lyrics'};battleEnd();campClose();startQuest()},700);return}
+  if(a==='did'){B.busy=true;$('#cpBattle .btFoe')&&$('#cpBattle .btFoe').classList.add('hit');if(fsOut())fsBurst(.3,2400,400,.2);
+    battleHp(0,()=>{const tk=p.t;tk.done=true;tk.doneAt=Date.now();album.quests=(album.quests||0)+1;saveSong(p.s.id);saveAlbum();worked();sfx('up');reward('quest:'+tk.id,'QUEST DONE');
+      $('#cpBattle .btFoeSpot')&&$('#cpBattle .btFoeSpot').classList.add('faint');battleSay('IT’S SUPER EFFECTIVE! THE '+MONS[monFor(tk.sec)].name+' FAINTED. “'+esc(tk.text)+'” IS DONE.');setTimeout(()=>battleEnd('NICE WORK. ONE LESS TO-DO'),2200)});return}
+  if(a==='split'){battleSay('WHAT’S THE TINIEST FIRST STEP?<form class="btSplit"><input id="btStep" maxlength="120" placeholder="like: hum the melody into a voice memo" aria-label="Tiniest first step" required><button class="b grn" type="submit">OK</button></form>','<button class="b ghost" type="button" data-bt="back">BACK</button>');$('#btStep').focus();return}
+  if(a==='back'){battleDraw();return}});
+document.addEventListener('submit',e=>{if(!e.target.closest('.btSplit'))return;e.preventDefault();const B=CP.battle;if(!B||!B.pick)return;const v=$('#btStep').value.trim();if(!v)return;
+  const s=B.pick.s;s.tasks=s.tasks||[];const id=uid(),nt={id,text:v,sec:B.pick.t.sec||'gen',done:false,at:Date.now(),small:1};s.tasks.push(nt);saveSong(s.id);
+  B.pick={s,t:nt};B.hp=100;battleDraw('IT SPLIT IN TWO! A BABY '+MONS[monFor(nt.sec)].name+' STEPS UP: “'+esc(v)+'”. THAT ONE YOU CAN TAKE.')});
+
+/* PHONES: an app-style tab bar along the bottom instead of the big grid of buttons */
+const TABS=[['island','⌂','ISLAND'],['songs','♪','SONGS'],['roll','⚄','ROLL'],['tape','◎','DECK'],['camp','⛺','CAMP'],['more','☰','MORE']];
+function tabBarInit(){if($('#tabBar')||SHARE)return;
+  document.body.insertAdjacentHTML('beforeend','<nav id="tabBar" aria-label="Main">'+TABS.map(([k,i,l])=>'<button type="button" data-apptab="'+k+'"'+(k==='roll'?' class="tbRoll"':'')+'><span aria-hidden="true">'+i+'</span>'+l+'</button>').join('')+'</nav>'+
+    '<div id="moreSheet" role="dialog" aria-modal="true" aria-label="More" hidden><div class="msIn"><div class="msGrab" aria-hidden="true"></div><div class="msGrid">'+
+    [['mapBtn','MAP'],['flyBtn','✈ FLY'],['sheet','TRACK SHEET'],['cal','CALENDAR'],['char','CHARACTER'],['shop','SHOP'],['shareBtn','SHARE'],...(DEMOQ?[]:[['leaveHome','LEAVE HOME']])].map(([k,l])=>'<button class="b alt'+(k==='leaveHome'?' msLeave':'')+'" type="button" data-more="'+k+'">'+l+'</button>').join('')+
+    '</div><button class="b ghost" type="button" id="msClose">CLOSE</button></div></div>');tabMark()}
+function tabMark(){const b=$('#tabBar');if(!b)return;const cur=curPanel==='song'?'songs':curPanel||'island';b.querySelectorAll('[data-apptab]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.apptab===cur))}
+function moreClose(){const m=$('#moreSheet');if(m&&!m.hidden){m.hidden=true;const t=document.querySelector('[data-apptab=more]');if(t)t.focus()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-apptab]');
+  if(t){const k=t.dataset.apptab;moreClose();
+    if(k==='island'){if(!$('#ov').hidden)closePanel();if(document.body.classList.contains('mapView'))$('#mapBtn').click();const h=$('#home');if(h)h.scrollIntoView({block:'start',behavior:'smooth'})}
+    else if(k==='roll')roll();else if(k==='camp')campOpen();else if(k==='more'){const m=$('#moreSheet');m.hidden=false;m.querySelector('button').focus()}else openPanel(k);
+    setTimeout(tabMark,50);return}
+  const mo=e.target.closest('[data-more]');if(mo){const k=mo.dataset.more;$('#moreSheet').hidden=true;
+    if(k==='mapBtn'||k==='flyBtn'||k==='shareBtn'){$('#'+k).click()}else if(k==='leaveHome'){leaveDoor();$('#leaveHome').click()}else openPanel(k);setTimeout(tabMark,50);return}
+  if(e.target.closest('#msClose')||e.target.id==='moreSheet')moreClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#moreSheet')&&!$('#moreSheet').hidden){e.preventDefault();moreClose()}});
 
 let mode='in';
 setTimeout(()=>{try{if(new URLSearchParams(location.search).get('signup')&&!SHARE&&typeof setMode==='function'){setMode('up');const n=$('#lUser');if(n)n.focus()}}catch(e){}},300);
@@ -3570,13 +3706,16 @@ let TR=null;
 function tourStart(done){if($('#tour'))return;TR={i:0,done};
   document.body.insertAdjacentHTML('beforeend','<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tSay"><div class="tHole none"></div><div class="tCard"><canvas aria-hidden="true"></canvas><p class="tName">SMIZZARD<span class="tStep"></span></p><p class="tSay" id="tSay" aria-live="polite"></p><div class="tB"></div></div></div>');
   drawWiz8($('#tour canvas'),WIZ_ART.length);tourDraw()}
-function tourPlace(){if(!TR)return;const [sel]=TOUR[TR.i],H=$('#tour .tHole'),C=$('#tour .tCard'),el=sel&&document.querySelector(sel),vw=innerWidth,vh=innerHeight,ch=Math.max(TR.ch||0,C.offsetHeight),cw=C.offsetWidth;
+/* on phones the big menu is hidden, so point at the matching tab instead */
+function tourEl(sel){if(!sel)return null;const el=document.querySelector(sel);if(el&&el.getClientRects().length)return el;if(!$('#tabBar'))return el;
+  const m={'[data-open=roll]':'roll','.menu [data-open=songs]':'songs','.menu [data-open=tape]':'tape','#campBtn':'camp'};const k=m[sel]||(/\.menu|#mapBtn|#flyBtn|#shareBtn/.test(sel)?'more':null);return k?document.querySelector('[data-apptab='+k+']'):el}
+function tourPlace(){if(!TR)return;const [sel]=TOUR[TR.i],H=$('#tour .tHole'),C=$('#tour .tCard'),el=tourEl(sel),vw=innerWidth,vh=innerHeight,ch=Math.max(TR.ch||0,C.offsetHeight),cw=C.offsetWidth;
   const r=el&&el.offsetParent!==null||el&&getComputedStyle(el).position==='fixed'?el.getBoundingClientRect():null;
   if(!r||!r.width){H.classList.add('none');C.style.left=Math.max(10,(vw-cw)/2)+'px';C.style.top=Math.max(10,(vh-ch)/2)+'px';return}
   H.classList.remove('none');const pad=6;Object.assign(H.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
   let top=r.bottom+pad+14;if(top+ch>vh-10)top=r.top-pad-14-ch;if(top<10)top=vh-ch-10;
   C.style.top=top+'px';C.style.left=Math.max(10,Math.min(vw-cw-10,r.left+r.width/2-cw/2))+'px'}
-function tourDraw(){const [sel,txt]=TOUR[TR.i],last=TR.i===TOUR.length-1,el=sel&&document.querySelector(sel);
+function tourDraw(){const [sel,txt]=TOUR[TR.i],last=TR.i===TOUR.length-1,el=tourEl(sel);
   if(el&&getComputedStyle(el).position!=='fixed')el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   $('#tour .tStep').textContent=(TR.i+1)+'/'+TOUR.length;
   const B=$('#tour .tB');B.innerHTML=(last?'':'<button class="b ghost" type="button" data-tour="skip">SKIP</button>')+(TR.i?'<button class="b alt" type="button" data-tour="back">BACK</button>':'')+'<button class="b grn" type="button" data-tour="next">'+(last?'LET’S GO':TR.i?'NEXT':'SHOW ME AROUND')+'</button>';
@@ -3589,7 +3728,7 @@ document.addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape'){e.pre
   else if(e.key==='Tab'){const f=[...document.querySelectorAll('#tour button')];if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
 addEventListener('resize',()=>TR&&tourPlace());addEventListener('scroll',()=>TR&&tourPlace(),true);
 function tourSeen(){try{return localStorage.getItem('aqTour')==='1'}catch(_){return false}}
-$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!DEMOQ)leaveDoor();isleFor(acct&&acct.username);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
+$('#pressStart').addEventListener('click',()=>{fxFold(true);if(!DEMOQ)leaveDoor();tabBarInit();isleFor(acct&&acct.username);islandsLoad();if(!album.setup)firstVisit=true;$('#titleScr').hidden=true;$('#gameScr').hidden=false;mapRO.observe($('.mapw'));buildMap();render();if(!album.setup){if(tourSeen())openWizard(false);else tourStart(()=>openWizard(false))}else $('#albTitle').focus()});
 function boot(){
   if(SHARE){shareView(SHARE);return}
   $('#loading').hidden=false;$('#loginF').hidden=true;$('#startBox').hidden=true;
