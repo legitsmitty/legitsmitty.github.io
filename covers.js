@@ -42,5 +42,50 @@
     say(a.dataset.cap);
     strip.classList.add("playing");
   });
+
+  // Motion: drift slowly on its own; drag or swipe to scrub through it
+  var track = strip.querySelector(".covers-track"), set = strip.querySelector(".covers-set");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  track.style.animation = "none";
+  strip.style.touchAction = "pan-y";
+  strip.style.cursor = "grab";
+  [].forEach.call(strip.querySelectorAll("img"), function(im){ im.draggable = false; });
+  var x = 0, speed = 26, hovering = false, drag = null, moved = false, vel = 0, last = performance.now();
+  function wrap(){ var w = set.offsetWidth; if (!w) return; while (x <= -w) x += w; while (x > 0) x -= w; }
+  function frame(t){
+    var dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (!drag){
+      if (Math.abs(vel) > 5){ x += vel * dt; vel *= Math.pow(.04, dt); }
+      else { vel = 0; if (!reduce && !hovering && !open) x -= speed * dt; }
+    }
+    wrap();
+    track.style.transform = "translateX(" + x.toFixed(1) + "px)";
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  strip.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse") hovering = true; });
+  strip.addEventListener("pointerleave", function(e){ if (e.pointerType === "mouse") hovering = false; });
+  strip.addEventListener("pointerdown", function(e){
+    if (e.target.closest(".vframe")) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    drag = {id: e.pointerId, sx: e.clientX, x0: x, lx: e.clientX, lt: performance.now()}; moved = false; vel = 0;
+  });
+  addEventListener("pointermove", function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.sx;
+    if (!moved && Math.abs(dx) > 6){ moved = true; strip.style.cursor = "grabbing"; try { strip.setPointerCapture(e.pointerId); } catch(err){} }
+    if (moved){
+      x = drag.x0 + dx;
+      var now = performance.now(), dtm = Math.max(1, now - drag.lt);
+      vel = (e.clientX - drag.lx) / dtm * 1000; drag.lx = e.clientX; drag.lt = now;
+    }
+  });
+  function end(e){ if (!drag || (e && e.pointerId !== drag.id)) return; if (!moved) vel = 0; drag = null; strip.style.cursor = "grab"; }
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  // a drag shouldn't count as a click on a cover
+  strip.addEventListener("click", function(e){ if (moved){ e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+  strip.addEventListener("wheel", function(e){
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)){ e.preventDefault(); x -= e.deltaX; vel = 0; }
+  }, {passive: false});
   addEventListener("keydown", function(e){ if (e.key === "Escape") close(); });
 })();
