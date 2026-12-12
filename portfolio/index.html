@@ -10,18 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/simple.css">
-<style>
-  .piece{position:absolute;z-index:5;width:clamp(150px,15vw,210px);left:calc(50% + 330px);top:70px;transform:rotate(var(--r,4deg));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.18))}
-  .piece img{display:block;width:100%;height:auto;pointer-events:none}
-  .piece.held{cursor:grabbing;filter:drop-shadow(0 10px 22px rgba(0,0,0,.24))}
-  .piece.shake{animation:wiggle .7s ease-in-out}
-  @keyframes wiggle{0%,100%{transform:rotate(var(--r,4deg))}15%{transform:rotate(calc(var(--r,4deg) - 7deg))}35%{transform:rotate(calc(var(--r,4deg) + 6deg))}55%{transform:rotate(calc(var(--r,4deg) - 4deg))}75%{transform:rotate(calc(var(--r,4deg) + 2deg))}}
-  @media (max-width:1060px){ .piece{width:84px;left:auto;right:14px;top:16px} }
-</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
-<div class="piece"><img src="/img/yellow-signature.png" width="320" height="440" alt="Yellow paper signed Jacob Nathaniel Smith IV"></div>
 <main>
   <a class="back" href="/">← Legit Smitty</a>
   <h1>Portfolio</h1>
@@ -76,6 +67,5 @@
   </ul>
 </main>
 <footer>© Legit Smitty</footer>
-<script src="/movable.js"></script>
 </body>
 </html>

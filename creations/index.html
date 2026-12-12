@@ -27,7 +27,8 @@
   .lb{position:fixed;inset:0;z-index:50;background:rgba(20,18,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
   .lb[hidden]{display:none}
   .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:min(92vw,1000px)}
-  .lb img{max-width:100%;max-height:calc(100vh - 170px);object-fit:contain;display:block;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .lb img,.lb video{max-width:100%;max-height:calc(100vh - 170px);object-fit:contain;display:block;box-shadow:0 8px 30px rgba(0,0,0,.4);background:#000}
+  .lb [hidden]{display:none}
   .lb figcaption{color:#e9e5dc;margin-top:12px;text-align:center;font-size:16px;max-width:640px}
   .lb figcaption small{display:block;color:#a8a296;font-size:13px;margin-top:4px}
   .lb figcaption a{color:#e9e5dc;border-bottom-color:#e9e5dc}
@@ -50,7 +51,7 @@
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photos">
   <button class="x" id="lbx" aria-label="Close">×</button>
   <button class="pv" id="lbp" aria-label="Previous photo">←</button>
-  <figure><img id="lbi" alt=""><figcaption id="lbc"></figcaption></figure>
+  <figure><img id="lbi" alt=""><video id="lbv" controls playsinline preload="metadata" hidden></video><figcaption id="lbc"></figcaption></figure>
   <button class="nx" id="lbn" aria-label="Next photo">→</button>
 </div>
 
@@ -64,17 +65,19 @@ var CREATIONS = [
   {name: "Stereo Link", desc: "",
    photos: ["stereo-link-1.jpg"], post: "https://www.instagram.com/p/C-3H4IcJjpe/"},
   {name: "Sub-Kick Microphone", desc: "",
-   photos: ["sub-kick-1.jpg", "sub-kick-2.jpg", "sub-kick-3.jpg"], post: "https://www.instagram.com/p/Cl812M4AmhK/"},
+   photos: ["sub-kick-1.jpg", "sub-kick-2.mp4", "sub-kick-3.mp4"], post: "https://www.instagram.com/p/Cl812M4AmhK/"},
   {name: "How to Be in Love", desc: "", cover: "/zine/p/cov-1.jpg?v=2", go: "/zine/"},
   {name: "Smittyland", desc: "", cover: "/img/share.jpg?v=2", go: "/smittyland/"}
 ];
+function isVid(f){ return /\.mp4$/i.test(f); }
 var grid = document.getElementById("grid");
 CREATIONS.forEach(function(c, i){
   var el = document.createElement(c.go ? "a" : "button");
   el.className = "card";
   if (c.go) el.href = c.go; else { el.type = "button"; el.addEventListener("click", function(){ openLb(i, 0); }); }
   var cover = c.cover || ("img/" + c.photos[0]);
-  var count = c.photos && c.photos.length > 1 ? '<span class="n">' + c.photos.length + ' photos</span>' : "";
+  var nv = c.photos ? c.photos.filter(isVid).length : 0, np = c.photos ? c.photos.length - nv : 0;
+  var count = c.photos && c.photos.length > 1 ? '<span class="n">' + [np ? np + (np > 1 ? " photos" : " photo") : "", nv ? nv + (nv > 1 ? " videos" : " video") : ""].filter(Boolean).join(" + ") + '</span>' : "";
   el.innerHTML = '<span class="thumb"><img src="' + cover + '" alt="" loading="lazy">' + count + '</span>' +
     '<span class="t">' + c.name + '</span>' + (c.desc ? '<span class="d">' + c.desc + '</span>' : '');
   el.querySelector("img").addEventListener("error", function(){
@@ -84,16 +87,18 @@ CREATIONS.forEach(function(c, i){
   grid.appendChild(el);
 });
 // Photo viewer
-var lb = document.getElementById("lb"), lbi = document.getElementById("lbi"), lbc = document.getElementById("lbc"),
+var lb = document.getElementById("lb"), lbi = document.getElementById("lbi"), lbv = document.getElementById("lbv"), lbc = document.getElementById("lbc"),
     bp = document.getElementById("lbp"), bn = document.getElementById("lbn"), cur = 0, idx = 0, back = null;
 function show(){
   var c = CREATIONS[cur], n = c.photos.length;
-  lbi.src = "img/" + c.photos[idx]; lbi.alt = c.name + (n > 1 ? ", photo " + (idx + 1) + " of " + n : "");
+  var f = c.photos[idx], v = isVid(f);
+  lbv.pause(); lbv.hidden = !v; lbi.hidden = v;
+  if (v){ lbv.src = "img/" + f; lbi.removeAttribute("src"); } else { lbv.removeAttribute("src"); lbv.load(); lbi.src = "img/" + f; lbi.alt = c.name + (n > 1 ? ", " + (idx + 1) + " of " + n : ""); }
   lbc.innerHTML = c.name + '<small>' + (n > 1 ? (idx + 1) + " / " + n + " · " : "") + '<a href="' + c.post + '" target="_blank" rel="noopener">see the post</a></small>';
   bp.hidden = bn.hidden = n < 2;
 }
 function openLb(i, k){ back = document.activeElement; cur = i; idx = k; show(); lb.hidden = false; document.getElementById("lbx").focus(); }
-function closeLb(){ lb.hidden = true; if (back) back.focus(); }
+function closeLb(){ lbv.pause(); lb.hidden = true; if (back) back.focus(); }
 function step(d){ var n = CREATIONS[cur].photos.length; idx = (idx + d + n) % n; show(); }
 document.getElementById("lbx").addEventListener("click", closeLb);
 bp.addEventListener("click", function(){ step(-1); }); bn.addEventListener("click", function(){ step(1); });
