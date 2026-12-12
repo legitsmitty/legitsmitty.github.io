@@ -745,6 +745,10 @@ body.flying2 #leaveHome,body:has(#titleScr:not([hidden])) #leaveHome,body:has(#s
 }
 #cpBattle .btMenu .ghost{color:#1a1420;background:#f8f4e8;box-shadow:inset 0 0 0 3px #1a1420}
 @media(max-width:600px){#hint{font-size:20px;line-height:1.15}}
+
+/* the demo just gets an EXIT DEMO button in the top left */
+body #demoBar{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:auto;transform:none;background:none;box-shadow:none;padding:0;display:block;z-index:270}
+body #demoBar #demoX{background:#ff9b3d;color:#1a1420;font:8px "Press Start 2P",monospace;padding:9px 10px;box-shadow:0 0 0 3px #1a1420,3px 3px 0 #000;white-space:nowrap}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -3681,7 +3685,7 @@ function startDemo(){
     mk('Things We Lost In the Fire',0,3,false,6,[['Finish writing the lyrics','lyrics']])]);
   album={...newAlbum(),title:'DEMO QUEST',release:ymd(addDays(today(),140)),setup:true,setupAt:now-3*day,size:5,matches:9,arenaDay:ymd(today()),behindDay:ymd(today()),firstUp:'demo1',streak:{last:ymd(addDays(today(),-1)),n:4,best:6}};
   squeeze();album.sched.forEach(x=>{if(x.id==='pick')x.done=true});album.seen=progress().k;imgCount={};audioUsed=0;earnedToday=0;
-  document.body.insertAdjacentHTML('beforeend','<div id="demoBar" role="status">DEMO QUEST · NOTHING SAVES <button class="b ghost" type="button" id="demoX">EXIT DEMO</button></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="demoBar"><button class="b" type="button" id="demoX" aria-label="Exit demo (nothing in the demo saves)" title="Nothing in the demo saves">✕ EXIT DEMO</button></div>');
   $('#pressStart').click();
 }
 document.addEventListener('click',e=>{if(e.target.closest('#demoBtn'))startDemo();else if(e.target.closest('#demoX'))location.reload()});
