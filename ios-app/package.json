@@ -1,0 +1,21 @@
+{
+  "name": "album-quest-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Album Quest as an iPhone and iPad app. The web app in ../albumquest is bundled into the app.",
+  "scripts": {
+    "build": "node build-www.mjs",
+    "sync": "node build-www.mjs && npx cap sync ios",
+    "open": "npx cap open ios",
+    "ios": "node build-www.mjs && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

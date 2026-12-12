@@ -1,0 +1,24 @@
+{
+  "appId": "com.legitsmitty.albumquest",
+  "appName": "Album Quest",
+  "webDir": "www",
+  "backgroundColor": "#05030c",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#05030c",
+    "scrollEnabled": true,
+    "allowsLinkPreview": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "backgroundColor": "#05030c",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#05030c",
+      "overlaysWebView": true
+    }
+  }
+}
