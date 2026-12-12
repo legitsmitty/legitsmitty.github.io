@@ -10,6 +10,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/simple.css">
+<style>
+  .covers{overflow:hidden;width:100%;padding:8px 0 30px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .covers-track{display:flex;width:max-content;animation:covers-roll 110s linear infinite}
+  .covers:hover .covers-track{animation-play-state:paused}
+  .covers-set{display:flex;gap:14px;padding-right:14px}
+  .covers a{border:0;display:block;flex:none;line-height:0}
+  .covers a:hover,.covers a:focus-visible{background:none}
+  .covers img{width:clamp(96px,12vw,150px);height:auto;aspect-ratio:1;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.14);display:block}
+  @keyframes covers-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){ .covers{overflow-x:auto} .covers-track{animation:none} .covers-set[aria-hidden]{display:none} }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
@@ -66,6 +77,62 @@
     <li>Billy! — <a href="https://open.spotify.com/track/2Q3GwQayAxkgyblRN07Nmj">Palmetto</a> <span class="note">(production)</span></li>
   </ul>
 </main>
+<div class="covers" aria-label="Cover art">
+  <div class="covers-track">
+    <div class="covers-set">
+      <a href="https://open.spotify.com/track/2eZltS5sItOr3POfokKjfx" target="_blank" rel="noopener" title="Ella Molsee — Elephant"><img src="https://i.scdn.co/image/ab67616d00001e02e23f06681c20833a34d659dc" width="300" height="300" alt="Ella Molsee — Elephant" loading="lazy"></a>
+      <a href="https://open.spotify.com/album/34VenyCzLfllg2KDgpkWVd" target="_blank" rel="noopener" title="Josh Wagner — Dog Star (EP)"><img src="https://i.scdn.co/image/ab67616d00001e028249a4b5800491e3c1be314d" width="300" height="300" alt="Josh Wagner — Dog Star (EP)" loading="lazy"></a>
+      <a href="https://open.spotify.com/album/4RQD00R8TPPRAn0dqwhrel" target="_blank" rel="noopener" title="Cowboy Jo — West Fern (EP)"><img src="https://i.scdn.co/image/ab67616d00001e02e29bfd3c25c2a1ab53168816" width="300" height="300" alt="Cowboy Jo — West Fern (EP)" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/2Dewt6rNouDWLyooIs5cZw" target="_blank" rel="noopener" title="Emily Gaddis — All at Once"><img src="https://i.scdn.co/image/ab67616d00001e02642b8995a9ebd6e13b6b15fd" width="300" height="300" alt="Emily Gaddis — All at Once" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/032LXQw511WRP8SXSlWN1x" target="_blank" rel="noopener" title="mercury — Trying (Live from Blackbird Studio)"><img src="https://i.scdn.co/image/ab67616d00001e0232e16170ef462e2d8dd98de8" width="300" height="300" alt="mercury — Trying (Live from Blackbird Studio)" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/3oeVvXX97bjIwBmme4S4BM" target="_blank" rel="noopener" title="we shrunk — eod"><img src="https://i.scdn.co/image/ab67616d00001e025d8228dbd00035d4346e1dd7" width="300" height="300" alt="we shrunk — eod" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/3VceP8biIFi0CF7EZPu5LI" target="_blank" rel="noopener" title="we shrunk — scarecrow"><img src="https://i.scdn.co/image/ab67616d00001e024e76acb98e326e3478046b93" width="300" height="300" alt="we shrunk — scarecrow" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/65EGor69BVdrxAEECtPbmv" target="_blank" rel="noopener" title="we shrunk — death ring"><img src="https://i.scdn.co/image/ab67616d00001e023326acb7e90f7e59dabd1a25" width="300" height="300" alt="we shrunk — death ring" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/4F1NkbgXCCqL9vRV1HTqmg" target="_blank" rel="noopener" title="Hannah Flora — Alligator Tears"><img src="https://i.scdn.co/image/ab67616d00001e02b3de8c49b01c11ca16286f0d" width="300" height="300" alt="Hannah Flora — Alligator Tears" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/5FkucO5Lne62nxUihmlYiX" target="_blank" rel="noopener" title="Michael Alan Scott — Chartreuse"><img src="https://i.scdn.co/image/ab67616d00001e02a0d6d48a644c01bd817d442f" width="300" height="300" alt="Michael Alan Scott — Chartreuse" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/7jFdiuOVjnw7fxoFB0X9qV" target="_blank" rel="noopener" title="we shrunk — simplicity"><img src="https://i.scdn.co/image/ab67616d00001e0293c77f7635218abe7bd0205a" width="300" height="300" alt="we shrunk — simplicity" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/59w6Hk4AHXFTnkB8bScLzZ" target="_blank" rel="noopener" title="Puddledrum — Rabbit Hole"><img src="https://i.scdn.co/image/ab67616d00001e0287651087a8a4de60df2cc219" width="300" height="300" alt="Puddledrum — Rabbit Hole" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/6CUx2JIx2yfkJcMSn4uDla" target="_blank" rel="noopener" title="Puddledrum — Honey Whiskey Wine"><img src="https://i.scdn.co/image/ab67616d00001e028a8d2ab00294bf8aadd6103f" width="300" height="300" alt="Puddledrum — Honey Whiskey Wine" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/2UQ7usFuoj3TOxCu86XHd5" target="_blank" rel="noopener" title="Rachel Morris — Years Back"><img src="https://i.scdn.co/image/ab67616d00001e022728e9ac45e8e8fba5a75481" width="300" height="300" alt="Rachel Morris — Years Back" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/6yK1PUsZilr2BqvDQa3hZx" target="_blank" rel="noopener" title="Bailey Gerard — Something Southern"><img src="https://i.scdn.co/image/ab67616d00001e028cfe30af5eb4a1891b8256bd" width="300" height="300" alt="Bailey Gerard — Something Southern" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/7mskNnBSbVFbp9IgVA7PXU" target="_blank" rel="noopener" title="Sawyer Norman — Sox Off!"><img src="https://i.scdn.co/image/ab67616d00001e0259c02b5e9244c94f8c44997b" width="300" height="300" alt="Sawyer Norman — Sox Off!" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/7Ft23DcwyyiTeuiNvXyrSf" target="_blank" rel="noopener" title="mercury — Woolgathering"><img src="https://i.scdn.co/image/ab67616d00001e02f47c635ead48d166cb2ff54d" width="300" height="300" alt="mercury — Woolgathering" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/4tVcX8MGswvfbfESHIChzH" target="_blank" rel="noopener" title="mercury — Trying"><img src="https://i.scdn.co/image/ab67616d00001e02758a6f3a86388f1a5120d216" width="300" height="300" alt="mercury — Trying" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/5S8ZNDrPxZ4CpPB8ICQkcm" target="_blank" rel="noopener" title="Billy! — Cheek Full"><img src="https://i.scdn.co/image/ab67616d00001e02e7d21ed1360ea08ebace22e0" width="300" height="300" alt="Billy! — Cheek Full" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/3h0gMe6nM9jN1IHw67DJRh" target="_blank" rel="noopener" title="Hannah Flora — Burden"><img src="https://i.scdn.co/image/ab67616d00001e02686f05c212971eb6a688c948" width="300" height="300" alt="Hannah Flora — Burden" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/68DvTQY261eXkUgUgttHh9" target="_blank" rel="noopener" title="Billy! — Big Star"><img src="https://i.scdn.co/image/ab67616d00001e0206ae1af8b3ee1b6ea4db13c4" width="300" height="300" alt="Billy! — Big Star" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/2gVr9AbbxPungXGmtfAUX8" target="_blank" rel="noopener" title="Hannah Flora — Imagine How God Feels"><img src="https://i.scdn.co/image/ab67616d00001e027da80eb9b6abd557208900e3" width="300" height="300" alt="Hannah Flora — Imagine How God Feels" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/2tHHtvfSiqPhYOYoFu4Nc9" target="_blank" rel="noopener" title="Lilly Myers — From: Your Flower"><img src="https://i.scdn.co/image/ab67616d00001e02c3d2a8d24965e4cf7ee18651" width="300" height="300" alt="Lilly Myers — From: Your Flower" loading="lazy"></a>
+      <a href="https://open.spotify.com/track/2Q3GwQayAxkgyblRN07Nmj" target="_blank" rel="noopener" title="Billy! — Palmetto"><img src="https://i.scdn.co/image/ab67616d00001e02de243f42f0af89c059fd7e1a" width="300" height="300" alt="Billy! — Palmetto" loading="lazy"></a>
+    </div>
+    <div class="covers-set" aria-hidden="true">
+      <a tabindex="-1" href="https://open.spotify.com/track/2eZltS5sItOr3POfokKjfx" target="_blank" rel="noopener" title="Ella Molsee — Elephant"><img src="https://i.scdn.co/image/ab67616d00001e02e23f06681c20833a34d659dc" width="300" height="300" alt="Ella Molsee — Elephant" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/album/34VenyCzLfllg2KDgpkWVd" target="_blank" rel="noopener" title="Josh Wagner — Dog Star (EP)"><img src="https://i.scdn.co/image/ab67616d00001e028249a4b5800491e3c1be314d" width="300" height="300" alt="Josh Wagner — Dog Star (EP)" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/album/4RQD00R8TPPRAn0dqwhrel" target="_blank" rel="noopener" title="Cowboy Jo — West Fern (EP)"><img src="https://i.scdn.co/image/ab67616d00001e02e29bfd3c25c2a1ab53168816" width="300" height="300" alt="Cowboy Jo — West Fern (EP)" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/2Dewt6rNouDWLyooIs5cZw" target="_blank" rel="noopener" title="Emily Gaddis — All at Once"><img src="https://i.scdn.co/image/ab67616d00001e02642b8995a9ebd6e13b6b15fd" width="300" height="300" alt="Emily Gaddis — All at Once" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/032LXQw511WRP8SXSlWN1x" target="_blank" rel="noopener" title="mercury — Trying (Live from Blackbird Studio)"><img src="https://i.scdn.co/image/ab67616d00001e0232e16170ef462e2d8dd98de8" width="300" height="300" alt="mercury — Trying (Live from Blackbird Studio)" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/3oeVvXX97bjIwBmme4S4BM" target="_blank" rel="noopener" title="we shrunk — eod"><img src="https://i.scdn.co/image/ab67616d00001e025d8228dbd00035d4346e1dd7" width="300" height="300" alt="we shrunk — eod" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/3VceP8biIFi0CF7EZPu5LI" target="_blank" rel="noopener" title="we shrunk — scarecrow"><img src="https://i.scdn.co/image/ab67616d00001e024e76acb98e326e3478046b93" width="300" height="300" alt="we shrunk — scarecrow" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/65EGor69BVdrxAEECtPbmv" target="_blank" rel="noopener" title="we shrunk — death ring"><img src="https://i.scdn.co/image/ab67616d00001e023326acb7e90f7e59dabd1a25" width="300" height="300" alt="we shrunk — death ring" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/4F1NkbgXCCqL9vRV1HTqmg" target="_blank" rel="noopener" title="Hannah Flora — Alligator Tears"><img src="https://i.scdn.co/image/ab67616d00001e02b3de8c49b01c11ca16286f0d" width="300" height="300" alt="Hannah Flora — Alligator Tears" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/5FkucO5Lne62nxUihmlYiX" target="_blank" rel="noopener" title="Michael Alan Scott — Chartreuse"><img src="https://i.scdn.co/image/ab67616d00001e02a0d6d48a644c01bd817d442f" width="300" height="300" alt="Michael Alan Scott — Chartreuse" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/7jFdiuOVjnw7fxoFB0X9qV" target="_blank" rel="noopener" title="we shrunk — simplicity"><img src="https://i.scdn.co/image/ab67616d00001e0293c77f7635218abe7bd0205a" width="300" height="300" alt="we shrunk — simplicity" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/59w6Hk4AHXFTnkB8bScLzZ" target="_blank" rel="noopener" title="Puddledrum — Rabbit Hole"><img src="https://i.scdn.co/image/ab67616d00001e0287651087a8a4de60df2cc219" width="300" height="300" alt="Puddledrum — Rabbit Hole" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/6CUx2JIx2yfkJcMSn4uDla" target="_blank" rel="noopener" title="Puddledrum — Honey Whiskey Wine"><img src="https://i.scdn.co/image/ab67616d00001e028a8d2ab00294bf8aadd6103f" width="300" height="300" alt="Puddledrum — Honey Whiskey Wine" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/2UQ7usFuoj3TOxCu86XHd5" target="_blank" rel="noopener" title="Rachel Morris — Years Back"><img src="https://i.scdn.co/image/ab67616d00001e022728e9ac45e8e8fba5a75481" width="300" height="300" alt="Rachel Morris — Years Back" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/6yK1PUsZilr2BqvDQa3hZx" target="_blank" rel="noopener" title="Bailey Gerard — Something Southern"><img src="https://i.scdn.co/image/ab67616d00001e028cfe30af5eb4a1891b8256bd" width="300" height="300" alt="Bailey Gerard — Something Southern" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/7mskNnBSbVFbp9IgVA7PXU" target="_blank" rel="noopener" title="Sawyer Norman — Sox Off!"><img src="https://i.scdn.co/image/ab67616d00001e0259c02b5e9244c94f8c44997b" width="300" height="300" alt="Sawyer Norman — Sox Off!" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/7Ft23DcwyyiTeuiNvXyrSf" target="_blank" rel="noopener" title="mercury — Woolgathering"><img src="https://i.scdn.co/image/ab67616d00001e02f47c635ead48d166cb2ff54d" width="300" height="300" alt="mercury — Woolgathering" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/4tVcX8MGswvfbfESHIChzH" target="_blank" rel="noopener" title="mercury — Trying"><img src="https://i.scdn.co/image/ab67616d00001e02758a6f3a86388f1a5120d216" width="300" height="300" alt="mercury — Trying" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/5S8ZNDrPxZ4CpPB8ICQkcm" target="_blank" rel="noopener" title="Billy! — Cheek Full"><img src="https://i.scdn.co/image/ab67616d00001e02e7d21ed1360ea08ebace22e0" width="300" height="300" alt="Billy! — Cheek Full" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/3h0gMe6nM9jN1IHw67DJRh" target="_blank" rel="noopener" title="Hannah Flora — Burden"><img src="https://i.scdn.co/image/ab67616d00001e02686f05c212971eb6a688c948" width="300" height="300" alt="Hannah Flora — Burden" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/68DvTQY261eXkUgUgttHh9" target="_blank" rel="noopener" title="Billy! — Big Star"><img src="https://i.scdn.co/image/ab67616d00001e0206ae1af8b3ee1b6ea4db13c4" width="300" height="300" alt="Billy! — Big Star" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/2gVr9AbbxPungXGmtfAUX8" target="_blank" rel="noopener" title="Hannah Flora — Imagine How God Feels"><img src="https://i.scdn.co/image/ab67616d00001e027da80eb9b6abd557208900e3" width="300" height="300" alt="Hannah Flora — Imagine How God Feels" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/2tHHtvfSiqPhYOYoFu4Nc9" target="_blank" rel="noopener" title="Lilly Myers — From: Your Flower"><img src="https://i.scdn.co/image/ab67616d00001e02c3d2a8d24965e4cf7ee18651" width="300" height="300" alt="Lilly Myers — From: Your Flower" loading="lazy"></a>
+      <a tabindex="-1" href="https://open.spotify.com/track/2Q3GwQayAxkgyblRN07Nmj" target="_blank" rel="noopener" title="Billy! — Palmetto"><img src="https://i.scdn.co/image/ab67616d00001e02de243f42f0af89c059fd7e1a" width="300" height="300" alt="Billy! — Palmetto" loading="lazy"></a>
+    </div>
+  </div>
+</div>
 <footer>© Legit Smitty</footer>
 </body>
 </html>
