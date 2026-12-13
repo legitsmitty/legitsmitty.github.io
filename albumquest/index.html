@@ -188,7 +188,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
 </style>
 <main class="game" id="gameScr" hidden>
   <header class="hud box">
-    <canvas class="me" id="meCan" width="32" height="48" aria-label="Your character"></canvas>
+    <div class="hudL"><canvas class="me" id="meCan" width="32" height="48" aria-label="Your character"></canvas><button type="button" id="hudArt" class="artThumb" data-open="look" title="Album art and theme" aria-label="Album art (change it or the theme colors)" hidden><img alt=""></button></div>
     <div>
       <label class="sr" for="albTitle">Album title</label>
       <input id="albTitle" class="alb" type="text" maxlength="80" placeholder="NAME YOUR RECORD" autocomplete="off">
@@ -204,6 +204,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
   </header>
   <nav class="menu" aria-label="Game menu">
     <button class="b" type="button" data-open="roll">ROLL THE DICE</button>
+    <button class="b campB" type="button" id="campBtn">⛺ CAMP</button>
     <button class="b alt" type="button" id="mapBtn" aria-pressed="false">MAP</button>
     <button class="b alt" type="button" id="flyBtn">✈ FLY</button>
     <button class="b alt" type="button" data-open="songs">SONGS</button>
@@ -212,7 +213,7 @@ h2.t{margin:0 0 12px;font:400 13px/1.6 "Press Start 2P",monospace;color:var(--go
     <button class="b alt" type="button" data-open="cal">CALENDAR</button>
     <button class="b alt" type="button" data-open="char">CHARACTER</button>
     <button class="b alt" type="button" data-open="shop">SHOP</button>
-    <button class="b alt" type="button" id="campBtn">⛺ CAMP</button>
+    <button class="b alt" type="button" data-open="look">ART &amp; THEME</button>
     <button class="b alt" type="button" id="shareBtn">SHARE</button>
   </nav>
 
@@ -259,7 +260,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
 </style>
   <section class="home box" id="home" aria-label="Your island. The stops on the way to a finished record.">
     <canvas id="homeCan" aria-hidden="true"></canvas><canvas id="boat" class="prop" width="24" height="20" aria-hidden="true"></canvas><canvas id="tent" class="prop" width="24" height="18" aria-hidden="true"></canvas><canvas id="fire" class="prop" width="12" height="14" aria-hidden="true"></canvas><canvas id="hut" class="prop" aria-hidden="true"></canvas><canvas id="house" class="prop" aria-hidden="true"></canvas><canvas id="farm" class="prop" aria-hidden="true"></canvas><canvas id="castle" class="prop" aria-hidden="true"></canvas><div id="stops"></div><div id="homeMe" aria-hidden="true" title="Go to your camp"><i></i><span>YOU ARE HERE</span></div>
-    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><button class="b hCamp" type="button" id="hCamp" hidden aria-label="Walk around your camp">⛺ CAMP</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
+    <button class="b hFly" type="button" id="hFly" aria-label="Fly the plane around the island">✈ FLY</button><button class="b hCamp" type="button" id="hCamp" aria-label="Go into camp and walk around it">⛺ GO INTO CAMP</button><div class="hNav"><button class="b alt" type="button" id="hPrev" aria-label="Previous stop">◀</button><button class="b ghost" type="button" id="hHere" aria-label="Go back to the stop you are at">YOU ARE HERE</button><button class="b alt" type="button" id="hNext" aria-label="Next stop">▶</button></div>
     <p class="hTip" id="hTip">DRAG SIDEWAYS TO LOOK AROUND · PINCH OR SCROLL TO ZOOM · TAP A STOP</p>
     <div id="moveQ" role="dialog" aria-labelledby="moveQt" aria-hidden="true"><div class="orbW"><canvas id="orbCan" width="64" height="64" aria-hidden="true"></canvas><div class="orbIn"><p id="moveQt">ARE YOU READY TO MAKE YOUR NEXT MOVE?</p><div class="orbBtns"><button class="b grn" type="button" id="mqYes" tabindex="-1">YES</button><button class="b ghost" type="button" id="mqNo" tabindex="-1">NO</button></div></div></div></div>
   </section>
@@ -267,6 +268,7 @@ body:not(.mapView) .mapw{display:none}body.mapView .home{display:none}
     <canvas class="m" id="mapCan" role="img" aria-label="Quest map"></canvas>
     <div id="marks" hidden></div>
     <canvas id="tokCan" width="32" height="48" aria-hidden="true"></canvas>
+    <button class="b hCamp" type="button" id="mCamp" aria-label="Go into camp and walk around it">⛺ GO INTO CAMP</button>
   </section>
   <p class="msg box" id="hint" aria-live="polite"></p>
   <section class="box" id="prog" style="padding:14px" hidden></section>
@@ -751,6 +753,26 @@ body #demoBar{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(
 body #demoBar #demoX{background:#ff9b3d;color:#1a1420;font:8px "Press Start 2P",monospace;padding:9px 10px;box-shadow:0 0 0 3px #1a1420,3px 3px 0 #000;white-space:nowrap}
 .smRow{font-size:20px;line-height:1.15}@media (max-width:600px){.smRow{font-size:18px}.smFn{display:none}}
 .vbtn.smNew{color:#1a1420;background:var(--grn)}
+.hudL{display:flex;gap:6px;align-items:center}
+.artThumb{display:block;width:72px;height:72px;padding:0;border:0;background:var(--pan2);box-shadow:0 0 0 2px var(--edge),3px 3px 0 #000;cursor:pointer;flex:none}
+.artThumb img{display:block;width:100%;height:100%;object-fit:cover}span.artThumb{cursor:default}
+@media(max-width:600px){.artThumb{width:56px;height:56px}}
+.lookGrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px}@media(max-width:700px){.lookGrid{grid-template-columns:1fr}}
+.artBig{width:100%;max-width:300px;aspect-ratio:1;background:repeating-linear-gradient(45deg,var(--pan2) 0 10px,var(--pan) 10px 20px);box-shadow:0 0 0 3px var(--edge),6px 6px 0 #000;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:11px;line-height:2}
+.artBig img{width:100%;height:100%;object-fit:cover;display:block}
+.thPre{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.thSw{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px;border:0;cursor:pointer;background:var(--a);color:#fff;font:8px "Press Start 2P",monospace;box-shadow:0 0 0 2px var(--c)}
+.thSw i{height:18px;background:linear-gradient(90deg,var(--b) 0 30%,var(--c) 30% 55%,var(--d) 55% 80%,var(--e) 80%)}
+.thSw[aria-checked=true]{box-shadow:0 0 0 3px var(--gold),0 0 0 6px #000}
+.thPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:12px}
+.thRow{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--pan2);box-shadow:inset 0 0 0 2px var(--dim);cursor:pointer}
+.thRow input{width:40px;height:34px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.thRow span{flex:1;font:8px "Press Start 2P",monospace}.thRow code{font:16px VT323,monospace;color:var(--mut)}
+body .hCamp{left:calc(10px + env(safe-area-inset-left));right:auto;top:10px;color:#1a1420;box-shadow:0 0 0 2px #1a1420,3px 3px 0 #000}
+body .hTip{top:56px}
+#shareScr #mCamp{display:none}
+.menu .campB{background:#7cf07c;color:#1a1420}
+@media(max-width:600px){#wzList li{flex-wrap:wrap;row-gap:4px}#wzList li input[data-wt]{flex:1 1 calc(100% - 3em)!important}#wzList li .wst{min-width:0!important;flex:1;text-align:left!important;padding-left:2.4em}}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -1409,7 +1431,7 @@ function skyTick(now){requestAnimationFrame(skyTick);const dt=Math.min(.05,(now-
 requestAnimationFrame(skyTick);
 /* ---------- HUD ---------- */
 function drawChar(){if(!C)return;const o=acct?acct.outfit:C.DEFAULT;C.render($('#meCan'),o,1);C.render($('#tokCan'),o,1)}
-function renderHud(){
+function renderHud(){artShow();
   if(document.activeElement!==$('#albTitle'))$('#albTitle').value=album.title||'';
   const s=stats();$('#lvl').textContent=s.lvl;$('#xp').textContent=s.xp;$('#xpBar').style.width=(s.into/150*100)+'%';
   $('#pct').textContent=s.pct+'%';$('#pctBar').style.width=s.pct+'%';$('#rankT').textContent=s.rank;
@@ -1428,14 +1450,14 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 
 /* ---------- panels ---------- */
 let curPanel=null,lastFocus=null;
-const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK',shop:'THE SHOP',samply:'IMPORT FROM SAMPLY'};
+const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK',shop:'THE SHOP',samply:'IMPORT FROM SAMPLY',look:'ART & THEME'};
 let panBack=null;
-function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;if(p==='samply'){const ns=arg||openSong;if(ns!==SM.song){SM.link=null;SM.browse=false;SM.files=null;SM.sel.clear()}SM.song=ns;SM.msg='';SM.k=''}if(p==='song')smAuto(arg);$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
+function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;if(p==='samply'){const ns=SM.mode==='album'?null:(arg||openSong);if(ns!==SM.song||SM.mode==='album'){SM.link=null;SM.browse=false;SM.files=null;SM.sel.clear()}SM.song=ns;SM.msg='';SM.k=''}if(p==='song')smAuto(arg);$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
 function closePanel(){setTimeout(()=>{typeof tabMark==='function'&&tabMark()},0);mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
-  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape,shop:pShop,samply:pSamply})[curPanel](b,first);
+  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape,shop:pShop,samply:pSamply,look:pLook})[curPanel](b,first);
 }
 /* ---- deadlines: each song's remaining stages get dates from the album milestones; if you're behind, the rest re-spread from today ---- */
 const ANCH={1:'write',2:'demo',4:'track',6:'mix',8:'master'};
@@ -1931,13 +1953,13 @@ document.addEventListener('change',e=>{if(e.target.id!=='shareCm'||!$('#shareU')
 function shareView(slug){document.body.classList.add('shareMode');$('#titleScr').hidden=true;
   document.body.insertAdjacentHTML('beforeend','<main class="game" id="shareScr" aria-live="polite"><p class="lbl" style="text-align:center;margin-top:30vh">LOADING THE RECORD...</p></main>');
   (slug==='demoitis'?Promise.resolve(demoitisRecord()):rpcNet('aq_share_get',{p_slug:slug})).then(j=>{
-    album={...newAlbum(),...(j.album||{})};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;album.setup=true;
+    album={...newAlbum(),...(j.album||{})};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;album.setup=true;applyTheme(album.theme);COVER=typeof j.art==='string'&&/^data:image\//.test(j.art)?j.art:null;
     SHC=(j.comments||[]).map(c=>({...c,t:c.t==null?null:+c.t}));SHARE_CM=!!j.comments_on;SHOPT={downloads:true,release:true,progress:true,songprog:true,...(j.opts||{})};isleFor(slug==='demoitis'?'demoitis':j.artist||slug);SHDECO=j.deco||[];if(slug!=='demoitis')rememberFriend(slug,j.artist,(j.album||{}).title||'');islandsLoad();
     songs={};(j.songs||[]).forEach((x,i)=>{songs[x.id]={...x,order:x.order??i,inAlbum:true,saved:true,tasks:[],notes:{}}});
     const T=tracks(),st=stats(),rel=parse(album.release),dl=rel?dayDiff(today(),rel):null,withA=T.filter(x=>curVer(x)),who=String(j.artist||'someone').toUpperCase();
     document.title=(album.title||'Untitled record')+' by '+(j.artist||'someone')+' · Album Quest';
     const sc=$('#shareScr');
-    sc.innerHTML='<header class="hud box shHud"><canvas class="me" id="shMe" width="32" height="48" aria-label="'+esc(j.artist||'')+'"></canvas><div><h1 class="alb shTitle">'+esc(album.title||'UNTITLED RECORD')+'</h1><div class="lbl" style="margin-top:8px">A RECORD BY '+esc(who)+'</div></div>'+
+    sc.innerHTML='<header class="hud box shHud"><div class="hudL"><canvas class="me" id="shMe" width="32" height="48" aria-label="'+esc(j.artist||'')+'"></canvas>'+(COVER?'<span class="artThumb shArt"><img src="'+COVER+'" alt="Album art for '+esc(album.title||'this record')+'"></span>':'')+'</div><div><h1 class="alb shTitle">'+esc(album.title||'UNTITLED RECORD')+'</h1><div class="lbl" style="margin-top:8px">A RECORD BY '+esc(who)+'</div></div>'+
       (SHOPT.release&&rel?'<div class="days"><b>'+Math.max(0,dl)+'</b><span class="lbl">'+(dl>0?'DAYS LEFT':'OUT NOW')+'</span></div>':'')+
       '<div class="stats"><div class="row" style="justify-content:space-between"><span class="lbl">'+(SHOPT.release&&rel?'OUT '+fmt(rel).toUpperCase():'')+'</span><span class="lbl">'+T.length+' SONG'+(T.length===1?'':'S')+'</span></div>'+
       (SHOPT.progress?'<div class="row" style="justify-content:space-between;margin-top:8px"><span class="lbl">RECORD '+st.pct+'% DONE</span></div><div class="bar g" aria-hidden="true"><i style="width:'+st.pct+'%"></i></div>':'')+'</div></header>'+
@@ -2619,7 +2641,7 @@ function audioTab(s){
    Pulls song versions out of the player's own Samply account. Their Samply API token is
    saved on the server and only the aq-samply edge function reads it; this page never sees it again.
    Paste a Samply link and the song stays linked to that track: UPDATE FROM SAMPLY brings in any new versions. */
-const SM={song:null,st:null,projects:null,project:'',files:null,sel:new Set(),busy:false,msg:'',k:'',seq:0,loading:'',link:null,browse:false,pend:''};
+const SM={song:null,st:null,projects:null,project:'',files:null,sel:new Set(),busy:false,msg:'',k:'',seq:0,loading:'',link:null,browse:false,pend:'',mode:'song',which:'newest'};
 const SMN={},SMC={};let smUpBusy=false;
 const smNorm=t=>String(t||'').toLowerCase().replace(/\.(wav|wave|aiff?|mp3|m4a|flac)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
 const smErr=e=>String(e&&e.message||e).toUpperCase().replace(/\.$/,'')+'.';
@@ -2642,6 +2664,7 @@ function smTracks(){
 }
 const smHave=s=>new Set((s&&s.audio||[]).map(v=>v.smid).filter(Boolean));
 function smPreselect(){const s=songs[SM.song],T=smTracks(),have=smHave(s);SM.sel.clear();
+  if(SM.mode==='album'){if(T.length===1&&!smSongOf(T[0]))SM.sel.add(T[0].id);return}
   // one track behind the link, or the one this song is already linked to: tick its new versions
   const t=T.length===1?T[0]:T.find(x=>s&&s.samply&&(x.id===s.samply.track||x.vs.some(f=>f.id===s.samply.track)));
   if(t)t.vs.forEach(f=>{if(!have.has(f.id))SM.sel.add(f.id)})}
@@ -2667,23 +2690,24 @@ function smNext(s){
   if(SM.st===null)return smLoad('status');
   if(!SM.st)return;
   if(SM.pend){const u=SM.pend;SM.pend='';return smLoad('link',u)}
-  const L=s.samply&&s.samply.url;
+  const L=s&&s.samply&&s.samply.url;
   if(L&&!SM.browse&&(!SM.link||SM.link.url!==L))return smLoad('link',L);
   if(SM.link)return;
   if(!SM.projects)return smLoad('projects');
   if(SM.files===null&&SM.project)return smLoad('files');
 }
 function pSamply(b,first){
-  const s=songs[SM.song];
-  if(!s){b.innerHTML='<p class="mut">Open a song first.</p>';return}
+  const s=songs[SM.song],AL=SM.mode==='album';
+  if(!s&&!AL){b.innerHTML='<p class="mut">Open a song first.</p>';return}
   if(first&&!SM.busy&&!SM.loading&&!DEMOQ){const was=SM.seq;smNext(s);if(SM.seq!==was&&SM.st===null){b.innerHTML='<p class="mut">CHECKING SAMPLY...</p>';return}if(SM.seq!==was)return}
-  const head='<p class="mut" style="margin:0 0 10px">Pull versions of <b style="color:var(--gold)">'+esc(s.title)+'</b> straight out of Samply. Each one lands as a new version here, saved as lossless FLAC like an upload.</p>';
+  const head=AL?'<p class="mut" style="margin:0 0 10px">Pick Samply tracks to add as songs. Each one comes in with its audio, saved as lossless FLAC, and stays linked so UPDATE FROM SAMPLY can pull in new versions later.</p>':'<p class="mut" style="margin:0 0 10px">Pull versions of <b style="color:var(--gold)">'+esc(s.title)+'</b> straight out of Samply. Each one lands as a new version here, saved as lossless FLAC like an upload.</p>';
+  const back=AL?'<button class="b" type="button" data-smback="1">BACK TO SETUP</button>':'<button class="b" type="button" data-smback="1">BACK TO THE SONG</button>';
   const msg='<p class="err'+(SM.k==='bad'?'':' ok')+'" id="smMsg" aria-live="polite">'+esc(SM.msg)+'</p>';
-  const linkVal=(SM.link&&SM.link.url)||(s.samply&&s.samply.url)||SM.pend||'';
+  const linkVal=(SM.link&&SM.link.url)||(s&&s.samply&&s.samply.url)||SM.pend||'';
   const linkRow='<label class="lbl" for="smLink">PASTE A SAMPLY LINK</label><div class="row" style="gap:6px;margin:4px 0 10px"><input id="smLink" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://samply.app/p/..." value="'+esc(linkVal)+'" style="flex:1;min-width:200px"><button class="b grn" type="button" id="smUseLink"'+(SM.busy||SM.loading?' disabled':'')+'>'+(SM.st?'USE LINK':'SAVE LINK')+'</button></div>';
-  if(DEMOQ){b.innerHTML=head+'<p class="mut">Samply import works once you make an account. The demo can\'t connect to Samply.</p><button class="b" type="button" data-smback="1">BACK TO THE SONG</button>';return}
+  if(DEMOQ){b.innerHTML=head+'<p class="mut">Samply import works once you make an account. The demo can\'t connect to Samply.</p>'+back;return}
   if(!SM.st){b.innerHTML=head+
-    '<ol class="mut" style="margin:0 0 10px;padding-left:22px;line-height:1.5"><li>Open <a href="https://samply.app/preferences/api" target="_blank" rel="noopener" style="color:var(--blu)">samply.app/preferences/api</a> and make a token. Samply turns the API on for team plans, or if you ask them in their app chat.</li><li>Paste it here and connect. If you have a Samply link for this song, paste that too.</li></ol>'+
+    '<ol class="mut" style="margin:0 0 10px;padding-left:22px;line-height:1.5"><li>Open <a href="https://samply.app/preferences/api" target="_blank" rel="noopener" style="color:var(--blu)">samply.app/preferences/api</a> and make a token. Samply turns the API on for team plans, or if you ask them in their app chat.</li><li>Paste it here and connect. If you have a Samply link'+(AL?'':' for this song')+', paste that too.</li></ol>'+
     '<label class="lbl" for="smKey">SAMPLY API TOKEN</label><div class="row" style="gap:6px;margin:4px 0 10px"><input id="smKey" type="password" autocomplete="off" spellcheck="false" maxlength="400" placeholder="paste your token" style="flex:1;min-width:200px"><button class="b grn" type="button" id="smConnect"'+(SM.busy?' disabled':'')+'>CONNECT</button></div>'+
     '<label class="lbl" for="smLink">SAMPLY LINK (OPTIONAL)</label><div class="row" style="gap:6px;margin:4px 0"><input id="smLink" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://samply.app/p/..." value="'+esc(linkVal)+'" style="flex:1;min-width:200px"></div>'+msg+
     '<p class="mut" style="margin:8px 0 0;font-size:16px">The token stays on the Album Quest server. It is only used to read your Samply projects and download the versions you pick, and you can disconnect any time.</p>';return}
@@ -2695,12 +2719,18 @@ function pSamply(b,first){
     else h+='<select id="smProj" style="width:auto;max-width:100%"'+(SM.busy?' disabled':'')+'>'+SM.projects.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===SM.project?' selected':'')+'>'+esc(x.name||'Untitled')+'</option>').join('')+'</select><button class="b" type="button" id="smRe" title="Load the list again"'+(SM.busy?' disabled':'')+'>↻</button></div>'}
   if(SM.link||(SM.projects&&SM.projects.length)){
     if(SM.files===null)h+='<p class="mut">LOADING THE TRACKS...</p>';
+    else if(AL){const T=smTracks();
+      if(!T.length)h+='<p class="mut">No audio here.</p>';
+      else{h+='<div class="smList" style="max-height:44vh;overflow:auto;margin:0 0 8px;padding:6px 8px;background:#0d0620;box-shadow:inset 0 0 0 2px var(--dim)">'+T.map(t=>{const got=smSongOf(t),nv=t.vs[t.vs.length-1],nm=nv.versionName||(t.vs.length>1?'V'+t.vs.length:'');
+          return '<label class="smRow" style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:'+(got?'default':'pointer')+(got?';opacity:.55':'')+'"><input type="checkbox" data-smtrk="'+esc(t.id)+'" '+(got?'disabled checked':(SM.sel.has(t.id)?'checked':''))+' style="width:20px;height:20px;accent-color:#7cf27c"'+(SM.busy?' disabled':'')+'><span style="flex:1"><b style="font-weight:400;color:var(--gold)">'+esc(t.name||'Untitled')+'</b><span class="mut"> · '+(t.vs.length>1?t.vs.length+' VERSIONS'+(nm?', NEWEST '+esc(nm):''):'1 VERSION')+(got?' · ALREADY A SONG':smMatchOf(t)?' · ADDS TO YOUR SONG':'')+'</span></span><span class="mut">'+(nv.duration!=null?mmss(nv.duration):'')+'</span></label>'}).join('')+'</div>';
+        const n=SM.sel.size;h+='<div class="row" role="radiogroup" aria-label="Which versions" style="gap:6px;margin:0 0 8px">'+[['newest','NEWEST VERSION ONLY'],['all','EVERY VERSION']].map(([k,l])=>'<button class="chip" type="button" role="radio" data-smwhich="'+k+'" aria-checked="'+(SM.which===k)+'" aria-pressed="'+(SM.which===k)+'"'+(SM.busy?' disabled':'')+'>'+l+'</button>').join('')+'</div>'+
+          '<div class="row" style="gap:6px"><button class="b grn" type="button" id="smAddSongs"'+(n&&!SM.busy?'':' disabled')+'>'+(SM.busy?'ADDING...':'ADD '+(n?n+' ':'')+'SONG'+(n===1?'':'S'))+'</button>'+back+'</div>'}}
     else{const T=smTracks(),have=smHave(s);
       if(!T.length)h+='<p class="mut">No audio here.</p>';
-      else h+='<div class="smList" style="max-height:46vh;overflow:auto;margin:0 0 8px;padding:6px 8px;background:#0d0620;box-shadow:inset 0 0 0 2px var(--dim)">'+T.map(t=>'<fieldset style="border:0;margin:0 0 8px;padding:0"><legend class="lbl" style="color:var(--gold);padding:0;margin-bottom:2px">'+esc(t.name||'Untitled').toUpperCase()+(t.vs.length>1?' · '+t.vs.length+' VERSIONS':'')+(s.samply&&s.samply.track===t.id?' · <span style="color:var(--grn)">LINKED</span>':'')+'</legend>'+
+      else h+='<div class="smList" style="max-height:46vh;overflow:auto;margin:0 0 8px;padding:6px 8px;background:#0d0620;box-shadow:inset 0 0 0 2px var(--dim)">'+T.map(t=>'<fieldset style="border:0;margin:0 0 8px;padding:0"><legend class="lbl" style="color:var(--gold);padding:0;margin-bottom:2px">'+esc(t.name||'Untitled').toUpperCase()+(t.vs.length>1?' · '+t.vs.length+' VERSIONS':'')+(s&&s.samply&&s.samply.track===t.id?' · <span style="color:var(--grn)">LINKED</span>':'')+'</legend>'+
         t.vs.map((f,i)=>{const got=have.has(f.id),nm=f.versionName||(t.vs.length>1?'V'+(i+1):'')||f.name;
           return '<label class="smRow" style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:'+(got?'default':'pointer')+(got?';opacity:.55':'')+'"><input type="checkbox" data-smsel="'+esc(f.id)+'" '+(got?'disabled checked':(SM.sel.has(f.id)?'checked':''))+' style="width:20px;height:20px;accent-color:#7cf27c"'+(SM.busy?' disabled':'')+'><span style="flex:1">'+esc(nm)+(f.name&&nm!==f.name?' <span class="mut smFn">· '+esc(f.name)+'</span>':'')+'</span><span class="mut">'+(f.duration!=null?mmss(f.duration):'')+(got?' · IMPORTED':'')+'</span></label>'}).join('')+'</fieldset>').join('')+'</div>';
-      const n=SM.sel.size;h+='<div class="row" style="gap:6px"><button class="b grn" type="button" id="smImport"'+(n&&!SM.busy?'':' disabled')+'>'+(SM.busy?'IMPORTING...':'IMPORT '+(n?n+' ':'')+'VERSION'+(n===1?'':'S'))+'</button><button class="b" type="button" data-smback="1">BACK TO THE SONG</button></div>'+
+      const n=SM.sel.size;h+='<div class="row" style="gap:6px"><button class="b grn" type="button" id="smImport"'+(n&&!SM.busy?'':' disabled')+'>'+(SM.busy?'IMPORTING...':'IMPORT '+(n?n+' ':'')+'VERSION'+(n===1?'':'S'))+'</button>'+back+'</div>'+
         '<p class="mut" style="margin:6px 0 0;font-size:16px">Importing links this song to that Samply track. After that, UPDATE FROM SAMPLY on the song brings in any new versions.</p>'}}
   h+=msg+'<p style="margin:12px 0 0"><button class="b alt" type="button" id="smDisc"'+(SM.busy?' disabled':'')+' style="font-size:8px">DISCONNECT SAMPLY</button></p>';
   b.innerHTML=h;
@@ -2735,6 +2765,28 @@ async function smImport(){
   }catch(e){done=e.done||0;if(done){const t=order[done-1].t;smLinkSong(SM.song,t,SM.project,SM.link?SM.link.url:'')}smSay((done?'IMPORTED '+done+', THEN: ':'')+smErr(e),'bad')}
   finally{SM.busy=false;if(curPanel==='samply')refreshPanel(true)}
 }
+const smMatchOf=t=>{const n=smNorm(t.name);return n?Object.values(songs).find(x=>!x.samply&&smNorm(x.title)===n):null};
+const smSongOf=t=>Object.values(songs).find(x=>x.samply&&(x.samply.track===t.id||t.vs.some(f=>f.id===x.samply.track)));
+/* add-songs (setup) mode: every ticked Samply track becomes a new song, linked to that track */
+async function smAddSongs(){
+  if(SM.busy||!SM.sel.size)return;
+  const T=smTracks().filter(t=>SM.sel.has(t.id)&&!smSongOf(t));if(!T.length)return;
+  SM.busy=true;refreshPanel(true);let made=0,vers=0,upd=0;let order=Object.keys(songs).length;
+  try{
+    for(const t of T){
+      const ex=smMatchOf(t),id=ex?ex.id:uid();
+      if(ex)upd++;else songs[id]={id,title:cleanTitle(String(t.name||'Untitled')+'.x'),w:0,l:0,inAlbum:false,order:0,p:{},tasks:[],notes:{},created:Date.now()+order++};
+      smLinkSong(id,t,SM.project,SM.link?SM.link.url:'');made++;
+      const have=smHave(songs[id]),vs=(SM.which==='all'?t.vs:[t.vs[t.vs.length-1]]).filter(f=>!have.has(f.id)),items=vs.map(f=>({f,name:t.name,count:t.vs.length,i:t.vs.indexOf(f)}));
+      const say=(m,k)=>smSay(made+' OF '+T.length+' · '+String(t.name||'').toUpperCase()+' · '+m,k);
+      try{vers+=await smRun(id,SM.project,items,say)}catch(e){vers+=e.done||0;throw e}
+      if(typeof wz==='object'&&wz&&wz.stat)wz.stat[id]={m:'AUDIO SAVED',k:'done'};
+      SM.sel.delete(t.id);
+    }
+    worked();const nw=made-upd;smSay((nw?'ADDED '+nw+' NEW SONG'+(nw===1?'':'S'):'')+(nw&&upd?' AND ':'')+(upd?'LINKED '+upd+' SONG'+(upd===1?'':'S')+' YOU ALREADY HAD':'')+' ('+vers+' VERSION'+(vers===1?'':'S')+' FROM SAMPLY). HIT BACK TO SETUP TO KEEP GOING.','done');toast('ADDED FROM SAMPLY');
+  }catch(e){smSay((made>1?'ADDED '+(made-1)+' SONGS, THEN: ':'')+smErr(e),'bad')}
+  finally{SM.busy=false;if(curPanel==='samply')refreshPanel(true)}
+}
 /* linked songs: check Samply for new versions (quietly when the song opens), and pull them in */
 async function smCheck(sid,quiet){
   const s=songs[sid];if(!s||!s.samply||!s.samply.track||DEMOQ||SHARE)return null;
@@ -2761,11 +2813,12 @@ async function smUpdate(sid,btn){
 function smSongBtns(s){if(SHARE||!s.samply)return '';const n=SMN[s.id]||0;
   return '<button class="b grn" type="button" data-smupd="'+esc(s.id)+'" title="Linked to '+esc(s.samply.name||'Samply')+'"'+(smUpBusy?' disabled':'')+'>↻ UPDATE FROM SAMPLY'+(n?' · '+n+' NEW':'')+'</button>'}
 document.addEventListener('click',async e=>{
-  const o=e.target.closest('[data-smopen]');if(o){openPanel('samply',o.dataset.smopen);return}
+  const o=e.target.closest('[data-smopen]');if(o){SM.mode='song';openPanel('samply',o.dataset.smopen);return}
+  if(e.target.closest('#wzSamply')){SM.mode='album';SM.sel.clear();if(typeof wz==='object'&&wz){wz.parked=true;$('#wiz').hidden=true}openPanel('samply',null);return}
   const u=e.target.closest('[data-smupd]');if(u){if(!u.disabled)smUpdate(u.dataset.smupd,u);return}
   const ul=e.target.closest('[data-smunlink]');if(ul){const s=songs[ul.dataset.smunlink];if(s){delete s.samply;delete SMN[s.id];saveSong(s.id);toast('UNLINKED FROM SAMPLY');refreshPanel(true)}return}
   if(curPanel!=='samply')return;
-  if(e.target.closest('[data-smback]')){openPanel('song',SM.song);return}
+  if(e.target.closest('[data-smback]')){if(SM.mode==='album')closePanel();else openPanel('song',SM.song);return}
   const t=e.target.closest('button');if(!t||t.disabled)return;
   if(t.id==='smConnect'){const k=($('#smKey').value||'').trim(),L=(($('#smLink')||{}).value||'').trim();if(!k){smSay('PASTE YOUR SAMPLY TOKEN FIRST.','bad');return}
     SM.busy=true;t.disabled=true;smSay('CHECKING THE TOKEN WITH SAMPLY...');
@@ -2777,14 +2830,66 @@ document.addEventListener('click',async e=>{
   else if(t.id==='smBrowse'){SM.link=null;SM.browse=true;SM.files=null;SM.sel.clear();SM.msg='';refreshPanel(true)}
   else if(t.id==='smRe'){SM.projects=null;refreshPanel(true)}
   else if(t.id==='smImport')smImport();
+  else if(t.id==='smAddSongs')smAddSongs();
+  else if(t.dataset.smwhich){SM.which=t.dataset.smwhich;refreshPanel(true)}
   else if(t.id==='smDisc'){try{await rpc('aq_samply_clear',{p_token:token()});SM.st=false;SM.projects=null;SM.files=null;SM.link=null;SM.project='';SM.sel.clear();SM.msg='DISCONNECTED. THE TOKEN IS DELETED FROM ALBUM QUEST.';SM.k=''}catch(err){SM.msg=smErr(err);SM.k='bad'}refreshPanel(true)}
 });
 document.addEventListener('change',e=>{if(curPanel!=='samply')return;const t=e.target;
   if(t.id==='smProj'){SM.project=t.value;SM.msg='';SM.files=null;refreshPanel(true)}
+  else if(t.dataset&&t.dataset.smtrk){t.checked?SM.sel.add(t.dataset.smtrk):SM.sel.delete(t.dataset.smtrk);const n=SM.sel.size,btn=$('#smAddSongs');if(btn){btn.disabled=!n;btn.textContent='ADD '+(n?n+' ':'')+'SONG'+(n===1?'':'S')}}
   else if(t.dataset&&t.dataset.smsel){t.checked?SM.sel.add(t.dataset.smsel):SM.sel.delete(t.dataset.smsel);const n=SM.sel.size,btn=$('#smImport');if(btn){btn.disabled=!n;btn.textContent='IMPORT '+(n?n+' ':'')+'VERSION'+(n===1?'':'S')}}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target)return;const id=e.target.id;if(id==='smKey'||id==='smLink'){e.preventDefault();const b=$(id==='smKey'||!SM.st?'#smConnect':'#smUseLink');if(b&&!b.disabled)b.click()}});
 document.addEventListener('paste',e=>{if(!e.target||e.target.id!=='smLink'||!SM.st)return;setTimeout(()=>{const b=$('#smUseLink'),v=(e.target.value||'').trim();if(b&&!b.disabled&&/samply\.app\//i.test(v))b.click()},0)});
+
+
+/* ===================== ALBUM ART + THEME ===================== */
+let COVER=null;
+const THEME_DEF={bg:'#0b0618',pan:'#120728',edge:'#5b2fb8',accent:'#ffd23f',hot:'#ff9b3d',text:'#e9d5ff'};
+const THEMES=[['CLASSIC',THEME_DEF],['MIDNIGHT',{bg:'#050b18',pan:'#0b1830',edge:'#2f6fd8',accent:'#5fd8ff',hot:'#ff7ab8',text:'#d5e6ff'}],['FOREST',{bg:'#06120a',pan:'#0c2214',edge:'#2f8f4f',accent:'#c8f27c',hot:'#ffb03d',text:'#dff5d5'}],
+  ['SUNSET',{bg:'#180608',pan:'#2a0c12',edge:'#c2384b',accent:'#ffd23f',hot:'#ff7a3d',text:'#ffe0d0'}],['CHALK',{bg:'#0e0e0e',pan:'#1b1b1b',edge:'#6a6a6a',accent:'#f2f2f2',hot:'#ff9b3d',text:'#e6e6e6'}],['BUBBLEGUM',{bg:'#1a0a1e',pan:'#2a1032',edge:'#d84fb8',accent:'#7cf2e0',hot:'#ffd23f',text:'#ffd5f4'}],
+  ['DESERT',{bg:'#1a1208',pan:'#2b1f10',edge:'#b8813a',accent:'#ffe08a',hot:'#ff6b3d',text:'#f5e6cc'}],['OCEAN',{bg:'#03141a',pan:'#08252e',edge:'#1f9aa8',accent:'#ffd23f',hot:'#ff8a5c',text:'#d0f5f5'}]];
+const THEME_KEYS=[['bg','BACKGROUND'],['pan','PANELS'],['edge','BORDERS'],['accent','ACCENT'],['hot','HIGHLIGHT'],['text','TEXT']];
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+function hexMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function themeOf(t){const o={...THEME_DEF};if(t&&typeof t==='object')for(const [k] of THEME_KEYS)if(hexOk(t[k]))o[k]=t[k].toLowerCase();return o}
+function applyTheme(t){const T=themeOf(t),r=document.documentElement.style;
+  r.setProperty('--bg',T.bg);r.setProperty('--pan',T.pan);r.setProperty('--pan2',hexMix(T.pan,T.edge,.22));r.setProperty('--edge',T.edge);r.setProperty('--dim',hexMix(T.edge,T.bg,.45));
+  r.setProperty('--gold',T.accent);r.setProperty('--org',T.hot);r.setProperty('--lav',T.text);r.setProperty('--mut',hexMix(T.text,T.edge,.45));
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg}
+function artShow(){const b=$('#hudArt');if(!b)return;b.hidden=!COVER;if(COVER)b.querySelector('img').src=COVER}
+function artSquare(file){return new Promise((res,rej)=>{
+  if(!/^image\//.test(file.type))return rej(new Error('That is not a picture'));
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(url);const side=Math.min(im.width,im.height);if(side<64)return rej(new Error('That picture is too small'));
+    let n=Math.min(700,side),q=.88,out='';
+    for(let i=0;i<7;i++){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+      g.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,n,n);out=c.toDataURL('image/jpeg',q);if(out.length<380000)return res(out);n=Math.round(n*.85);q-=.06}
+    rej(new Error('Could not shrink that picture enough'))};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not read that picture'))};im.src=url})}
+let lookMsg={m:'',k:''},themeT=null;
+function pLook(b){const T=themeOf(album.theme),cur=THEMES.find(([,t])=>THEME_KEYS.every(([k])=>t[k]===T[k]));
+  b.innerHTML='<div class="lookGrid"><section><h3 class="lbl" style="margin:0 0 8px;color:var(--gold)">ALBUM ART</h3>'+
+    '<div class="artBig">'+(COVER?'<img src="'+COVER+'" alt="Album art for '+esc(album.title||'your record')+'">':'<span class="px">NO ART<br>YET</span>')+'</div>'+
+    '<div class="row" style="gap:6px;margin-top:10px"><label class="b grn" style="cursor:pointer;display:inline-flex;align-items:center">'+(COVER?'NEW ART':'UPLOAD ART')+'<input class="sr" type="file" id="artUp" accept="image/jpeg,image/png,image/webp,image/*"></label>'+(COVER?'<button class="b alt" type="button" id="artDel">REMOVE</button>':'')+'</div>'+
+    '<p class="err'+(lookMsg.k==='bad'?'':' ok')+'" id="lookMsg" aria-live="polite">'+esc(lookMsg.m)+'</p>'+
+    '<p class="mut" style="margin:6px 0 0;font-size:17px">Square works best. Anything else gets cropped to the middle square. It shows on your record and on your share page.</p></section>'+
+    '<section><h3 class="lbl" style="margin:0 0 8px;color:var(--gold)">THEME</h3><div class="thPre" role="radiogroup" aria-label="Theme presets">'+THEMES.map(([n,t])=>'<button type="button" class="thSw" role="radio" data-theme="'+n+'" aria-checked="'+(cur&&cur[0]===n)+'" style="--a:'+t.bg+';--b:'+t.pan+';--c:'+t.edge+';--d:'+t.accent+';--e:'+t.hot+'"><i aria-hidden="true"></i>'+n+'</button>').join('')+'</div>'+
+    '<div class="thPick">'+THEME_KEYS.map(([k,l])=>'<label class="thRow"><input type="color" data-thk="'+k+'" value="'+T[k]+'"><span>'+l+'</span><code>'+T[k].toUpperCase()+'</code></label>').join('')+'</div>'+
+    '<div class="row" style="gap:6px;margin-top:10px"><button class="b alt" type="button" id="thReset"'+(cur&&cur[0]==='CLASSIC'?' disabled':'')+'>RESET TO CLASSIC</button></div>'+
+    '<p class="mut" style="margin:8px 0 0;font-size:17px">Changes show up right away and save with your record. Your share page uses them too.</p></section></div>'}
+function themeSet(t,soft){album.theme=themeOf(t);applyTheme(album.theme);clearTimeout(themeT);themeT=setTimeout(()=>saveAlbum(),soft?600:0)}
+document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.thk;if(!k||curPanel!=='look')return;const T=themeOf(album.theme);T[k]=e.target.value;themeSet(T,true);
+  const c=e.target.parentNode.querySelector('code');if(c)c.textContent=e.target.value.toUpperCase();document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-checked','false'))});
+document.addEventListener('change',async e=>{if(curPanel!=='look')return;const t=e.target;
+  if(t.dataset&&t.dataset.thk){themeSet(themeOf(album.theme));refreshPanel(true)}
+  else if(t.id==='artUp'){const f=t.files&&t.files[0];t.value='';if(!f)return;const say=(m,k)=>{lookMsg={m,k:k||''};const el=$('#lookMsg');if(el){el.className='err'+(k==='bad'?'':' ok');el.textContent=m}};
+    try{say('MAKING IT SQUARE...');const d=await artSquare(f);say('SAVING...');await rpc('aq_art_set',{p_token:token(),p_data:d});COVER=d;artShow();lookMsg={m:'ALBUM ART SAVED.'+(DEMOQ?' (THE DEMO FORGETS IT WHEN YOU LEAVE.)':''),k:''};worked();refreshPanel(true)}
+    catch(er){say(String(er.message).toUpperCase().replace(/\.$/,'')+'.','bad')}}});
+document.addEventListener('click',async e=>{if(curPanel!=='look')return;const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.theme){const p=THEMES.find(([n])=>n===t.dataset.theme);if(p){themeSet(p[1]);refreshPanel(true)}}
+  else if(t.id==='thReset'){themeSet(THEME_DEF);refreshPanel(true)}
+  else if(t.id==='artDel'){try{await rpc('aq_art_set',{p_token:token(),p_data:null});COVER=null;artShow();lookMsg={m:'ALBUM ART REMOVED.',k:''}}catch(er){lookMsg={m:String(er.message).toUpperCase(),k:'bad'}}refreshPanel(true)}});
 
 $('#tbFillWrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
 document.addEventListener('click',e=>{const w=e.target.closest('#ptSeek');if(!w)return;const r=w.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
@@ -2865,6 +2970,7 @@ function drawWiz0(){
   let h='',title='',next=true;
   if(st===0){title='DROP IN EVERY SONG YOU’VE GOT';
     h='<label class="drop" id="wzDrop"><input id="wzFiles" type="file" multiple accept=".wav,.wave,.aif,.aiff,.mp3,.m4a,.flac,audio/*" class="sr"><span class="px" style="font-size:11px;color:var(--gold)">DROP YOUR BOUNCES HERE</span><span>WAVs, demos, voice memos, finished or not. Click to pick files instead. Each one becomes a song and gets saved as lossless FLAC.</span></label>'+
+      '<div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="b alt" type="button" id="wzSamply">IMPORT FROM SAMPLY</button><span class="mut" style="font-size:18px">Bring tracks in from a Samply project or link. Each one becomes a song, linked so it can pull in new versions later.</span></div>'+
       '<form id="wzNames" class="row" style="margin-top:12px;gap:6px"><label class="sr" for="wzName">Song with no recording yet</label><input id="wzName" type="text" maxlength="120" placeholder="got a song with no recording yet? type its name" style="flex:1"><button class="b" type="submit">ADD</button></form>'+
       '<ol class="lst" id="wzList">'+L.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><label class="sr" for="wt'+i+'">Song title</label><input id="wt'+i+'" type="text" data-wt="'+esc(s.id)+'" value="'+esc(s.title)+'" maxlength="120" style="flex:1"><span class="mut wst" id="ws_'+esc(s.id)+'" style="font-size:18px;min-width:9em;text-align:right">'+esc((wz.stat[s.id]||{}).m||(curVer(s)?'AUDIO SAVED':'NO AUDIO YET'))+'</span>'+playBtn(s.id)+'<button class="sx" type="button" data-wx="'+esc(s.id)+'" aria-label="Remove '+esc(s.title)+'">X</button></li>').join('')+'</ol>'+
       '<p class="lbl" style="margin-top:10px">'+L.length+' SONG'+(L.length===1?'':'S')+' IN THE PILE</p>';
@@ -3687,7 +3793,7 @@ const DOOR_ART={p:{K:'#1a1420',B:'#8a5a32',b:'#6b4220',Y:'#ffd23f',G:'#7a7682',D
 'KGBBBBBBGK',
 'KKKKKKKKKK']};
 function leaveDoor(){if($('#leaveHome'))return;document.body.insertAdjacentHTML('beforeend','<button type="button" id="leaveHome" aria-label="Leave home (log out)" title="Leave home"><canvas aria-hidden="true"></canvas><span>LEAVE</span></button>');drawArt($('#leaveHome canvas'),DOOR_ART)}
-document.addEventListener('click',e=>{if(e.target.closest('#campBtn')){campOpen();return}
+document.addEventListener('click',e=>{if(e.target.closest('#campBtn,#mCamp')){if(document.body.classList.contains('mapView')&&e.target.closest('#mCamp'))$('#mapBtn').click();campOpen();return}
   if(!e.target.closest('#leaveHome'))return;buyClose();document.body.insertAdjacentHTML('beforeend','<div id="buyQ" role="dialog" aria-modal="true" aria-labelledby="buyQt"><div class="buyIn"><canvas id="buyCan" aria-hidden="true"></canvas><p id="buyQt">LEAVE HOME?</p><p class="mut">This logs you out. Everything is saved, and your island will be here when you come back.</p><div class="row" style="justify-content:center;gap:10px"><button class="b red" type="button" id="logout">LEAVE HOME</button><button class="b ghost" type="button" id="buyNo">STAY</button></div></div></div>');drawArt($('#buyCan'),DOOR_ART);$('#buyNo').focus()});
 
 /* ===================== THE TALL GRASS: walk out of camp, and your to-dos jump out at you like wild monsters ===================== */
@@ -3759,11 +3865,11 @@ document.addEventListener('submit',e=>{if(!e.target.closest('.btSplit'))return;e
   B.pick={s,t:nt};B.hp=100;battleDraw('IT SPLIT IN TWO! A BABY '+MONS[monFor(nt.sec)].name+' STEPS UP: “'+esc(v)+'”. THAT ONE YOU CAN TAKE.')});
 
 /* PHONES: an app-style tab bar along the bottom instead of the big grid of buttons */
-const TABS=[['island','⌂','ISLAND'],['songs','♪','SONGS'],['roll','⚄','ROLL'],['tape','◎','DECK'],['camp','⛺','CAMP'],['more','☰','MORE']];
+const TABS=[['island','⌂','ISLAND'],['songs','♪','SONGS'],['roll','⚄','ROLL'],['camp','⛺','CAMP'],['tape','◎','DECK'],['more','☰','MORE']];
 function tabBarInit(){if($('#tabBar')||SHARE)return;
   document.body.insertAdjacentHTML('beforeend','<nav id="tabBar" aria-label="Main">'+TABS.map(([k,i,l])=>'<button type="button" data-apptab="'+k+'"'+(k==='roll'?' class="tbRoll"':'')+'><span aria-hidden="true">'+i+'</span>'+l+'</button>').join('')+'</nav>'+
     '<div id="moreSheet" role="dialog" aria-modal="true" aria-label="More" hidden><div class="msIn"><div class="msGrab" aria-hidden="true"></div><div class="msGrid">'+
-    [['mapBtn','MAP'],['flyBtn','✈ FLY'],['sheet','TRACK SHEET'],['cal','CALENDAR'],['char','CHARACTER'],['shop','SHOP'],['shareBtn','SHARE'],...(DEMOQ?[]:[['leaveHome','LEAVE HOME']])].map(([k,l])=>'<button class="b alt'+(k==='leaveHome'?' msLeave':'')+'" type="button" data-more="'+k+'">'+l+'</button>').join('')+
+    [['mapBtn','MAP'],['flyBtn','✈ FLY'],['sheet','TRACK SHEET'],['cal','CALENDAR'],['char','CHARACTER'],['shop','SHOP'],['look','ART & THEME'],['shareBtn','SHARE'],...(DEMOQ?[]:[['leaveHome','LEAVE HOME']])].map(([k,l])=>'<button class="b alt'+(k==='leaveHome'?' msLeave':'')+'" type="button" data-more="'+k+'">'+l+'</button>').join('')+
     '</div><button class="b ghost" type="button" id="msClose">CLOSE</button></div></div>');tabMark()}
 function tabMark(){const b=$('#tabBar');if(!b)return;const cur=curPanel==='song'?'songs':curPanel||'island';b.querySelectorAll('[data-apptab]').forEach(x=>x.toggleAttribute('aria-current',x.dataset.apptab===cur))}
 function moreClose(){const m=$('#moreSheet');if(m&&!m.hidden){m.hidden=true;const t=document.querySelector('[data-apptab=more]');if(t)t.focus()}}
@@ -3847,6 +3953,7 @@ function demoRpc(fn,a){const D=DEMOQ,A=D.acct;
     default:return {};
   }}
 function startDemo(){
+  COVER=null;applyTheme(null);
   DEMOQ={acct:{id:0,username:'DEMO PLAYER',tokens:12,outfit:{},owned:[],bonus:[]},rew:new Map(),imgs:[]};acct=DEMOQ.acct;
   const now=Date.now(),day=864e5,mk=(title,lv,stoke,inAlbum,order,tasks,extra)=>{const id='demo'+order;return [id,{id,title,lv,lvv:2,p:{w:lv>=1,t:lv>=4,m:lv>=6,x:lv>=8},stoke,inAlbum,order,w:0,l:0,created:now-order*day,notes:{},tasks:(tasks||[]).map((t,i)=>({id:id+'t'+i,text:t[0],sec:t[1],done:!!t[2],at:now-day})),saved:true,...(extra||{})}]};
   const au=(file,name,v,dur,bytes)=>({audio:[{path:'demo/'+file,name,v,dur,bytes,sr:48000,bps:24,ch:2,src:'wav',at:now-2*day}],play:'demo/'+file});
@@ -3914,7 +4021,7 @@ function boot(){
   if(!token()){$('#loading').hidden=true;$('#loginF').hidden=false;try{setMode(localStorage.getItem('smittyUser')||localStorage.getItem('smittySeen')?'in':'up')}catch(x){setMode('up')}return}
   rpc('aq_load',{p_token:token()}).then(j=>{
     acct=j.account;const a=j.album||{};album={...newAlbum(),...a};if(!Array.isArray(album.sched)||album.sched.length!==9)album.sched=newAlbum().sched;if(album.schedV!==3&&parse(album.release)){album.sched.forEach(x=>{x.custom=false});squeeze()}if(album.sched.map(x=>x.id).join()!==DEF.map(d=>d[0]).join()){const old={};album.sched.forEach(x=>old[x.id]=x);album.sched=DEF.map(([id,name,weeks])=>({id,name,weeks,done:!!(old[id]&&old[id].done)}));if(parse(album.release))squeeze();album.seen=Math.min(album.seen??-1,progress().k)}if(!Array.isArray(album.deck))album.deck=newAlbum().deck;album.streak=album.streak||{last:'',n:0,best:0};
-    songs={};(j.songs||[]).forEach(s=>{if(s&&s.id){s.saved=true;songs[s.id]=s}});imgCount=j.images||{};rpc('aq_audio_used',{p_token:token()}).then(n=>audioUsed=+n||0).catch(()=>{});earnedToday=+j.earned_today||0;
+    songs={};(j.songs||[]).forEach(s=>{if(s&&s.id){s.saved=true;songs[s.id]=s}});imgCount=j.images||{};applyTheme(album.theme);COVER=null;rpc('aq_art_get',{p_token:token()}).then(a=>{COVER=typeof a==='string'&&/^data:image\//.test(a)?a:null;artShow()}).catch(()=>{});rpc('aq_audio_used',{p_token:token()}).then(n=>audioUsed=+n||0).catch(()=>{});earnedToday=+j.earned_today||0;
     $('#loading').hidden=true;$('#startBox').hidden=false;$('#whoami').textContent='Welcome back, '+acct.username+'. '+(album.title?'Your record: '+album.title+'. ':'')+(acct.tokens||0)+' tokens in your pocket.';$('#hiName').textContent=String(acct.username).toUpperCase();$('#hiTok').textContent=String(acct.tokens||0).padStart(3,'0');$('#pressStart').focus();
   }).catch(e=>{
     $('#loading').hidden=true;
