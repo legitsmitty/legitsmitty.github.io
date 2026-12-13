@@ -548,3 +548,54 @@ begin
       from aq_songs where account_id = aid and (data->>'inAlbum')::boolean is true), '[]'::jsonb)
   );
 end $$;
+
+-- Samply import: each player can connect their own Samply API token. The token stays server-side:
+-- the browser can save, check and clear it, and only the aq-samply edge function (service role) can read it.
+create table if not exists public.aq_samply (
+  account_id bigint primary key references public.accounts(id) on delete cascade,
+  key text not null,
+  connected_at timestamptz not null default now()
+);
+alter table public.aq_samply enable row level security;
+revoke all on public.aq_samply from anon, authenticated;
+
+create or replace function public.aq_samply_set(p_token text, p_key text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  if p_key is null or length(p_key) < 10 or length(p_key) > 400 then raise exception 'That does not look like a Samply token'; end if;
+  insert into aq_samply(account_id, key) values (a.id, p_key)
+  on conflict (account_id) do update set key = excluded.key, connected_at = now();
+end $$;
+
+create or replace function public.aq_samply_status(p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token); t timestamptz;
+begin
+  select connected_at into t from aq_samply where account_id = a.id;
+  return jsonb_build_object('connected', t is not null, 'at', t);
+end $$;
+
+create or replace function public.aq_samply_clear(p_token text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  delete from aq_samply where account_id = a.id;
+end $$;
+
+create or replace function public.aq_samply_key(p_token text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.accounts := session_account(p_token);
+begin
+  return (select key from aq_samply where account_id = a.id);
+end $$;
+
+revoke all on function public.aq_samply_set(text,text) from public;
+revoke all on function public.aq_samply_status(text) from public;
+revoke all on function public.aq_samply_clear(text) from public;
+revoke all on function public.aq_samply_key(text) from public, anon, authenticated;
+grant execute on function public.aq_samply_set(text,text) to anon, authenticated;
+grant execute on function public.aq_samply_status(text) to anon, authenticated;
+grant execute on function public.aq_samply_clear(text) to anon, authenticated;
+grant execute on function public.aq_samply_key(text) to service_role;
+grant execute on function public.aq_samply_set(text,text) to service_role; -- the edge function saves the token after Samply accepts it

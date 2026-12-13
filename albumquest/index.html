@@ -749,6 +749,8 @@ body.flying2 #leaveHome,body:has(#titleScr:not([hidden])) #leaveHome,body:has(#s
 /* the demo just gets an EXIT DEMO button in the top left */
 body #demoBar{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:auto;transform:none;background:none;box-shadow:none;padding:0;display:block;z-index:270}
 body #demoBar #demoX{background:#ff9b3d;color:#1a1420;font:8px "Press Start 2P",monospace;padding:9px 10px;box-shadow:0 0 0 3px #1a1420,3px 3px 0 #000;white-space:nowrap}
+.smRow{font-size:20px;line-height:1.15}@media (max-width:600px){.smRow{font-size:18px}.smFn{display:none}}
+.vbtn.smNew{color:#1a1420;background:var(--grn)}
 </style>
 <div class="tbar" id="tapeBar" hidden>
   <div class="row" style="gap:4px"><button class="b" id="tbPrev" type="button" aria-label="Rewind (hold to scrub back)" title="Hold to rewind">◀◀</button><button class="b grn" id="tbPlay" type="button" aria-label="Play">▶</button><button class="b" id="tbNext" type="button" aria-label="Fast forward (hold to scrub ahead)" title="Hold to fast forward">▶▶</button></div>
@@ -1426,14 +1428,14 @@ function render(){renderHud();renderProgress();drawMap();placeMarks();drawChar()
 
 /* ---------- panels ---------- */
 let curPanel=null,lastFocus=null;
-const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK',shop:'THE SHOP'};
+const PT={sheet:'TRACK SHEET',cal:'CALENDAR',pile:'SONG PILE',arena:'THE ARENA',songs:'THE SONGS',deck:'QUEST DECK',char:'CHARACTER',song:'SONG',tape:'TAPE DECK',shop:'THE SHOP',samply:'IMPORT FROM SAMPLY'};
 let panBack=null;
-function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
+function openPanel(p,arg){if(!acct&&!(SHARE&&p==='tape'))return;if($('#ov').hidden){lastFocus=document.activeElement;panBack=null}else if(curPanel&&curPanel!==p)panBack={p:curPanel,arg:openSong};curPanel=p;if(p==='song')openSong=arg;if(p==='samply'){const ns=arg||openSong;if(ns!==SM.song){SM.link=null;SM.browse=false;SM.files=null;SM.sel.clear()}SM.song=ns;SM.msg='';SM.k=''}if(p==='song')smAuto(arg);$('#pan').classList.toggle('wide',p==='song');$('#panT').textContent=p==='song'?'':PT[p];$('#ov').hidden=false;refreshPanel(true);$('#ov').scrollTop=0;if(p!=='song')$('#panX').focus()}
 function closePanel(){setTimeout(()=>{typeof tabMark==='function'&&tabMark()},0);mqSnooze=Math.min(mqSnooze,Date.now()+1200);$('#ov').hidden=true;curPanel=null;openSong=null;if(wz&&wz.parked){wz.parked=false;$('#wiz').hidden=false;wzLastStep=-1;drawWiz();return}if(lastFocus&&document.contains(lastFocus))lastFocus.focus();checkClue()}
 function refreshPanel(first){
   const b=$('#panB'),a=document.activeElement;
   if(!first&&a&&b.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&curPanel!=='arena')return;
-  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape,shop:pShop})[curPanel](b,first);
+  ({sheet:pSheet,cal:pCal,pile:pPile,arena:pArena,songs:pSongs,deck:pDeck,char:pChar,song:pSong,tape:pTape,shop:pShop,samply:pSamply})[curPanel](b,first);
 }
 /* ---- deadlines: each song's remaining stages get dates from the album milestones; if you're behind, the rest re-spread from today ---- */
 const ANCH={1:'write',2:'demo',4:'track',6:'mix',8:'master'};
@@ -1698,8 +1700,8 @@ function pChar(b,first){
 const WV={peaks:new Map(),busy:new Set(),drag:null};
 let wvOpen=false;
 function waveHTML(s){const v=curVer(s),a=s.audio||[];
-  if(!v)return '<div class="wave nowave"><span class="snip sm off">--</span><div class="wt"><i>NO AUDIO YET</i><label class="b vup">UPLOAD WAV<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label></div></div><p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
-  return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span><button type="button" class="vbtn mbtn" data-mkadd="1" title="Add a note at the playhead (N)">+ NOTE</button><button type="button" class="vbtn dbtn" data-deck="'+esc(s.id)+'" title="Listen on the tape deck">TAPE DECK</button><button type="button" class="vbtn" data-wvv="1" aria-expanded="'+wvOpen+'" aria-controls="wvPanel" title="Versions">V'+(v.v||1)+(a.length>1?' OF '+a.length:'')+' '+(wvOpen?'▴':'▾')+'</button></div></div>'+
+  if(!v)return '<div class="wave nowave"><span class="snip sm off">--</span><div class="wt"><i>NO AUDIO YET</i><label class="b vup">UPLOAD WAV<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label><button class="b vup alt" type="button" data-smopen="'+esc(s.id)+'">FROM SAMPLY</button></div></div><p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>';
+  return '<div class="wave" data-wv="'+esc(s.id)+'">'+playBtn(s.id).replace('class="snip sm"','class="snip sm wpp"')+'<canvas id="wvCan" width="320" height="32" role="slider" tabindex="0" aria-label="Playhead for '+esc(s.title)+'" aria-valuemin="0"></canvas><div class="wt"><b id="wvNow">00:00</b><i id="wvMsg"></i><span id="wvLen">--:--</span><button type="button" class="vbtn mbtn" data-mkadd="1" title="Add a note at the playhead (N)">+ NOTE</button><button type="button" class="vbtn dbtn" data-deck="'+esc(s.id)+'" title="Listen on the tape deck">TAPE DECK</button><button type="button" class="vbtn" data-wvv="1" aria-expanded="'+wvOpen+'" aria-controls="wvPanel" title="Versions">V'+(v.v||1)+(a.length>1?' OF '+a.length:'')+' '+(wvOpen?'▴':'▾')+'</button>'+(s.samply&&!SHARE?'<button type="button" class="vbtn'+(SMN[s.id]?' smNew':'')+'" data-smupd="'+esc(s.id)+'" title="Update from Samply ('+esc(s.samply.name||'linked track')+')"'+(smUpBusy?' disabled':'')+'>↻ SAMPLY'+(SMN[s.id]?' · '+SMN[s.id]+' NEW':'')+'</button>':'')+'</div></div>'+
    marksHTML(s)+(wvOpen?'<div class="wvPanel" id="wvPanel">'+audioTab(s)+'</div>':'')}
 function marksHTML(s){const M=(s.marks||[]).map(m=>({...m,own:1})).concat((GC[s.id]||[]).map(c=>({id:'c'+c.id,cid:c.id,t:c.t,n:c.body,who:c.name,fx:c.fx}))).sort((a,b)=>(a.t??-1)-(b.t??-1));if(!M.length)return '';
   return '<p class="lbl mkh">TIMESTAMPED NOTES'+((GC[s.id]||[]).length?' · <span style="color:#5fd8ff">'+(GC[s.id].length)+' FROM LISTENERS</span>':'')+'</p><ol class="marks" aria-label="Timestamped notes">'+M.map(m=>m.own?
@@ -2306,7 +2308,7 @@ async function uploadAudio(id,file,say,opt){
     const path=await rpc('aq_audio_begin',{p_token:token(),p_song:id,p_bytes:blob.size});
     await putFile(path,blob,f=>say('UPLOADING... '+Math.round(f*100)+'%'));
     const r=await rpc('aq_audio_finish',{p_token:token(),p_path:path});audioUsed=+r.used||audioUsed;
-    s.audio=s.audio||[];s.audio.push({path,name:file.name.slice(0,120),bytes:blob.size,dur:Math.round(dur*10)/10,sr:p.sr,bps:p.bps,ch:p.ch,src:p.src,at:Date.now(),v:s.audio.length+1,...(opt&&opt.fx?{fx:true}:{})});
+    s.audio=s.audio||[];s.audio.push({path,name:file.name.slice(0,120),bytes:blob.size,dur:Math.round(dur*10)/10,sr:p.sr,bps:p.bps,ch:p.ch,src:p.src,at:Date.now(),v:s.audio.length+1,...(opt&&opt.fx?{fx:true}:{}),...(opt&&opt.smid?{smid:String(opt.smid).slice(0,80)}:{})});
     if(opt&&opt.fx)chooseVer(s,path,true);else s.play=path;saveSong(id);if(opt&&opt.fx&&P.id===id)loadTrack(id,P.playing);worked();reward('first:audio','FIRST BOUNCE');
     say('SAVED AS '+p.bps+'-BIT FLAC · '+mb(blob.size)+(note.length?' · '+note.join(', '):'')+'.','done');
     render();
@@ -2607,10 +2609,182 @@ async function dlVersion(sid,path,btn){const s=songs[sid],x=s&&(s.audio||[]).fin
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vdl]');if(b)dlVersion(b.dataset.sid,b.dataset.vdl,b)});
 function audioTab(s){
   const a=s.audio||[],v=curVer(s);
-  return '<div class="row"><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">'+(a.length?'UPLOAD NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label>'+(v?'<button class="b grn" type="button" data-tplay="'+esc(s.id)+'">▶</button><button class="b alt" type="button" data-open="tape">OPEN TAPE DECK</button>':'')+'</div>'+
-   '<p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p><p class="mut" style="margin:0 0 8px">WAVs turn into lossless FLAC right here in your browser before upload. Same sound, about half the size.</p>'+
+  return '<div class="row"><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">'+(a.length?'UPLOAD NEW VERSION':'UPLOAD WAV')+'<input class="sr" type="file" accept=".wav,audio/wav,audio/x-wav,audio/*" data-aup="'+esc(s.id)+'"></label><button class="b alt" type="button" data-smopen="'+esc(s.id)+'">IMPORT FROM SAMPLY</button>'+smSongBtns(s)+(v?'<button class="b grn" type="button" data-tplay="'+esc(s.id)+'">▶</button><button class="b alt" type="button" data-open="tape">OPEN TAPE DECK</button>':'')+'</div>'+
+   '<p class="err'+(upNote.k==='bad'?'':' ok')+'" id="upMsg" aria-live="polite">'+esc(upNote.m)+'</p>'+(s.samply&&!SHARE?'<p class="mut" style="margin:0 0 6px">Linked to <b style="color:var(--gold)">'+esc(s.samply.name||'a Samply track')+'</b> on Samply. <button class="b alt" type="button" data-smunlink="'+esc(s.id)+'" style="font-size:8px;padding:4px 6px">UNLINK</button></p>':'')+'<p class="mut" style="margin:0 0 8px">WAVs turn into lossless FLAC right here in your browser before upload. Same sound, about half the size.</p>'+
    versionsHTML(s);
 }
+
+
+/* ===================== SAMPLY IMPORT =====================
+   Pulls song versions out of the player's own Samply account. Their Samply API token is
+   saved on the server and only the aq-samply edge function reads it; this page never sees it again.
+   Paste a Samply link and the song stays linked to that track: UPDATE FROM SAMPLY brings in any new versions. */
+const SM={song:null,st:null,projects:null,project:'',files:null,sel:new Set(),busy:false,msg:'',k:'',seq:0,loading:'',link:null,browse:false,pend:''};
+const SMN={},SMC={};let smUpBusy=false;
+const smNorm=t=>String(t||'').toLowerCase().replace(/\.(wav|wave|aiff?|mp3|m4a|flac)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
+const smErr=e=>String(e&&e.message||e).toUpperCase().replace(/\.$/,'')+'.';
+async function smCall(op,args){
+  const r=await fetch(SB_URL+'/functions/v1/aq-samply',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({token:token(),op,...(args||{})})});
+  const ct=r.headers.get('content-type')||'';
+  if(op==='download'&&r.ok&&!/json/.test(ct))return {blob:await r.blob(),type:ct};
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||(j&&j.error))throw new Error((j&&j.error)||('Samply import failed ('+r.status+')'));
+  return j;
+}
+function smSay(m,k){SM.msg=m;SM.k=k||'';const el=$('#smMsg');if(el){el.className='err'+(k==='bad'?'':' ok');el.textContent=m}}
+function smTracks(){
+  const F=SM.files||[],by=new Map(F.map(x=>[x.id,x])),inStack=new Set(),T=[];
+  for(const x of F)if(x.object==='stack'){const vs=(x.children||[]).map(id=>by.get(id)).filter(f=>f&&f.object==='file');vs.forEach(f=>inStack.add(f.id));if(vs.length)T.push({id:x.id,name:x.name,vs,at:Math.max(...vs.map(f=>f.timeCreated||0))})}
+  for(const x of F)if(x.object==='file'&&!inStack.has(x.id)&&x.duration!=null)T.push({id:x.id,name:String(x.name||'').replace(/\.(wav|wave|aiff?|mp3|m4a|flac)$/i,''),vs:[x],at:x.timeCreated||0});
+  const s=songs[SM.song],want=smNorm(s&&s.title),lt=s&&s.samply&&s.samply.track;
+  const hit=t=>{if(lt&&(t.id===lt||t.vs.some(f=>f.id===lt)))return 2;const n=smNorm(t.name);return want&&n&&(n.includes(want)||want.includes(n))?1:0};
+  return T.sort((a,b)=>hit(b)-hit(a)||b.at-a.at);
+}
+const smHave=s=>new Set((s&&s.audio||[]).map(v=>v.smid).filter(Boolean));
+function smPreselect(){const s=songs[SM.song],T=smTracks(),have=smHave(s);SM.sel.clear();
+  // one track behind the link, or the one this song is already linked to: tick its new versions
+  const t=T.length===1?T[0]:T.find(x=>s&&s.samply&&(x.id===s.samply.track||x.vs.some(f=>f.id===s.samply.track)));
+  if(t)t.vs.forEach(f=>{if(!have.has(f.id))SM.sel.add(f.id)})}
+async function smLoad(what,arg){
+  const q=++SM.seq;SM.loading=what;
+  try{
+    if(what==='status'){const r=await rpc('aq_samply_status',{p_token:token()});if(q!==SM.seq)return;SM.st=!!(r&&r.connected)}
+    else if(what==='projects'){SM.projects=null;refreshPanel(true);const ps=await smCall('projects');if(q!==SM.seq)return;SM.projects=ps||[];
+      if(!SM.projects.some(x=>x.id===SM.project))SM.project=(SM.projects[0]||{}).id||'';SM.files=null}
+    else if(what==='files'){SM.files=null;SM.sel.clear();refreshPanel(true);const fs=await smCall('files',{project:SM.project});if(q!==SM.seq)return;SM.files=fs||[]}
+    else if(what==='link'){SM.files=null;SM.sel.clear();SM.link={url:arg,name:'',project:''};refreshPanel(true);
+      const r=await smCall('link',{url:arg});if(q!==SM.seq)return;
+      SM.link={url:r.url||arg,name:r.name||'',project:r.project};SM.project=r.project;SM.files=r.files||[];SM.browse=false;smPreselect();
+      if(!SM.msg||SM.k!=='bad'){const T=smTracks();SM.msg=T.length?'':'NOTHING TO IMPORT BEHIND THAT LINK.';SM.k=''}}
+  }catch(e){if(q!==SM.seq)return;if(/connect samply first/i.test(e.message))SM.st=false;SM.msg=smErr(e);SM.k='bad';
+    if(what==='link'){SM.link=null;SM.browse=true;SM.files=null}
+    if(what==='projects'&&SM.projects===null)SM.projects=[];if(what==='files'&&SM.files===null)SM.files=[]}
+  if(q===SM.seq)SM.loading='';
+  if(curPanel==='samply')refreshPanel(true);
+}
+function smNext(s){
+  // decide what the panel should load next; each load ends with refreshPanel(true), which comes back here
+  if(SM.st===null)return smLoad('status');
+  if(!SM.st)return;
+  if(SM.pend){const u=SM.pend;SM.pend='';return smLoad('link',u)}
+  const L=s.samply&&s.samply.url;
+  if(L&&!SM.browse&&(!SM.link||SM.link.url!==L))return smLoad('link',L);
+  if(SM.link)return;
+  if(!SM.projects)return smLoad('projects');
+  if(SM.files===null&&SM.project)return smLoad('files');
+}
+function pSamply(b,first){
+  const s=songs[SM.song];
+  if(!s){b.innerHTML='<p class="mut">Open a song first.</p>';return}
+  if(first&&!SM.busy&&!SM.loading&&!DEMOQ){const was=SM.seq;smNext(s);if(SM.seq!==was&&SM.st===null){b.innerHTML='<p class="mut">CHECKING SAMPLY...</p>';return}if(SM.seq!==was)return}
+  const head='<p class="mut" style="margin:0 0 10px">Pull versions of <b style="color:var(--gold)">'+esc(s.title)+'</b> straight out of Samply. Each one lands as a new version here, saved as lossless FLAC like an upload.</p>';
+  const msg='<p class="err'+(SM.k==='bad'?'':' ok')+'" id="smMsg" aria-live="polite">'+esc(SM.msg)+'</p>';
+  const linkVal=(SM.link&&SM.link.url)||(s.samply&&s.samply.url)||SM.pend||'';
+  const linkRow='<label class="lbl" for="smLink">PASTE A SAMPLY LINK</label><div class="row" style="gap:6px;margin:4px 0 10px"><input id="smLink" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://samply.app/p/..." value="'+esc(linkVal)+'" style="flex:1;min-width:200px"><button class="b grn" type="button" id="smUseLink"'+(SM.busy||SM.loading?' disabled':'')+'>'+(SM.st?'USE LINK':'SAVE LINK')+'</button></div>';
+  if(DEMOQ){b.innerHTML=head+'<p class="mut">Samply import works once you make an account. The demo can\'t connect to Samply.</p><button class="b" type="button" data-smback="1">BACK TO THE SONG</button>';return}
+  if(!SM.st){b.innerHTML=head+
+    '<ol class="mut" style="margin:0 0 10px;padding-left:22px;line-height:1.5"><li>Open <a href="https://samply.app/preferences/api" target="_blank" rel="noopener" style="color:var(--blu)">samply.app/preferences/api</a> and make a token. Samply turns the API on for team plans, or if you ask them in their app chat.</li><li>Paste it here and connect. If you have a Samply link for this song, paste that too.</li></ol>'+
+    '<label class="lbl" for="smKey">SAMPLY API TOKEN</label><div class="row" style="gap:6px;margin:4px 0 10px"><input id="smKey" type="password" autocomplete="off" spellcheck="false" maxlength="400" placeholder="paste your token" style="flex:1;min-width:200px"><button class="b grn" type="button" id="smConnect"'+(SM.busy?' disabled':'')+'>CONNECT</button></div>'+
+    '<label class="lbl" for="smLink">SAMPLY LINK (OPTIONAL)</label><div class="row" style="gap:6px;margin:4px 0"><input id="smLink" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://samply.app/p/..." value="'+esc(linkVal)+'" style="flex:1;min-width:200px"></div>'+msg+
+    '<p class="mut" style="margin:8px 0 0;font-size:16px">The token stays on the Album Quest server. It is only used to read your Samply projects and download the versions you pick, and you can disconnect any time.</p>';return}
+  let h=head+linkRow;
+  if(SM.link){h+='<div class="row" style="gap:6px;align-items:center;margin-bottom:8px"><span class="lbl">FROM THE LINK</span><b style="color:var(--gold)">'+esc(SM.link.name||'Samply')+'</b><button class="b alt" type="button" id="smBrowse" style="font-size:8px"'+(SM.busy?' disabled':'')+'>BROWSE PROJECTS INSTEAD</button></div>'}
+  else{h+='<div class="row" style="gap:6px;align-items:center;margin-bottom:8px"><label class="lbl" for="smProj">OR PICK A PROJECT</label>';
+    if(SM.projects===null)h+='<span class="mut">LOADING...</span></div>';
+    else if(!SM.projects.length)h+='<span class="mut">No projects in this Samply account.</span></div>';
+    else h+='<select id="smProj" style="width:auto;max-width:100%"'+(SM.busy?' disabled':'')+'>'+SM.projects.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===SM.project?' selected':'')+'>'+esc(x.name||'Untitled')+'</option>').join('')+'</select><button class="b" type="button" id="smRe" title="Load the list again"'+(SM.busy?' disabled':'')+'>↻</button></div>'}
+  if(SM.link||(SM.projects&&SM.projects.length)){
+    if(SM.files===null)h+='<p class="mut">LOADING THE TRACKS...</p>';
+    else{const T=smTracks(),have=smHave(s);
+      if(!T.length)h+='<p class="mut">No audio here.</p>';
+      else h+='<div class="smList" style="max-height:46vh;overflow:auto;margin:0 0 8px;padding:6px 8px;background:#0d0620;box-shadow:inset 0 0 0 2px var(--dim)">'+T.map(t=>'<fieldset style="border:0;margin:0 0 8px;padding:0"><legend class="lbl" style="color:var(--gold);padding:0;margin-bottom:2px">'+esc(t.name||'Untitled').toUpperCase()+(t.vs.length>1?' · '+t.vs.length+' VERSIONS':'')+(s.samply&&s.samply.track===t.id?' · <span style="color:var(--grn)">LINKED</span>':'')+'</legend>'+
+        t.vs.map((f,i)=>{const got=have.has(f.id),nm=f.versionName||(t.vs.length>1?'V'+(i+1):'')||f.name;
+          return '<label class="smRow" style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:'+(got?'default':'pointer')+(got?';opacity:.55':'')+'"><input type="checkbox" data-smsel="'+esc(f.id)+'" '+(got?'disabled checked':(SM.sel.has(f.id)?'checked':''))+' style="width:20px;height:20px;accent-color:#7cf27c"'+(SM.busy?' disabled':'')+'><span style="flex:1">'+esc(nm)+(f.name&&nm!==f.name?' <span class="mut smFn">· '+esc(f.name)+'</span>':'')+'</span><span class="mut">'+(f.duration!=null?mmss(f.duration):'')+(got?' · IMPORTED':'')+'</span></label>'}).join('')+'</fieldset>').join('')+'</div>';
+      const n=SM.sel.size;h+='<div class="row" style="gap:6px"><button class="b grn" type="button" id="smImport"'+(n&&!SM.busy?'':' disabled')+'>'+(SM.busy?'IMPORTING...':'IMPORT '+(n?n+' ':'')+'VERSION'+(n===1?'':'S'))+'</button><button class="b" type="button" data-smback="1">BACK TO THE SONG</button></div>'+
+        '<p class="mut" style="margin:6px 0 0;font-size:16px">Importing links this song to that Samply track. After that, UPDATE FROM SAMPLY on the song brings in any new versions.</p>'}}
+  h+=msg+'<p style="margin:12px 0 0"><button class="b alt" type="button" id="smDisc"'+(SM.busy?' disabled':'')+' style="font-size:8px">DISCONNECT SAMPLY</button></p>';
+  b.innerHTML=h;
+}
+/* bring a list of Samply versions into a song, oldest first; returns how many saved */
+async function smRun(sid,project,items,say){
+  const s=songs[sid];let done=0;
+  for(const {f,name,count,i} of items){
+    const tag=(items.length>1?(done+1)+' OF '+items.length+' · ':'');
+    say(tag+'DOWNLOADING '+String(f.versionName||f.name||'VERSION').toUpperCase()+' FROM SAMPLY...');
+    let blob,type;
+    try{({blob,type}=await smCall('download',{project,file:f.id}))}catch(e){throw Object.assign(e,{done})}
+    const ext=/flac/.test(type)?'.flac':/mpeg|mp3/.test(type)?'.mp3':/aif/.test(type)?'.aiff':/mp4|m4a|aac/.test(type)?'.m4a':/wav/.test(type)?'.wav':((String(f.name).match(/\.(wav|wave|aiff?|mp3|m4a|flac)$/i)||[''])[0]||'.wav');
+    const base=(count>1||f.versionName?(name||'Song')+' - '+(f.versionName||'V'+(i+1)):(f.name||name||'Song')).replace(/\.(wav|wave|aiff?|mp3|m4a|flac)$/i,'');
+    const before=(s.audio||[]).length;let bad='';
+    await uploadAudio(sid,new File([blob],base+ext,{type:blob.type||type}),(m,k)=>{if(k==='bad')bad=m;say(tag+m,k==='done'?'':k)},{smid:f.id});
+    if(bad||(s.audio||[]).length===before)throw Object.assign(new Error(bad||'That version did not save'),{done});
+    done++;
+  }
+  return done;
+}
+function smLinkSong(sid,t,project,url){const s=songs[sid];if(!s||!t)return;s.samply={url:String(url||'').slice(0,500),project,track:t.id,name:String(t.name||'').slice(0,120),at:Date.now()};SMN[sid]=0;saveSong(sid)}
+async function smImport(){
+  const s=songs[SM.song];if(!s||SM.busy||!SM.sel.size)return;
+  const T=smTracks(),order=T.flatMap(t=>t.vs.map((f,i)=>({f,t,name:t.name,count:t.vs.length,i}))).filter(x=>SM.sel.has(x.f.id));
+  SM.busy=true;refreshPanel(true);let done=0;
+  try{
+    done=await smRun(SM.song,SM.project,order,smSay);
+    order.forEach(x=>SM.sel.delete(x.f.id));
+    smLinkSong(SM.song,order[order.length-1].t,SM.project,SM.link?SM.link.url:(s.samply&&s.samply.project===SM.project?s.samply.url:''));
+    smSay('IMPORTED '+done+' VERSION'+(done===1?'':'S')+' FROM SAMPLY. THE NEWEST ONE IS NOW THE CURRENT VERSION, AND THIS SONG IS LINKED TO '+String(s.samply.name||'THAT TRACK').toUpperCase()+'.','done');toast('IMPORTED FROM SAMPLY');
+  }catch(e){done=e.done||0;if(done){const t=order[done-1].t;smLinkSong(SM.song,t,SM.project,SM.link?SM.link.url:'')}smSay((done?'IMPORTED '+done+', THEN: ':'')+smErr(e),'bad')}
+  finally{SM.busy=false;if(curPanel==='samply')refreshPanel(true)}
+}
+/* linked songs: check Samply for new versions (quietly when the song opens), and pull them in */
+async function smCheck(sid,quiet){
+  const s=songs[sid];if(!s||!s.samply||!s.samply.track||DEMOQ||SHARE)return null;
+  const r=await smCall('track',{project:s.samply.project,track:s.samply.track});
+  if(r.track&&r.track!==s.samply.track){s.samply.track=r.track;saveSong(sid)}
+  const have=smHave(s),nw=(r.versions||[]).map((f,i)=>({f,name:r.name||s.samply.name,count:(r.versions||[]).length,i})).filter(x=>!have.has(x.f.id));
+  SMN[sid]=nw.length;SMC[sid]=Date.now();
+  if(quiet&&nw.length)toast(nw.length+' NEW VERSION'+(nw.length===1?'':'S')+' OF '+String(s.title).toUpperCase()+' ON SAMPLY');
+  if(curPanel==='song'&&openSong===sid)refreshPanel(true);
+  return nw;
+}
+function smAuto(sid){const s=songs[sid];if(!s||!s.samply||DEMOQ||SHARE||Date.now()-(SMC[sid]||0)<5*60e3)return;SMC[sid]=Date.now();smCheck(sid,true).catch(()=>{})}
+async function smUpdate(sid,btn){
+  const s=songs[sid];if(!s||!s.samply||smUpBusy)return;smUpBusy=true;
+  const say=(m,k)=>{upNote={m,k:k||''};const el=$('#upMsg');if(el){el.className='err'+(k==='bad'?'':' ok');el.textContent=m}else toast(m)};
+  if(btn){btn.disabled=true;btn.textContent='CHECKING...'}
+  try{
+    const nw=await smCheck(sid,false);
+    if(!nw.length){say('UP TO DATE WITH SAMPLY.','done');toast('UP TO DATE WITH SAMPLY')}
+    else{const n=await smRun(sid,s.samply.project,nw,say);SMN[sid]=0;say('PULLED IN '+n+' NEW VERSION'+(n===1?'':'S')+' FROM SAMPLY.','done');toast('UPDATED FROM SAMPLY')}
+  }catch(e){if(/connect samply first/i.test(e.message)){SM.st=false;say('CONNECT SAMPLY AGAIN TO UPDATE. TAP IMPORT FROM SAMPLY.','bad')}else say((e.done?'PULLED IN '+e.done+', THEN: ':'')+smErr(e),'bad')}
+  finally{smUpBusy=false;if(curPanel==='song')refreshPanel(true)}
+}
+function smSongBtns(s){if(SHARE||!s.samply)return '';const n=SMN[s.id]||0;
+  return '<button class="b grn" type="button" data-smupd="'+esc(s.id)+'" title="Linked to '+esc(s.samply.name||'Samply')+'"'+(smUpBusy?' disabled':'')+'>↻ UPDATE FROM SAMPLY'+(n?' · '+n+' NEW':'')+'</button>'}
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-smopen]');if(o){openPanel('samply',o.dataset.smopen);return}
+  const u=e.target.closest('[data-smupd]');if(u){if(!u.disabled)smUpdate(u.dataset.smupd,u);return}
+  const ul=e.target.closest('[data-smunlink]');if(ul){const s=songs[ul.dataset.smunlink];if(s){delete s.samply;delete SMN[s.id];saveSong(s.id);toast('UNLINKED FROM SAMPLY');refreshPanel(true)}return}
+  if(curPanel!=='samply')return;
+  if(e.target.closest('[data-smback]')){openPanel('song',SM.song);return}
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.id==='smConnect'){const k=($('#smKey').value||'').trim(),L=(($('#smLink')||{}).value||'').trim();if(!k){smSay('PASTE YOUR SAMPLY TOKEN FIRST.','bad');return}
+    SM.busy=true;t.disabled=true;smSay('CHECKING THE TOKEN WITH SAMPLY...');
+    try{const r=await smCall('connect',{key:k});SM.st=true;SM.busy=false;SM.pend=L;SM.msg='CONNECTED. '+(r.projects||0)+' PROJECT'+(r.projects===1?'':'S')+' FOUND.';SM.k='';refreshPanel(true)}
+    catch(err){SM.busy=false;SM.pend=L;SM.msg=smErr(err);SM.k='bad';refreshPanel(true)}}
+  else if(t.id==='smUseLink'){const L=(($('#smLink')||{}).value||'').trim();
+    if(!/^https?:\/\/([a-z0-9-]+\.)*samply\.app\//i.test(L)){smSay('PASTE A SAMPLY LINK, LIKE HTTPS://SAMPLY.APP/P/...','bad');return}
+    SM.msg='';SM.k='';smLoad('link',L)}
+  else if(t.id==='smBrowse'){SM.link=null;SM.browse=true;SM.files=null;SM.sel.clear();SM.msg='';refreshPanel(true)}
+  else if(t.id==='smRe'){SM.projects=null;refreshPanel(true)}
+  else if(t.id==='smImport')smImport();
+  else if(t.id==='smDisc'){try{await rpc('aq_samply_clear',{p_token:token()});SM.st=false;SM.projects=null;SM.files=null;SM.link=null;SM.project='';SM.sel.clear();SM.msg='DISCONNECTED. THE TOKEN IS DELETED FROM ALBUM QUEST.';SM.k=''}catch(err){SM.msg=smErr(err);SM.k='bad'}refreshPanel(true)}
+});
+document.addEventListener('change',e=>{if(curPanel!=='samply')return;const t=e.target;
+  if(t.id==='smProj'){SM.project=t.value;SM.msg='';SM.files=null;refreshPanel(true)}
+  else if(t.dataset&&t.dataset.smsel){t.checked?SM.sel.add(t.dataset.smsel):SM.sel.delete(t.dataset.smsel);const n=SM.sel.size,btn=$('#smImport');if(btn){btn.disabled=!n;btn.textContent='IMPORT '+(n?n+' ':'')+'VERSION'+(n===1?'':'S')}}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target)return;const id=e.target.id;if(id==='smKey'||id==='smLink'){e.preventDefault();const b=$(id==='smKey'||!SM.st?'#smConnect':'#smUseLink');if(b&&!b.disabled)b.click()}});
+document.addEventListener('paste',e=>{if(!e.target||e.target.id!=='smLink'||!SM.st)return;setTimeout(()=>{const b=$('#smUseLink'),v=(e.target.value||'').trim();if(b&&!b.disabled&&/samply\.app\//i.test(v))b.click()},0)});
 
 $('#tbFillWrap').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
 document.addEventListener('click',e=>{const w=e.target.closest('#ptSeek');if(!w)return;const r=w.getBoundingClientRect();seek((e.clientX-r.left)/r.width)});
