@@ -46,6 +46,7 @@
   .covers img{width:var(--cs);height:var(--cs);object-fit:cover;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.14);display:block}
   @keyframes covers-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){ .covers{overflow-x:auto} .covers-track{animation:none} .covers-set[aria-hidden]{display:none} }
+  @media (max-height:720px){ .row{margin-top:12px} .row a{padding:1px 9px;line-height:1.2} .enter{margin-top:12px} }
   /* movable pieces: drag them around */
   .piece{position:fixed;left:-999px;top:0;z-index:2;width:var(--w);transform:rotate(var(--r,0deg));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
   .piece img{display:block;width:100%;height:auto;pointer-events:none}
@@ -84,6 +85,7 @@
     <a href="https://happymediumtn.github.io/indie-twang/" target="_blank" rel="noopener">Playlist Submissions</a>
     <a href="/tips/">Tip Jar</a>
     <a href="https://legitsmitty.substack.com/" target="_blank" rel="noopener">Substack</a>
+    <a href="https://www.youtube.com/@legitsmitty" target="_blank" rel="noopener">YouTube</a>
     <a href="/creations/">Creations</a>
     <a href="/zine/">Zine</a>
   </nav>
