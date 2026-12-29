@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bandcestry</title>
+<meta name="description" content="The family tree of Nashville bands: who was in them, and what else they played in.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--ink:#1f1f1f;--soft:#6a645a;--line:#d6d0c4;--red:#c3271f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Special Elite","Courier New",monospace}
+header,main,footer{max-width:1120px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:20px 10px}
+h1,h2,h3{font-weight:400;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,6vw,46px);margin-right:auto}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+p{margin:0 0 14px;max-width:66ch}a{color:inherit}
+button,input{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:3px}
+input{width:100%;background:#fff;border:1.5px solid var(--ink);padding:9px 12px}
+button{background:var(--ink);color:var(--bg);border:1.5px solid var(--ink);padding:8px 16px;cursor:pointer}
+button.alt{background:none;color:var(--ink)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:14px;color:var(--soft)}.err{color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:15px}
+#search{position:relative;margin:4px 0 14px}#search input{font-size:20px;min-height:56px}
+#hits{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1.5px solid var(--ink);border-top:0;max-height:340px;overflow-y:auto}
+#hits button{display:flex;gap:12px;justify-content:space-between;width:100%;background:none;color:var(--ink);border:0;border-bottom:1px dashed var(--line);text-align:left;border-radius:0}
+#hits button:hover,#hits button:focus{background:#f0ece2}
+#picks{margin-bottom:26px;font-size:15px}
+.link{background:none;border:0;color:var(--ink);padding:0;min-height:32px;text-decoration:underline;text-underline-offset:4px;text-align:left}
+#trail{margin:0 0 10px;font-size:15px;color:var(--soft)}
+
+/* The tree: root on the left, members, then where else each one played */
+.tree{display:grid;grid-template-columns:minmax(180px,250px) minmax(0,1fr);align-items:center;margin:16px 0 22px}
+.root{background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:3px;position:relative}
+.root h2{font-size:27px}.root p{margin:6px 0 0;font-size:14px;line-height:1.35;color:#d9d4c9}
+.root::after{content:"";position:absolute;left:100%;top:50%;width:26px;border-top:2px solid var(--ink)}
+.kids{list-style:none;margin:0;padding:0 0 0 26px}
+.kids>li{position:relative;padding:6px 0 6px 26px;display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr);align-items:center}
+.kids>li::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--ink)}
+.kids>li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ink)}
+.kids>li:first-child::after{top:50%}.kids>li:last-child::after{bottom:50%}.kids>li:only-child::after{display:none}
+.card{display:block;width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--ink);text-align:left;padding:8px 12px;line-height:1.25}
+.card:hover{background:#f0ece2}.card span{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.more{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.more::before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:2px solid var(--red)}
+.more li{display:inline-block;margin:3px 6px 3px 0}
+.more button{background:var(--bg);color:var(--ink);border-color:var(--red);min-height:38px;padding:4px 11px;font-size:15px;line-height:1.2;text-align:left}.more button:hover{background:#f8e7e2}
+.none{padding-left:16px;font-size:14px;color:#8a847a}
+section{border-top:1.5px dashed var(--line);padding:24px 0 8px}
+section h3{margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}.chain .card{width:auto}.chain i{color:var(--red);font-style:normal}
+#az{columns:3 220px;column-gap:26px;list-style:none;margin:12px 0;padding:0}#az li{break-inside:avoid;margin:0 0 4px}
+#panel{max-width:760px;padding:10px 0 50px}
+.line{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:10px;margin:0 0 12px;align-items:end}
+#panel ul{list-style:none;margin:0 0 16px;padding:0}#panel li{border-bottom:1.5px dashed var(--line);padding:12px 0}
+footer{padding-block:20px 40px}
+#gate{max-width:520px;margin:0 auto;padding:7vh 18px 60px}
+#gate svg{width:100%;display:block;margin-bottom:26px}
+@media(max-width:760px){
+ header h1{flex-basis:100%}
+ .tree{display:block}.root::after{left:16px;top:100%;width:0;height:12px;border-top:0;border-left:2px solid var(--ink)}
+ .kids{padding:12px 0 0 16px}.kids>li{display:block;padding:7px 0 7px 18px}
+ .kids>li::before{top:30px;width:18px}.kids>li::after,.kids>li:only-child::after{display:block;top:-12px;bottom:0}.kids>li:last-child::after,.kids>li:only-child::after{bottom:auto;height:42px}
+ .kids>li:first-child::after{top:-12px}
+ .more{padding:6px 0 0 18px}.more::before{top:0;height:24px;width:12px;border-top:0;border-left:2px solid var(--red);border-bottom:2px solid var(--red);left:4px}
+ .none{padding:3px 0 0 4px}
+ #picks{flex-wrap:nowrap;overflow-x:auto;margin-bottom:18px}#picks button{flex:none}
+ .two,.line{grid-template-columns:1fr}.line{padding-bottom:14px;border-bottom:1.5px dashed var(--line)}
+}
+</style>
+</head>
+<body>
+<div id="gate">
+<svg viewBox="0 0 460 190" role="img" aria-label="A band, its members, and the bands they went on to"><g fill="none" stroke-width="2"><path d="M150 95h26M176 35v120M176 35h22M176 95h22M176 155h22" stroke="#1f1f1f"/><path d="M308 35h26M308 155h26" stroke="#c3271f"/></g><rect x="10" y="68" width="140" height="54" rx="3" fill="#1f1f1f"/><g fill="#fff" stroke="#1f1f1f" stroke-width="1.5"><rect x="198" y="17" width="110" height="36" rx="3"/><rect x="198" y="77" width="110" height="36" rx="3"/><rect x="198" y="137" width="110" height="36" rx="3"/></g><g fill="#fbfaf7" stroke="#c3271f" stroke-width="1.5"><rect x="334" y="17" width="116" height="36" rx="3"/><rect x="334" y="137" width="116" height="36" rx="3"/></g><g font-family="Special Elite,Courier New,monospace" font-size="15" text-anchor="middle" fill="#1f1f1f"><text x="80" y="100" fill="#fbfaf7">your band</text><text x="253" y="40">drums</text><text x="253" y="100">guitar</text><text x="253" y="160">bass</text><text x="392" y="40">next band</text><text x="392" y="160">old band</text></g></svg>
+<h1>Bandcestry</h1>
+<p style="margin-top:14px">The family tree of Nashville bands. Look up a band, see who was in it, and follow each player to the other bands they've been in.</p>
+<form id="mail"><label for="email">Email<input id="email" type="email" autocomplete="email" required style="margin:4px 0 12px"></label><button>Email me a sign-in link</button></form>
+<p id="mailMsg" class="small" role="status" style="margin-top:14px">Sign up free to look around and add your own bands. No password needed.</p>
+</div>
+
+<div id="app" hidden>
+<header><h1>Bandcestry</h1><button id="meBtn">Add yourself</button><button class="alt" id="bandBtn">Add a band</button><button class="alt" id="queueBtn" hidden></button><button class="alt" id="outBtn">Sign out</button></header>
+<main>
+<div id="browse">
+<p id="intro">The family tree of Nashville bands. Look up a band, see who was in it, and follow each player to the other bands they've been in.</p>
+<div id="search"><input id="q" type="search" placeholder="Search a band or a player" aria-label="Search a band or a player" autocomplete="off"><div id="hits" hidden></div></div>
+<div id="picks" class="row"></div>
+<p id="trail" class="row" hidden></p>
+<div id="tree" aria-live="polite"></div>
+<section><h3>How are two people or bands connected?</h3>
+<form id="pathForm" class="two"><label for="pa">From<input id="pa" list="names" required></label><label for="pb">To<input id="pb" list="names" required></label><button>Connect them</button></form>
+<div id="chain" role="status"></div></section>
+<section><h3 id="azTitle"></h3><div class="row" id="letters"></div><ul id="az"></ul></section>
+</div>
+<div id="panel" hidden></div>
+</main>
+<footer class="small">Lineups come from Wikipedia (CC BY-SA), published interviews and credits, and the players themselves. Spot a mistake? Send it in with Add a band.</footer>
+</div>
+<datalist id="names"></datalist>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),PREVIEW=!!window.BANDCESTRY_PREVIEW;
+const db=PREVIEW?null:supabase.createClient('https://xrodirstkmajihdfjmoe.supabase.co','sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC');
+const STATE={pending:'Waiting on approval',approved:'On the tree',rejected:'Not added'};
+let nodes=[],ids=new Map(),byName=new Map(),subs=[],admin=false,me=null,prof=null,mails=new Map(),root=null,trail=[],letter='A',view='browse',timer;
+
+// Every value goes in as text, never as markup.
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='on')for(const[t,f]of Object.entries(v))e.addEventListener(t,f);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^the /,'').trim();
+const named=s=>byName.get(plain(s));
+const isAct=n=>n.kind==='band'||n.in.length>0;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+function setData(ns,ls){
+  ids=new Map(ns.map(n=>[n.id,{...n,in:[],out:[]}]));
+  for(const l of ls){const a=ids.get(l.a),b=ids.get(l.b);if(a&&b){const k={a,b,role:l.role,years:l.years,source:l.source};a.out.push(k);b.in.push(k)}}
+  nodes=[...ids.values()].filter(n=>n.in.length||n.out.length).sort((x,y)=>plain(x.name).localeCompare(plain(y.name)));
+  const past=l=>/past/.test(l.years||'')||/\d/.test(l.years||'')&&!/present|current|now|since/i.test(l.years);
+  for(const n of nodes){n.in.sort((x,y)=>past(x)-past(y));}
+  byName=new Map(nodes.map(n=>[plain(n.name),n]));
+  $('names').replaceChildren(...nodes.map(n=>h('option',{value:n.name})));
+  const first=!root;root=root&&ids.get(root.id)||fromHash()||named('Be Your Own Pet')||nodes[0];trail=trail.map(t=>ids.get(t.id)).filter(Boolean);
+  if(first)picks();tree();az();
+}
+const slug=n=>plain(n.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const fromHash=()=>{const s=location.hash.slice(1);return s&&nodes.find(n=>slug(n)===s)};
+function go(n,fresh){if(!n)return;if(fresh)trail=[];else if(root&&root!==n){const i=trail.indexOf(n);if(i>=0)trail=trail.slice(0,i);else trail.push(root)}root=n;trail=trail.slice(-6);browse();tree();try{history.replaceState(null,'','#'+slug(n))}catch(e){}
+  $('trail').hidden||$('trail').scrollIntoView({block:'nearest'});$('tree').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+
+const card=(n,sub)=>h('button',{type:'button',className:'card',on:{click:()=>go(n)}},n.name,sub?h('span',{},sub):null);
+const what=l=>[l.role==='member'?null:l.role,l.years].filter(Boolean).join(', ');
+const chips=(list,none)=>list.length?h('ul',{className:'more'},(list.length>14?list.slice(0,12):list).map(n=>h('li',{},h('button',{type:'button',on:{click:()=>go(n)}},n.name))),list.length>14?h('li',{className:'small'},`and ${list.length-12} more`):null):h('div',{className:'none'},none);
+const uniq=a=>[...new Set(a)];
+function branch(r,rows){return h('div',{className:'tree'},h('div',{className:'root'},h('h2',{},r.name),r.about?h('p',{},r.about):null),h('ul',{className:'kids'},rows))}
+function tree(){
+  if(!root)return;const r=root,out=[];
+  if(r.in.length){
+    const ppl=r.in,also=uniq(ppl.flatMap(l=>l.a.out.map(x=>x.b))).filter(b=>b!==r);
+    out.push(h('p',{},`${plural(ppl.length,'member')}${also.length?`. Between them they've played in ${plural(also.length,'other band')}, shown in red.`:' on file. No other bands listed for them yet.'}`));
+    out.push(branch(r,ppl.map(l=>h('li',{},card(l.a,what(l)),chips(uniq([...l.a.out.map(x=>x.b).filter(b=>b!==r)]),'No other bands yet')))));
+  }
+  if(r.out.length){
+    out.push(h('p',{},`${r.name} has played in ${plural(r.out.length,'band')}. Bandmates are shown in red.`));
+    out.push(branch(r,r.out.map(l=>h('li',{},card(l.b,what(l)),chips(uniq(l.b.in.map(x=>x.a).filter(a=>a!==r)),'No other members on file')))));
+  }
+  const src=uniq([...r.in,...r.out].map(l=>l.source).filter(Boolean));
+  out.push(h('p',{className:'small'},'Sources: ',src.slice(0,6).flatMap((s,i)=>[i?', ':'',/^https:\/\//.test(s)?h('a',{href:s,target:'_blank',rel:'noopener'},decodeURIComponent(s.split('/wiki/')[1]||'').replace(/_/g,' ')?`Wikipedia: ${decodeURIComponent(s.split('/wiki/')[1]).replace(/_/g,' ')}`:new URL(s).hostname.replace('www.','')):s])));
+  if(isAct(r))out.push(h('p',{},h('button',{type:'button',className:'link',on:{click:()=>openBand(r)}},`Know someone missing from ${r.name}? Add them`)));
+  $('tree').replaceChildren(...out);
+  $('trail').hidden=!trail.length;$('trail').replaceChildren('You came from',...trail.map(t=>h('button',{type:'button',className:'link',on:{click:()=>go(t)}},t.name)));
+}
+function picks(){const p=['Briston Maroney','Annie DiRusso','Nordista Freeze','Hana Eid','hopetoken','Kings of Leon','Paramore','Old Crow Medicine Show','Lambchop','Diarrhea Planet'].map(named).filter(Boolean);$('picks').replaceChildren('Try',...p.map(n=>h('button',{type:'button',className:'link',on:{click:()=>go(n,true)}},n.name)))}
+function az(){
+  const acts=nodes.filter(n=>n.local&&isAct(n)),key=n=>/^[a-z]/.test(plain(n.name))?plain(n.name)[0].toUpperCase():'#',ls=uniq(acts.map(key)).sort();
+  $('azTitle').textContent=`All ${acts.length} Nashville acts, A to Z`;if(!ls.includes(letter))letter=ls[0];
+  $('letters').replaceChildren(...ls.map(c=>h('button',{type:'button',className:c===letter?'':'alt',style:'padding:4px 0;width:40px;min-height:40px','aria-pressed':String(c===letter),on:{click:()=>{letter=c;az()}}},c)));
+  $('az').replaceChildren(...acts.filter(n=>key(n)===letter).map(n=>h('li',{},h('button',{type:'button',className:'link',on:{click:()=>{go(n,true)}}},n.name))));
+}
+function hits(){
+  const q=plain($('q').value),b=$('hits');if(q.length<2){b.hidden=true;return[]}
+  const f=nodes.filter(n=>plain(n.name).includes(q)).sort((x,y)=>plain(y.name).startsWith(q)-plain(x.name).startsWith(q)||y.in.length-x.in.length).slice(0,30);
+  b.replaceChildren(...f.map(n=>h('button',{type:'button',on:{click:()=>{$('q').value='';b.hidden=true;go(n,true)}}},n.name,h('span',{className:'small'},isAct(n)?plural(n.in.length,'member'):plural(n.out.length,'band')))),...(f.length?[]:[h('p',{style:'padding:12px;margin:0'},'Nobody by that name yet. You can add them.')]));b.hidden=false;return f}
+$('q').oninput=hits;$('q').onkeydown=e=>{if(e.key==='Enter'){const f=hits();if(f[0]){$('q').value='';$('hits').hidden=true;go(f[0],true)}}if(e.key==='Escape')$('hits').hidden=true;if(e.key==='ArrowDown'){e.preventDefault();$('hits').querySelector('button')?.focus()}};
+document.addEventListener('click',e=>{if(!$('search').contains(e.target))$('hits').hidden=true});
+$('pathForm').onsubmit=e=>{e.preventDefault();const a=named($('pa').value),b=named($('pb').value),c=$('chain');
+  if(!a||!b||a===b)return c.replaceChildren(h('p',{className:'err',style:'margin-top:12px'},'Pick two different names that are on the tree.'));
+  const prev=new Map([[a,null]]),q=[a];for(let i=0;i<q.length&&!prev.has(b);i++){const n=q[i];for(const l of[...n.in,...n.out]){const o=l.a===n?l.b:l.a;if(!prev.has(o)){prev.set(o,n);q.push(o)}}}
+  if(!prev.has(b))return c.replaceChildren(h('p',{style:'margin-top:12px'},`Nobody on file links ${a.name} and ${b.name} yet.`));
+  const ch=[];for(let n=b;n;n=prev.get(n))ch.unshift(n);
+  c.replaceChildren(h('div',{className:'chain'},ch.flatMap((n,i)=>[i?h('i',{},isAct(ch[i-1])&&ch[i-1].in.some(l=>l.a===n)?'had':'was in'):null,card(n)])))};
+
+const field=(label,props)=>{const i=h('input',{maxLength:80,...props});i.id='f'+(++field.n);return h('label',{htmlFor:i.id},label,i)};field.n=0;
+const val=l=>l.querySelector('input').value.trim();
+function lines(label){const box=h('div'),add=()=>{const a=field(label,{required:!box.children.length,list:'names'}),r=field('What they played',{placeholder:'drums'}),y=field('Years, if known',{placeholder:'2023 to now',maxLength:30});const d=h('div',{className:'line'},a,r,y);d.read=()=>({name:val(a),role:val(r)||'member',years:val(y)||null});box.append(d);return a};add();
+  return{el:h('div',{},box,h('p',{},h('button',{type:'button',className:'alt',on:{click:()=>{if(box.children.length<12)add().querySelector('input').focus()}}},'Add another'))),read:()=>[...box.children].map(d=>d.read()).filter(x=>x.name)}}
+const back=()=>h('button',{type:'button',className:'alt',on:{click:browse}},'Back to the tree');
+const actKind=n=>{const x=named(n);return x&&x.kind==='artist'?'artist':'band'};
+function open(v,...kids){view=v;$('browse').hidden=true;$('panel').hidden=false;$('panel').replaceChildren(...kids.filter(k=>k!=null));scrollTo(0,0)}
+function browse(){view='browse';$('browse').hidden=false;$('panel').hidden=true}
+async function send(rows,msg,b){
+  if(rows.some(r=>plain(r.a_name)===plain(r.b_name))){msg.className='err';msg.textContent='A person and their band can’t have the same name.';return false}
+  b.disabled=true;let error=null;
+  if(PREVIEW)rows.forEach((r,i)=>subs.unshift({...r,id:'p'+Date.now()+i,user_id:'you',origin:'person',status:'pending'}));else({error}=await db.from('scene_submissions').insert(rows));
+  b.disabled=false;if(error){msg.className='err';msg.textContent=error.code==='42501'?'You have too many waiting already. Let those get reviewed first.':'That did not send: '+error.message;return false}
+  if(!PREVIEW)await load();badge();return true}
+const sentIn=()=>{const m=subs.filter(x=>me&&x.user_id===me.id);return m.length?[h('h3',{style:'margin-top:26px'},'What you’ve sent in'),h('ul',{},m.slice(0,30).map(x=>h('li',{},`${x.a_name} in ${x.b_name}`,h('div',{className:'small'},STATE[x.status]))))]:[]};
+function openMe(note){
+  const msg=h('p',{role:'status'},note||''),ls=lines('Band or artist you played with'),locked=prof&&prof.node_id,nm=locked?null:field('Your name, or the name you play under',{required:true,list:'names',value:prof?prof.name:''}),mine=prof&&named(prof.name);
+  open('me',h('h2',{},prof?prof.name:'Add yourself'),h('p',{style:'margin-top:10px'},prof?'Add any other bands you’ve been in.':'Tell us who you are and every band you’ve been in. Already on the tree? Use the same name and it’ll join up.'),msg,
+    mine?h('p',{},h('button',{type:'button',className:'link',on:{click:()=>go(mine,true)}},'See yourself on the tree')):null,
+    h('form',{on:{submit:async e=>{e.preventDefault();const b=e.submitter,name=locked?prof.name:val(nm),rows=ls.read().map(r=>({a_name:name,a_kind:'person',b_name:r.name,b_kind:actKind(r.name),role:r.role,years:r.years,is_self:true}));
+      if(!locked&&!PREVIEW){const{error}=prof?await db.from('scene_profiles').update({name}).eq('user_id',me.id):await db.from('scene_profiles').insert({name});if(error){msg.className='err';msg.textContent='That did not send: '+error.message;return}}
+      if(await send(rows,msg,b)){prof={...prof,name};badge();openMe(`Sent ${plural(rows.length,'band')}. You’ll show up once Smitty approves it.`)}}}},
+      nm,h('div',{style:'height:14px'}),ls.el,h('p',{className:'small'},'Smitty sees your email when he checks this. Nobody else does.'),h('div',{className:'row'},h('button',{},'Send it in'),back())),...sentIn())}
+function openBand(n,note){
+  const msg=h('p',{role:'status'},note||''),bn=field('Band or artist',{required:true,list:'names',value:n?n.name:''}),ls=lines('Member'),s=field('Link that backs it up, if you have one',{type:'url',maxLength:300,placeholder:'https://'});
+  open('band',h('h2',{},'Add a band'),h('p',{style:'margin-top:10px'},'Name the band and who’s in it, or who used to be. Smitty checks each one before it goes up.'),msg,
+    h('form',{on:{submit:async e=>{e.preventDefault();const b=val(bn),rows=ls.read().map(r=>({a_name:r.name,a_kind:'person',b_name:b,b_kind:actKind(b),role:r.role,years:r.years,source:val(s)||null}));if(await send(rows,msg,e.submitter))openBand(null,`Sent ${plural(rows.length,'member')} of ${b}. They go up once approved.`)}}},
+      bn,h('div',{style:'height:14px'}),ls.el,s,h('div',{className:'row',style:'margin-top:16px'},h('button',{},'Send it in'),back())),...sentIn())}
+function openQueue(note){
+  const p=subs.filter(s=>s.status==='pending'),err=h('p',{className:'err',role:'status'},note||'');
+  const act=async(s,ok,b)=>{b.disabled=true;if(PREVIEW){s.status=ok?'approved':'rejected';if(ok)previewAdd(s)}else{const{error}=await db.rpc('scene_review',{sub:s.id,ok});if(error)return openQueue(error.message);await load()}badge();openQueue()};
+  open('queue',h('h2',{},'Waiting on you'),err,p.length?h('ul',{},p.map(s=>h('li',{},h('div',{},`${s.a_name} in ${s.b_name}`),h('div',{className:'small'},[s.role,s.years].filter(Boolean).join(', ')),h('div',{className:'small'},s.origin==='musicbrainz'?'Found on MusicBrainz. ':(s.is_self?'Says this is them':'Sent in by a member')+(mails.get(s.user_id)?` (${mails.get(s.user_id)}). `:'. '),s.source&&/^https:\/\//.test(s.source)?h('a',{href:s.source,target:'_blank',rel:'noopener'},'See the source'):null),h('div',{className:'row',style:'margin-top:8px'},h('button',{type:'button',on:{click:e=>act(s,true,e.target)}},'Approve'),h('button',{type:'button',className:'alt',on:{click:e=>act(s,false,e.target)}},'Turn down'))))):h('p',{},'All caught up.'),back())}
+function badge(){const n=subs.filter(s=>s.status==='pending').length;$('queueBtn').hidden=!admin;$('queueBtn').textContent=`Approve (${n})`;$('meBtn').textContent=prof?'My bands':'Add yourself'}
+
+let raw;
+function previewAdd(s){const get=(name,kind)=>{let n=raw.n.find(x=>plain(x.name)===plain(name));if(!n){n={id:'n'+raw.n.length,name,kind,local:kind!=='person'};raw.n.push(n)}return n.id};raw.l.push({a:get(s.a_name,s.a_kind),b:get(s.b_name,s.b_kind),role:s.role,years:s.years,source:s.source});setData(raw.n,raw.l)}
+async function all(t,cols,plays){let out=[];for(let i=0;;i+=1000){let q=db.from(t).select(cols).order('id').range(i,i+999);if(plays)q=q.eq('type','plays');const{data,error}=await q;if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
+async function load(){try{const[n,l,s]=await Promise.all([all('scene_nodes','id,name,kind,local,about'),all('scene_links','id,a,b,role,years,source',true),all('scene_submissions','*')]);subs=s.sort((a,b)=>b.created_at.localeCompare(a.created_at));if(admin){const{data}=await db.rpc('scene_pending_emails');mails=new Map((data||[]).map(x=>[x.user_id,x.email]))}setData(n,l);badge()}
+  catch(e){$('tree').replaceChildren(h('p',{className:'err'},'The tree did not load. Check your connection and refresh.'))}}
+const show=()=>{$('gate').hidden=true;$('app').hidden=false};let entered=false;
+async function enter(user){if(entered||!user)return;entered=true;me=user;show();if(/access_token|error/.test(location.hash))history.replaceState(null,'',location.pathname);
+  $('tree').textContent='Loading the tree.';admin=!!(await db.rpc('scene_is_admin')).data;prof=(await db.from('scene_profiles').select('name,node_id').maybeSingle()).data;await load();
+  const soon=()=>{clearTimeout(timer);timer=setTimeout(load,500)},ch=db.channel('bandcestry');for(const t of['scene_nodes','scene_links','scene_submissions'])ch.on('postgres_changes',{event:'*',schema:'public',table:t},soon);ch.subscribe()}
+$('meBtn').onclick=()=>openMe();$('bandBtn').onclick=()=>openBand();$('queueBtn').onclick=()=>openQueue();
+$('outBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
+addEventListener('hashchange',()=>{const n=fromHash();if(n&&n!==root)go(n,true)});
+$('mail').onsubmit=async e=>{e.preventDefault();const b=e.submitter,m=$('mailMsg');b.disabled=true;m.className='small';m.textContent='Sending.';const{error}=await db.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});b.disabled=false;m.className=error?'err':'';m.textContent=error?'That did not send: '+error.message:'Check your email and tap the link to come in.'};
+if(PREVIEW){admin=true;me={id:'you'};show();$('outBtn').hidden=true;$('tree').textContent='Loading the tree.';
+  fetch('data.json').then(r=>r.json()).then(d=>{raw={n:d.nodes.map((n,i)=>({id:i,name:n[0],kind:n[1],local:n[2],about:n[3]})),l:d.links.map(l=>({a:l[0],b:l[1],role:l[2],years:l[3],source:l[4]}))};subs=d.subs;setData(raw.n,raw.l);badge()}).catch(()=>{$('tree').textContent='The tree did not load. Refresh to try again.'})}
+else db.auth.onAuthStateChange((ev,s)=>{if(s)setTimeout(()=>enter(s.user),0)});
+}
+</script>
+</body>
+</html>
