@@ -35,6 +35,7 @@ label{display:block;margin:0 0 12px;font-size:15px}label>*{margin-top:4px}
 #zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}#zoom button{width:44px;padding:0}
 aside{border-left:1.5px solid var(--ink);padding:20px 18px 40px;overflow-y:auto}
 aside ul{list-style:none;margin:0;padding:0}aside li{padding:9px 0;border-bottom:1.5px dashed var(--line);overflow-wrap:anywhere}
+fieldset{border:1.5px solid var(--line);border-radius:3px;margin:0 0 14px;padding:12px 12px 2px;background:#fff}legend{padding:0 6px;font-size:15px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 line{stroke:var(--red);stroke-width:1.5}
 .n{cursor:pointer}.n rect{fill:#fff;stroke:var(--ink);stroke-width:1.3}.n text{fill:var(--ink);font-family:"Special Elite","Courier New",monospace;text-anchor:middle;dominant-baseline:central}
@@ -47,12 +48,12 @@ line.studio{stroke:#1d5fa8}line.live{stroke:#8a6a12}line.business{stroke:var(--i
 </head>
 <body>
 <header hidden id="top"><h1>Nashville band web</h1>
-<button class="alt" id="queueBtn" hidden></button><button id="addBtn">Add a connection</button><button class="alt" id="outBtn">Sign out</button></header>
+<button class="alt" id="queueBtn" hidden></button><button id="meBtn">Add yourself</button><button class="alt" id="addBtn">Add others</button><button class="alt" id="outBtn">Sign out</button></header>
 
 <div id="gate">
 <svg viewBox="0 0 420 170" role="img" aria-label="Name tags joined by red string"><path d="M70 45L210 95L345 40M210 95L120 145M210 95L320 140" fill="none" stroke="#c3271f" stroke-width="2"/><g fill="#fff" stroke="#1f1f1f" stroke-width="1.5"><rect x="25" y="29" width="90" height="32"/><rect x="300" y="24" width="90" height="32"/><rect x="80" y="129" width="80" height="32"/><rect x="280" y="124" width="80" height="32"/></g><rect x="150" y="76" width="120" height="38" fill="#1f1f1f"/><g font-family="Special Elite,Courier New,monospace" font-size="15" text-anchor="middle" fill="#1f1f1f"><text x="70" y="50">drums</text><text x="345" y="45">bass</text><text x="120" y="150">guitar</text><text x="320" y="145">keys</text><text x="210" y="100" fill="#fbfaf7">your band</text></g></svg>
 <h1>Nashville band web</h1>
-<p style="margin-top:10px">Who plays with who in this town, who made the records, and who runs the business behind them. Sign up with your email to see it and add to it.</p>
+<p style="margin-top:10px">Who plays with who in this town, who made the records, and who runs the business behind them. Sign up with your email to see it, put yourself on it, and add who you have played for.</p>
 <form id="mail"><label for="email">Email<input id="email" type="email" autocomplete="email" required></label><button>Email me a sign-in link</button></form>
 <p id="mailMsg" class="small" role="status" style="margin-top:14px">No password. New emails get an account automatically.</p>
 </div>
@@ -71,8 +72,9 @@ line.studio{stroke:#1d5fa8}line.live{stroke:#8a6a12}line.business{stroke:var(--i
 const $=id=>document.getElementById(id);
 const PREVIEW=window.BANDWEB_PREVIEW||null;
 const db=PREVIEW?null:supabase.createClient('https://xrodirstkmajihdfjmoe.supabase.co','sb_publishable_cUPxaE1o3FtM6GBUPaljTg_gffFo1pC');
+const STATE={pending:'Waiting on approval',approved:'On the web',rejected:'Not added'};
 const TYPES={plays:'Plays with',studio:'Records',business:'Business',live:'Live crew'},hid=new Set();
-let nodes=[],links=[],subs=[],admin=false,me=null,sel=null,path=null,view='home',started=false,timer;
+let nodes=[],links=[],subs=[],admin=false,me=null,prof=null,mails=new Map(),sel=null,path=null,view='home',started=false,timer;
 
 // Small DOM helper: every value goes in as text, never as markup.
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='on')for(const[t,f]of Object.entries(v))e.addEventListener(t,f);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(x=>x!=null));return e};
@@ -122,6 +124,7 @@ const pickKind=(id,label,o)=>h('label',{htmlFor:id},label,h('select',{id},...o.m
 function panel(){
   const s=$('side');
   if(view==='add')return s.replaceChildren(addForm());
+  if(view==='me')return s.replaceChildren(meForm());
   if(view==='queue')return s.replaceChildren(...queue());
   const bits=[];
   if(view==='node'&&sel){const ls=near(sel);bits.push(h('h2',{},sel.name),h('p',{className:'small'},`${{person:'Person',band:'Band',artist:'Artist',company:'Company'}[sel.kind]}, ${ls.length} connection${ls.length===1?'':'s'}`),...Object.entries(TYPES).flatMap(([t,label])=>{const x=ls.filter(l=>l.type===t);return x.length?[h('h3',{},label),h('ul',{},...x.map(l=>linkRow(l,sel)))]:[]}))}
@@ -132,8 +135,45 @@ function panel(){
     field('pa','From',{required:true,list:'names',value:sel?sel.name:''}),field('pb','To',{required:true,list:'names'}),h('button',{},'Find the link'));
   bits.push(h('h3',{},'How are they connected?'),f,res);
   const mine=subs.filter(x=>me&&x.user_id===me.id);
-  if(mine.length)bits.push(h('h3',{},'What you sent in'),h('ul',{},...mine.slice(0,12).map(x=>h('li',{},`${x.a_name}, ${x.role}, ${x.b_name}`,h('div',{className:'small'},{pending:'Waiting on approval',approved:'On the web',rejected:'Not added'}[x.status])))));
+  if(mine.length)bits.push(h('h3',{},'What you sent in'),h('ul',{},...mine.slice(0,12).map(x=>h('li',{},`${x.a_name}, ${x.role}, ${x.b_name}`,h('div',{className:'small'},STATE[x.status])))));
   s.replaceChildren(...bits);
+}
+let rowNo=0;
+function creditRow(first){
+  const i=++rowNo,act=field('ca'+i,'Band or artist',{required:true,maxLength:80,list:'names',placeholder:'Who you worked with'}),kind=pickKind('ck'+i,'That is a',[['band','Band'],['artist','Solo artist']]);
+  act.lastChild.addEventListener('change',e=>{const n=named(e.target.value);if(n&&(n.kind==='band'||n.kind==='artist'))kind.lastChild.value=n.kind});
+  const f=h('fieldset',{},h('legend',{},first?'Who you have worked with':'And also'),act,kind,
+    field('cr'+i,'What you did',{required:true,maxLength:80,placeholder:'drums, mixed the album, manager'}),
+    pickKind('ct'+i,'Kind of work',[['plays','Played with them'],['studio','Worked on a record'],['live','Live crew or shared bill'],['business','Business: manager, booking, label, PR']]),
+    field('cy'+i,'Years, if you know',{maxLength:30,placeholder:'2023 to now'}));
+  f.read=()=>({b_name:act.lastChild.value.trim(),b_kind:kind.lastChild.value,role:$('cr'+i).value.trim(),type:$('ct'+i).value,years:$('cy'+i).value.trim()||null});
+  if(!first)f.append(h('button',{type:'button',className:'name',style:'margin-bottom:10px',on:{click:()=>f.remove()}},'Remove this one'));
+  return f;
+}
+function meForm(){
+  const msg=h('p',{role:'status'}),rows=h('div',{},creditRow(true)),locked=!!(prof&&prof.node_id);
+  const mine=subs.filter(x=>me&&x.user_id===me.id&&x.is_self),node=prof&&named(prof.name);
+  return h('form',{on:{submit:async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
+    const name=locked?prof.name:$('mn').value.trim(),kind=locked?prof.kind:$('mk').value;
+    const out=[...rows.children].map(f=>({...f.read(),a_name:name,a_kind:kind,is_self:true}));
+    let error=out.some(o=>o.b_name.toLowerCase()===name.toLowerCase())?{message:'one of those is your own name.'}:null;
+    if(!error&&PREVIEW){prof={name,kind};out.forEach((o,i)=>subs.unshift({...o,id:'p'+Date.now()+i,user_id:'you',origin:'person',status:'pending'}))}
+    else if(!error){
+      if(!locked)({error}=prof?await db.from('scene_profiles').update({name,kind}).eq('user_id',me.id):await db.from('scene_profiles').insert({name,kind}));
+      if(!error){prof={...prof,name,kind};({error}=await db.from('scene_submissions').insert(out))}
+      if(!error)await load();
+    }
+    b.disabled=false;
+    if(error){msg.className='err';msg.textContent=error.code==='42501'?'You have too many waiting already. Let those get reviewed first.':'That did not send: '+error.message;return}
+    badge();panel();$('side').scrollTop=0;$('side').querySelector('[role=status]').textContent=`Sent ${out.length}. They go on the web once Smitty approves them.`}}},
+    h('h2',{},prof?prof.name:'Put yourself on the web'),msg,
+    h('p',{className:'small'},prof?'Add anyone else you have worked with.':'Say who you are, then list everyone you have played for and what you did. If you are already on the web, use the same name. Smitty can see your email when he checks it.'),
+    node?h('p',{},h('button',{type:'button',className:'name',on:{click:()=>{pick(node);center(node)}}},'See yourself on the web')):null,
+    locked?null:field('mn','Your name, or the name you play under',{required:true,maxLength:80,list:'names',value:prof?prof.name:''}),
+    locked?null:pickKind('mk','You are a',[['person','Player, producer, manager or crew'],['artist','Solo artist']]),
+    rows,h('p',{},h('button',{type:'button',className:'alt',on:{click:()=>{if(rows.children.length<12){const c=creditRow(false);rows.append(c);c.querySelector('input').focus()}}}},'Add another')),
+    h('div',{className:'row'},h('button',{},'Send it in'),h('button',{type:'button',className:'alt',on:{click:home}},'Back to the web')),
+    ...(mine.length?[h('h3',{},'What you have sent in'),h('ul',{},...mine.map(x=>h('li',{},`${x.b_name}: ${x.role}`,h('div',{className:'small'},STATE[x.status]))))]:[]));
 }
 function addForm(){
   const msg=h('p',{role:'status'});
@@ -157,25 +197,27 @@ function queue(){
     if(PREVIEW){s.status=ok?'approved':'rejected';if(ok)previewApprove(s)}
     else{const{error}=await db.rpc('scene_review',{sub:s.id,ok});if(error){err.textContent=error.message;b.disabled=false;return}await load()}
     badge();panel()};
-  return[h('h2',{},'Waiting on you'),err,p.length?h('ul',{},...p.map(s=>h('li',{},h('div',{},`${s.a_name}: ${s.role}`),h('div',{},`for ${s.b_name}${s.years?', '+s.years:''} (${TYPES[s.type].toLowerCase()})`),h('div',{className:'small'},s.origin==='musicbrainz'?'Found by the MusicBrainz check. ':'Sent in by a member. ',s.source?src(s.source):'No source given.'),s.note?h('p',{className:'small'},s.note):null,h('div',{className:'row',style:'margin-top:8px'},h('button',{on:{click:e=>act(s,true,e.target)}},'Approve'),h('button',{className:'alt',on:{click:e=>act(s,false,e.target)}},'Turn down'))))):h('p',{},'All caught up.'),h('button',{className:'alt',style:'margin-top:16px',on:{click:home}},'Back to the web')];
+  return[h('h2',{},'Waiting on you'),err,p.length?h('ul',{},...p.map(s=>h('li',{},h('div',{},`${s.a_name}: ${s.role}`),h('div',{},`for ${s.b_name}${s.years?', '+s.years:''} (${TYPES[s.type].toLowerCase()})`),h('div',{className:'small'},s.origin==='musicbrainz'?'Found by the MusicBrainz check. ':`${s.is_self?'They say this is them':'Sent in by a member'}${mails.get(s.user_id)?' ('+mails.get(s.user_id)+')':''}. `,s.source?src(s.source):'No source given.'),s.note?h('p',{className:'small'},s.note):null,h('div',{className:'row',style:'margin-top:8px'},h('button',{on:{click:e=>act(s,true,e.target)}},'Approve'),h('button',{className:'alt',on:{click:e=>act(s,false,e.target)}},'Turn down'))))):h('p',{},'All caught up.'),h('button',{className:'alt',style:'margin-top:16px',on:{click:home}},'Back to the web')];
 }
 function previewApprove(s){const add=(name,kind)=>{let n=named(name);if(!n){n={id:'n'+name,name,kind,anchor:false};PREVIEW.nodes.push(n)}return n.id};const a=add(s.a_name,s.a_kind),b=add(s.b_name,s.b_kind);PREVIEW.links.push({id:'l'+s.id,a,b,type:s.type,role:s.role,years:s.years,source_text:s.source});nodes.length&&draw(PREVIEW.nodes,PREVIEW.links)}
 function home(){view=sel?'node':'home';panel()}
-function badge(){const n=subs.filter(s=>s.status==='pending').length;$('queueBtn').hidden=!admin;$('queueBtn').textContent=`Approve (${n})`}
+function badge(){meLabel();const n=subs.filter(s=>s.status==='pending').length;$('queueBtn').hidden=!admin;$('queueBtn').textContent=`Approve (${n})`}
 
 async function all(t,cols){let out=[];for(let i=0;;i+=1000){const{data,error}=await db.from(t).select(cols).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function load(){
   try{const[n,l,s]=await Promise.all([all('scene_nodes','id,name,kind,anchor'),all('scene_links','id,a,b,type,role,years,source_text:source'),all('scene_submissions','*')]);
-    subs=s.sort((a,b)=>b.created_at.localeCompare(a.created_at));draw(n,l);badge();if(view!=='add'&&!$('side').contains(document.activeElement)||!$('side').firstChild)panel()}
+    subs=s.sort((a,b)=>b.created_at.localeCompare(a.created_at));draw(n,l);badge();if(admin){const{data}=await db.rpc('scene_pending_emails');mails=new Map((data||[]).map(x=>[x.user_id,x.email]))}
+    if(view!=='add'&&view!=='me'&&!$('side').contains(document.activeElement)||!$('side').firstChild)panel()}
   catch(e){$('side').replaceChildren(h('p',{className:'err'},'The web did not load. Check your connection and refresh.'))}
 }
 function show(){$('gate').hidden=true;$('top').hidden=$('app').hidden=false}
+const meLabel=()=>{$('meBtn').textContent=prof?'My credits':'Add yourself'};
 let entered=false;
-async function enter(user){if(entered||!user)return;entered=true;me=user;show();const{data}=await db.rpc('scene_is_admin');admin=!!data;await load();
+async function enter(user){if(entered||!user)return;entered=true;me=user;show();const{data}=await db.rpc('scene_is_admin');admin=!!data;prof=(await db.from('scene_profiles').select('name,kind,node_id').maybeSingle()).data;if(!prof)view='me';meLabel();await load();
   const soon=()=>{clearTimeout(timer);timer=setTimeout(load,400)};const ch=db.channel('bandweb');for(const t of['scene_nodes','scene_links','scene_submissions'])ch.on('postgres_changes',{event:'*',schema:'public',table:t},soon);ch.subscribe();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()})}
 
-$('addBtn').onclick=()=>{view='add';panel()};$('queueBtn').onclick=()=>{view='queue';panel()};
+$('meBtn').onclick=()=>{view='me';panel()};$('addBtn').onclick=()=>{view='add';panel()};$('queueBtn').onclick=()=>{view='queue';panel()};
 $('find').onchange=e=>{const n=named(e.target.value);if(n){pick(n);center(n);e.target.value=''}};
 $('types').append(...Object.entries(TYPES).map(([t,label])=>h('button',{type:'button',className:t,'aria-pressed':'true',on:{click:e=>{const b=e.currentTarget;hid.has(t)?hid.delete(t):hid.add(t);b.setAttribute('aria-pressed',String(!hid.has(t)));path=null;paint();if(view==='node')panel()}}},h('i'),label)));
 $('zoom').onclick=e=>{const z=e.target.dataset.z;if(z)+z?svg.call(zoom.scaleBy,+z):fit(true)};
